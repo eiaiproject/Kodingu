@@ -47,6 +47,18 @@ export function resetChecks(stale = false) {
   if (summary) summary.textContent = stale ? 'Code changed. Check again.' : 'Not run';
 }
 
+async function loadHtmlDocument(html) {
+  const frame = document.createElement('iframe');
+  frame.hidden = true;
+  // Same-origin access is needed to query the document; scripts stay disabled.
+  frame.sandbox = 'allow-same-origin';
+  const loaded = new Promise((resolve) => frame.addEventListener('load', resolve, { once: true }));
+  frame.srcdoc = String(html ?? '');
+  document.body.append(frame);
+  await loaded;
+  return frame;
+}
+
 export async function runChecks({ language, preview, tests, raw }) {
   if (language === 'js') {
     const error = await preflightError(String(raw || ''));
@@ -63,27 +75,16 @@ export async function runChecks({ language, preview, tests, raw }) {
     };
   }
 
-  // Parse the editor's markup inertly for structural checks. This document is
-  // never attached to the page, so scripts and event handlers cannot run.
-  // codeql[js/xss-through-dom]
-  const doc = new DOMParser().parseFromString(language === 'css' ? preview : raw, 'text/html');
+  const docFrame = await loadHtmlDocument(language === 'css' ? preview : raw);
+  const doc = docFrame.contentDocument;
   const css = language === 'css' ? raw : '';
-  let frame;
-  const renderedElement = (selector) => {
-    if (!frame) {
-      // Resolve the cascade against the lesson fixture without styling the editor.
-      frame = document.createElement('iframe');
-      frame.hidden = true;
-      frame.sandbox = 'allow-same-origin';
-      document.body.append(frame);
-      const fixture = frame.contentDocument;
-      fixture.body.innerHTML = preview;
-      const style = fixture.createElement('style');
-      style.textContent = css;
-      fixture.head.append(style);
-    }
-    return frame.contentDocument.querySelector(selector);
-  };
+  const styleFrame = language === 'css' ? await loadHtmlDocument(preview) : docFrame;
+  if (language === 'css') {
+    const style = styleFrame.contentDocument.createElement('style');
+    style.textContent = css;
+    styleFrame.contentDocument.head.append(style);
+  }
+  const renderedElement = (selector) => styleFrame.contentDocument.querySelector(selector);
   try {
     const results = tests.map((test) => {
       try {
@@ -98,7 +99,8 @@ export async function runChecks({ language, preview, tests, raw }) {
     });
     return { error: null, results };
   } finally {
-    frame?.remove();
+    docFrame.remove();
+    if (styleFrame !== docFrame) styleFrame.remove();
   }
 }
 

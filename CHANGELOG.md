@@ -51,7 +51,7 @@ All notable changes to Kodingu are recorded here. The format follows [Keep a Cha
 - Critical text fonts are preloaded.
 - Certificate and page renderers use escaped HTML templates and smaller helpers.
 - README claims now match the shipped UI, sitemap, reset behavior, and content files.
-- The service worker cache advances to v36.
+- The service worker cache advances to v37.
 - Lesson, challenge, and project workspaces share one full-width editor, preview, and check surface. Reading stays in a narrow measure; the workspace no longer inherits it.
 - Draft save status follows the actual `localStorage` write instead of a timer, and a failed write tells the learner to copy or download the code.
 - Restored JavaScript drafts and project scripts no longer run automatically; Run is explicit. The preview is labeled as a snapshot where that is the honest description.
