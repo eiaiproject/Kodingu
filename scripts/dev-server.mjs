@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
-import { extname, join, normalize, resolve, sep } from 'node:path';
+import { extname, join, normalize, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const rootPath = fileURLToPath(new URL('..', import.meta.url));
@@ -117,6 +117,23 @@ async function resolveFile(pathname) {
   return null;
 }
 
+// Build the redirect from the file that resolveFile found, never from the raw
+// request path, so a crafted //host URL cannot become an off-site Location.
+// Query keys and values are allowlisted to the route parameters the site uses.
+function canonicalRedirect(file, searchParams) {
+  const relativePath = relative(root, file).split(sep).join('/');
+  const pathname = relativePath === 'index.html'
+    ? '/'
+    : `/${relativePath.replace(/\.html$/, '')}`;
+  const query = new URLSearchParams();
+  for (const key of ['course', 'lesson', 'challenge', 'project']) {
+    const value = searchParams.get(key);
+    if (value && /^[a-z0-9-]+$/.test(value)) query.set(key, value);
+  }
+  const search = query.toString();
+  return `${pathname}${search ? `?${search}` : ''}`;
+}
+
 export async function startServer({ port = 4173, host = '127.0.0.1', canonicalRedirects = false } = {}) {
   const rules = await loadHeaderRules();
 
@@ -135,8 +152,7 @@ export async function startServer({ port = 4173, host = '127.0.0.1', canonicalRe
     }
 
     if (canonicalRedirects && url.pathname.endsWith('.html')) {
-      const location = url.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '') + url.search;
-      response.writeHead(308, { Location: location });
+      response.writeHead(308, { Location: canonicalRedirect(file, url.searchParams) });
       response.end();
       return;
     }

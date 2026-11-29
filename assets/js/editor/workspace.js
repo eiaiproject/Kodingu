@@ -63,6 +63,9 @@ export async function runChecks({ language, preview, tests, raw }) {
     };
   }
 
+  // Parse the editor's markup inertly for structural checks. This document is
+  // never attached to the page, so scripts and event handlers cannot run.
+  // codeql[js/xss-through-dom]
   const doc = new DOMParser().parseFromString(language === 'css' ? preview : raw, 'text/html');
   const css = language === 'css' ? raw : '';
   let frame;
