@@ -67,7 +67,9 @@ export const lesson = {
     "tests": [
       {
         "label": "The card transitions transform over 150ms.",
-        "run": (({ css: source }) => cssIncludes(source, ".card", "transition", "150ms"))
+        "run": ({ css }) =>
+              cssHas(css, '.card', 'transition-property', 'transform') &&
+              cssHas(css, '.card', 'transition-duration', '150ms')
       },
       {
         "label": "The hover state lifts the card by 2px.",

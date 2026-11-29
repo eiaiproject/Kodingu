@@ -1,14 +1,15 @@
 import {
   challenge,
+  check,
   code,
   css,
-  cssIncludes,
   lesson,
   lessonModule,
   note,
   p,
   quiz
 } from './lesson-builder.js';
+import { cssHas } from './data-helpers.js';
 
 const notesPreview = `<main>
   <h1 id="title">Field notes</h1>
@@ -224,7 +225,10 @@ body {
 }`,
           'The transition belongs on the base rule. The media query wraps a second .card rule that turns it off.',
           [
-            cssIncludes('The card transitions transform over 150ms.', '.card', 'transition', '150ms'),
+            check('The card transitions transform over 150ms.', ({ css }) =>
+              cssHas(css, '.card', 'transition-property', 'transform') &&
+              cssHas(css, '.card', 'transition-duration', '150ms')
+            ),
             css('The hover state lifts the card by 2px.', '.card:hover', 'transform', 'translateY(-2px)'),
             css(
               'Reduced motion removes the transition.',

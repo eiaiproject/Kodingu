@@ -320,11 +320,12 @@ export const htmlModulesMetaMedia = [
   </body>`,
           'Both candidates go in one srcset attribute, separated by a comma. The sizes value starts with the narrow-screen rule.',
           [
-            exists('The page contains an image.', 'img'),
+            exists('The image uses the field notes file.', 'img[src="field-notes.jpg"]'),
             attr('The image has descriptive alt text.', 'img', 'alt', 'Open field notes on a desk'),
             check('srcset offers both the 480w and 960w candidates.', ({ doc }) => {
               const srcset = doc.querySelector('img')?.getAttribute('srcset') || '';
-              return srcset.includes('480w') && srcset.includes('960w');
+              const candidates = srcset.split(',').map((item) => item.trim().replace(/\s+/g, ' '));
+              return candidates.includes('field-notes-480.jpg 480w') && candidates.includes('field-notes-960.jpg 960w');
             }),
             attrIncludes(
               'sizes includes a narrow-screen rule at 600px.',
@@ -340,7 +341,8 @@ export const htmlModulesMetaMedia = [
               );
             })
           ]
-        )
+        ),
+        { previewAssets: ['field-notes.jpg', 'field-notes-480.jpg', 'field-notes-960.jpg'] }
       ),
       lesson(
         'html-25',
@@ -351,14 +353,14 @@ export const htmlModulesMetaMedia = [
           p('The video element plays a file inside the page. Controls give the viewer play, volume, and captions without any script. A poster image fills the frame before playback starts.'),
           code(
             'html',
-            `<video controls width="640" poster="cover.jpg">
+            `<video controls crossorigin="anonymous" width="640" poster="cover.jpg">
   <source src="tour.mp4" type="video/mp4">
   <track kind="captions" src="tour-en.vtt" srclang="en" label="English">
-  <p>Your browser cannot play this video. <a href="tour.mp4">Download it instead</a>.</p>
-</video>`
+</video>
+<p><a href="tour.mp4" download>Download the video</a>.</p>`
           ),
           p('The source element names the file and its type. A track with kind="captions" carries the words for people who cannot hear the audio, and the srclang tells the browser which language it is.'),
-          note('Content between the tags is the fallback. It appears when the browser cannot play the file, so put a link there instead of leaving the element empty.')
+          note('Older browsers that lack a video player show the content inside the video tags. Put a download link below the player so readers can also reach the file if playback fails.')
         ],
         quiz(
           'Which element carries the captions for a video?',
@@ -367,13 +369,13 @@ export const htmlModulesMetaMedia = [
           'A track element with kind="captions" points at a WebVTT file. source points at the video file.'
         ),
         challenge(
-          'Embed a video with controls and a poster, an MP4 source, an English captions track, and a fallback paragraph with a download link.',
+          'Embed a video with controls and a poster, an MP4 source, an English captions track, and a download link below the player.',
           [
-            'Use a video element with the controls attribute.',
+            'Use controls and crossorigin="anonymous" so the preview can load the captions.',
             'Add a source with src="tour.mp4" and type="video/mp4".',
             'Add a track with kind="captions", src="tour-en.vtt", srclang="en", and label="English".',
             'Set a poster image.',
-            'Include fallback text with a link to tour.mp4.'
+            'Add a fallback link to tour.mp4. Place it after the player so readers can always reach it.'
           ],
           `<body>
     <h1>Field notes</h1>
@@ -381,13 +383,13 @@ export const htmlModulesMetaMedia = [
   </body>`,
           `<body>
     <h1>Field notes</h1>
-    <video controls width="640" poster="cover.jpg">
+    <video controls crossorigin="anonymous" width="640" poster="cover.jpg">
       <source src="tour.mp4" type="video/mp4">
       <track kind="captions" src="tour-en.vtt" srclang="en" label="English">
-      <p>Your browser cannot play this video. <a href="tour.mp4">Download it instead</a>.</p>
     </video>
+    <p><a href="tour.mp4" download>Download the video</a>.</p>
   </body>`,
-          'The source, the track, and the fallback paragraph all sit inside the video element, after each other.',
+          'Put the source and track inside the player. Put the download link after the closing video tag.',
           [
             exists('The video has player controls.', 'video[controls]'),
             check('The MP4 source is declared with its type.', ({ doc }) => {
@@ -410,14 +412,18 @@ export const htmlModulesMetaMedia = [
               'The video has a poster image.',
               ({ doc }) => Boolean(doc.querySelector('video')?.getAttribute('poster'))
             ),
-            check('The fallback text links to the video file.', ({ doc }) => {
-              return (
-                (doc.querySelector('video')?.textContent || '').includes('Download') &&
-                doc.querySelector('video a')?.getAttribute('href') === 'tour.mp4'
+            check('The fallback links to the video file.', ({ doc }) => {
+              const video = doc.querySelector('video');
+              const legacyFallback = video?.textContent.includes('Download') &&
+                video.querySelector('a')?.getAttribute('href') === 'tour.mp4';
+              const visibleFallback = Array.from(doc.querySelectorAll('a[href="tour.mp4"]')).some((link) =>
+                !link.closest('video') && link.textContent.trim()
               );
+              return Boolean(legacyFallback || visibleFallback);
             })
           ]
-        )
+        ),
+        { previewDownloads: true, previewAssets: ['cover.jpg', 'tour.mp4', 'tour-en.vtt'] }
       ),
       lesson(
         'html-26',

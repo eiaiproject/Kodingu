@@ -9,8 +9,7 @@ import {
   progressBar,
   setMetaDescription,
   setPageTitle,
-  setSocialMeta,
-  statusLabel
+  setSocialMeta
 } from '../core/app.js';
 
 function markLoaded() {
@@ -26,14 +25,14 @@ function renderNotFound() {
     hero.innerHTML = `
       <div>
         <nav class="breadcrumb" aria-label="Breadcrumb">
-          <a href="catalog.html">Catalog</a>
+          <a href="catalog.html">Learn</a>
           <span class="sep" aria-hidden="true">/</span>
           <span>Not found</span>
         </nav>
         <h1 class="course-title">Course not found</h1>
         <p class="course-description">This course address does not match a course in the catalog.</p>
         <div class="hero-actions">
-          <a class="button button-primary" href="catalog.html">Open the catalog</a>
+          <a class="button button-primary" href="catalog.html">Open the learning path</a>
         </div>
       </div>
     `;
@@ -42,16 +41,24 @@ function renderNotFound() {
   markLoaded();
 }
 
-function lessonRows(course, lessons, completed) {
-  return lessons
-    .map((lesson, index) => {
-      const state = completed[lesson.id]
+function learnerState(stats) {
+  if (stats.percent === 100) return { label: 'Complete', className: 'status-complete' };
+  if (stats.started) return { label: 'In progress', className: 'status-progress' };
+  return { label: 'Not started', className: '' };
+}
+
+function lessonRows(course, module, numbering, progress, nextLessonId) {
+  return module.lessons
+    .map((lesson) => {
+      const complete = Boolean(progress.completed[lesson.id]);
+      const next = lesson.id === nextLessonId && !complete;
+      const state = complete
         ? icon('CircleCheck', { size: 18, label: 'Complete' })
-        : icon('ArrowRight', { size: 18, label: 'Open lesson' });
+        : icon('ArrowRight', { size: 18, label: next ? 'Next lesson' : 'Open lesson' });
       return `
-        <li class="lesson-row">
-          <a href="lesson.html?course=${encodeURIComponent(course.id)}&amp;lesson=${encodeURIComponent(lesson.id)}">
-            <span class="lesson-num">${String(index + 1).padStart(2, '0')}</span>
+        <li class="lesson-row${next ? ' is-next' : ''}">
+          <a href="lesson.html?course=${encodeURIComponent(course.id)}&amp;lesson=${encodeURIComponent(lesson.id)}"${next ? ' data-next-lesson="true"' : ''}>
+            <span class="lesson-num">${String(numbering.get(lesson.id)).padStart(2, '0')}</span>
             <span class="lesson-title">${escapeHtml(lesson.title)}</span>
             <span class="lesson-meta">${lesson.minutes} min · ${lesson.xp} XP</span>
             <span class="lesson-state">${state}</span>
@@ -63,54 +70,105 @@ function lessonRows(course, lessons, completed) {
 }
 
 function courseSideMarkup(course, lessons, stats, xp) {
-  const courseHref = `course.html?course=${encodeURIComponent(course.id)}`;
+  const courseHref = `/course-${encodeURIComponent(course.id)}`;
   const targetLesson = stats.percent === 100 ? lessons[0] : stats.nextLesson;
   const nextHref = targetLesson
     ? `lesson.html?course=${encodeURIComponent(course.id)}&amp;lesson=${encodeURIComponent(targetLesson.id)}`
     : courseHref;
   const nextIndex = targetLesson ? lessons.findIndex((lesson) => lesson.id === targetLesson.id) : 0;
-  const statusClass = course.status === 'open' ? 'status-open' : 'status-progress';
+  const state = learnerState(stats);
   const certificateLink = stats.percent === 100
     ? `<a class="button button-secondary" href="certificate.html?course=${encodeURIComponent(course.id)}">Open certificate</a>`
     : '';
 
   let actionLabel = 'Start lesson 01';
-  if (stats.percent === 100) actionLabel = 'Review lesson 01';
-  else if (stats.started) actionLabel = `Continue lesson ${String(nextIndex + 1).padStart(2, '0')}`;
+  let nextLabel = lessons[0] ? `First: ${lessons[0].title}` : 'No lessons yet';
+  if (stats.percent === 100) {
+    actionLabel = 'Review lesson 01';
+    nextLabel = 'Every lesson in this course is complete.';
+  } else if (stats.started && stats.nextLesson) {
+    actionLabel = `Continue lesson ${String(nextIndex + 1).padStart(2, '0')}`;
+    nextLabel = `Next: ${stats.nextLesson.title}`;
+  } else if (stats.nextLesson) {
+    nextLabel = `First: ${stats.nextLesson.title}`;
+  }
 
   return `
-      <span class="status ${statusClass}">${statusLabel(course.status)}</span>
+      <span class="status ${state.className}">${state.label}</span>
       <div class="course-side-progress">
         <div class="course-side-label"><span>Your progress</span><span>${stats.percent}%</span></div>
         ${progressBar(stats.percent, `${course.title} progress`)}
         <div class="course-side-label"><span>${stats.completed} of ${pluralize(lessons.length, 'lesson')}</span><span>${xp} XP total</span></div>
       </div>
       <a class="button button-primary" href="${nextHref}">${actionLabel}</a>
+      <p class="course-side-next">${escapeHtml(nextLabel)}</p>
       ${certificateLink}
       <p class="muted">Progress is saved in this browser.</p>
     `;
 }
 
-function courseContentMarkup(course, progress) {
-  const modules = course.modules
-    .map((module, moduleIndex) => {
-      const rows = lessonRows(course, module.lessons, progress.completed);
-      return `
-        <section class="module" aria-labelledby="module-${moduleIndex}">
-          <div class="module-head">
-            <div>
-              <p class="module-kicker">Module ${String(moduleIndex + 1).padStart(2, '0')}</p>
-              <h2 id="module-${moduleIndex}">${escapeHtml(module.title)}</h2>
-              <p class="module-desc">${escapeHtml(module.description)}</p>
-            </div>
-            <p class="muted mono">${pluralize(module.lessons.length, 'lesson')}</p>
-          </div>
-          <ol class="lesson-rows">${rows}</ol>
-        </section>
-      `;
-    })
-    .join('');
-  return modules;
+function overviewMarkup(course) {
+  return `
+    <section class="course-overview" aria-labelledby="overview-heading">
+      <div class="course-overview-intro">
+        <p class="section-label">Overview</p>
+        <h2 id="overview-heading">What you will cover</h2>
+        <p>The course moves through ${pluralize(course.modules.length, 'module')}. Each module groups lessons that build on the one before it, but every lesson is open directly.</p>
+      </div>
+      <ol class="course-outcomes">
+        ${course.modules
+          .map(
+            (module, index) => `
+              <li>
+                <span class="course-outcome-number">${String(index + 1).padStart(2, '0')}</span>
+                <div>
+                  <h3>${escapeHtml(module.title)}</h3>
+                  <p>${escapeHtml(module.description)}</p>
+                </div>
+              </li>
+            `
+          )
+          .join('')}
+      </ol>
+    </section>
+  `;
+}
+
+function modulesMarkup(course, progress, numbering, activeModule) {
+  return `
+    <section class="course-modules" aria-labelledby="modules-heading">
+      <div class="course-modules-head">
+        <div>
+          <p class="section-label">Modules</p>
+          <h2 id="modules-heading">The full course</h2>
+        </div>
+        <p>${pluralize(numbering.size, 'lesson')} in ${pluralize(course.modules.length, 'module')}. Open any lesson at any time.</p>
+      </div>
+      <div class="module-list">
+        ${course.modules
+          .map((module, moduleIndex) => {
+            const completed = module.lessons.filter((lesson) => progress.completed[lesson.id]).length;
+            const isActive = module.id === activeModule?.id;
+            const rows = lessonRows(course, module, numbering, progress, activeModule?.lessons.find((lesson) => !progress.completed[lesson.id])?.id);
+            return `
+              <details class="module" id="${escapeHtml(module.id)}"${isActive ? ' open' : ''}>
+                <summary class="module-summary">
+                  <span class="module-kicker">Module ${String(moduleIndex + 1).padStart(2, '0')}</span>
+                  <h3 class="module-title">${escapeHtml(module.title)}</h3>
+                  <span class="module-meta">${completed} of ${pluralize(module.lessons.length, 'lesson')} complete</span>
+                  <span class="module-chevron" aria-hidden="true">${icon('ChevronDown', { size: 18 })}</span>
+                </summary>
+                <div class="module-body">
+                  <p class="module-desc">${escapeHtml(module.description)}</p>
+                  <ol class="lesson-rows">${rows}</ol>
+                </div>
+              </details>
+            `;
+          })
+          .join('')}
+      </div>
+    </section>
+  `;
 }
 
 function renderCourse(course) {
@@ -119,23 +177,26 @@ function renderCourse(course) {
   setSocialMeta({
     title: course.title,
     description: course.description,
-    path: `/course?course=${encodeURIComponent(course.id)}`
+    path: `/course-${encodeURIComponent(course.id)}`
   });
 
   const lessons = getAllLessons(course);
   const stats = getCourseStats(course);
   const progress = getProgress();
   const xp = lessons.reduce((total, lesson) => total + lesson.xp, 0);
+  const numbering = new Map(lessons.map((lesson, index) => [lesson.id, index + 1]));
+  const activeLesson = stats.percent === 100 ? lessons[0] : stats.nextLesson;
+  const activeModule = course.modules.find((module) =>
+    module.lessons.some((lesson) => lesson.id === activeLesson?.id)
+  ) || course.modules[0];
   const hero = document.querySelector('#course-hero');
   const content = document.querySelector('#course-content');
   if (!hero || !content) return;
 
-  const side = courseSideMarkup(course, lessons, stats, xp);
-
   hero.innerHTML = `
     <div>
       <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="catalog.html">Catalog</a>
+        <a href="catalog.html">Learn</a>
         <span class="sep" aria-hidden="true">/</span>
         <span>${escapeHtml(course.title)}</span>
       </nav>
@@ -150,15 +211,29 @@ function renderCourse(course) {
       </div>
     </div>
     <aside class="course-side" aria-label="Course actions">
-      ${side}
+      ${courseSideMarkup(course, lessons, stats, xp)}
     </aside>
   `;
 
-  content.innerHTML = courseContentMarkup(course, progress);
+  content.innerHTML = lessons.length
+    ? `${overviewMarkup(course)}${modulesMarkup(course, progress, numbering, activeModule)}`
+    : `<div class="empty"><h2>Lessons are being written.</h2><p>This course has no lessons yet. The learning path has the courses that are ready.</p><a class="button button-primary" href="catalog.html">Open the learning path</a></div>`;
   markLoaded();
+
+  if (location.hash) {
+    const target = document.querySelector(location.hash);
+    if (target?.matches('details.module')) {
+      content.querySelectorAll('details.module[open]').forEach((details) => {
+        if (details !== target) details.open = false;
+      });
+      target.open = true;
+      target.scrollIntoView({ block: 'start' });
+    }
+  }
 }
 
-const course = getCourse(new URLSearchParams(window.location.search).get('course'));
+const courseId = document.body.dataset.course || new URLSearchParams(location.search).get('course');
+const course = getCourse(courseId);
 initChrome();
 if (course) renderCourse(course);
-else renderNotFound();
+else if (courseId) renderNotFound();

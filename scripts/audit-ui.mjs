@@ -8,16 +8,21 @@ import { runSeries } from './series.mjs';
 const root = fileURLToPath(new URL('..', import.meta.url));
 const outDir = join(root, 'artifacts', 'audit');
 
-const WIDTHS = [1280, 1024, 768, 390, 320];
+const WIDTHS = [1920, 1440, 1280, 1080, 1024, 768, 414, 390, 360, 320];
 const THEMES = ['light', 'dark'];
+const SHORT_VIEWPORTS = [
+  { width: 390, height: 500 },
+  { width: 320, height: 480 }
+];
 
 const PAGES = [
   { id: 'home', url: '/index.html' },
   { id: 'catalog', url: '/catalog.html' },
-  { id: 'course-html', url: '/course.html?course=html' },
+  { id: 'course-html', url: '/course-html' },
   { id: 'lesson-html', url: '/lesson.html?course=html&lesson=html-01' },
-  { id: 'lesson-css', url: '/lesson.html?course=css&lesson=css-01' },
-  { id: 'lesson-js', url: '/lesson.html?course=js&lesson=js-01' },
+  { id: 'lesson-workspace', url: '/lesson.html?course=html&lesson=html-01#code' },
+  { id: 'lesson-css', url: '/lesson.html?course=css&lesson=css-01#code' },
+  { id: 'lesson-js', url: '/lesson.html?course=js&lesson=js-01#code' },
   { id: 'practice', url: '/practice.html' },
   { id: 'challenge', url: '/challenge.html?challenge=extra-html-01' },
   { id: 'projects', url: '/projects.html' },
@@ -33,10 +38,27 @@ const STATIC_PAGES = (await readdir(join(root, 'lessons')))
   .map((name) => ({ id: name.replace(/\.html$/, ''), url: `/lessons/${name}` }));
 
 const SHOTS = new Set([
+  'light:1440:home',
+  'dark:1440:home',
+  'light:1440:catalog',
+  'dark:1440:catalog',
+  'light:1440:course-html',
+  'dark:1440:course-html',
+  'light:1440:projects',
+  'dark:1440:projects',
+  'light:1440:progress',
+  'dark:1440:progress',
+  'light:390:projects',
+  'light:390:progress',
   'light:1280:home',
   'light:1280:catalog',
   'light:1280:course-html',
   'light:1280:lesson-html',
+  'light:1440:lesson-workspace',
+  'light:1920:lesson-workspace',
+  'dark:1440:lesson-workspace',
+  'light:390:lesson-workspace',
+  'dark:390:lesson-workspace',
   'light:1280:practice',
   'light:1280:progress',
   'light:390:home',
@@ -109,11 +131,11 @@ const MEASURE = (options = {}) => {
 
   const measureSmallControls = () => {
     const controlSelector =
-      'button, input, select, textarea, .button, .icon-button, .catalog-title, .course-row-link, .challenge-row, .lesson-row a, .project-title, .sidebar-toggle, .nav-toggle';
+      'button, input, select, textarea, .button, .icon-button, .catalog-title, .course-row-link, .challenge-row, .lesson-row a, .project-title, .sidebar-toggle, .nav-toggle, .site-nav a';
     const smallControls = [];
     for (const el of document.querySelectorAll(controlSelector)) {
       if (!visible(el)) continue;
-      if (getComputedStyle(el).display === 'inline' && el.tagName === 'A') continue;
+      if (getComputedStyle(el).display === 'inline' && el.tagName === 'A' && !el.closest('.site-nav')) continue;
       if (el.tagName === 'INPUT' && (el.type === 'radio' || el.type === 'checkbox')) {
         const labelRect = el.closest('label')?.getBoundingClientRect();
         if (labelRect && labelRect.width >= 44 && labelRect.height >= 44) continue;
@@ -343,11 +365,42 @@ await runSeries(THEMES, async (theme) => {
       const metrics = await page.evaluate(MEASURE);
       report.push({ theme, width, page: target.id, ...metrics });
 
+      if (target.id === 'home' && await page.locator('#nav-toggle').isVisible()) {
+        await page.locator('#nav-toggle').click();
+        const openMenu = await page.evaluate(MEASURE);
+        report.push({ theme, width, page: 'home-menu-open', ...openMenu });
+        await page.keyboard.press('Escape');
+      }
+
       if (SHOTS.has(`${theme}:${width}:${target.id}`)) {
         const dir = join(outDir, theme, String(width));
         await mkdir(dir, { recursive: true });
         await page.screenshot({ path: join(dir, `${target.id}.png`), fullPage: true });
       }
+    });
+    await context.close();
+  });
+});
+
+// Short viewports catch sticky actions and clipped controls that a tall
+// emulated phone can hide. Run the full page set in both themes.
+await runSeries(THEMES, async (theme) => {
+  await runSeries(SHORT_VIEWPORTS, async ({ width, height }) => {
+    const context = await browser.newContext({
+      viewport: { width, height },
+      serviceWorkers: 'block',
+      reducedMotion: 'reduce'
+    });
+    await context.addInitScript((value) => {
+      localStorage.setItem('kodingu.theme', value);
+    }, theme);
+    const page = await context.newPage();
+    await runSeries(PAGES, async (target) => {
+      await page.goto(`${server.url}${target.url}`, { waitUntil: 'load' });
+      await page.evaluate(() => document.fonts.ready);
+      await page.waitForTimeout(120);
+      const metrics = await page.evaluate(MEASURE);
+      report.push({ theme, width, height, short: true, page: target.id, ...metrics });
     });
     await context.close();
   });
@@ -442,7 +495,8 @@ const focusIssues = [];
   await runSeries(
     [
       ['home', '/index.html'],
-      ['lesson', '/lesson.html?course=html&lesson=html-01']
+      ['lesson', '/lesson.html?course=html&lesson=html-01'],
+      ['lesson workspace', '/lesson.html?course=html&lesson=html-01#code']
     ],
     async ([name, url]) => {
       await page.goto(`${server.url}${url}`, { waitUntil: 'load' });
@@ -492,11 +546,16 @@ await reducedContext.close();
   await page.locator('.hero-demo').scrollIntoViewIfNeeded();
   await page.waitForTimeout(300);
   await page.screenshot({ path: join(outDir, 'light', '390', 'home-demo-viewport.png') });
-  await page.goto(`${server.url}/lesson.html?course=html&lesson=html-01`, { waitUntil: 'load' });
+  await page.goto(`${server.url}/lesson.html?course=html&lesson=html-01#code`, { waitUntil: 'load' });
   await page.evaluate(() => document.fonts.ready);
-  await page.locator('.editor').scrollIntoViewIfNeeded();
+  await page.locator('.workspace').scrollIntoViewIfNeeded();
   await page.waitForTimeout(300);
   await page.screenshot({ path: join(outDir, 'light', '390', 'lesson-editor-viewport.png') });
+  if (await page.locator('.ws-tab[data-ws-tab="preview"]').isVisible()) {
+    await page.locator('.ws-tab[data-ws-tab="preview"]').click();
+    await page.waitForTimeout(200);
+    await page.screenshot({ path: join(outDir, 'light', '390', 'lesson-preview-viewport.png') });
+  }
   await context.close();
 }
 
@@ -510,7 +569,9 @@ const totals = {
   renders: report.length,
   overflow: report.filter((entry) => entry.overflow.doc > 0 || entry.overflow.body > 0).length,
   outside: report.filter((entry) => entry.outside.length > 0).length,
-  smallControls: report.filter((entry) => entry.smallControls.length > 0).length,
+  smallTouchTargets: report.filter((entry) => (entry.width <= 1024 || entry.touch) && entry.smallControls.length).length,
+  compactDesktopControls: report.filter((entry) => entry.width > 1024 && !entry.touch && entry.smallControls.length).length,
+  emptyLinks: report.reduce((sum, entry) => sum + entry.emptyLinks, 0),
   contrastFailures: report.reduce((sum, entry) => sum + entry.contrast.failures.length, 0),
   duplicateIds: report.filter((entry) => entry.duplicateIds.length > 0).length,
   h1NotOne: report.filter((entry) => entry.h1Count !== 1).length,
@@ -524,6 +585,16 @@ const totals = {
 };
 
 console.log(JSON.stringify(totals, null, 2));
+const required = [
+  'overflow', 'outside', 'smallTouchTargets', 'emptyLinks', 'contrastFailures', 'duplicateIds',
+  'h1NotOne', 'asymmetricShells', 'gridGaps', 'wideText', 'staticWideText', 'focusIssues'
+];
+const violations = required.filter((key) => totals[key] > 0);
+if (Number.parseFloat(reducedMotion) > 0.001) violations.push('reducedMotionTransition');
+if (violations.length) {
+  console.error(`UI requirements failed: ${violations.join(', ')}`);
+  process.exitCode = 1;
+}
 
 for (const entry of staticWide) {
   if (!entry.wideText.length) continue;

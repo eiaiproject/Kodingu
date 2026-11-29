@@ -1,9 +1,12 @@
-const CACHE = 'kodingu-v28';
+const CACHE = 'kodingu-v34';
 
 const SHELL = [
   'index.html',
   'catalog.html',
   'course.html',
+  'course-html.html',
+  'course-css.html',
+  'course-js.html',
   'lesson.html',
   'practice.html',
   'challenge.html',
@@ -50,6 +53,7 @@ const SHELL = [
   'assets/js/pages/projects.js',
   'assets/js/editor/runner-frame.js',
   'assets/js/core/theme-init.js',
+  'assets/js/editor/lesson-media.js',
   'assets/js/editor/workspace.js'
 ];
 
@@ -80,36 +84,67 @@ async function storeInCache(cache, request, response) {
   }
 }
 
+function canonicalUrl(input) {
+  const url = new URL(input, self.location.href);
+  url.pathname = url.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '');
+  return url;
+}
+
+function htmlFile(url) {
+  const path = canonicalUrl(url).pathname;
+  return path.endsWith('/') ? path + 'index.html' : path + '.html';
+}
+
+async function cacheDirect(cache, input) {
+  const url = canonicalUrl(input);
+  const response = await fetch(url, { redirect: 'error', cache: 'reload' });
+  if (!response.ok) throw new Error(`HTTP ${response.status} for ${url.pathname}`);
+  await cache.put(input, response);
+}
+
 async function precache() {
   const cache = await openCache();
   if (!cache) return;
-  await Promise.all(
-    SHELL.map(async (path) => {
-      try {
-        await cache.add(path);
-      } catch (error) {
-        console.warn(`Kodingu: ${path} could not be cached during install.`, error);
-      }
-    })
-  );
+  await Promise.all(SHELL.map((path) => cacheDirect(cache, path)));
 }
 
 self.addEventListener('install', (event) => {
   event.waitUntil(precache().then(() => self.skipWaiting()));
 });
 
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    (async () => {
+async function migrateVisitedPages() {
+  const current = await caches.open(CACHE);
+  const previous = (await caches.keys())
+    .filter((key) => /^kodingu-v\d+$/.test(key) && key !== CACHE)
+    .sort((a, b) => Number(b.split('-v')[1]) - Number(a.split('-v')[1]));
+  for (const key of previous) {
+    const old = await caches.open(key);
+    for (const request of await old.keys()) {
+      const url = new URL(request.url);
+      const visited = url.pathname.startsWith('/lessons/') || url.pathname.startsWith('/notes/') ||
+        /\.(?:jpg|svg|mp4|vtt)$/.test(url.pathname) ||
+        url.pathname.startsWith('/assets/js/data/lessons/') ||
+        (url.search && SHELL.includes(htmlFile(url).slice(1)));
+      if (!visited || await current.match(request)) continue;
       try {
-        const keys = await caches.keys();
-        await Promise.all(keys.filter((key) => key !== CACHE).map((key) => caches.delete(key)));
-      } catch (error) {
-        console.warn('Kodingu: old offline caches could not be cleared.', error);
+        const shell = await current.match(htmlFile(url));
+        if (shell) await current.put(request, shell);
+        else await cacheDirect(current, request.url);
+      } catch {
+        const saved = await old.match(request);
+        if (!saved) continue;
+        const copy = saved.redirected ? new Response(saved.body, {
+          status: saved.status, statusText: saved.statusText, headers: saved.headers
+        }) : saved;
+        await current.put(request, copy);
       }
-      await self.clients.claim();
-    })()
-  );
+    }
+    await caches.delete(key);
+  }
+}
+
+self.addEventListener('activate', (event) => {
+  event.waitUntil(migrateVisitedPages().then(() => self.clients.claim()));
 });
 
 self.addEventListener('message', (event) => {
@@ -121,7 +156,9 @@ self.addEventListener('message', (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.add(url.href))
+      .then(async (cache) => {
+        if (!await cache.match(url.href)) await cacheDirect(cache, url.href);
+      })
       .catch(() => {
         // The page is still usable online when its offline copy cannot be stored.
       })
@@ -136,10 +173,13 @@ async function networkFirst(request) {
     return response;
   } catch (error) {
     const url = new URL(request.url);
+    const canonical = canonicalUrl(url);
+    const file = htmlFile(url);
     const cached =
       (await matchCache(cache, request)) ||
-      (await matchCache(cache, `${url.pathname}.html`)) ||
-      (await matchCache(cache, `${url.pathname}index.html`)) ||
+      (await matchCache(cache, canonical)) ||
+      (await matchCache(cache, file + url.search)) ||
+      (await matchCache(cache, file)) ||
       (await matchCache(cache, 'offline.html'));
     if (cached) return cached;
     throw error;
@@ -168,6 +208,26 @@ async function cacheFirst(request) {
   return response;
 }
 
+async function videoRange(request) {
+  const cached = await matchCache(await openCache(), request.url);
+  if (!cached) return fetch(request);
+  const range = /^bytes=(\d+)-(\d*)$/.exec(request.headers.get('Range'));
+  if (!range) return cached;
+  const file = await cached.blob();
+  const start = Number(range[1]);
+  const end = Math.min(range[2] ? Number(range[2]) : file.size - 1, file.size - 1);
+  const headers = new Headers(cached.headers);
+  headers.set('Accept-Ranges', 'bytes');
+  if (start > end) {
+    headers.set('Content-Range', `bytes */${file.size}`);
+    headers.delete('Content-Length');
+    return new Response(null, { status: 416, headers });
+  }
+  headers.set('Content-Range', `bytes ${start}-${end}/${file.size}`);
+  headers.set('Content-Length', end - start + 1);
+  return new Response(file.slice(start, end + 1), { status: 206, headers });
+}
+
 self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
@@ -175,7 +235,8 @@ self.addEventListener('fetch', (event) => {
   if (url.origin !== self.location.origin) return;
   const holdsCode = /\.(?:js|css)$/.test(url.pathname);
   let handler = cacheFirst;
-  if (request.mode === 'navigate') handler = networkFirst;
+  if (url.pathname === '/tour.mp4' && request.headers.has('Range')) handler = videoRange;
+  else if (request.mode === 'navigate') handler = networkFirst;
   else if (holdsCode) handler = networkFirstAsset;
   event.respondWith(handler(request));
 });

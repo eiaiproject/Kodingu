@@ -15,86 +15,43 @@ export function parseJsonLd(doc) {
   }
 }
 
-const stripCssComments = (css) => String(css || '').replace(/\/\*[\s\S]*?\*\//g, '');
-
-function parseDeclarations(body) {
-  const declarations = {};
-  body.split(';').forEach((part) => {
-    const colon = part.indexOf(':');
-    if (colon === -1) return;
-    const property = part.slice(0, colon).trim().toLowerCase();
-    let value = normalize(part.slice(colon + 1));
-    if (value.toLowerCase().endsWith('!important')) {
-      value = value.slice(0, -'!important'.length).trim();
-    }
-    if (property && value) declarations[property] = value;
-  });
-  return declarations;
-}
-
-function readBlock(text, open) {
-  let depth = 1;
-  let cursor = open + 1;
-  while (cursor < text.length && depth > 0) {
-    if (text[cursor] === '{') depth += 1;
-    else if (text[cursor] === '}') depth -= 1;
-    cursor += 1;
-  }
-  if (depth !== 0) return null;
-  return { body: text.slice(open + 1, cursor - 1), end: cursor };
-}
-
-function pushRule(selector, body, media, rules) {
-  if (!selector || selector.startsWith('@')) return;
-  const declarations = parseDeclarations(body);
-  if (Object.keys(declarations).length) {
-    rules.push({ selector, declarations, media });
-  }
-}
-
-function parseBlocks(text, media = null, rules = []) {
-  let index = 0;
-  while (index < text.length) {
-    const open = text.indexOf('{', index);
-    if (open === -1) break;
-    const selector = normalize(text.slice(index, open));
-    const block = readBlock(text, open);
-    if (!block) break;
-    if (selector.startsWith('@media')) {
-      parseBlocks(block.body, selector, rules);
-    } else {
-      pushRule(selector, block.body, media, rules);
-    }
-    index = block.end;
-  }
-  return rules;
+function mediaText(value) {
+  return value.trim().toLowerCase().replace(/^(?:all|screen) and /, '')
+    .replace(/^\((.*)\)$/, '$1').replace(/\s*:\s*/g, ':');
 }
 
 export function parseCss(css, media = null) {
-  const rules = parseBlocks(stripCssComments(css));
-  return rules.filter((rule) => {
-    if (media === null) return rule.media === null;
-    if (!rule.media) return false;
-    return rule.media.replace(/\s+/g, ' ').includes(String(media).replace(/\s+/g, ' '));
-  });
+  const sheet = new CSSStyleSheet();
+  sheet.replaceSync(css);
+  const rules = Array.from(sheet.cssRules);
+  if (media === null) return rules.filter((rule) => rule instanceof CSSStyleRule);
+  return rules
+    .filter((rule) => rule instanceof CSSMediaRule && Array.from(rule.media).some((query) => mediaText(query) === mediaText(media)))
+    .flatMap((rule) => Array.from(rule.cssRules))
+    .filter((rule) => rule instanceof CSSStyleRule);
 }
 
-const selectorList = (selector) => selector.split(',').map((item) => item.trim());
+const hasSelector = (rule, selector) =>
+  rule.selectorText.split(',').some((part) => part.trim() === selector);
 
 export function cssRule(css, selector, media = null) {
-  return parseCss(css, media).find((rule) => selectorList(rule.selector).includes(selector)) || null;
+  const rules = parseCss(css, media).filter((rule) => hasSelector(rule, selector));
+  if (!rules.length) return null;
+  const declarations = document.createElement('span').style;
+  declarations.cssText = rules.map((rule) => rule.style.cssText).join(' ');
+  return { declarations };
 }
 
 export function cssValue(css, selector, property, media = null) {
-  const rule = cssRule(css, selector, media);
-  return rule ? rule.declarations[property.toLowerCase()] || '' : '';
+  return cssRule(css, selector, media)?.declarations.getPropertyValue(property).trim() || '';
 }
 
 export function cssHas(css, selector, property, expected, media = null) {
-  const value = cssValue(css, selector, property, media).toLowerCase().replace(/\s+/g, ' ');
-  if (!value) return false;
-  if (expected === undefined) return true;
-  return value === expected.toLowerCase().replace(/\s+/g, ' ');
+  const value = cssValue(css, selector, property, media);
+  if (!value || expected === undefined) return Boolean(value);
+  const reference = document.createElement('span').style;
+  reference.setProperty(property, expected);
+  return value === reference.getPropertyValue(property).trim();
 }
 
 export function cssIncludes(css, selector, property, needle, media = null) {
@@ -103,9 +60,7 @@ export function cssIncludes(css, selector, property, needle, media = null) {
 
 export function cssOrder(css, selectors, media = null) {
   const rules = parseCss(css, media);
-  const positions = selectors.map((selector) =>
-    rules.findIndex((rule) => selectorList(rule.selector).includes(selector))
-  );
+  const positions = selectors.map((selector) => rules.findIndex((rule) => hasSelector(rule, selector)));
   return positions.every(
     (position, index) => position !== -1 && (index === 0 || position > positions[index - 1])
   );
@@ -127,7 +82,7 @@ export function parseColor(value) {
   if (rgb) {
     const parts = rgb[1].split(/[ ,/]+/).filter(Boolean).map(Number);
     if (parts.length >= 3 && parts.slice(0, 3).every((part) => Number.isFinite(part))) {
-      return { r: parts[0], g: parts[1], b: parts[2] };
+      return { r: parts[0], g: parts[1], b: parts[2], a: parts[3] ?? 1 };
     }
   }
   return null;
@@ -146,4 +101,25 @@ export function colorContrast(first, second) {
   const one = luminance(first);
   const two = luminance(second);
   return (Math.max(one, two) + 0.05) / (Math.min(one, two) + 0.05);
+}
+
+function blend(ink, paper) {
+  const alpha = ink.a ?? 1;
+  return {
+    r: ink.r * alpha + paper.r * (1 - alpha),
+    g: ink.g * alpha + paper.g * (1 - alpha),
+    b: ink.b * alpha + paper.b * (1 - alpha)
+  };
+}
+
+export function textContrast(element) {
+  const view = element.ownerDocument.defaultView;
+  const backgrounds = [];
+  for (let node = element; node; node = node.parentElement) {
+    const color = parseColor(view.getComputedStyle(node).backgroundColor);
+    if (color) backgrounds.push(color);
+  }
+  const paper = backgrounds.reduceRight((below, above) => blend(above, below), { r: 255, g: 255, b: 255 });
+  const ink = parseColor(view.getComputedStyle(element).color);
+  return ink ? colorContrast(blend(ink, paper), paper) : 0;
 }

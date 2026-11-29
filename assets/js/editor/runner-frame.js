@@ -76,9 +76,10 @@
         const textsOf = (doc, selector) => Array.from(doc.querySelectorAll(selector)).map((node) => normalize(node.textContent));
         const tests = [${serializedTests}];
         const raw = ${serializedSource};
+        const error = ${JSON.stringify(state.error)};
         window.__kodinguTestResults = tests.map((test) => {
           try {
-            return Boolean(test({ doc: document, raw, css: '' }));
+            return Boolean(test({ doc: document, raw, css: '', error }));
           } catch (error) {
             return false;
           }

@@ -1,4 +1,4 @@
-import { courses, getAllLessons } from '../data/course-index.js';
+import { courses, getAllLessons, getCourse } from '../data/course-index.js';
 import { projects } from '../data/data-projects.js';
 import {
   createProgressExport,
@@ -10,6 +10,7 @@ import {
   getProgress,
   getProgressReadError,
   getProgressRecovery,
+  getResumeTarget,
   getTodayCount,
   icon,
   importProgressPayload,
@@ -22,6 +23,12 @@ import {
   storageAvailable,
   toast
 } from '../core/app.js';
+
+function learnerState(stats) {
+  if (stats.percent === 100) return { label: 'Complete', className: 'status-complete' };
+  if (stats.started) return { label: 'In progress', className: 'status-progress' };
+  return { label: 'Not started', className: '' };
+}
 
 function renderStats() {
   const mount = document.querySelector('#stats');
@@ -57,25 +64,99 @@ function renderStats() {
   `;
 }
 
+function renderResume() {
+  const mount = document.querySelector('#resume');
+  if (!mount) return;
+
+  const progress = getProgress();
+  const target = getResumeTarget();
+  const targetUrl = new URL(target.href, location.origin);
+  const course = getCourse(targetUrl.searchParams.get('course'));
+  const lessons = course ? getAllLessons(course) : [];
+  const stats = course ? getCourseStats(course) : null;
+  const targetLesson = lessons.find((lesson) => lesson.id === targetUrl.searchParams.get('lesson'));
+  const lessonNumber = targetLesson ? lessons.findIndex((lesson) => lesson.id === targetLesson.id) + 1 : 0;
+  const completedLessons = Object.keys(progress.completed).length;
+  const allComplete = completedLessons > 0 && completedLessons === courses.reduce((total, item) => total + getAllLessons(item).length, 0);
+  const fresh = target.label.startsWith('Start ');
+
+  let kicker = 'Pick up where you left off';
+  let detail = `${escapeHtml(course?.title || 'Kodingu')}${lessonNumber ? ` · lesson ${String(lessonNumber).padStart(2, '0')} of ${lessons.length}` : ''}${stats ? ` · ${stats.completed} of ${pluralize(lessons.length, 'lesson')} complete` : ''}.`;
+  if (fresh) {
+    kicker = 'Start here';
+    detail = `${escapeHtml(course?.title || 'Kodingu')}${lessonNumber ? ` · lesson ${String(lessonNumber).padStart(2, '0')}` : ''}${targetLesson ? ` · ${targetLesson.minutes} minutes` : ''}. No account and no setup.`;
+  } else if (allComplete) {
+    kicker = 'All lessons complete';
+    detail = 'Every course is complete. Review a lesson, open a certificate, or keep practicing with a project.';
+  }
+
+  mount.innerHTML = `
+    <section class="resume-card" aria-labelledby="resume-heading">
+      <div class="resume-copy">
+        <p class="section-label">${kicker}</p>
+        <h2 id="resume-heading">${escapeHtml(target.title)}</h2>
+        <p class="resume-detail">${detail}</p>
+      </div>
+      <div class="resume-actions">
+        <a class="button button-primary" href="${target.href}" aria-label="${escapeHtml(target.label)}: ${escapeHtml(target.title)}">
+          ${escapeHtml(target.label)}
+          ${icon('ArrowRight', { size: 18 })}
+        </a>
+        ${course ? `<a class="button button-secondary" href="/course-${encodeURIComponent(course.id)}">Open ${escapeHtml(course.title)}</a>` : '<a class="button button-secondary" href="catalog.html">Open the learning path</a>'}
+      </div>
+    </section>
+  `;
+}
+
 function renderCourses() {
   const mount = document.querySelector('#courses');
   if (!mount) return;
 
   mount.innerHTML = `
-    <h2 id="courses-heading">Courses</h2>
-    ${courses
-      .map((course) => {
-        const lessons = getAllLessons(course);
-        const stats = getCourseStats(course);
-        return `
-          <div class="progress-course">
-            <span class="progress-course-name">${escapeHtml(course.title)}</span>
-            ${lessons.length ? progressBar(stats.percent, `${course.title} progress`) : '<span class="muted">Being written</span>'}
-            <span class="progress-course-meta">${lessons.length ? `${stats.completed} of ${pluralize(lessons.length, 'lesson')}` : 'No lessons yet'}</span>
-          </div>
-        `;
-      })
-      .join('')}
+    <div class="progress-heading">
+      <div>
+        <p class="section-label">Courses</p>
+        <h2 id="courses-heading">Your courses</h2>
+      </div>
+      <p>Each course keeps its own next lesson. You can switch at any time.</p>
+    </div>
+    <ol class="course-progress-list">
+      ${courses
+        .map((course) => {
+          const lessons = getAllLessons(course);
+          const stats = getCourseStats(course);
+          const state = learnerState(stats);
+          const nextNumber = stats.nextLesson
+            ? lessons.findIndex((lesson) => lesson.id === stats.nextLesson.id) + 1
+            : 0;
+          const href = stats.percent === 100 || !stats.nextLesson
+            ? `/course-${encodeURIComponent(course.id)}`
+            : `lesson.html?course=${encodeURIComponent(course.id)}&amp;lesson=${encodeURIComponent(stats.nextLesson.id)}`;
+          let action = 'Start lesson 01';
+          if (stats.percent === 100) action = 'Review course';
+          else if (stats.started) action = `Continue lesson ${String(nextNumber).padStart(2, '0')}`;
+          const next = stats.percent === 100
+            ? 'All lessons complete.'
+            : stats.nextLesson
+              ? `Next: ${escapeHtml(stats.nextLesson.title)}`
+              : 'Lessons are being written.';
+          return `
+            <li class="progress-course">
+              <div class="progress-course-head">
+                <h3 class="progress-course-name"><a href="/course-${encodeURIComponent(course.id)}">${escapeHtml(course.title)}</a></h3>
+                <span class="status ${state.className}">${state.label}</span>
+              </div>
+              <div class="progress-course-meter">
+                ${lessons.length ? progressBar(stats.percent, `${course.title} progress`) : '<span class="muted">No lessons yet</span>'}
+                <span class="progress-course-meta">${lessons.length ? `${stats.completed} of ${pluralize(lessons.length, 'lesson')} complete` : 'Being written'}</span>
+              </div>
+              <p class="progress-course-next">${next}</p>
+              <a class="button button-secondary button-small" href="${href}">${action}</a>
+            </li>
+          `;
+        })
+        .join('')}
+    </ol>
   `;
 }
 
@@ -98,21 +179,53 @@ function renderCertificates() {
           const lessons = getAllLessons(course);
           const stats = getCourseStats(course);
           const complete = stats.percent === 100;
+          const remaining = lessons.length - stats.completed;
+          const nextHref = stats.nextLesson
+            ? `lesson.html?course=${encodeURIComponent(course.id)}&amp;lesson=${encodeURIComponent(stats.nextLesson.id)}`
+            : `course-${encodeURIComponent(course.id)}`;
           return `
             <article class="certificate-card${complete ? ' is-ready' : ''}">
               <span class="certificate-card-icon">${icon('Award', { size: 20 })}</span>
               <div class="certificate-card-body">
                 <h3>${escapeHtml(course.title)}</h3>
-                <p>${complete ? `${pluralize(lessons.length, 'lesson')} complete` : `${stats.completed} of ${pluralize(lessons.length, 'lesson')} complete`}</p>
+                <p>${complete ? `${pluralize(lessons.length, 'lesson')} complete` : `${pluralize(remaining, 'lesson')} remaining`}</p>
               </div>
               ${complete
                 ? `<a class="button button-secondary button-small" href="certificate.html?course=${encodeURIComponent(course.id)}">Open certificate</a>`
-                : '<span class="certificate-locked-label">Locked</span>'}
+                : `<a class="button button-secondary button-small" href="${nextHref}">Continue ${escapeHtml(course.title)}</a>`}
             </article>
           `;
         })
         .join('')}
     </div>
+  `;
+}
+
+function historyCard(entry) {
+  const course = entry.type === 'lesson'
+    ? courses.find((item) => getAllLessons(item).some((lesson) => lesson.id === entry.id))
+    : null;
+  let label = course?.title || 'Lesson';
+  let href = `lesson.html?course=${encodeURIComponent(course?.id || 'html')}&amp;lesson=${encodeURIComponent(entry.id)}`;
+  if (entry.type === 'challenge') {
+    label = 'Extra practice';
+    href = `challenge.html?challenge=${encodeURIComponent(entry.id)}`;
+  } else if (entry.type === 'project') {
+    label = 'Project';
+    href = `project.html?project=${encodeURIComponent(entry.id)}`;
+  }
+  return `
+    <li class="history-card">
+      <div class="history-card-top">
+        <span class="history-icon">${icon('CircleCheck', { size: 16, label: 'Finished' })}</span>
+        <span class="history-course">${escapeHtml(label)}</span>
+      </div>
+      <p class="history-card-title"><a href="${href}">${escapeHtml(entry.title || entry.id)}</a></p>
+      <div class="history-card-foot">
+        <span class="history-xp">+${Number(entry.xp) || 0} XP</span>
+        <span class="history-date" title="${escapeHtml(formatFullDate(entry.at))}">${escapeHtml(formatRelativeDate(entry.at))}</span>
+      </div>
+    </li>
   `;
 }
 
@@ -126,49 +239,37 @@ function renderHistory() {
 
   if (!history.length) {
     mount.innerHTML = `
-      <h2 id="history-heading">History</h2>
+      <div class="progress-heading">
+        <div>
+          <p class="section-label">Recent activity</p>
+          <h2 id="history-heading">Nothing finished yet.</h2>
+        </div>
+      </div>
       <div class="empty">
-        <p><strong>No lessons finished yet.</strong></p>
-        <p>Finish a lesson and it will appear here with the XP you earned.</p>
+        <p>Your first finished lesson will appear here with the XP you earned.</p>
         <a class="button button-primary" href="lesson.html?course=html&amp;lesson=html-01">Open lesson 01</a>
       </div>
     `;
     return;
   }
 
+  const recent = history.slice(0, 6);
+  const older = history.slice(6);
   mount.innerHTML = `
-    <h2 id="history-heading">History</h2>
-    <ul class="history-grid">
-      ${history
-        .map((entry) => {
-          const course = entry.type === 'lesson'
-            ? courses.find((item) => getAllLessons(item).some((lesson) => lesson.id === entry.id))
-            : null;
-          let label = course?.title || 'Lesson';
-          let href = `lesson.html?course=${encodeURIComponent(course?.id || 'html')}&amp;lesson=${encodeURIComponent(entry.id)}`;
-          if (entry.type === 'challenge') {
-            label = 'Extra practice';
-            href = `challenge.html?challenge=${encodeURIComponent(entry.id)}`;
-          } else if (entry.type === 'project') {
-            label = 'Project';
-            href = `project.html?project=${encodeURIComponent(entry.id)}`;
-          }
-          return `
-            <li class="history-card">
-              <div class="history-card-top">
-                <span class="history-icon">${icon('CircleCheck', { size: 16, label: 'Finished' })}</span>
-                <span class="history-course">${escapeHtml(label)}</span>
-              </div>
-              <p class="history-card-title"><a href="${href}">${escapeHtml(entry.title || entry.id)}</a></p>
-              <div class="history-card-foot">
-                <span class="history-xp">+${Number(entry.xp) || 0} XP</span>
-                <span class="history-date" title="${escapeHtml(formatFullDate(entry.at))}">${escapeHtml(formatRelativeDate(entry.at))}</span>
-              </div>
-            </li>
-          `;
-        })
-        .join('')}
-    </ul>
+    <div class="progress-heading">
+      <div>
+        <p class="section-label">Recent activity</p>
+        <h2 id="history-heading">What you finished</h2>
+      </div>
+      <p>${pluralize(history.length, 'finished item')} in this browser. The latest six are shown first.</p>
+    </div>
+    <ul class="history-grid">${recent.map(historyCard).join('')}</ul>
+    ${older.length
+      ? `<details class="history-all">
+           <summary>Show all ${history.length} finished items</summary>
+           <ul class="history-grid">${older.map(historyCard).join('')}</ul>
+         </details>`
+      : ''}
   `;
 }
 
@@ -181,6 +282,7 @@ function renderSafely(render, label) {
 }
 
 function renderAll() {
+  renderSafely(renderResume, 'resume');
   renderSafely(renderStats, 'stats');
   renderSafely(renderCourses, 'courses');
   renderSafely(renderCertificates, 'certificates');
@@ -194,14 +296,9 @@ function renderDataNote() {
   const recovery = getProgressRecovery();
   if (readError) setDataStatus(readError, true);
   else if (recovery) {
-    setDataStatus('An older saved record could not be read. Export JSON keeps its raw text under recovery.raw.');
+    setDataStatus('An older saved record could not be read. A backup keeps its raw text under recovery.raw.');
   }
-  if (!storageAvailable()) {
-    const message = note.querySelector('p');
-    if (message) {
-      message.innerHTML = '<strong>This browser is blocking local storage.</strong> Progress and certificates will stay on this page and will be lost when you reload or close it.';
-    }
-  }
+  note.querySelector('#storage-warning').hidden = storageAvailable();
 }
 
 function setDataStatus(message, isError = false) {
@@ -224,14 +321,64 @@ function exportProgress() {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   setDataStatus(
     payload.recovery
-      ? 'Progress exported with the unreadable record under recovery.raw. Keep the file somewhere you can find it.'
-      : 'Progress exported. Keep the file somewhere you can find it.'
+      ? 'Backup downloaded with the unreadable record under recovery.raw. Code drafts are not included.'
+      : 'Backup downloaded. Code drafts are not included.'
   );
+}
+
+function hasLearningData(progress, profile, recovery) {
+  return Boolean(
+    progress.xp ||
+    progress.streak ||
+    progress.lastLessonDay ||
+    profile.certificateName ||
+    recovery ||
+    getProgressReadError() ||
+    [
+      progress.completed,
+      progress.completedChallenges,
+      progress.completedProjects,
+      progress.projectChecks,
+      progress.quizzes,
+      progress.history,
+      progress.activity
+    ].some((entries) => Object.keys(entries).length > 0)
+  );
+}
+
+function confirmAction({ title, body, confirmLabel, backup = false, returnFocus = null }) {
+  const dialog = document.querySelector('#confirm-dialog');
+  if (!dialog?.showModal) return Promise.resolve(window.confirm(title));
+
+  return new Promise((resolve) => {
+    const previous = returnFocus || document.activeElement;
+    dialog.querySelector('#confirm-title').textContent = title;
+    dialog.querySelector('#confirm-body').innerHTML = body;
+    dialog.querySelector('#confirm-action').textContent = confirmLabel;
+    const backupButton = dialog.querySelector('#confirm-backup');
+    backupButton.hidden = !backup;
+    backupButton.textContent = 'Back up first';
+    dialog.returnValue = '';
+
+    const onClose = () => {
+      dialog.removeEventListener('close', onClose);
+      // WebKit restores focus to main after the close event, so restore the
+      // trigger in the next task and resolve only once focus is back.
+      window.setTimeout(() => {
+        previous?.focus?.();
+        resolve(dialog.returnValue === 'confirm');
+      }, 0);
+    };
+
+    dialog.addEventListener('close', onClose);
+    dialog.showModal();
+    dialog.querySelector('#confirm-cancel')?.focus();
+  });
 }
 
 async function importProgress(file) {
   if (file.size > MAX_IMPORT_BYTES) {
-    setDataStatus('That file is larger than 1 MB. Choose a Kodingu progress export.', true);
+    setDataStatus('That file is larger than 1 MB. Choose a Kodingu backup JSON file.', true);
     return;
   }
 
@@ -243,23 +390,38 @@ async function importProgress(file) {
     return;
   }
 
-  const current = getProgress();
-  const hasProgress = current.xp > 0 || Object.keys(current.completed).length > 0;
-  const hasSavedRecord = Boolean(getProgressReadError() || getProgressRecovery());
-  if ((hasProgress || hasSavedRecord) && !window.confirm('Import this file and replace the progress in this browser?')) {
-    setDataStatus('Import cancelled.');
+  if (!payload || payload.format !== 'kodingu-progress') {
+    setDataStatus('This file is not a Kodingu backup. Choose a JSON file exported from this page.', true);
     return;
+  }
+
+  const { progress, profile, recovery } = createProgressExport();
+  if (hasLearningData(progress, profile, recovery)) {
+    const confirmed = await confirmAction({
+      title: 'Restore this backup?',
+      body: `
+        <p>This replaces the progress, quiz answers, project checklists, certificate name, history, and activity in this browser with the file you chose.</p>
+        <p>Your lesson, challenge, and project code drafts are not in the backup and will stay as they are.</p>
+        <p>If the file is not a Kodingu backup, nothing changes.</p>
+      `,
+      confirmLabel: 'Restore backup',
+      returnFocus: importButton
+    });
+    if (!confirmed) {
+      setDataStatus('Restore cancelled.');
+      return;
+    }
   }
 
   try {
     const progress = await importProgressPayload(payload);
     renderAll();
-    resetResetButton();
-    setDataStatus(`Imported ${progress.xp} XP and ${Object.keys(progress.completed).length} finished lessons.`);
-    toast('Progress imported.');
+    renderDataNote();
+    setDataStatus(`Restored ${progress.xp} XP and ${Object.keys(progress.completed).length} finished lessons.`);
+    toast('Backup restored.');
   } catch (error) {
-    setDataStatus(error.message || 'That file could not be imported.', true);
-    toast('Import failed.');
+    setDataStatus(error.message || 'That file could not be restored.', true);
+    toast('Restore failed.');
   }
 }
 
@@ -281,27 +443,45 @@ importFile?.addEventListener('change', () => {
 });
 
 const resetButton = document.querySelector('#reset-progress');
-let resetTimer;
-
-function resetResetButton() {
-  if (!resetButton) return;
-  window.clearTimeout(resetTimer);
-  resetButton.dataset.confirm = 'false';
-  resetButton.textContent = 'Reset progress';
-}
-
-resetButton?.addEventListener('click', () => {
-  if (resetButton.dataset.confirm !== 'true') {
-    resetButton.dataset.confirm = 'true';
-    resetButton.textContent = 'Click again to reset';
-    window.clearTimeout(resetTimer);
-    resetTimer = window.setTimeout(resetResetButton, 5000);
+resetButton?.addEventListener('click', async () => {
+  const confirmed = await confirmAction({
+    title: 'Delete learning data?',
+    body: `
+      <p>This deletes the progress, XP, streak, quiz answers, project checklists, history, activity, and certificate name stored in this browser.</p>
+      <p>It also deletes any saved lesson, challenge, and project code drafts and your last lesson visit.</p>
+      <p>This cannot be undone. Back up progress first if you want a copy. A backup does not include code drafts.</p>
+    `,
+    confirmLabel: 'Delete learning data',
+    backup: true,
+    returnFocus: resetButton
+  });
+  if (!confirmed) {
+    setDataStatus('Delete cancelled.');
     return;
   }
 
-  resetProgress();
+  const cleared = resetProgress();
   renderAll();
-  resetResetButton();
-  setDataStatus('');
-  toast('Progress, drafts, and certificate name cleared.');
+  renderDataNote();
+  if (cleared) {
+    setDataStatus('');
+    toast('Progress, drafts, and certificate name cleared.');
+  } else {
+    setDataStatus('Delete could not finish. Check browser storage permissions and try again.', true);
+  }
 });
+
+const backupFirst = document.querySelector('#confirm-backup');
+backupFirst?.addEventListener('click', () => {
+  exportProgress();
+  backupFirst.textContent = 'Backup downloaded';
+});
+
+function refreshFromStorage(event) {
+  if (event?.key && !event.key.startsWith('kodingu.')) return;
+  renderAll();
+  renderDataNote();
+}
+
+window.addEventListener('storage', refreshFromStorage);
+window.addEventListener('pageshow', () => refreshFromStorage());

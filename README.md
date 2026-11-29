@@ -48,7 +48,7 @@ The site is plain HTML, CSS, and ES modules. It has no framework, build step, or
 | Practice | 4 guided projects and 6 extra challenges |
 | Practice XP | 615: 430 projects and 185 challenges |
 | Total XP | 2,410 |
-| Pages | 12 application pages and 70 generated reading pages |
+| Pages | 12 application pages, 3 course overviews, and 70 lesson reading pages |
 | Storage | `localStorage` on the learner's browser |
 | Runtime | Static HTML, CSS, and ES modules |
 | Build | None; the repository root is the deploy output |
@@ -56,7 +56,10 @@ The site is plain HTML, CSS, and ES modules. It has no framework, build step, or
 
 ## Features
 
-- **Browser-native workspace:** edit HTML, CSS, or JavaScript beside a live, sandboxed preview.
+- **Browser-native workspace:** edit HTML, CSS, or JavaScript beside a sandboxed preview. Lessons keep reading, quiz, code, and completion in four stages, and the workspace uses the screen width instead of the reading column.
+- **A path with a next step:** the catalog orders HTML, CSS, and JavaScript with actual lesson, module, duration, and XP totals. Every course shows its learner state and a direct resume action, and the progress page leads with the real next lesson.
+- **One panel at a time on a phone:** Code, Preview, and Checks tabs switch the workspace panel without scrolling through a stacked editor, preview, and check list.
+- **Honest workspace status:** the draft label changes only after a real save, the preview labels stale or failed output, and viewport presets use a real 375, 768, or 1024px iframe width.
 - **Checks that explain:** HTML checks parse the document, CSS checks read the stylesheet and preview, and JavaScript checks run in a sandboxed frame.
 - **Complete courses:** 70 lessons with quizzes, code tasks, hints, and documented solutions.
 - **Extra practice:** four guided projects with build steps and self-checks, plus six standalone challenges.
@@ -70,12 +73,12 @@ The site is plain HTML, CSS, and ES modules. It has no framework, build step, or
 ## How it works
 
 1. A page shell loads the shared chrome, the page controller, and the generated course index. A lesson loads only its own data module.
-2. The controller reads the query string, resolves the lesson, challenge, or project, and renders the workspace.
-3. The editor writes the preview into a sandboxed iframe. HTML checks parse the markup; CSS checks read the stylesheet and preview; JavaScript checks run after a sandboxed preflight.
+2. The controller reads the query string, resolves the lesson, challenge, or project, and renders the workspace. A lesson opens on Learn; opening Code shows the same editor without a page reload.
+3. The editor writes the preview into a sandboxed iframe. HTML checks parse the markup; CSS checks read the stylesheet and preview; JavaScript checks run after a sandboxed preflight. A restored JavaScript draft does not run until the learner chooses Run.
 4. A lesson is complete when the quiz is correct and every check passes. A challenge needs every check, and a project needs its manual self-check list.
 5. Progress is written to `localStorage`. Nothing is sent to a server.
 
-The JavaScript preflight runs the learner's script in a worker created inside a hidden sandboxed frame, with network access stubbed out. The worker's opaque origin keeps site storage out of reach, and running off the page thread lets the preflight terminate a script that never finishes. The visible sandboxed frame still runs the code against the real DOM.
+The JavaScript preflight runs the learner's script in a worker created inside a hidden sandboxed frame, with network access stubbed out. The worker's opaque origin keeps site storage out of reach, and running off the page thread lets the preflight terminate a script that never finishes. Once preflight succeeds, the runner checks the code against a real DOM and displays its result in the preview. If the checker is unavailable, Run and Check can retry.
 
 Generated files keep the site fast and consistent:
 
@@ -126,12 +129,13 @@ Challenges use the same editor and checks as lessons. They add XP without changi
 | File | Purpose |
 | --- | --- |
 | `index.html` | Landing page and working demo. |
-| `catalog.html` | Course catalog. |
-| `course.html` | Course detail, driven by `?course=`. |
-| `lesson.html` | Lesson player, driven by `?course=` and `?lesson=`. |
+| `catalog.html` | Ordered learning path with real totals, progress state, and per-course resume. |
+| `course-{id}.html` | Course metadata and syllabus with links to the reading pages. |
+| `course.html` | Course directory and compatibility route for saved `?course=` links. |
+| `lesson.html` | Staged lesson player with Learn, Quiz, Code, and Complete, driven by `?course=` and `?lesson=`. |
 | `practice.html` | List of extra challenges. |
 | `challenge.html` | Challenge workspace, driven by `?challenge=`. |
-| `projects.html` | List of guided projects. |
+| `projects.html` | Guided projects with written outcome previews, skills, related lessons, and checklist status. |
 | `project.html` | Project workspace, driven by `?project=`. |
 | `progress.html` | XP, streak, lessons, projects, history, and certificates. |
 | `certificate.html` | Printable course certificate, driven by `?course=`. |
@@ -141,7 +145,7 @@ Challenges use the same editor and checks as lessons. They add XP without changi
 
 On Cloudflare Pages, URLs are served without the `.html` extension. Examples:
 
-- `/course?course=css`
+- `/course-css` (older `/course?course=css` links also work)
 - `/lessons/html-01`
 - `/lesson?course=html&lesson=html-01`
 - `/project?project=project-recipe`
@@ -154,7 +158,7 @@ On Cloudflare Pages, URLs are served without the `.html` extension. Examples:
 - No framework, bundler, transpiler, build step, or runtime dependency.
 - Node.js 22 or newer for the local server and verification tooling.
 - ESLint for the site modules and tooling scripts.
-- Playwright and Chromium for the data, browser, and UI checks.
+- Playwright with Chromium, Firefox, and WebKit for the data, browser, and UI checks.
 - Three self-hosted font families, shipped as five Latin woff2 files.
 - 20 icons generated from Lucide.
 - A service worker for the offline shell.
@@ -187,7 +191,7 @@ The site targets modern evergreen browsers with ES modules and service workers. 
 ├── LICENSE                    MIT
 ├── index.html                 Landing page
 ├── catalog.html               Course catalog
-├── course.html                Course detail
+├── course.html                Course directory and legacy query route
 ├── lesson.html                Lesson player
 ├── practice.html              Extra challenge list
 ├── challenge.html             Challenge workspace
@@ -221,6 +225,8 @@ The site targets modern evergreen browsers with ES modules and service workers. 
 │   ├── dev-server.mjs         Local server that applies _headers
 │   ├── verify.mjs             Data and browser verification harness
 │   ├── audit-ui.mjs           Layout, contrast, and focus audit
+│   ├── smoke-browsers.mjs     Firefox and WebKit smoke pass
+│   ├── capture-visual-baseline.mjs  Comparable before/after screenshots
 │   ├── fetch-fonts.mjs        Download the Latin font subsets and write fonts.css
 │   ├── fetch-icons.mjs        Regenerate core/icons.js from Lucide
 │   ├── make-favicon.mjs       Regenerate favicon.svg
@@ -245,7 +251,7 @@ Requirements: Node.js 22 or newer and npm. The site itself runs in a modern brow
 
 ```bash
 npm install
-npx playwright install chromium
+npx playwright install chromium firefox webkit
 npm run dev
 ```
 
@@ -260,18 +266,19 @@ The dev server reads `_headers`, so the browser runs the same CSP as production,
 | Command | What it does |
 | --- | --- |
 | `npm run lint` | Runs ESLint over the site modules and tooling scripts. |
-| `npm run verify` | Runs the data checks and drives Chromium through every lesson, challenge, project, and page. The current suite reports 684 checks. |
-| `npm run audit:ui` | Runs a separate Chromium pass for layout, contrast, focus, overflow, and compact-control findings. |
+| `npm run verify` | Runs the data checks and drives Chromium through every lesson, challenge, project, page state, and the offline shell. The current suite reports 916 checks. |
+| `npm run audit:ui` | Runs a separate Chromium pass for layout, contrast, focus, overflow, and compact-control findings at 320–1920 and short viewport heights. |
+| `npm run smoke:browsers` | Smoke-tests the redesigned pages, native course disclosure, and data dialog in Firefox and WebKit. |
 | `npm run audit:deps` | Runs `npm audit --omit=dev`; the site ships no runtime dependencies. |
 | `node scripts/verify.mjs --only=data` | Runs one verification group. |
 
 The verification groups are `data`, `headers`, `seo`, `unit`, `lessons`, `challenges`, `projects`, `pages`, `totals`, and `offline`.
 
-`npm run verify` checks the content data, generated course index, generated per-lesson data, and generated reading pages. It then writes each documented solution into the editor, runs the checks, answers the quiz, finishes the work, and asserts the totals on the progress page. It also covers the CSP headers, extensionless URLs, sitemap, skip-link focus, offline worker, and home demo.
+`npm run verify` checks the content data, generated course index, generated per-lesson data, and generated reading pages. It then writes each documented solution into the editor, runs the checks, answers the quiz, finishes the work, and asserts the totals on the progress page. It also covers the CSP headers, extensionless URLs, sitemap, skip-link focus, offline worker, home demo, page states, and data-dialog cancellation.
 
 The browser audit needs Chromium. If Chromium cannot start, run `npx playwright install-deps chromium` with an account that can install packages.
 
-CI runs `npm run audit:deps`, `npm run lint`, `npm run verify`, and `npm run audit:ui` on Node 22 and 24. Separate workflows run CodeQL analysis and a gitleaks history scan.
+CI runs `npm run audit:deps`, `npm run lint`, `npm run verify`, and `npm run audit:ui` on Node 22 and 24. Separate workflows run CodeQL analysis and a gitleaks history scan. Run `npm run smoke:browsers` locally after UI changes; it needs the Firefox and WebKit Playwright browsers.
 
 ## Content workflow
 
@@ -307,13 +314,14 @@ npm run sitemap
 npm run verify
 ```
 
-`npm run course-index` refreshes the catalog, progress data, and per-lesson modules. `npm run pages` regenerates the 70 reading pages, and `npm run sitemap` refreshes the public URL list. `npm run verify` fails when a generated page or data module is stale.
+`npm run course-index` refreshes the catalog, progress data, and per-lesson modules. `npm run pages` regenerates the course directory, three course overviews, and 70 reading pages, and `npm run sitemap` refreshes the public URL list. `npm run verify` fails when a generated page or data module is stale.
 
 Do not edit these generated files by hand:
 
 - `assets/js/data/course-index.js`
 - `assets/js/data/lessons/`
 - `lessons/`
+- `course.html` and `course-{html,css,js}.html` (shell template in `scripts/templates/course.html`)
 - `sitemap.xml`
 
 Other generators:
@@ -330,10 +338,13 @@ After changing the shell (`index.html`, CSS, JavaScript, fonts, or icons), bump 
 
 - [DESIGN.md](DESIGN.md) records the visual direction.
 - [SPACING.md](SPACING.md) is the spacing contract: a 4px-based scale, three section tiers, three grid tiers, and the small optical/print exceptions.
+- [docs/ui-ux-redesign.md](docs/ui-ux-redesign.md) records the workspace and page redesign, before/after evidence, and remaining manual QA.
 
-The theme follows the OS by default, uses `light-dark()` tokens, and exposes a two-state toggle that returns to the system choice when the target matches it. The static reading pages include the same theme bootstrap, so they do not flash a different palette.
+The theme follows the OS by default, uses `light-dark()` tokens, and offers System, Light, and Dark choices. The static reading pages include the same theme bootstrap, so they do not flash a different palette.
 
-The site uses one `main` and one `h1` per page, labelled navigation and complementary landmarks, a skip link, keyboard-operable controls, visible focus, and reduced-motion support. Buttons, primary navigation, and form-control labels use at least 44px targets at 1024px and below or on coarse pointers; native radio and checkbox inputs sit inside those labels. `npm run audit:ui` checks contrast, overflow, focus, symmetric shells, grid gaps, and line length in light and dark themes.
+The learning workspace is separate from the reading measure: reading is capped near 760px, while the editor and preview use a wider shell of up to 1560px. At 900px and below the workspace shows one panel at a time, with a sticky Run and Check bar that clears the phone safe area.
+
+The site uses one `main` and one `h1` per page, labelled navigation and complementary landmarks, a skip link, keyboard-operable controls, visible focus, and reduced-motion support. Buttons, primary navigation, and form-control labels use at least 44px targets at 1024px and below or on coarse pointers; native radio and checkbox inputs sit inside those labels. `npm run audit:ui` checks contrast, overflow, focus, symmetric shells, grid gaps, and line length in light and dark themes, including short phone viewports. `npm run smoke:browsers` repeats the key page and dialog flows in Firefox and WebKit.
 
 ## Local data
 
@@ -346,10 +357,12 @@ Kodingu stores these keys in `localStorage`:
 - `kodingu.challengeDraft.<challengeId>`: the current challenge draft.
 - `kodingu.projectDraft.<projectId>`: the current project draft.
 - `kodingu.certificate.name`: the name used on a certificate.
+- `kodingu.ui.lastLesson`: the last lesson that loaded successfully, used for an accurate same-day Continue target.
+- `kodingu.ui.outline`: whether the desktop lesson outline is shown.
 
-Clear site data to remove progress, drafts, the theme, and the certificate name. **Reset progress** on the progress page clears XP, streak, completed work, saved drafts, and the certificate name, but keeps the theme. There is no server copy to restore.
+Clear site data to remove progress, drafts, the theme, and the certificate name. **Delete learning data** on the progress page clears XP, streak, completed work, saved drafts, and the certificate name, but keeps the theme. The confirmation dialog states this scope, starts on Cancel, and can download a backup first. There is no server copy to restore.
 
-**Export JSON** writes the progress, schema version, export date, and certificate name. **Import JSON** restores that file in another browser. Imports are limited to 1 MB, checked for the Kodingu format and a supported schema version, and filtered against the lessons, challenges, and projects that exist here. The imported XP total is recalculated from the surviving entries, so a file cannot invent progress. `migrateProgress()` carries unversioned legacy data forward to version 2.
+**Back up progress** writes a JSON file with the progress, schema version, export date, and certificate name. Code drafts are not included; save code separately by copying editor drafts or downloading the project HTML. **Restore backup** replaces progress in another browser and leaves drafts alone. Imports are limited to 1 MB, checked for the Kodingu format and a supported schema version, and filtered against the lessons, challenges, and projects that exist here. The imported XP total is recalculated from the surviving entries, so a file cannot invent progress. `migrateProgress()` carries unversioned legacy data forward to version 2.
 
 If the browser blocks local storage, progress stays in memory for the current page and is lost on reload.
 
@@ -385,11 +398,11 @@ Cloudflare Pages keeps every deployment. Open the project's **Deployments** tab,
 
 ### Security and caching
 
-`_headers` sets a strict Content Security Policy. `style-src 'unsafe-inline'` stays because progress bars write an inline width and the preview injects its base stylesheet into a sandboxed frame. `frame-ancestors 'none'` and `X-Frame-Options: DENY` both block framing; the header stays for older browsers. `object-src 'none'` blocks plugin content. The policy also sets `Cross-Origin-Opener-Policy: same-origin` and a restrictive `Permissions-Policy`.
+`_headers` sets a strict Content Security Policy. `style-src 'unsafe-inline'` stays because progress bars write an inline width and the preview injects its base stylesheet into a sandboxed frame. `frame-ancestors 'none'` and `X-Frame-Options: DENY` both block framing; the header stays for older browsers. The script-free field-notes exercise document permits framing by the same site. `object-src 'none'` blocks plugin content. The policy also sets `Cross-Origin-Opener-Policy: same-origin` and a restrictive `Permissions-Policy`.
 
 HSTS is not set for the `pages.dev` host. When the site moves to a custom domain that is HTTPS-only, add `Strict-Transport-Security: max-age=31536000; includeSubDomains` to `_headers`.
 
-HTML, scripts, and styles keep revalidating because their file names are not hashed. Font files carry a one-year immutable cache; rename a font file when its contents change. The service worker keeps its own copy and uses network-first requests for scripts and styles, so a deploy is picked up without a year-long stale cache.
+HTML, scripts, and styles keep revalidating because their file names are not hashed. Font files carry a one-year immutable cache; rename a font file when its contents change. The service worker migrates previously cached lesson pages and data on upgrades and uses network-first requests for scripts and styles, so a deploy is picked up without a year-long stale cache.
 
 ## Contributing
 
@@ -401,6 +414,7 @@ Before opening a pull request, run:
 npm run lint
 npm run verify
 npm run audit:ui
+npm run smoke:browsers
 npm run audit:deps
 ```
 

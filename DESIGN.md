@@ -6,7 +6,7 @@ Kodingu is a small, quiet learning workspace for the web. It teaches HTML, CSS, 
 
 The current release opens all three courses: 32 HTML lessons, 19 CSS lessons, and 19 JavaScript lessons.
 
-Design Read: a beginner coding school for quiet learners, in a Zen minimal Japanese-print style, dial ENERGY 1 / RHYTHM 2 / MOTION 1.
+Design Read: a beginner coding school for quiet learners, in a Zen minimal Japanese-print style, dial ENERGY 3 / RHYTHM 5 / MOTION 2. The reading surface stays editorial and calm; the coding surface is compact and functional.
 
 ## Audience
 
@@ -40,17 +40,20 @@ No large monospace headings. No uppercase labels with wide tracking. Labels are 
 
 ## Layout
 
-- Desktop uses a 12-column grid with an asymmetric hero: 6 columns of copy, 6 columns of product demo.
-- Tablet collapses to a single column with the demo after the copy.
-- Mobile uses one column, a compact header, and a collapsible lesson index. The editor and preview stack.
+- Public pages use the 1200-class shell. Desktop uses a 12-column grid with an asymmetric hero: 6 columns of copy, 6 columns of product demo.
+- Reading is capped near 760px. The learning workspace is a separate, wider shell of up to 1560px, so the editor and preview are never constrained by the reading measure.
+- A lesson moves through four stages: Learn, Quiz, Code, and Complete. The stage control is available from the top of the lesson, and Code opens the workspace in one action.
+- The desktop outline is a 256px sticky column grouped by module, with global lesson numbers and per-module completion. Below 1080px it becomes a disclosure above the lesson.
+- On a wide workspace, the editor and preview share the row and the checks sit beneath them. Below 900px the workspace becomes one panel at a time with Code, Preview, and Checks tabs and a sticky action bar.
+- The preview uses a real 375, 768, or 1024px iframe when a preset is selected. A wide iframe scrolls inside its panel. Desktop controls can expand, hide, and restore the preview. JavaScript output is a snapshot, and the panel labels stale output and errors.
 - Section spacing varies: the method band is tight and sunken, the catalog is open, the progress section is split. The rhythm is not one repeated centered stack.
-- The lesson demo in the hero is the only content surface that lifts. It carries a shadow because it is the product proof, not decoration. The open mobile menu is an overlay, so it may also carry a shadow while it sits above the page.
+- The lesson demo in the hero is the only content surface that lifts as product proof. The open mobile menu and compact menus may also lift while they sit above the page.
 
 ## Motion
 
-Dial: **ENERGY 1 / RHYTHM 2 / MOTION 1**.
+Dial: **ENERGY 3 / RHYTHM 5 / MOTION 2**.
 
-Hover, focus, and state transitions only. 120 to 180ms. No scroll reveals, no parallax, no looping pulses. The product is a reading and writing surface, so motion stays out of the way.
+Hover, focus, and state transitions only. 120 to 180ms. One explicit stage or panel change may scroll its heading into view. No scroll reveals, no parallax, no looping pulses. The product is a reading and writing surface, so motion stays out of the way.
 
 ## Iconography
 
@@ -87,7 +90,12 @@ Examples:
 - **Public Sans for body:** it keeps instructions plain and legible at small sizes.
 - **Asymmetric hero:** the copy and the working lesson demo are different jobs, so they get different widths.
 - **One content shadow:** the demo is the only content surface that needs to sit above the page. The mobile menu is an overlay and may lift while open.
-- **Radius follows role:** controls and chips use 2px, framed surfaces use 4px, and the printable certificate stays square because it stands in for paper.
+- **Radius follows role:** controls and chips use 2px, framed surfaces use 4px, compact overlay menus use 6px, and the printable certificate stays square because it stands in for paper.
+- **Reading and coding are different surfaces:** a 760px measure serves reading, while the workspace uses the available width. Sharing one capped column made the editor and preview unusable on desktop.
+- **Stages instead of a long scroll:** Learn, Quiz, Code, and Complete keep one activity in focus without adding a mandatory reading gate. Quiz and Code can be opened immediately.
+- **Mobile switches panels:** one active workspace panel with Code, Preview, and Checks tabs is better than stacking a full editor above a full preview and a check list.
+- **Autosave tells the truth:** the save label changes only after a real write, and a failed write tells the learner to copy or download the code. A timer finishing is not a save.
+- **Preview controls are explicit:** viewport presets use a real iframe width, stale output is labeled, and the JavaScript preview is called a snapshot because it does not stay interactive.
 - **No motif pattern:** the chosen direction is Zen minimal, so texture would add noise without meaning.
 - **Working light and dark themes:** the product is content-first, so the reader gets the choice.
 - **System-aware theming:** the page follows the system scheme by default and uses `light-dark()` tokens, so native UI stays in sync; an explicit choice pins the scheme until the reader returns to system.
@@ -102,3 +110,9 @@ Examples:
 - **Project checks are manual:** a finished page has copy, layout, and behavior that a selector test cannot judge, so the learner opens the preview and checks each requirement.
 - **Extra challenges stay outside the courses:** optional practice should add XP without inflating course completion or certificate eligibility.
 - **One workspace, three languages:** projects and challenges reuse the lesson editor, checks, and draft behavior, so the site has one interaction model to learn and maintain.
+- **Homepage outcomes before method:** a learner should see what they will build, the order, and real project examples before a repeated explanation of how the site works. The hero demo stays short enough to read in one glance.
+- **Catalog is a path, not a card grid:** three courses are a sequence. Real totals, learner state, and one resume action carry more meaning than repeated “Open” links.
+- **Course modules are disclosures:** all lessons stay directly reachable, but only the active module opens. This preserves the whole syllabus without a 4,000px wall of rows.
+- **Project proof is written, not staged:** the public data has no canonical solution screenshots, so the library states one real outcome in text instead of inventing a browser mockup or using stock art.
+- **Progress starts with the next action:** Resume, per-course continue links, and certificate remainders come before XP and streak totals. History is available without dominating the page.
+- **Destructive data actions use a dialog:** backup, restore, and delete each state their scope. The dialog starts on Cancel, offers a backup before deletion, and restores focus after Escape or cancel.

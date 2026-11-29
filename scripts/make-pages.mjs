@@ -113,7 +113,7 @@ function renderLessonPage({ course, module, lesson, index, lessons }) {
     `${lesson.objective} ${lesson.minutes} min · ${course.title} lesson from Kodingu.`
   );
   const title = `${lesson.title} · ${course.title} · Kodingu`;
-  const courseHref = `../course.html?course=${encodeURIComponent(course.id)}`;
+  const courseHref = `/course-${encodeURIComponent(course.id)}`;
 
   const previousMarkup = previous
     ? `<a href="./${encodeURIComponent(previous.id)}.html"><span class="lesson-nav-label">Previous</span><span>${escapeHtml(previous.title)}</span></a>`
@@ -136,7 +136,7 @@ function renderLessonPage({ course, module, lesson, index, lessons }) {
     isPartOf: {
       '@type': 'Course',
       name: course.title,
-      url: `${ORIGIN}/course?course=${encodeURIComponent(course.id)}`
+      url: `${ORIGIN}/course-${encodeURIComponent(course.id)}`
     },
     provider: {
       '@type': 'Organization',
@@ -258,6 +258,37 @@ export function buildLessonPages() {
   return pages;
 }
 
+export async function buildCoursePages() {
+  const template = await readFile(new URL('./templates/course.html', import.meta.url), 'utf8');
+  const pages = new Map();
+  for (const course of [null, ...courses]) {
+    const path = course ? `/course-${encodeURIComponent(course.id)}` : '/course';
+    const heading = course?.title || 'Courses';
+    const sections = course ? course.modules.map((module) => ({
+      title: module.title,
+      items: module.lessons.map((lesson) => ({ title: lesson.title, href: `/lessons/${lesson.id}` }))
+    })) : [{
+      title: 'Choose a course',
+      items: courses.map((item) => ({ title: item.title, href: `/course-${item.id}` }))
+    }];
+    const syllabus = sections.map(({ title, items }) => {
+      const links = items.map((item) => `<li><a href="${item.href}">${escapeHtml(item.title)}</a></li>`);
+      return `<section class="module-block"><h2>${escapeHtml(title)}</h2><ol>${links.join('')}</ol></section>`;
+    }).join('\n      ');
+    const values = {
+      title: escapeHtml(`${heading} · Kodingu`),
+      heading: escapeHtml(heading),
+      description: escapeHtml(course?.description || 'Read the HTML, CSS, and JavaScript lessons.'),
+      canonical: ORIGIN + path,
+      robots: course ? 'index, follow' : 'noindex, follow',
+      courseAttribute: course ? ` data-course="${escapeHtml(course.id)}"` : '',
+      syllabus
+    };
+    pages.set(path.slice(1) + '.html', template.replace(/{{(\w+)}}/g, (_, key) => values[key]));
+  }
+  return pages;
+}
+
 async function checkLessonPages(pages) {
   const existing = new Set(await readdir(LESSONS_DIR));
   const missingOrStale = await Promise.all(
@@ -303,6 +334,14 @@ async function writeLessonPages(pages) {
 async function run() {
   const check = process.argv.includes('--check');
   const pages = buildLessonPages();
+  for (const [name, html] of await buildCoursePages()) {
+    const file = new URL('../' + name, import.meta.url);
+    if (!check) await writeFile(file, html);
+    else if (await readFile(file, 'utf8').catch(() => '') !== html) {
+      console.error(`Stale or missing course page: ${name}`);
+      process.exitCode = 1;
+    }
+  }
   await mkdir(LESSONS_DIR, { recursive: true });
 
   if (check) {

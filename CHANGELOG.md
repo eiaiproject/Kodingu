@@ -10,6 +10,33 @@ All notable changes to Kodingu are recorded here. The format follows [Keep a Cha
 - CodeQL analysis and a gitleaks history scan in CI.
 - Dependency audit and UI audit scripts in the verification workflow.
 
+### Added
+
+- Lessons now use Learn, Quiz, Code, and Complete stages with a keyboard-accessible stage control, deep links through the URL hash, and a one-action jump from reading to code.
+- The lesson outline is grouped by module with per-module completion, the current module open, and a desktop collapse control.
+- The workspace has a preview width control (real 375, 768, and 1024px iframe viewports), expand/restore, a refresh action, and a mockup-free status label for running, current, stale, and failed output.
+- On phones and narrow tablets the workspace switches between Code, Preview, and Checks panels with a sticky action bar.
+- The editor adds auto-indent, indentation shortcuts, a shortcut reference, and a More menu for reset.
+- The last-visited lesson preference gives header and home Continue links the true visit order, even within one day.
+- A global `[hidden]` rule keeps hidden components out of layout and the tab order.
+
+### Added
+
+- The homepage now explains the three outcomes, shows the ordered learning path from canonical data, and names four project examples; the demo is a short editable fragment.
+- The catalog is an ordered learning path with actual lesson, module, duration, and XP totals, Not started/In progress/Complete state, and a per-course resume action.
+- Course overviews use native module disclosures, completion counts, global lesson numbers, and a named next lesson.
+- Guided projects show a written outcome preview, canonical skills, related course and lesson links, and checklist state. No stock image is used; project solutions are not published, so no screenshot is claimed.
+- Progress leads with a Resume card, per-course next actions, certificate remainders, and recent activity with the full history behind a disclosure.
+- Data management now uses a native confirmation dialog with exact scope, a backup offer, no deletion on dismiss, and focus restoration in Chromium, Firefox, and WebKit.
+- Firefox and WebKit smoke checks and a baseline screenshot capture script.
+
+### Fixed
+
+- Preset preview widths now trigger matching media queries on phones. Preview feedback distinguishes an edited draft, a syntax error, and a current render.
+- Continue actions use recent lesson visits and drafts consistently. Delete learning data describes the affected drafts and clears the last lesson visit.
+- Resetting a project with saved self-checks asks for confirmation. Finishing keeps the editor available if a draft write fails.
+- The HTML video lesson accepts the original fallback markup and the current example.
+
 ### Changed
 
 - Reading measure now covers goals, requirements, project summaries, footnotes, and notes; project footnotes get vertical breathing room.
@@ -30,7 +57,14 @@ All notable changes to Kodingu are recorded here. The format follows [Keep a Cha
 - Critical text fonts are preloaded.
 - Certificate and page renderers use escaped HTML templates and smaller helpers.
 - README claims now match the shipped UI, sitemap, reset behavior, and content files.
-- The service worker cache advances to v27.
+- The service worker cache advances to v31.
+- Lesson, challenge, and project workspaces share one full-width editor, preview, and check surface. Reading stays in a narrow measure; the workspace no longer inherits it.
+- Draft save status follows the actual `localStorage` write instead of a timer, and a failed write tells the learner to copy or download the code.
+- Restored JavaScript drafts and project scripts no longer run automatically; Run is explicit. The preview is labeled as a snapshot where that is the honest description.
+- Preview requests are sequenced so an older render cannot overwrite a newer one.
+- A wrong quiz answer no longer reveals the explanation; it asks for a retry and keeps the explanation for the correct answer.
+- The public navigation label is Learn; the catalog route and URLs are unchanged.
+- Data controls are labelled Back up progress, Restore backup, and Delete learning data. The export still excludes code drafts and says so; restore warns before replacing progress.
 
 ### Removed
 

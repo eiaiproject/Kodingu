@@ -16,6 +16,9 @@ const TYPES = {
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.webp': 'image/webp',
+  '.mp4': 'video/mp4',
+  '.vtt': 'text/vtt; charset=utf-8',
+  '.woff2': 'font/woff2',
   '.ico': 'image/x-icon',
   '.txt': 'text/plain; charset=utf-8',
   '.webmanifest': 'application/manifest+json'
@@ -114,7 +117,7 @@ async function resolveFile(pathname) {
   return null;
 }
 
-export async function startServer({ port = 4173, host = '127.0.0.1' } = {}) {
+export async function startServer({ port = 4173, host = '127.0.0.1', canonicalRedirects = false } = {}) {
   const rules = await loadHeaderRules();
 
   const server = createServer(async (request, response) => {
@@ -131,10 +134,37 @@ export async function startServer({ port = 4173, host = '127.0.0.1' } = {}) {
       return;
     }
 
+    if (canonicalRedirects && url.pathname.endsWith('.html')) {
+      const location = url.pathname.replace(/\/index\.html$/, '/').replace(/\.html$/, '') + url.search;
+      response.writeHead(308, { Location: location });
+      response.end();
+      return;
+    }
+
     try {
       const body = await readFile(file);
+      if (extname(file) === '.mp4') {
+        headers['Accept-Ranges'] = 'bytes';
+        const range = /^bytes=(\d+)-(\d*)$/.exec(request.headers.range || '');
+        if (range) {
+          const start = Number(range[1]);
+          const end = Math.min(range[2] ? Number(range[2]) : body.length - 1, body.length - 1);
+          if (start > end) {
+            response.writeHead(416, { ...headers, 'Content-Range': `bytes */${body.length}` });
+            response.end();
+          } else {
+            response.writeHead(206, {
+              ...headers, 'Content-Type': 'video/mp4', 'Content-Length': end - start + 1,
+              'Content-Range': `bytes ${start}-${end}/${body.length}`
+            });
+            response.end(request.method === 'HEAD' ? undefined : body.subarray(start, end + 1));
+          }
+          return;
+        }
+      }
       response.writeHead(200, {
         'Content-Type': TYPES[extname(file).toLowerCase()] || 'application/octet-stream',
+        'Content-Length': body.length,
         ...headers
       });
       response.end(request.method === 'HEAD' ? undefined : body);

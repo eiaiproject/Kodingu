@@ -48,12 +48,14 @@
   /* Radius */
   --radius-control: 2px;
   --radius-surface: 4px;
+  --radius-overlay: 6px;
 
   --font-display: "Shippori Mincho", "Iowan Old Style", Georgia, serif;
   --font-body: "Public Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --shell: 1160px;
+  --shell-workspace: 1560px;
   --gutter: clamp(1.25rem, 4vw, 2.5rem);
 
   /* Layout rhythm. Section and grid rules use these tokens. */
@@ -67,6 +69,7 @@
 
   --motion: 150ms;
   --scroll-behavior: smooth;
+  --shadow-overlay: 0 16px 40px -24px rgba(31, 29, 26, 0.45);
 
   /* Preview surfaces stay white, like a browser. */
   --preview-paper: #ffffff;
@@ -90,6 +93,12 @@
 
 * {
   margin: 0;
+}
+
+/* The hidden attribute must win over component display rules. Components that
+   need to hide and show use the attribute instead of a parallel class. */
+[hidden]:not([hidden="until-found"]) {
+  display: none !important;
 }
 
 html {

@@ -65,6 +65,14 @@ The ranges are min/max at the responsive breakpoints, not fixed values at every 
 - List row: vertical padding `--space-5`, gap `--space-5`, border between rows.
 - Inline icon and label: gap `--space-2` or `--space-3`.
 - Sticky sidebar: `top: calc(var(--header-height) + var(--space-7))`; subtract the same total from `max-height`.
+- Stage bar: block padding `--space-2`, inline gap `--space-3`, tab padding `--space-2` and `--space-4`.
+- Workspace head: padding `--space-2` and `--space-3`; compact gaps use `--space-2` or `--space-3`.
+- Workspace panels: editor padding `--space-5`; checks rows `--space-3`; action bar padding `--space-3`.
+- Mobile sticky actions: padding `--space-3`, plus `env(safe-area-inset-bottom)` so the bar clears a phone edge.
+- Learning-path row: padding `--space-7` block, gap `--grid-gap-sm`; index and side column use `--space-1` optical top offset.
+- Module disclosure: summary padding `--space-5` block, gap `--space-4`; body bottom padding `--space-6`.
+- Resume card: padding `--space-8` desktop and `--space-6` phone, gap `--grid-gap-sm`.
+- Data dialog: form padding `--space-7`, stack gap `--space-4`; scope block gap `--grid-gap-sm`, top border with `--space-4` padding.
 
 ## Exceptions
 
@@ -73,7 +81,7 @@ These are the only raw spacing values in the stylesheets:
 | Value | Where | Why |
 | --- | --- | --- |
 | `-1px` | `.sr-only` | Clipping technique, not layout |
-| `0.1rem` | Sidebar and check icons | Text baseline alignment |
+| `0.1rem` | Sidebar and check icons; keyboard key padding | Text baseline alignment |
 | `0.15rem` | Feedback icon, certificate meta, project step number | Optical alignment |
 | `0.2rem` | Lesson nav, project steps, challenge index | Tight label stack |
 | `16mm` | `@page` | Print margin |

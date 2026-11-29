@@ -2,11 +2,12 @@ import { readFile, readdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { collectHeaders, startServer } from './dev-server.mjs';
 import { runSeries } from './series.mjs';
+import { verifyRegressions } from './verify-regressions.mjs';
 import { courses, getAllLessons } from '../assets/js/data/data.js';
 import { courses as indexCourses } from '../assets/js/data/course-index.js';
 import { projects } from '../assets/js/data/data-projects.js';
 import { extraChallenges } from '../assets/js/data/data-challenges.js';
-import { buildLessonPages, ORIGIN } from './make-pages.mjs';
+import { buildCoursePages, buildLessonPages, ORIGIN } from './make-pages.mjs';
 import { buildLessonData } from './make-lesson-data.mjs';
 
 const filters = process.argv
@@ -66,6 +67,17 @@ function heroCountsText() {
   });
   const list = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' });
   return `${list.format(counts)} are open now.`;
+}
+
+function courseMinutes(course) {
+  return getAllLessons(course).reduce((total, lesson) => total + lesson.minutes, 0);
+}
+
+function formatDuration(minutes) {
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return rest ? `${hours} hr ${rest} min` : `${hours} hr`;
 }
 
 function courseIndexShape(list) {
@@ -300,9 +312,47 @@ async function setEditor(page, selector, value) {
   );
 }
 
+async function openStage(page, stage) {
+  await page.waitForSelector('.stage-tabs', { timeout: 15000 });
+  const tab = page.locator(`.stage-tab[data-stage="${stage}"]`);
+  if (await tab.count() && await tab.getAttribute('aria-selected') !== 'true') {
+    await tab.click();
+  }
+}
+
+async function openEditorMenu(page) {
+  const menu = page.locator('.editor-menu').first();
+  if (await menu.count() && !(await menu.evaluate((el) => el.open))) {
+    await menu.locator('summary').first().click();
+  }
+}
+
 async function runLesson(page, base, course, lesson) {
   await openPage(page, base, `/lesson.html?course=${course.id}&lesson=${lesson.id}`);
+  await openStage(page, 'code');
   await page.waitForSelector('#editor-code', { timeout: 15000 });
+  const stageState = await page.evaluate(() => ({
+    tabs: document.querySelectorAll('.stage-tab').length,
+    codeSelected: document.querySelector('.stage-tab[data-stage="code"]')?.getAttribute('aria-selected'),
+    codePanel: !document.querySelector('[data-stage-panel="code"]')?.hidden,
+    hiddenPanels: [...document.querySelectorAll('.stage-panel')].filter((panel) => panel.hidden).length,
+    hiddenDisplay: getComputedStyle(document.querySelector('[data-stage-panel="learn"]')).display
+  }));
+  assert(
+    stageState.tabs === 4 &&
+      stageState.codeSelected === 'true' &&
+      stageState.codePanel &&
+      stageState.hiddenPanels === 3 &&
+      stageState.hiddenDisplay === 'none',
+    `${lesson.id}: one Code stage action opens the full workspace and hidden stages stay hidden`,
+    JSON.stringify(stageState)
+  );
+
+  await page.selectOption('[data-preview-width]', '375');
+  const presetWidth = await page.$eval('#editor-frame', (frame) => Math.round(frame.getBoundingClientRect().width));
+  assert(presetWidth === 375, `${lesson.id}: a viewport preset uses a real 375px iframe`, `${presetWidth}px`);
+  await page.selectOption('[data-preview-width]', 'full');
+
   await setEditor(page, '#editor-code', lesson.challenge.solution);
   if (lesson.id === 'js-01') {
     await page.evaluate(() => {
@@ -347,13 +397,18 @@ async function runLesson(page, base, course, lesson) {
   assert(summary === expected, `${lesson.id}: solution passes every check`, failedLabels.join(' | '));
 
   if (lesson.id === 'html-01') {
+    await page.waitForFunction(
+      () => document.querySelector('[data-preview-status]')?.dataset.state === 'current',
+      { timeout: 5000 }
+    );
     await setEditor(page, '#editor-code', '<!DOCTYPE html><html lang="en"><body><h1>Changed</h1></body></html>');
     const resetSummary = await page.$eval('#checks-summary', (node) => node.textContent.trim());
     const finishDisabled = await page.$eval('#finish-lesson', (button) => button.disabled);
+    const previewState = await page.$eval('[data-preview-status]', (node) => node.dataset.state);
     assert(
-      resetSummary === 'Not run' && finishDisabled,
-      `${lesson.id}: editing after a pass clears the checks and disables finish`,
-      `summary "${resetSummary}", disabled ${finishDisabled}`
+      resetSummary === 'Code changed. Check again.' && finishDisabled && previewState === 'stale',
+      `${lesson.id}: editing after a pass clears the checks, disables finish, and marks the preview stale`,
+      `summary "${resetSummary}", disabled ${finishDisabled}, preview ${previewState}`
     );
     await setEditor(page, '#editor-code', lesson.challenge.solution);
     await page.click('#check-code');
@@ -361,6 +416,7 @@ async function runLesson(page, base, course, lesson) {
     assert(restored === expected, `${lesson.id}: the solution passes again after an edit`, restored);
   }
 
+  await openStage(page, 'quiz');
   const wrongAnswer = (lesson.quiz.answer + 1) % lesson.quiz.options.length;
   await page.check(`input[name="quiz"][value="${wrongAnswer}"]`);
   await page.click('#quiz-check');
@@ -371,8 +427,10 @@ async function runLesson(page, base, course, lesson) {
   }));
   const explanation = lesson.quiz.explanation.replace(/\s+/g, ' ').trim();
   assert(
-    wrongFeedback.text.includes(explanation) && wrongFeedback.role === 'status',
-    `${lesson.id}: a wrong quiz answer explains why and is announced`,
+    wrongFeedback.text.includes('Try again') &&
+      !wrongFeedback.text.includes(explanation) &&
+      wrongFeedback.role === 'status',
+    `${lesson.id}: a wrong quiz answer asks for a retry without revealing the explanation`,
     JSON.stringify(wrongFeedback)
   );
 
@@ -381,6 +439,7 @@ async function runLesson(page, base, course, lesson) {
   await page.waitForSelector('.feedback.is-pass', { timeout: 5000 });
   pass(`${lesson.id}: quiz accepts the documented answer`);
 
+  await openStage(page, 'complete');
   await page.click('#finish-lesson');
   await page.waitForSelector('#finish-panel.is-complete', { timeout: 5000 });
   pass(`${lesson.id}: finishes and records progress`);
@@ -443,6 +502,190 @@ async function runUnitChecks(page, base) {
   await checkUnitProgressReset(page);
   await checkUnitHeader(page);
   await checkUnitStorageFallback(page);
+  await checkPageRedesignStates(page, base);
+}
+
+async function setSavedProgress(page, progress) {
+  await page.evaluate((value) => {
+    if (value === null) localStorage.removeItem('kodingu.progress.v1');
+    else localStorage.setItem('kodingu.progress.v1', JSON.stringify(value));
+    localStorage.removeItem('kodingu.ui.lastLesson');
+  }, progress);
+}
+
+async function checkPageRedesignStates(page, base) {
+  const original = await page.evaluate(() => ({
+    progress: localStorage.getItem('kodingu.progress.v1'),
+    last: localStorage.getItem('kodingu.ui.lastLesson')
+  }));
+
+  try {
+    await setSavedProgress(page, null);
+    await openPage(page, base, '/index.html');
+    await page.waitForSelector('#home-courses .path-step', { timeout: 10000 });
+    const freshHome = await page.evaluate(() => ({
+      cta: document.querySelector('#hero-cta')?.getAttribute('href') || '',
+      label: document.querySelector('#hero-cta-label')?.textContent.trim() || '',
+      states: [...document.querySelectorAll('#home-courses .status')].map((node) => node.textContent.trim())
+    }));
+    assert(
+      freshHome.cta.includes('lesson=html-01') && freshHome.label === 'Start the HTML course' &&
+        freshHome.states.every((state) => state === 'Not started'),
+      'fresh: home starts at HTML lesson 01 and every course says Not started',
+      JSON.stringify(freshHome)
+    );
+
+    await openPage(page, base, '/catalog.html');
+    await page.waitForSelector('.catalog-item', { timeout: 10000 });
+    const freshCatalog = await page.evaluate(() => ({
+      states: [...document.querySelectorAll('.catalog-side .status')].map((node) => node.textContent.trim()),
+      actions: [...document.querySelectorAll('.catalog-actions a')].map((node) => ({
+        text: node.textContent.trim(),
+        href: node.getAttribute('href')
+      }))
+    }));
+    assert(
+      freshCatalog.states.every((state) => state === 'Not started') &&
+        freshCatalog.actions[0].href.includes('lesson=html-01') &&
+        freshCatalog.actions[0].text === 'Start lesson 01 of 32',
+      'fresh catalog: all courses are open with a direct first lesson',
+      JSON.stringify(freshCatalog)
+    );
+
+    await openPage(page, base, '/progress.html');
+    await page.waitForSelector('.resume-card', { timeout: 10000 });
+    const freshProgress = await page.evaluate(() => ({
+      kicker: document.querySelector('.resume-card .section-label')?.textContent.trim() || '',
+      title: document.querySelector('#resume-heading')?.textContent.trim() || '',
+      empty: document.querySelector('#history-section h2')?.textContent.trim() || '',
+      actions: [...document.querySelectorAll('.progress-course > .button')].map((node) => node.textContent.trim())
+    }));
+    assert(
+      freshProgress.kicker === 'Start here' && freshProgress.title === 'A page is a tree' &&
+        freshProgress.empty === 'Nothing finished yet.' &&
+        freshProgress.actions.every((label) => label === 'Start lesson 01'),
+      'fresh progress: resume card, empty state, and course actions are concrete',
+      JSON.stringify(freshProgress)
+    );
+
+    const now = new Date().toISOString();
+    const firstLesson = getAllLessons(courses[0])[0];
+    await setSavedProgress(page, {
+      version: 2,
+      xp: firstLesson.xp,
+      streak: 1,
+      lastLessonDay: now.slice(0, 10),
+      completed: { [firstLesson.id]: { at: now, xp: firstLesson.xp } },
+      history: [{ type: 'lesson', id: firstLesson.id, title: firstLesson.title, xp: firstLesson.xp, at: now }],
+      activity: [{ type: 'visit', lessonId: firstLesson.id, at: now }]
+    });
+
+    await openPage(page, base, '/catalog.html');
+    await page.waitForSelector('.catalog-item', { timeout: 10000 });
+    const partialCatalog = await page.evaluate(() => ({
+      state: document.querySelector('.catalog-side .status')?.textContent.trim() || '',
+      action: document.querySelector('.catalog-actions a')?.textContent.trim() || '',
+      href: document.querySelector('.catalog-actions a')?.getAttribute('href') || '',
+      next: document.querySelector('.catalog-next')?.textContent.trim() || ''
+    }));
+    assert(
+      partialCatalog.state === 'In progress' && partialCatalog.action === 'Continue lesson 02' &&
+        partialCatalog.href.includes('lesson=html-02') && partialCatalog.next === 'Next: Headings carry rank',
+      'partial catalog: state, next title, and resume link agree',
+      JSON.stringify(partialCatalog)
+    );
+
+    await openPage(page, base, '/course-html');
+    await page.waitForSelector('.module-summary', { timeout: 10000 });
+    const partialCourse = await page.evaluate(() => ({
+      action: document.querySelector('.course-side .button-primary')?.textContent.trim() || '',
+      next: document.querySelector('.course-side-next')?.textContent.trim() || '',
+      nextRow: document.querySelector('.lesson-row.is-next .lesson-num')?.textContent.trim() || '',
+      open: document.querySelectorAll('details.module[open]').length,
+      firstModule: document.querySelector('details.module')?.id || ''
+    }));
+    assert(
+      partialCourse.action === 'Continue lesson 02' && partialCourse.next === 'Next: Headings carry rank' &&
+        partialCourse.nextRow === '02' && partialCourse.open === 1 && partialCourse.firstModule === 'html-m1',
+      'partial course: active module opens and the next action names lesson 02',
+      JSON.stringify(partialCourse)
+    );
+
+    await openPage(page, base, '/progress.html');
+    await page.waitForSelector('.resume-card', { timeout: 10000 });
+    const partialProgress = await page.evaluate(() => ({
+      title: document.querySelector('#resume-heading')?.textContent.trim() || '',
+      action: document.querySelector('.progress-course > .button')?.textContent.trim() || '',
+      certificate: document.querySelector('.certificate-card p')?.textContent.trim() || '',
+      history: document.querySelectorAll('.history-card').length
+    }));
+    assert(
+      partialProgress.title === 'Headings carry rank' && partialProgress.action === 'Continue lesson 02' &&
+        partialProgress.certificate === '31 lessons remaining' && partialProgress.history === 1,
+      'partial progress: resume, course action, certificate remainder, and history agree',
+      JSON.stringify(partialProgress)
+    );
+
+    const htmlLessons = getAllLessons(courses[0]);
+    const completed = Object.fromEntries(htmlLessons.map((lesson) => [lesson.id, { at: now, xp: lesson.xp }]));
+    await setSavedProgress(page, {
+      version: 2,
+      xp: htmlLessons.reduce((total, lesson) => total + lesson.xp, 0),
+      streak: 1,
+      lastLessonDay: now.slice(0, 10),
+      completed,
+      history: [{ type: 'lesson', id: htmlLessons.at(-1).id, title: htmlLessons.at(-1).title, xp: htmlLessons.at(-1).xp, at: now }]
+    });
+
+    await openPage(page, base, '/catalog.html');
+    await page.waitForSelector('.catalog-item', { timeout: 10000 });
+    const completeCatalog = await page.evaluate(() => ({
+      state: document.querySelector('.catalog-side .status')?.textContent.trim() || '',
+      action: document.querySelector('.catalog-actions a')?.textContent.trim() || ''
+    }));
+    assert(
+      completeCatalog.state === 'Complete' && completeCatalog.action === 'Review course',
+      'complete catalog: finished course switches to review',
+      JSON.stringify(completeCatalog)
+    );
+
+    await openPage(page, base, '/course-html');
+    await page.waitForSelector('.module-summary', { timeout: 10000 });
+    const completeCourse = await page.evaluate(() => ({
+      action: document.querySelector('.course-side .button-primary')?.textContent.trim() || '',
+      next: document.querySelector('.course-side-next')?.textContent.trim() || '',
+      certificate: Boolean(document.querySelector('.course-side a[href*="certificate"]')),
+      meta: document.querySelector('.module-meta')?.textContent.trim() || ''
+    }));
+    assert(
+      completeCourse.action === 'Review lesson 01' &&
+        completeCourse.next === 'Every lesson in this course is complete.' &&
+        completeCourse.certificate && completeCourse.meta === '5 of 5 lessons complete',
+      'complete course: review, certificate, and module completion are accurate',
+      JSON.stringify(completeCourse)
+    );
+
+    await openPage(page, base, '/progress.html');
+    await page.waitForSelector('.resume-card', { timeout: 10000 });
+    const completeProgress = await page.evaluate(() => ({
+      action: document.querySelector('.progress-course > .button')?.textContent.trim() || '',
+      ready: document.querySelectorAll('.certificate-card.is-ready').length,
+      certificate: document.querySelector('.certificate-card.is-ready p')?.textContent.trim() || ''
+    }));
+    assert(
+      completeProgress.action === 'Review course' && completeProgress.ready === 1 &&
+        completeProgress.certificate === '32 lessons complete',
+      'complete progress: review action and unlocked certificate match',
+      JSON.stringify(completeProgress)
+    );
+  } finally {
+    await page.evaluate(({ progress, last }) => {
+      if (progress === null) localStorage.removeItem('kodingu.progress.v1');
+      else localStorage.setItem('kodingu.progress.v1', progress);
+      if (last === null) localStorage.removeItem('kodingu.ui.lastLesson');
+      else localStorage.setItem('kodingu.ui.lastLesson', last);
+    }, original);
+  }
 }
 
 async function checkUnitLessonTracking(page) {
@@ -736,6 +979,7 @@ async function checkUnitProgressDataControls(page, base) {
 
 async function checkUnitLessonEditor(page, base) {
   await openPage(page, base, '/lesson.html?course=js&lesson=js-01');
+  await openStage(page, 'code');
   await page.waitForSelector('#run-code', { timeout: 15000 });
   await setEditor(page, '#editor-code', 'const saved = 1;');
   await page.click('#run-code');
@@ -787,6 +1031,7 @@ async function checkUnitLessonEditor(page, base) {
   await page.unroute('**/assets/js/data/lessons/html-02.js');
 
   await openPage(page, base, '/lesson.html?course=html&lesson=html-01');
+  await openStage(page, 'code');
   await page.waitForSelector('#editor-code', { timeout: 15000 });
   const starter = await page.$eval('#editor-code', (editor) => editor.value);
   await setEditor(page, '#editor-code', '<p>unsaved draft</p>');
@@ -800,15 +1045,18 @@ async function checkUnitLessonEditor(page, base) {
   );
 
   await openPage(page, base, '/lesson.html?course=html&lesson=html-01');
+  await openStage(page, 'code');
   await page.waitForSelector('#editor-code', { timeout: 15000 });
   await setEditor(page, '#editor-code', '<p>keep this</p>');
   let askedToReset = false;
+  await openEditorMenu(page);
   page.once('dialog', async (dialog) => {
     askedToReset = true;
     await dialog.dismiss();
   });
   await page.click('#reset-code');
   const afterDismiss = await page.$eval('#editor-code', (editor) => editor.value);
+  await openEditorMenu(page);
   page.once('dialog', (dialog) => dialog.accept());
   await page.click('#reset-code');
   const afterAccept = await page.$eval('#editor-code', (editor) => editor.value);
@@ -817,6 +1065,27 @@ async function checkUnitLessonEditor(page, base) {
     'draft: reset asks before discarding unsaved code',
     `asked ${askedToReset}, kept "${afterDismiss}", reset "${afterAccept.slice(0, 24)}"`
   );
+
+  await page.evaluate(() => {
+    window.__setItem = Storage.prototype.setItem;
+    Storage.prototype.setItem = () => {
+      throw new DOMException('Storage is full', 'QuotaExceededError');
+    };
+  });
+  await setEditor(page, '#editor-code', '<p>cannot save</p>');
+  await page.waitForFunction(
+    () => document.querySelector('[data-save-status]')?.dataset.state === 'error',
+    { timeout: 3000 }
+  );
+  const saveFailure = await page.$eval('[data-save-status]', (node) => node.textContent.trim());
+  assert(
+    saveFailure.includes('Not saved'),
+    'draft: a failed write is reported instead of claiming a save',
+    saveFailure
+  );
+  await page.evaluate(() => {
+    Storage.prototype.setItem = window.__setItem;
+  });
   await page.evaluate(() => localStorage.removeItem('kodingu.draft.html-01'));
 }
 
@@ -882,7 +1151,42 @@ async function checkUnitProgressReset(page) {
     );
   });
   await page.click('#reset-progress');
+  await page.waitForSelector('#confirm-dialog[open]', { timeout: 5000 });
+  const deleteDialog = await page.evaluate(() => ({
+    title: document.querySelector('#confirm-title')?.textContent.trim() || '',
+    body: document.querySelector('#confirm-body')?.textContent.replace(/\s+/g, ' ').trim() || '',
+    focused: document.activeElement?.id || '',
+    backup: !document.querySelector('#confirm-backup')?.hidden
+  }));
+  assert(
+    deleteDialog.title === 'Delete learning data?' &&
+      deleteDialog.body.includes('code drafts') &&
+      deleteDialog.body.includes('cannot be undone') &&
+      deleteDialog.focused === 'confirm-cancel' &&
+      deleteDialog.backup,
+    'progress: delete dialog explains drafts and offers a backup',
+    JSON.stringify(deleteDialog)
+  );
+  await page.click('#confirm-cancel');
+  await page.waitForFunction(
+    () => !document.querySelector('#confirm-dialog')?.open && document.activeElement?.id === 'reset-progress',
+    { timeout: 5000 }
+  );
+  const cancelled = await page.evaluate(() => ({
+    stored: localStorage.getItem('kodingu.progress.v1'),
+    draft: localStorage.getItem('kodingu.draft.html-01'),
+    focused: document.activeElement?.id || '',
+    status: document.querySelector('#data-status')?.textContent.trim() || ''
+  }));
+  assert(
+    cancelled.stored === '{not json' && cancelled.draft === 'my old code' &&
+      cancelled.focused === 'reset-progress' && cancelled.status.includes('could not be read'),
+    'progress: cancelling delete keeps data, restores focus, and keeps the read error visible',
+    JSON.stringify(cancelled)
+  );
   await page.click('#reset-progress');
+  await page.waitForSelector('#confirm-dialog[open]', { timeout: 5000 });
+  await page.click('#confirm-action');
   const resetState = await page.evaluate(async () => {
     const app = await import(new URL('/assets/js/core/app.js', window.location.origin).href);
     return {
@@ -976,13 +1280,32 @@ async function checkCoursePage(page, base, course) {
     waitUntil: 'domcontentloaded'
   });
   await page.waitForSelector('.course-title', { timeout: 10000 });
+  await page.waitForSelector('.module-summary', { timeout: 10000 });
   const heading = (await page.textContent('.course-title'))?.replace(/\s+/g, ' ').trim() || '';
   const rows = await page.$$eval('.lesson-row', (nodes) => nodes.length);
   const expectedRows = getAllLessons(course).length;
+  const modules = await page.evaluate(() => ({
+    total: document.querySelectorAll('details.module').length,
+    open: document.querySelectorAll('details.module[open]').length,
+    first: document.querySelector('.lesson-num')?.textContent.trim() || '',
+    last: [...document.querySelectorAll('.lesson-num')].at(-1)?.textContent.trim() || '',
+    next: document.querySelector('.course-side-next')?.textContent.trim() || '',
+    busy: document.querySelector('#course-content')?.getAttribute('aria-busy')
+  }));
   assert(
     response?.status() === 200 && heading === course.title && rows === expectedRows,
     `course ${course.id}: heading and ${expectedRows} lesson rows render`,
     `status ${response?.status()}, heading "${heading}", rows ${rows}`
+  );
+  assert(
+    modules.total === course.modules.length && modules.open === 1 && modules.busy === null,
+    `course ${course.id}: module disclosures load with one active module open`,
+    JSON.stringify(modules)
+  );
+  assert(
+    modules.first === '01' && modules.last === String(expectedRows).padStart(2, '0') && modules.next.length > 0,
+    `course ${course.id}: lesson numbers are global and the next action is named`,
+    JSON.stringify(modules)
   );
 }
 
@@ -1070,8 +1393,65 @@ async function checkPages(page, base) {
   const heroNote = (await page.textContent('#hero-counts'))?.replace(/\s+/g, ' ').trim();
   assert(heroNote === heroCountsText(), 'homepage lesson counts render from course data', heroNote);
 
+  const homePath = await page.evaluate(() => ({
+    steps: document.querySelectorAll('#home-courses .path-step').length,
+    projects: document.querySelectorAll('#home-projects .home-project').length,
+    outcomes: document.querySelectorAll('.outcome-list li').length,
+    demoLines: (document.querySelector('#demo-code')?.value || '').split('\n').length
+  }));
+  assert(
+    homePath.steps === 3 && homePath.outcomes === 3 && homePath.projects === 4 && homePath.demoLines <= 6,
+    'homepage: short demo, three outcomes, three courses, four project examples',
+    JSON.stringify(homePath)
+  );
+
+  await page.goto(`${base}/catalog.html`, { waitUntil: 'load' });
+  await page.waitForSelector('.catalog-item', { timeout: 10000 });
+  const catalog = await page.evaluate(() => ({
+    items: document.querySelectorAll('.catalog-item').length,
+    titles: [...document.querySelectorAll('.catalog-title')].map((node) => node.textContent.trim()),
+    actions: document.querySelectorAll('.catalog-actions a').length,
+    states: [...document.querySelectorAll('.catalog-side .status')].map((node) => node.textContent.trim()),
+    metas: [...document.querySelectorAll('.catalog-meta')].map((node) => node.textContent.replace(/\s+/g, ' ').trim())
+  }));
+  assert(
+    catalog.items === 3 && catalog.titles.join(',') === 'HTML,CSS,JavaScript' && catalog.actions === 3,
+    'catalog: three courses in sequence with one resume action each',
+    JSON.stringify(catalog)
+  );
+  assert(
+    catalog.metas.every((meta, index) => meta.includes(formatDuration(courseMinutes(courses[index])))),
+    'catalog: duration comes from canonical lesson minutes',
+    JSON.stringify(catalog.metas)
+  );
+  assert(
+    catalog.states.every((state) => ['Not started', 'In progress', 'Complete'].includes(state)),
+    'catalog: learner state is one of the three real states',
+    JSON.stringify(catalog.states)
+  );
+
+  await page.goto(`${base}/projects.html`, { waitUntil: 'load' });
+  await page.waitForSelector('.project-row', { timeout: 10000 });
+  const projectLibrary = await page.evaluate(() => ({
+    projects: document.querySelectorAll('.project-row').length,
+    previews: document.querySelectorAll('[data-project-preview="text"]').length,
+    externalImages: [...document.querySelectorAll('img')].filter((img) => /^https?:/.test(img.src)).length,
+    related: document.querySelectorAll('.project-related a').length,
+    statuses: [...document.querySelectorAll('.project-side .status')].map((node) => node.textContent.trim())
+  }));
+  assert(
+    projectLibrary.projects === 4 && projectLibrary.previews === 4 && projectLibrary.externalImages === 0 && projectLibrary.related >= 4,
+    'projects: four real outcome placeholders, local only, with course links',
+    JSON.stringify(projectLibrary)
+  );
+  assert(
+    projectLibrary.statuses.every((state) => ['Not started', 'In progress', 'Complete'].includes(state)),
+    'projects: status is derived from saved checklist work',
+    JSON.stringify(projectLibrary.statuses)
+  );
+
   await openPage(page, base, '/lesson.html?course=html&lesson=html-01');
-  await page.waitForSelector('#editor-code', { timeout: 15000 });
+  await page.waitForSelector('.stage-tabs', { timeout: 15000 });
   const canonical = await page.$eval('link[rel="canonical"]', (node) => node.href);
   assert(
     canonical === 'https://kodingu.pages.dev/lessons/html-01',
@@ -1083,6 +1463,22 @@ async function checkPages(page, base) {
 async function checkProgressTotals(page, base) {
   await openPage(page, base, '/progress.html');
   await page.waitForSelector('.stat-value', { timeout: 10000 });
+  const progressPage = await page.evaluate(() => ({
+    resume: Boolean(document.querySelector('.resume-card')),
+    resumeTitle: document.querySelector('#resume-heading')?.textContent.trim() || '',
+    courseActions: document.querySelectorAll('.progress-course > .button').length,
+    dataLabels: [...document.querySelectorAll('.data-actions .button')].map((node) => node.textContent.trim())
+  }));
+  assert(
+    progressPage.resume && progressPage.resumeTitle && progressPage.courseActions === 3,
+    'progress: resume card and one action per course render',
+    JSON.stringify(progressPage)
+  );
+  assert(
+    progressPage.dataLabels.join('|') === 'Back up progress|Restore backup|Delete learning data',
+    'progress: data controls use backup and delete language',
+    progressPage.dataLabels.join('|')
+  );
   const values = await page.$$eval('.stat-value', (nodes) =>
     nodes.map((node) => Number(node.textContent.trim()))
   );
@@ -1124,14 +1520,28 @@ async function checkProgressTotals(page, base) {
     },
     profile: { certificateName: 'Import Tester' }
   };
-  page.once('dialog', (dialog) => dialog.accept());
   await page.setInputFiles('#import-file', {
     name: 'kodingu-progress.json',
     mimeType: 'application/json',
     buffer: Buffer.from(JSON.stringify(payload))
   });
+  await page.waitForSelector('#confirm-dialog[open]', { timeout: 5000 });
+  const restoreDialog = await page.evaluate(() => ({
+    title: document.querySelector('#confirm-title')?.textContent.trim() || '',
+    body: document.querySelector('#confirm-body')?.textContent.replace(/\s+/g, ' ').trim() || '',
+    focused: document.activeElement?.id || ''
+  }));
+  assert(
+    restoreDialog.title === 'Restore this backup?' &&
+      restoreDialog.body.includes('replaces') &&
+      restoreDialog.body.includes('drafts') &&
+      restoreDialog.focused === 'confirm-cancel',
+    'progress: restore explains overwrite scope and starts on Cancel',
+    JSON.stringify(restoreDialog)
+  );
+  await page.click('#confirm-action');
   await page.waitForFunction(
-    () => document.querySelector('#data-status')?.textContent.includes('Imported'),
+    () => document.querySelector('#data-status')?.textContent.includes('Restored'),
     { timeout: 5000 }
   );
   const importedXp = await page.$eval('.stat-value', (node) => Number(node.textContent.trim()));
@@ -1284,6 +1694,11 @@ async function checkSeo(base) {
     `all ${lessonPages.size} static lesson pages match the generator`,
     stalePages.slice(0, 5).join(' | ')
   );
+
+  for (const [name, expected] of await buildCoursePages()) {
+    const file = new URL('../' + name, import.meta.url);
+    assert(await readFile(file, 'utf8').catch(() => '') === expected, `${name}: matches the generated course page`);
+  }
 
   const sampleLesson = await (await fetch(`${base}/lessons/html-01`)).text();
   assert(
@@ -1563,6 +1978,11 @@ async function main() {
       window.__cspViolations.push(`${event.violatedDirective} ${event.blockedURI}`);
     });
   });
+
+  if (wants('regressions')) {
+    console.log('Learning, storage, navigation, and offline regressions');
+    await verifyRegressions(browser, server.url, assert);
+  }
 
   if (wants('unit')) {
     console.log('\nStreak and project-check units');

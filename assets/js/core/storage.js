@@ -1,6 +1,7 @@
 import { courses, getAllLessons } from '../data/course-index.js';
 
 const STORAGE_KEY = 'kodingu.progress.v1';
+export const LAST_LESSON_KEY = 'kodingu.ui.lastLesson';
 const CORRUPT_KEY = 'kodingu.progress.corrupt.v1';
 const DRAFT_PREFIXES = [
   'kodingu.draft.',
@@ -275,10 +276,7 @@ function preserveCorruptRaw() {
 }
 
 export function getProgress() {
-  if (!storageAvailable()) {
-    if (!memoryProgress) memoryProgress = defaultProgress();
-    return memoryProgress;
-  }
+  if (memoryProgress) return memoryProgress;
   let raw = null;
   try {
     raw = localStorage.getItem(STORAGE_KEY);
@@ -286,6 +284,7 @@ export function getProgress() {
     if (!raw) return defaultProgress();
     return migrateProgress(JSON.parse(raw));
   } catch (error) {
+    if (raw === null) return defaultProgress();
     corruptRaw = raw;
     progressReadError = 'Saved progress could not be read. Export it to keep a copy, then reset progress.';
     console.warn('Kodingu: saved progress could not be read.', error);
@@ -294,49 +293,39 @@ export function getProgress() {
 }
 
 export function saveProgress(progress) {
-  if (storageAvailable()) {
-    if (!preserveCorruptRaw()) {
-      memoryProgress = progress;
-      window.dispatchEvent(new CustomEvent('kodingu:progress', { detail: progress }));
-      return;
-    }
+  memoryProgress = progress;
+  if (preserveCorruptRaw()) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      memoryProgress = null;
+      storageOk = true;
     } catch (error) {
-      // A full or newly blocked store must not stop the page that earned the progress.
       storageOk = false;
-      memoryProgress = progress;
       console.warn('Kodingu: progress will stay in memory because local storage could not be written.', error);
     }
-  } else {
-    memoryProgress = progress;
   }
   window.dispatchEvent(new CustomEvent('kodingu:progress', { detail: progress }));
 }
 
 export function resetProgress() {
-  if (storageAvailable()) {
-    try {
-      const draftKeys = [];
-      for (let index = 0; index < localStorage.length; index += 1) {
-        const key = localStorage.key(index);
-        if (key && DRAFT_PREFIXES.some((prefix) => key.startsWith(prefix))) {
-          draftKeys.push(key);
-        }
-      }
-      localStorage.removeItem(STORAGE_KEY);
-      localStorage.removeItem(CERTIFICATE_NAME_KEY);
-      localStorage.removeItem(CORRUPT_KEY);
-      for (const key of draftKeys) localStorage.removeItem(key);
-    } catch (error) {
-      storageOk = false;
-      console.warn('Kodingu: the saved progress could not be removed.', error);
+  try {
+    const keys = [CERTIFICATE_NAME_KEY, CORRUPT_KEY, LAST_LESSON_KEY];
+    for (let index = 0; index < localStorage.length; index += 1) {
+      const key = localStorage.key(index);
+      if (key && DRAFT_PREFIXES.some((prefix) => key.startsWith(prefix))) keys.push(key);
     }
+    for (const key of keys) localStorage.removeItem(key);
+    localStorage.removeItem(STORAGE_KEY);
+  } catch (error) {
+    console.warn('Kodingu: the saved progress could not be removed.', error);
+    return false;
   }
+  memoryProgress = null;
   corruptRaw = null;
   progressReadError = null;
-  memoryProgress = defaultProgress();
-  window.dispatchEvent(new CustomEvent('kodingu:progress', { detail: memoryProgress }));
+  storageOk = undefined;
+  window.dispatchEvent(new CustomEvent('kodingu:progress', { detail: defaultProgress() }));
+  return true;
 }
 
 export function createProgressExport() {
@@ -501,6 +490,7 @@ export function completeChallenge(challenge) {
 export function getProjectChecks(project) {
   const progress = getProgress();
   const requirements = project.requirements || [];
+  if (progress.completedProjects[project.id]) return [...requirements];
   const saved = progress.projectChecks[project.id];
   const stored = Array.isArray(saved) ? saved : [];
   // Older builds stored requirement indexes. Resolve them to the requirement
@@ -517,7 +507,7 @@ export function getProjectChecks(project) {
 export function toggleProjectRequirement(project, requirement, checked) {
   const progress = getProgress();
   const requirements = project.requirements || [];
-  if (!requirements.includes(requirement)) {
+  if (progress.completedProjects[project.id] || !requirements.includes(requirement)) {
     return getProjectChecks(project);
   }
   const checks = new Set(getProjectChecks(project));
@@ -572,36 +562,58 @@ export function recordActivity(type, lessonId) {
   const progress = getProgress();
   const today = dayKey();
   const activity = Array.isArray(progress.activity) ? progress.activity : [];
-  const alreadyCounted = activity.some(
-    (entry) =>
-      entry &&
-      typeof entry === 'object' &&
-      entry.type === type &&
-      entry.lessonId === lessonId &&
-      entry.at &&
-      dayKey(new Date(entry.at)) === today
+  const earlier = activity.filter((entry) =>
+    !(entry.type === type && entry.lessonId === lessonId && dayKey(new Date(entry.at)) === today)
   );
-  if (alreadyCounted) return;
   progress.activity = [
     { type, lessonId, at: new Date().toISOString() },
-    ...activity
+    ...earlier
   ].slice(0, 200);
   saveProgress(progress);
 }
 
-export function getCourseStats(course) {
+export function readLastLesson() {
+  try {
+    const visit = JSON.parse(localStorage.getItem(LAST_LESSON_KEY));
+    return LESSON_BY_ID.has(visit?.lesson) && getAllLessons(courses.find((course) => course.id === visit.course))
+      .some((lesson) => lesson.id === visit.lesson) ? visit : null;
+  } catch {
+    return null;
+  }
+}
+
+export function hasDraft(key) {
+  try {
+    return localStorage.getItem(key) !== null;
+  } catch {
+    return false;
+  }
+}
+
+export function lessonActivity(progress) {
+  return [
+    ...progress.activity,
+    ...progress.history.filter(({ type }) => type === 'lesson').map(({ id, at }) => ({ lessonId: id, at })),
+    ...Object.entries({ ...progress.quizzes, ...progress.completed }).map(([lessonId, { at }]) => ({ lessonId, at }))
+  ].filter(({ lessonId }) => LESSON_BY_ID.has(lessonId))
+    .sort((a, b) => (Date.parse(b.at) || 0) - (Date.parse(a.at) || 0));
+}
+
+export function getCourseStats(course, progress = getProgress(), last = readLastLesson(), activity = lessonActivity(progress)) {
   const lessons = getAllLessons(course);
-  const progress = getProgress();
   const completed = lessons.filter((lesson) => progress.completed[lesson.id]).length;
   const percent = lessons.length ? Math.round((completed / lessons.length) * 100) : 0;
-  const nextLesson = lessons.find((lesson) => !progress.completed[lesson.id]) || lessons[0] || null;
-  return {
-    total: lessons.length,
-    completed,
-    percent,
-    nextLesson,
-    started: completed > 0
-  };
+  const ids = new Set(lessons.map(({ id }) => id));
+  const visits = activity.filter(({ lessonId }) => ids.has(lessonId));
+  const recent = visits.find(({ lessonId }) => !progress.completed[lessonId]);
+  const lastId = last?.course === course.id ? last.lesson : null;
+  const draft = lessons.find(({ id }) => !progress.completed[id] && hasDraft(`kodingu.draft.${id}`));
+  const anchor = lastId && !progress.completed[lastId]
+    ? lastId : recent?.lessonId || draft?.id || lastId || visits[0]?.lessonId;
+  const index = lessons.findIndex(({ id }) => id === anchor);
+  const ordered = index < 0 ? lessons : [...lessons.slice(index), ...lessons.slice(0, index)];
+  const nextLesson = ordered.find(({ id }) => !progress.completed[id]) || lessons[0] || null;
+  return { total: lessons.length, completed, percent, nextLesson, started: Boolean(completed || anchor) };
 }
 
 export function getTodayCount(progress = getProgress()) {
