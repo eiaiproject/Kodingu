@@ -45,13 +45,13 @@ All notable changes to Kodingu are recorded here. The format follows [Keep a Cha
 - The JavaScript preflight runs in a worker created inside a sandboxed frame, so it is isolated and still interruptible.
 - Font files are cached for one year and the site sends `Cross-Origin-Opener-Policy`.
 - The icon set only includes the 20 icons the site uses.
-- Icons now come from Lucide instead of Reicon, keeping the same 20 glyphs at a 2px stroke.
+- Icons now come from Lucide instead of Reicon, keeping a consistent 2px stroke.
 - The theme follows the system by default and uses `light-dark()` tokens; the toggle returns to the system choice when it matches.
 - Copy buttons keep their label and announce the result in a status region.
 - Critical text fonts are preloaded.
 - Certificate and page renderers use escaped HTML templates and smaller helpers.
 - README claims now match the shipped UI, sitemap, reset behavior, and content files.
-- The service worker cache advances to v31.
+- The service worker cache advances to v35.
 - Lesson, challenge, and project workspaces share one full-width editor, preview, and check surface. Reading stays in a narrow measure; the workspace no longer inherits it.
 - Draft save status follows the actual `localStorage` write instead of a timer, and a failed write tells the learner to copy or download the code.
 - Restored JavaScript drafts and project scripts no longer run automatically; Run is explicit. The preview is labeled as a snapshot where that is the honest description.

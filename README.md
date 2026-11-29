@@ -158,7 +158,7 @@ On Cloudflare Pages, URLs are served without the `.html` extension. Examples:
 - No framework, bundler, transpiler, build step, or runtime dependency.
 - Node.js 22 or newer for the local server and verification tooling.
 - ESLint for the site modules and tooling scripts.
-- Playwright with Chromium, Firefox, and WebKit for the data, browser, and UI checks.
+- Playwright with Chromium for the full verification suite and UI audit, plus Firefox and WebKit for the smoke pass.
 - Three self-hosted font families, shipped as five Latin woff2 files.
 - 20 icons generated from Lucide.
 - A service worker for the offline shell.
@@ -284,7 +284,7 @@ The dev server reads `_headers`, so the browser runs the same CSP as production,
 | `npm run audit:deps` | Runs `npm audit --omit=dev`; the site ships no runtime dependencies. |
 | `node scripts/verify.mjs --only=data` | Runs one verification group. |
 
-The verification groups are `data`, `headers`, `seo`, `unit`, `lessons`, `challenges`, `projects`, `pages`, `totals`, and `offline`.
+The verification groups are `data`, `headers`, `seo`, `regressions`, `unit`, `lessons`, `challenges`, `projects`, `pages`, `totals`, and `offline`.
 
 `npm run verify` checks the content data, generated course index, generated per-lesson data, and generated reading pages. It then writes each documented solution into the editor, runs the checks, answers the quiz, finishes the work, and asserts the totals on the progress page. It also covers the CSP headers, extensionless URLs, sitemap, skip-link focus, offline worker, home demo, page states, and data-dialog cancellation.
 
