@@ -9,9 +9,6 @@ All notable changes to Kodingu are recorded here. The format follows [Keep a Cha
 - Contributor guide, code of conduct, changelog, issue forms, pull request template, and code owners.
 - CodeQL analysis and a gitleaks history scan in CI.
 - Dependency audit and UI audit scripts in the verification workflow.
-
-### Added
-
 - Lessons now use Learn, Quiz, Code, and Complete stages with a keyboard-accessible stage control, deep links through the URL hash, and a one-action jump from reading to code.
 - The lesson outline is grouped by module with per-module completion, the current module open, and a desktop collapse control.
 - The workspace has a preview width control (real 375, 768, and 1024px iframe viewports), expand/restore, a refresh action, and a mockup-free status label for running, current, stale, and failed output.
@@ -19,16 +16,13 @@ All notable changes to Kodingu are recorded here. The format follows [Keep a Cha
 - The editor adds auto-indent, indentation shortcuts, a shortcut reference, and a More menu for reset.
 - The last-visited lesson preference gives header and home Continue links the true visit order, even within one day.
 - A global `[hidden]` rule keeps hidden components out of layout and the tab order.
-
-### Added
-
 - The homepage now explains the three outcomes, shows the ordered learning path from canonical data, and names four project examples; the demo is a short editable fragment.
 - The catalog is an ordered learning path with actual lesson, module, duration, and XP totals, Not started/In progress/Complete state, and a per-course resume action.
 - Course overviews use native module disclosures, completion counts, global lesson numbers, and a named next lesson.
 - Guided projects show a written outcome preview, canonical skills, related course and lesson links, and checklist state. No stock image is used; project solutions are not published, so no screenshot is claimed.
 - Progress leads with a Resume card, per-course next actions, certificate remainders, and recent activity with the full history behind a disclosure.
 - Data management now uses a native confirmation dialog with exact scope, a backup offer, no deletion on dismiss, and focus restoration in Chromium, Firefox, and WebKit.
-- Firefox and WebKit smoke checks and a baseline screenshot capture script.
+- Firefox and WebKit smoke checks for the pages, dialogs, and native course disclosures.
 
 ### Fixed
 
@@ -68,7 +62,7 @@ All notable changes to Kodingu are recorded here. The format follows [Keep a Cha
 
 ### Removed
 
-- The historical review document and local audit artifacts.
+- The historical review document, the UI/UX working plan and its evidence note, the anti-slop audit report, and local audit artifacts.
 
 ## [1.0.0] - 2026-11-01
 

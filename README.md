@@ -66,7 +66,7 @@ The site is plain HTML, CSS, and ES modules. It has no framework, build step, or
 - **Progress and certificates:** XP, streak, history, course completion, and printable local certificates.
 - **Reading pages:** every lesson has a static page for search, sharing, and reading without JavaScript.
 - **Offline shell:** the app shell, styles, scripts, and visited pages are cached after the first visit.
-- **System-aware theme:** light and dark themes follow the OS by default and can be pinned from the header.
+- **System-aware theme:** follows the operating system by default, with System, Light, and Dark choices in the header.
 - **Accessible by default:** semantic landmarks, skip links, labelled controls, visible focus, 44px control and label targets, WCAG AA contrast checks, and reduced-motion support.
 - **No account or upload:** learner code and progress stay in the browser.
 
@@ -189,9 +189,15 @@ The site targets modern evergreen browsers with ES modules and service workers. 
 ├── SECURITY.md                Private vulnerability reporting
 ├── THIRD-PARTY-NOTICES.md     Font and icon attribution
 ├── LICENSE                    MIT
+├── AGENTS.md                  Repository rules for coding agents
+├── DESIGN.md                  Visual direction and design decisions
+├── SPACING.md                 Spacing scale, layout rhythm, and exceptions
 ├── index.html                 Landing page
-├── catalog.html               Course catalog
+├── catalog.html               Course catalog and learning path
 ├── course.html                Course directory and legacy query route
+├── course-html.html           Generated HTML course overview
+├── course-css.html            Generated CSS course overview
+├── course-js.html             Generated JavaScript course overview
 ├── lesson.html                Lesson player
 ├── practice.html              Extra challenge list
 ├── challenge.html             Challenge workspace
@@ -202,6 +208,14 @@ The site targets modern evergreen browsers with ES modules and service workers. 
 ├── offline.html               Offline fallback
 ├── 404.html                   Not found page
 ├── lessons/                   Generated reading page per lesson
+├── cover.jpg                  Poster image for the video lesson
+├── field-notes.jpg            Responsive image example for the media lesson
+├── field-notes-480.jpg        Narrow source for the responsive image example
+├── field-notes-960.jpg        Wide source for the responsive image example
+├── tour.mp4                   Sample video for the video lesson
+├── tour-en.vtt                Captions for the sample video
+├── notes/field-notes.html     Script-free document used by the iframe lesson
+├── images/seal.svg            Inline SVG example for the graphics lesson
 ├── _headers                   Cloudflare Pages security headers
 ├── sw.js                      Offline cache worker
 ├── robots.txt                 Crawler rules and sitemap pointer
@@ -219,27 +233,25 @@ The site targets modern evergreen browsers with ES modules and service workers. 
 │       ├── core/              Shared chrome, storage, SEO, preview, icons, theme
 │       ├── data/              Courses, projects, challenges, test helpers
 │       │   └── lessons/       Generated per-lesson runtime data
-│       ├── editor/            Editor workspace and sandbox runner
+│       ├── editor/            Editor workspace, lesson media, preview, and sandbox runner
 │       └── pages/             One controller per HTML page
 ├── scripts/
 │   ├── dev-server.mjs         Local server that applies _headers
 │   ├── verify.mjs             Data and browser verification harness
+│   ├── verify-regressions.mjs Behaviour checks used by verify.mjs
 │   ├── audit-ui.mjs           Layout, contrast, and focus audit
 │   ├── smoke-browsers.mjs     Firefox and WebKit smoke pass
-│   ├── capture-visual-baseline.mjs  Comparable before/after screenshots
 │   ├── fetch-fonts.mjs        Download the Latin font subsets and write fonts.css
 │   ├── fetch-icons.mjs        Regenerate core/icons.js from Lucide
 │   ├── make-favicon.mjs       Regenerate favicon.svg
 │   ├── make-og-image.mjs      Regenerate the share image
 │   ├── make-sitemap.mjs       Regenerate sitemap.xml from the course data
-│   ├── make-pages.mjs         Regenerate static lesson reading pages
+│   ├── make-pages.mjs         Regenerate the course pages and lesson reading pages
 │   ├── make-course-index.mjs  Regenerate the course index and per-lesson data
 │   ├── make-lesson-data.mjs   Regenerate data/lessons/ from the lesson data
-│   └── series.mjs             Shared sequential task helper
+│   ├── series.mjs             Shared sequential task helper
+│   └── templates/course.html  Shell used by the generated course pages
 ├── LICENSES/                  Full OFL texts for the bundled fonts
-├── DESIGN.md                  Visual direction and design log
-├── SPACING.md                 Spacing scale, layout rhythm, and exceptions
-├── AGENTS.md                  Notes for coding agents
 ├── package.json               Dev tooling only; the site ships no dependencies
 ├── package-lock.json          Locked tooling versions
 └── eslint.config.js           ESLint rules for the site and tooling
@@ -336,9 +348,8 @@ After changing the shell (`index.html`, CSS, JavaScript, fonts, or icons), bump 
 
 ## Design and accessibility
 
-- [DESIGN.md](DESIGN.md) records the visual direction.
+- [DESIGN.md](DESIGN.md) records the visual direction and the design decisions behind the interface.
 - [SPACING.md](SPACING.md) is the spacing contract: a 4px-based scale, three section tiers, three grid tiers, and the small optical/print exceptions.
-- [docs/ui-ux-redesign.md](docs/ui-ux-redesign.md) records the workspace and page redesign, before/after evidence, and remaining manual QA.
 
 The theme follows the OS by default, uses `light-dark()` tokens, and offers System, Light, and Dark choices. The static reading pages include the same theme bootstrap, so they do not flash a different palette.
 
