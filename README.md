@@ -355,6 +355,8 @@ The theme follows the OS by default, uses `light-dark()` tokens, and offers Syst
 
 All four lesson stages fill the lesson column in the learning shell, which can reach 1560px. Paragraphs use the available width within each stage. At 900px and below the workspace shows one panel at a time, with a sticky Run and Check bar that clears the phone safe area.
 
+The UI audit reports long lines in full-width lesson paragraphs as informational. The line-length limit still applies to other audited text and static reading pages.
+
 The site uses one `main` and one `h1` per page, labelled navigation and complementary landmarks, a skip link, keyboard-operable controls, visible focus, and reduced-motion support. Buttons, primary navigation, and form-control labels use at least 44px targets at 1024px and below or on coarse pointers; native radio and checkbox inputs sit inside those labels. `npm run audit:ui` checks contrast, overflow, focus, symmetric shells, grid gaps, and line length in light and dark themes, including short phone viewports. `npm run smoke:browsers` repeats the key page and dialog flows in Firefox and WebKit.
 
 ## Local data

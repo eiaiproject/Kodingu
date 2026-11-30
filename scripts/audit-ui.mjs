@@ -271,6 +271,7 @@ const MEASURE = (options = {}) => {
 
   const measureWideText = () => {
     const wideText = [];
+    const wideLessonParagraphs = [];
     const selectors = [
       '.theory p',
       '.theory li',
@@ -293,18 +294,21 @@ const MEASURE = (options = {}) => {
         (rect) => rect.width > 1 && rect.height > 1
       );
       if (!rects.length) continue;
-      const size = Number.parseFloat(getComputedStyle(el).fontSize);
+      const style = getComputedStyle(el);
+      const size = Number.parseFloat(style.fontSize);
       if (!Number.isFinite(size) || size <= 0) continue;
       const width = Math.max(...rects.map((rect) => rect.width));
       const chars = width / (size * 0.5);
       if (chars > 80) {
-        wideText.push({ sel: selectorOf(el), chars: Math.round(chars), width: Math.round(width) });
+        const findings = el.matches('.stage-panel p') && style.maxInlineSize === 'none'
+          ? wideLessonParagraphs : wideText;
+        findings.push({ sel: selectorOf(el), chars: Math.round(chars), width: Math.round(width) });
       }
     }
-    return wideText;
+    return { wideText, wideLessonParagraphs };
   };
 
-  if (options.textOnly) return { wideText: measureWideText() };
+  if (options.textOnly) return measureWideText();
 
   const duplicateIds = measureDuplicateIds();
   const outside = measureOverflow();
@@ -312,7 +316,6 @@ const MEASURE = (options = {}) => {
   const contrastResult = measureContrast();
   const symmetry = measureSymmetry();
   const gridGaps = measureGridGaps();
-  const wideText = measureWideText();
   const h1 = document.querySelector('h1');
   const h2 = document.querySelector('h2');
 
@@ -332,7 +335,7 @@ const MEASURE = (options = {}) => {
     contrast: contrastResult,
     symmetry,
     gridGaps,
-    wideText,
+    ...measureWideText(),
     type: {
       h1: h1 ? getComputedStyle(h1).fontSize : null,
       h2: h2 ? getComputedStyle(h2).fontSize : null,
@@ -556,6 +559,7 @@ const totals = {
   asymmetricShells: report.reduce((sum, entry) => sum + entry.symmetry.shellMismatches.length, 0),
   gridGaps: report.reduce((sum, entry) => sum + entry.gridGaps.length, 0),
   wideText: report.filter((entry) => entry.wideText.length > 0).length,
+  wideLessonParagraphs: report.filter((entry) => entry.wideLessonParagraphs.length > 0).length,
   staticPages: staticWide.length,
   staticWideText: staticWide.reduce((sum, entry) => sum + entry.wideText.length, 0),
   focusIssues: focusIssues.length,
@@ -591,7 +595,8 @@ for (const entry of report) {
     entry.contrast.failures.length ? `contrast:${entry.contrast.failures.length}` : '',
     entry.symmetry.shellMismatches.length ? `asym:${entry.symmetry.shellMismatches.length}` : '',
     entry.gridGaps.length ? `grid:${gaps}` : '',
-    entry.wideText.length ? `wide:${entry.wideText.length}` : ''
+    entry.wideText.length ? `wide:${entry.wideText.length}` : '',
+    entry.wideLessonParagraphs.length ? `wide-lesson-paragraphs:${entry.wideLessonParagraphs.length}` : ''
   ].filter(Boolean);
   if (issues.length) {
     console.log(`${entry.theme} ${entry.width} ${entry.page}: ${issues.join(' ')}`);

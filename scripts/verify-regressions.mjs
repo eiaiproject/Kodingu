@@ -455,6 +455,14 @@ async function checkResponsiveWorkspace(page, base, assert) {
 async function checkWorkspaceAccessibility(page, base, assert) {
   await page.setViewportSize({ width: 1440, height: 900 });
   await openLesson(page, base, 'html-01');
+  await openStage(page, 'learn');
+  const readingWidths = await page.locator('#panel-learn .theory > p').first().evaluate((paragraph) => ({
+    paragraph: paragraph.getBoundingClientRect().width,
+    column: paragraph.closest('.stage-panels').getBoundingClientRect().width
+  }));
+  assert(readingWidths.column > 760 && Math.abs(readingWidths.paragraph - readingWidths.column) < 1,
+    'lesson: desktop paragraphs fill the full lesson column');
+  await openStage(page, 'code');
   await page.locator('[data-preview-expand]').click();
   assert(!await page.locator('#editor-code').isVisible(), 'desktop preview: Expand brings the preview across the workspace');
   await page.locator('[data-preview-expand]').click();
