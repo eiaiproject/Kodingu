@@ -22,6 +22,11 @@ export const lesson = {
   "title": "Responsive images",
   "minutes": 9,
   "xp": 25,
+  "previewAssets": [
+    "field-notes.jpg",
+    "field-notes-480.jpg",
+    "field-notes-960.jpg"
+  ],
   "objective": "Serve a wide and a narrow image with srcset, sizes, and reserved space.",
   "theory": [
     {
@@ -66,8 +71,8 @@ export const lesson = {
     "hint": "Both candidates go in one srcset attribute, separated by a comma. The sizes value starts with the narrow-screen rule.",
     "tests": [
       {
-        "label": "The page contains an image.",
-        "run": (({ doc }) => Boolean(doc.querySelector("img")))
+        "label": "The image uses the field notes file.",
+        "run": (({ doc }) => Boolean(doc.querySelector("img[src=\"field-notes.jpg\"]")))
       },
       {
         "label": "The image has descriptive alt text.",
@@ -77,7 +82,8 @@ export const lesson = {
         "label": "srcset offers both the 480w and 960w candidates.",
         "run": ({ doc }) => {
               const srcset = doc.querySelector('img')?.getAttribute('srcset') || '';
-              return srcset.includes('480w') && srcset.includes('960w');
+              const candidates = new Set(srcset.split(',').map((item) => item.trim().replace(/\s+/g, ' ')));
+              return candidates.has('field-notes-480.jpg 480w') && candidates.has('field-notes-960.jpg 960w');
             }
       },
       {

@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="../assets/css/base.css">
   <link rel="stylesheet" href="../assets/css/app.css">
   <link rel="stylesheet" href="../assets/css/static.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Video, audio, and captions","description":"Embed a video with controls, a poster, a captions track, and a fallback link. 8 min · HTML lesson from Kodingu.","url":"https://kodingu.pages.dev/lessons/html-25","learningResourceType":"Lesson","educationalLevel":"Beginner","teaches":"Embed a video with controls, a poster, a captions track, and a fallback link.","timeRequired":"PT8M","inLanguage":"en","isPartOf":{"@type":"Course","name":"HTML","url":"https://kodingu.pages.dev/course?course=html"},"provider":{"@type":"Organization","name":"Kodingu","url":"https://kodingu.pages.dev/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Video, audio, and captions","description":"Embed a video with controls, a poster, a captions track, and a fallback link. 8 min · HTML lesson from Kodingu.","url":"https://kodingu.pages.dev/lessons/html-25","learningResourceType":"Lesson","educationalLevel":"Beginner","teaches":"Embed a video with controls, a poster, a captions track, and a fallback link.","timeRequired":"PT8M","inLanguage":"en","isPartOf":{"@type":"Course","name":"HTML","url":"https://kodingu.pages.dev/course-html"},"provider":{"@type":"Organization","name":"Kodingu","url":"https://kodingu.pages.dev/"}}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -57,7 +57,7 @@
         <nav class="breadcrumb" aria-label="Breadcrumb">
           <a href="../catalog.html">Catalog</a>
           <span class="sep" aria-hidden="true">/</span>
-          <a href="../course.html?course=html">HTML</a>
+          <a href="/course-html">HTML</a>
           <span class="sep" aria-hidden="true">/</span>
           <span>Lesson 25</span>
         </nav>
@@ -82,14 +82,14 @@
           
         <div class="code-block">
           <div class="code-head"><span class="code-lang">html</span></div>
-          <pre><code>&lt;video controls width=&quot;640&quot; poster=&quot;cover.jpg&quot;&gt;
+          <pre><code>&lt;video controls crossorigin=&quot;anonymous&quot; width=&quot;640&quot; poster=&quot;cover.jpg&quot;&gt;
   &lt;source src=&quot;tour.mp4&quot; type=&quot;video/mp4&quot;&gt;
   &lt;track kind=&quot;captions&quot; src=&quot;tour-en.vtt&quot; srclang=&quot;en&quot; label=&quot;English&quot;&gt;
-  &lt;p&gt;Your browser cannot play this video. &lt;a href=&quot;tour.mp4&quot;&gt;Download it instead&lt;/a&gt;.&lt;/p&gt;
-&lt;/video&gt;</code></pre>
+&lt;/video&gt;
+&lt;p&gt;&lt;a href=&quot;tour.mp4&quot; download&gt;Download the video&lt;/a&gt;.&lt;/p&gt;</code></pre>
         </div>
           <p>The source element names the file and its type. A track with kind=&quot;captions&quot; carries the words for people who cannot hear the audio, and the srclang tells the browser which language it is.</p>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Content between the tags is the fallback. It appears when the browser cannot play the file, so put a link there instead of leaving the element empty.</p></aside>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Older browsers that lack a video player show the content inside the video tags. Put a download link below the player so readers can also reach the file if playback fails.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -97,13 +97,13 @@
             <h2 id="practice-heading">Your turn</h2>
             <span class="exercise-kicker">Challenge</span>
           </div>
-          <p class="challenge-prompt">Embed a video with controls and a poster, an MP4 source, an English captions track, and a fallback paragraph with a download link.</p>
+          <p class="challenge-prompt">Embed a video with controls and a poster, an MP4 source, an English captions track, and a download link below the player.</p>
           <ul class="requirements">
-            <li>Use a video element with the controls attribute.</li>
+            <li>Use controls and crossorigin=&quot;anonymous&quot; so the preview can load the captions.</li>
             <li>Add a source with src=&quot;tour.mp4&quot; and type=&quot;video/mp4&quot;.</li>
             <li>Add a track with kind=&quot;captions&quot;, src=&quot;tour-en.vtt&quot;, srclang=&quot;en&quot;, and label=&quot;English&quot;.</li>
             <li>Set a poster image.</li>
-            <li>Include fallback text with a link to tour.mp4.</li>
+            <li>Add a fallback link to tour.mp4. Place it after the player so readers can always reach it.</li>
           </ul>
         <div class="static-practice">
           <div>

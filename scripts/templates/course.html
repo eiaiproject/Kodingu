@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>{{title}}</title>
+  <meta name="description" content="{{description}}">
+  <meta name="robots" content="{{robots}}">
+  <link rel="canonical" href="{{canonical}}">
+  <meta property="og:site_name" content="Kodingu">
+  <meta property="og:locale" content="en">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="{{canonical}}">
+  <meta property="og:title" content="{{title}}">
+  <meta property="og:description" content="{{description}}">
+  <meta property="og:image" content="https://kodingu.pages.dev/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Kodingu, a quiet place to learn HTML, CSS, and JavaScript.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="{{title}}">
+  <meta name="twitter:description" content="{{description}}">
+  <meta name="twitter:image" content="https://kodingu.pages.dev/assets/og-image.png">
+  <meta name="theme-color" content="#F3EFE6" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#191817" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/public-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="assets/fonts/shippori-mincho-500.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="assets/js/core/theme-init.js"></script>
+  <link rel="stylesheet" href="assets/css/fonts.css">
+  <link rel="stylesheet" href="assets/css/base.css">
+  <link rel="stylesheet" href="assets/css/app.css">
+  <script type="module" src="assets/js/pages/course.js"></script>
+</head>
+<body{{courseAttribute}}>
+  <div id="site-header"></div>
+  <main id="main" tabindex="-1">
+    <div class="shell course-hero">
+      <div class="course-hero-grid" id="course-hero" aria-busy="true">
+        <div>
+          <nav class="breadcrumb" aria-label="Breadcrumb"><a href="/catalog">Learn</a></nav>
+          <h1 class="course-title">{{heading}}</h1>
+          <p class="course-description">{{description}}</p>
+        </div>
+      </div>
+    </div>
+    <div class="shell" id="course-content" aria-busy="true">
+      {{syllabus}}
+    </div>
+  </main>
+  <div id="site-footer"></div>
+  <output class="toast" id="toast" aria-live="polite"></output>
+</body>
+</html>

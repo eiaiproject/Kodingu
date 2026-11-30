@@ -2,6 +2,7 @@ import { extraChallenges } from '../data/data-challenges.js';
 import {
   escapeHtml,
   getProgress,
+  hasDraft,
   icon,
   initChrome,
   setPageTitle
@@ -52,6 +53,13 @@ function renderGroups(progress) {
             ${items
               .map((challenge) => {
                 const complete = Boolean(progress.completedChallenges[challenge.id]);
+                const started = hasDraft(`kodingu.challengeDraft.${challenge.id}`);
+                let status = started ? 'In progress' : 'Not started';
+                let action = started ? 'Continue challenge' : 'Start challenge';
+                if (complete) {
+                  status = 'Complete';
+                  action = 'Review challenge';
+                }
                 return `
                   <li>
                     <a class="challenge-row" href="challenge.html?challenge=${encodeURIComponent(challenge.id)}">
@@ -69,8 +77,8 @@ function renderGroups(progress) {
                         </span>
                       </span>
                       <span class="challenge-side">
-                        <span class="status${complete ? ' status-complete' : ''}">${complete ? 'Complete' : 'Open'}</span>
-                        <span class="challenge-action">${complete ? 'Review challenge' : 'Open challenge'}</span>
+                        <span class="status${complete ? ' status-complete' : ''}">${status}</span>
+                        <span class="challenge-action">${action}</span>
                       </span>
                     </a>
                   </li>

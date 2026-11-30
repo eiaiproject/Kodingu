@@ -1,20 +1,31 @@
 import { getCourse, getAllLessons } from '../data/course-index.js';
 import {
+  buildPreviewDocument,
   completeLesson,
   escapeHtml,
   formatRelativeDate,
   getProgress,
   icon,
   initChrome,
+  LAST_LESSON_KEY,
   progressBar,
   recordActivity,
   recordQuiz,
   setPageTitle,
   setSocialMeta,
   toast,
+  outlineToggleMarkup,
+  wireOutlineToggle,
   wireSidebar
 } from '../core/app.js';
-import { mountWorkspace, wireCopyCode, wireToggle } from '../editor/workspace.js';
+import {
+  mountWorkspace,
+  wireCopyCode,
+  wireToggle,
+  workspaceMarkup
+} from '../editor/workspace.js';
+
+const STAGES = new Set(['learn', 'quiz', 'code', 'complete']);
 
 function findLesson(course, lessonId) {
   for (const module of course?.modules || []) {
@@ -61,6 +72,7 @@ if (lessonSummary) {
     const data = await import(lessonDataUrl);
     found = { ...lessonSummary, lesson: data.lesson };
     cacheLessonData(lessonDataUrl);
+    for (const path of data.lesson.previewAssets || []) cacheLessonData(new URL('/' + path, location.origin));
   } catch (error) {
     loadFailed = true;
     console.warn('Kodingu: lesson data could not be loaded.', error);
@@ -72,6 +84,17 @@ function readDraft(lessonId) {
     return localStorage.getItem(`kodingu.draft.${lessonId}`);
   } catch (error) {
     return null;
+  }
+}
+
+function rememberLesson(course, lesson) {
+  try {
+    localStorage.setItem(
+      LAST_LESSON_KEY,
+      JSON.stringify({ course: course.id, lesson: lesson.id, at: new Date().toISOString() })
+    );
+  } catch (error) {
+    // The header still falls back to activity history when storage is unavailable.
   }
 }
 
@@ -112,11 +135,44 @@ function renderBlock(block) {
   return '';
 }
 
+function outlineModules(course, progress) {
+  let position = 0;
+  return (course.modules || [])
+    .map((module, moduleIndex) => {
+      const rows = module.lessons
+        .map((lesson) => {
+          position += 1;
+          const complete = Boolean(progress.completed[lesson.id]);
+          return `
+            <li>
+              <a href="lesson.html?course=${encodeURIComponent(course.id)}&amp;lesson=${encodeURIComponent(lesson.id)}"${lesson.id === found.lesson.id ? ' aria-current="page"' : ''}>
+                <span class="sidebar-num">${String(position).padStart(2, '0')}</span>
+                <span>${escapeHtml(lesson.title)}</span>
+                ${complete ? `<span class="sidebar-check">${icon('CircleCheck', { size: 15, label: 'Complete' })}</span>` : ''}
+              </a>
+            </li>
+          `;
+        })
+        .join('');
+      const done = module.lessons.filter((lesson) => progress.completed[lesson.id]).length;
+      return `
+        <details class="outline-module"${module === found.module ? ' open' : ''}>
+          <summary>
+            <span class="outline-module-title">Module ${String(moduleIndex + 1).padStart(2, '0')} · ${escapeHtml(module.title)}</span>
+            <span class="module-count">${done}/${module.lessons.length}</span>
+          </summary>
+          <ol class="sidebar-list">${rows}</ol>
+        </details>
+      `;
+    })
+    .join('');
+}
+
 function renderSidebar() {
   const mount = document.querySelector('#lesson-sidebar');
   if (!mount || !found) return;
 
-  const { course, module, lesson } = found;
+  const { course } = found;
   const lessons = getAllLessons(course);
   const progress = getProgress();
   const completed = lessons.filter((item) => progress.completed[item.id]).length;
@@ -124,7 +180,7 @@ function renderSidebar() {
 
   mount.innerHTML = `
     <p class="sidebar-course">${escapeHtml(course.title)}</p>
-    <p class="sidebar-module">${escapeHtml(module.title)}</p>
+    <p class="sidebar-module">Course outline</p>
     <div class="sidebar-progress">
       <div class="sidebar-progress-label"><span>${completed} of ${lessons.length}</span><span>${percent}%</span></div>
       ${progressBar(percent, `${course.title} progress`)}
@@ -134,98 +190,60 @@ function renderSidebar() {
       <span class="sidebar-toggle-meta">${lessons.length} lessons ${icon('ChevronDown', { size: 16 })}</span>
     </button>
     <nav class="sidebar-lessons" id="sidebar-lessons" aria-label="Lessons" data-open="false">
-      <ol class="sidebar-list">
-        ${lessons
-          .map(
-            (item, index) => `
-              <li>
-                <a href="lesson.html?course=${encodeURIComponent(course.id)}&amp;lesson=${encodeURIComponent(item.id)}"${item.id === lesson.id ? ' aria-current="page"' : ''}>
-                  <span class="sidebar-num">${String(index + 1).padStart(2, '0')}</span>
-                  <span>${escapeHtml(item.title)}</span>
-                  ${progress.completed[item.id] ? `<span class="sidebar-check">${icon('CircleCheck', { size: 15, label: 'Complete' })}</span>` : ''}
-                </a>
-              </li>
-            `
-          )
-          .join('')}
-      </ol>
+      ${outlineModules(course, progress)}
     </nav>
   `;
 
   markLoaded('#lesson-sidebar');
   wireSidebar(mount);
-}
 
-function completedPanelMarkup() {
-  const { course, lesson } = found;
-  const lessons = getAllLessons(course);
-  const progress = getProgress();
-  const entry = progress.completed[lesson.id];
-  const next = getNextLesson(course, lesson.id);
-  const allDone = lessons.every((item) => progress.completed[item.id]);
-  const courseHref = `course.html?course=${encodeURIComponent(course.id)}`;
-  let nextHref = courseHref;
-  let nextLabel = `Back to ${escapeHtml(course.title)}`;
-  if (allDone) {
-    nextLabel = 'Review the course';
-  } else if (next) {
-    nextHref = `lesson.html?course=${encodeURIComponent(course.id)}&amp;lesson=${encodeURIComponent(next.id)}`;
-    nextLabel = `Next lesson: ${escapeHtml(next.title)}`;
+  const active = mount.querySelector('a[aria-current="page"]');
+  if (active && mount.scrollHeight > mount.clientHeight) {
+    mount.scrollTop = Math.max(0, active.offsetTop - mount.clientHeight / 2);
   }
-
-  return `
-    <section class="finish-panel is-complete" id="finish-panel" aria-labelledby="finish-heading">
-      <h2 class="finish-title" id="finish-heading">${icon('CircleCheck', { size: 20 })} ${allDone ? 'Course complete' : 'Lesson complete'}</h2>
-      <p class="muted">Finished ${escapeHtml(formatRelativeDate(entry?.at))}. You earned ${lesson.xp} XP. You can keep editing your work.</p>
-      <div class="finish-actions">
-        <a class="button button-primary" href="${nextHref}">${nextLabel}</a>
-        ${allDone ? `<a class="button button-secondary" href="certificate.html?course=${encodeURIComponent(course.id)}">Open certificate</a>` : ''}
-        <a class="button button-secondary" href="course.html?course=${encodeURIComponent(course.id)}">Course overview</a>
-      </div>
-    </section>
-  `;
 }
 
-function unfinishedPanelMarkup(lesson, quizDone) {
-  const quizMark = quizDone ? icon('CircleCheck', { size: 15 }) : '<span class="check-pending"></span>';
-  return `
-      <section class="finish-panel" id="finish-panel" aria-labelledby="finish-heading">
-        <h2 class="finish-title" id="finish-heading">Finish this lesson</h2>
-        <div class="finish-status">
-          <span id="finish-quiz"${quizDone ? ' class="is-done"' : ''}>${quizMark} Quiz</span>
-          <span id="finish-checks"><span class="check-pending"></span> Checks</span>
-        </div>
-        <div class="finish-actions">
-          <button class="button button-primary" id="finish-lesson" type="button" disabled>Finish lesson · +${lesson.xp} XP</button>
-          <span class="finish-hint" id="finish-hint">Answer the quiz and pass every check to finish.</span>
-        </div>
-      </section>
-    `;
-}
-
-function lessonHeaderMarkup(course, module, lesson, index, total, complete) {
+function lessonHeaderMarkup(course, module, lesson, index, total) {
   return `
     <header class="lesson-head">
       <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="catalog.html">Catalog</a>
+        <a href="catalog.html">Learn</a>
         <span class="sep" aria-hidden="true">/</span>
-        <a href="course.html?course=${encodeURIComponent(course.id)}">${escapeHtml(course.title)}</a>
+        <a href="/course-${encodeURIComponent(course.id)}">${escapeHtml(course.title)}</a>
         <span class="sep" aria-hidden="true">/</span>
         <span>Lesson ${String(index + 1).padStart(2, '0')}</span>
       </nav>
-      <h1 id="lesson-title">${escapeHtml(lesson.title)}</h1>
+      <div class="lesson-head-row">
+        <div>
+          <p class="lesson-course-line">${escapeHtml(course.title)} · ${escapeHtml(module.title)}</p>
+          <h1 id="lesson-title">${escapeHtml(lesson.title)}</h1>
+        </div>
+        <a class="button button-secondary lesson-exit" href="/course-${encodeURIComponent(course.id)}">Course overview</a>
+      </div>
       <div class="lesson-meta-row">
-        <span>${icon('BookOpen', { size: 16 })} ${escapeHtml(module.title)}</span>
         <span>${icon('Clock', { size: 16 })} ${lesson.minutes} min</span>
         <span>${icon('Gauge', { size: 16 })} ${lesson.xp} XP</span>
         <span>${icon('Layers', { size: 16 })} Lesson ${index + 1} of ${total}</span>
-        ${complete ? `<span>${icon('CircleCheck', { size: 16 })} Complete</span>` : ''}
-      </div>
-      <div class="goal">
-        <span class="goal-label">Goal</span>
-        <p>${escapeHtml(lesson.objective)}</p>
       </div>
     </header>
+  `;
+}
+
+function stageBarMarkup() {
+  return `
+    <div class="stage-bar">
+      ${outlineToggleMarkup('lesson-sidebar')}
+      <div class="stage-tabs" role="tablist" aria-label="Lesson stages">
+        <button class="stage-tab" id="tab-learn" type="button" role="tab" data-stage="learn" aria-controls="panel-learn" aria-selected="true" tabindex="0">Learn</button>
+        <button class="stage-tab" id="tab-quiz" type="button" role="tab" data-stage="quiz" aria-controls="panel-quiz" aria-selected="false" tabindex="-1">
+          Quiz <span class="stage-mark" data-stage-mark="quiz" aria-hidden="true"></span>
+        </button>
+        <button class="stage-tab" id="tab-code" type="button" role="tab" data-stage="code" aria-controls="panel-code" aria-selected="false" tabindex="-1">Code</button>
+        <button class="stage-tab" id="tab-complete" type="button" role="tab" data-stage="complete" aria-controls="panel-complete" aria-selected="false" tabindex="-1">
+          Complete <span class="stage-mark" data-stage-mark="complete" aria-hidden="true"></span>
+        </button>
+      </div>
+    </div>
   `;
 }
 
@@ -246,65 +264,152 @@ function quizMarkup(lesson, quizDone) {
   return { options, feedback };
 }
 
-function checkItemsMarkup(tests) {
-  return tests
-    .map(
-      (test, index) => `
-        <li class="check-item" data-check="${index}">
-          <span class="check-icon"><span class="check-pending"></span></span>
-          <span>${escapeHtml(test.label)}</span>
-          <span class="check-state">Not run</span>
-        </li>
-      `
-    )
-    .join('');
+function learnPanelMarkup(lesson) {
+  return `
+    <section class="stage-panel" id="panel-learn" role="tabpanel" aria-labelledby="tab-learn" data-stage-panel="learn">
+      <div class="goal">
+        <span class="goal-label">Goal</span>
+        <p>${escapeHtml(lesson.objective)}</p>
+      </div>
+      <div class="theory">
+        ${lesson.theory.map(renderBlock).join('')}
+      </div>
+      <div class="stage-next">
+        <button class="button button-primary" type="button" data-go-stage="code">Write the code ${icon('ArrowRight', { size: 16 })}</button>
+        <button class="button button-secondary" type="button" data-go-stage="quiz">Check your reading</button>
+        <span class="stage-next-note">You can move between the reading, quiz, and code at any time.</span>
+      </div>
+    </section>
+  `;
 }
 
-function challengeMarkup(lesson, languageMeta, draft, checks, language) {
+function quizPanelMarkup(lesson, quiz, quizDone) {
   return `
-      <p class="challenge-prompt">${escapeHtml(lesson.challenge.prompt)}</p>
-      <ul class="requirements">
-        ${lesson.challenge.requirements.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
-      </ul>
+    <section class="stage-panel" id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" data-stage-panel="quiz" hidden>
+      <p class="section-label">Quiz</p>
+      <h2 class="stage-heading" id="quiz-heading" data-stage-heading tabindex="-1">Check your reading</h2>
+      <fieldset class="quiz-options">
+        <legend class="quiz-question">${escapeHtml(lesson.quiz.question)}</legend>
+        ${quiz.options}
+      </fieldset>
+      ${quizDone ? '' : `<div class="quiz-actions"><button class="button button-secondary button-small" id="quiz-check" type="button" disabled>Check answer</button></div>`}
+      ${quiz.feedback}
+      ${quizDone ? '' : `<details id="quiz-explanation" hidden>
+        <summary>Read the explanation</summary>
+        <p>${escapeHtml(lesson.quiz.explanation)}</p>
+      </details>`}
+    </section>
+  `;
+}
 
-      <div class="editor">
-        <div class="editor-bar">
-          <span class="editor-file">${languageMeta.file}</span>
-          <div class="editor-actions">
-            <button class="button button-secondary button-small" id="run-code" type="button" title="Run the preview (Ctrl+Enter)">
-              ${icon('Play', { size: 15 })} Run
-            </button>
-            <button class="button button-primary button-small" id="check-code" type="button" title="Run the checks (Ctrl+Shift+Enter)">
-              ${icon('Check', { size: 15 })} Check
-            </button>
-            <button class="button button-quiet button-small" id="reset-code" type="button">Reset</button>
-          </div>
+function languageMetaFor(language) {
+  return {
+    html: { file: 'index.html', label: 'Your HTML', heading: 'Write the page', frame: 'HTML' },
+    css: { file: 'styles.css', label: 'Your CSS', heading: 'Write the styles', frame: 'CSS' },
+    js: { file: 'script.js', label: 'Your JavaScript', heading: 'Write the script', frame: 'JavaScript' }
+  }[language] || { file: 'index.html', label: 'Your HTML', heading: 'Write the page', frame: 'HTML' };
+}
+
+function workspaceSectionMarkup(lesson, languageMeta, draft, language) {
+  let previewNote = 'Run after an edit to refresh the page.';
+  if (language === 'js') previewNote = 'Snapshot after your script runs. Run again to refresh.';
+  else if (lesson.previewDownloads) previewNote = 'Downloads stay inside the preview. Run again after an edit.';
+  return `
+    <section class="stage-panel" id="panel-code" role="tabpanel" aria-labelledby="tab-code" data-stage-panel="code" hidden>
+      <div class="stage-task">
+        <div>
+          <p class="section-label">Your task</p>
+          <p class="challenge-prompt">${escapeHtml(lesson.challenge.prompt)}</p>
         </div>
-        <div class="editor-grid">
-          <label class="sr-only" for="editor-code">${languageMeta.label}</label>
-          <textarea class="editor-code" id="editor-code" spellcheck="false" autocomplete="off">${escapeHtml(draft)}</textarea>
-          <div class="editor-preview">
-            <p class="preview-label">Preview</p>
-            <iframe id="editor-frame" title="Preview of your ${languageMeta.frame}" sandbox="" tabindex="-1"></iframe>
-          </div>
+        <details class="task-details">
+          <summary>Requirements · ${lesson.challenge.requirements.length}</summary>
+          <ul class="requirements">
+            ${lesson.challenge.requirements.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
+          </ul>
+        </details>
+      </div>
+
+      ${workspaceMarkup({
+        file: languageMeta.file,
+        editorLabel: languageMeta.label,
+        value: draft,
+        tests: lesson.challenge.tests,
+        frameTitle: `Preview of your ${languageMeta.frame}`,
+        frameSandbox: lesson.previewDownloads ? 'allow-downloads' : '',
+        previewNote,
+        actionNote: 'Ctrl+Enter runs. Ctrl+Shift+Enter checks.'
+      })}
+
+      <div class="stage-finish-row">
+        <button class="button button-secondary" type="button" data-go-stage="complete">Review and finish</button>
+        <span>Finish opens when the quiz is correct and every check passes.</span>
+      </div>
+
+      <div class="stage-tools">
+        <div class="quiz-actions">
+          <button class="button button-quiet button-small" id="hint-toggle" type="button" aria-expanded="false" aria-controls="hint">Show hint</button>
+          <button class="button button-quiet button-small" id="solution-toggle" type="button" aria-expanded="false" aria-controls="solution">Show solution</button>
         </div>
-        <output class="editor-error" id="script-error" hidden></output>
+        <div class="hint" id="hint" hidden>${escapeHtml(lesson.challenge.hint)}</div>
+        <div class="solution" id="solution" hidden>
+          <p class="solution-note">One way to do it. Your page may differ and still pass.</p>
+          ${codeBlock(lesson.challenge.solution, language)}
+        </div>
       </div>
+    </section>
+  `;
+}
 
-      <div class="checks">
-        <div class="checks-head"><span>Checks</span><span id="checks-summary" aria-live="polite">Not run</span></div>
-        <ul id="test-list">${checks}</ul>
-      </div>
+function completedPanelMarkup() {
+  const { course, lesson } = found;
+  const lessons = getAllLessons(course);
+  const progress = getProgress();
+  const entry = progress.completed[lesson.id];
+  const next = getNextLesson(course, lesson.id);
+  const allDone = lessons.every((item) => progress.completed[item.id]);
+  const courseHref = `/course-${encodeURIComponent(course.id)}`;
+  let nextHref = courseHref;
+  let nextLabel = `Back to ${escapeHtml(course.title)}`;
+  if (allDone) {
+    nextLabel = 'Review the course';
+  } else if (next) {
+    nextHref = `lesson.html?course=${encodeURIComponent(course.id)}&amp;lesson=${encodeURIComponent(next.id)}`;
+    nextLabel = `Next lesson: ${escapeHtml(next.title)}`;
+  }
 
-      <div class="quiz-actions">
-        <button class="button button-quiet button-small" id="hint-toggle" type="button" aria-expanded="false" aria-controls="hint">Show hint</button>
-        <button class="button button-quiet button-small" id="solution-toggle" type="button" aria-expanded="false" aria-controls="solution">Show solution</button>
+  return `
+    <section class="finish-panel is-complete" id="finish-panel" aria-labelledby="finish-heading">
+      <h2 class="finish-title" id="finish-heading" data-stage-heading tabindex="-1">${icon('CircleCheck', { size: 20 })} ${allDone ? 'Course complete' : 'Lesson complete'}</h2>
+      <p class="muted">Finished ${escapeHtml(formatRelativeDate(entry?.at))}. You earned ${entry?.xp ?? lesson.xp} XP.</p>
+      <p>${escapeHtml(lesson.objective)}</p>
+      <div class="finish-actions">
+        <a class="button button-primary" href="${nextHref}">${nextLabel}</a>
+        ${allDone ? `<a class="button button-secondary" href="certificate.html?course=${encodeURIComponent(course.id)}">Open certificate</a>` : ''}
+        <button class="button button-secondary" type="button" data-go-stage="learn">Review lesson</button>
       </div>
-      <div class="hint" id="hint" hidden>${escapeHtml(lesson.challenge.hint)}</div>
-      <div class="solution" id="solution" hidden>
-        <p class="solution-note">One way to do it. Your page may differ and still pass.</p>
-        ${codeBlock(lesson.challenge.solution, language)}
+    </section>
+  `;
+}
+
+function unfinishedPanelMarkup(lesson) {
+  return `
+    <section class="finish-panel" id="finish-panel" aria-labelledby="finish-heading">
+      <p class="section-label">Finish</p>
+      <h2 class="finish-title" id="finish-heading" data-stage-heading tabindex="-1">Finish this lesson</h2>
+      <p class="muted">A lesson is complete when the quiz is right and every check passes against your current code.</p>
+      <div class="finish-status">
+        <span id="finish-quiz"><span class="check-pending"></span> Quiz not answered</span>
+        <span id="finish-checks"><span class="check-pending"></span> Checks not run</span>
       </div>
+      <div class="finish-actions">
+        <button class="button button-primary" id="finish-lesson" type="button" disabled>Finish lesson · +${lesson.xp} XP</button>
+        <span class="finish-hint" id="finish-hint">Answer the quiz and pass every check to finish.</span>
+      </div>
+      <div class="finish-links">
+        <button class="button button-quiet button-small" type="button" data-go-stage="quiz">Open the quiz</button>
+        <button class="button button-quiet button-small" type="button" data-go-stage="code">Open the code</button>
+      </div>
+    </section>
   `;
 }
 
@@ -314,7 +419,7 @@ function lessonNavMarkup(course, previous, next) {
     : '<span></span>';
   const nextLink = next
     ? `<a class="lesson-nav-next" href="lesson.html?course=${encodeURIComponent(course.id)}&amp;lesson=${encodeURIComponent(next.id)}"><span class="lesson-nav-label">Next</span><span>${escapeHtml(next.title)}</span></a>`
-    : `<a class="lesson-nav-next" href="course.html?course=${encodeURIComponent(course.id)}"><span class="lesson-nav-label">Course</span><span>Back to ${escapeHtml(course.title)}</span></a>`;
+    : `<a class="lesson-nav-next" href="/course-${encodeURIComponent(course.id)}"><span class="lesson-nav-label">Course</span><span>Back to ${escapeHtml(course.title)}</span></a>`;
   return `
     <nav class="lesson-nav" aria-label="Lesson navigation">
       ${previousLink}
@@ -323,76 +428,114 @@ function lessonNavMarkup(course, previous, next) {
   `;
 }
 
-function renderMain() {
-  const { course, module, lesson } = found;
-  const lessons = getAllLessons(course);
+function completePanelMarkup(course, lesson, previous, next) {
   const progress = getProgress();
-  const index = lessons.findIndex((item) => item.id === lesson.id);
-  const previous = getPreviousLesson(course, lesson.id);
-  const next = getNextLesson(course, lesson.id);
-  const quizDone = Boolean(progress.quizzes[lesson.id]?.correct);
   const complete = Boolean(progress.completed[lesson.id]);
-  const draft = readDraft(lesson.id) ?? lesson.challenge.starter;
-  const language = lesson.language || course.language || 'html';
-  const languageMeta = {
-    html: { file: 'index.html', label: 'Your HTML', heading: 'Write the page', frame: 'HTML' },
-    css: { file: 'styles.css', label: 'Your CSS', heading: 'Write the styles', frame: 'CSS' },
-    js: { file: 'script.js', label: 'Your JavaScript', heading: 'Write the script', frame: 'JavaScript' }
-  }[language] || { file: 'index.html', label: 'Your HTML', heading: 'Write the page', frame: 'HTML' };
-  const main = document.querySelector('#lesson-main');
-  if (!main) return;
-
-  const quiz = quizMarkup(lesson, quizDone);
-  const checks = checkItemsMarkup(lesson.challenge.tests);
-  const finishMarkup = complete ? completedPanelMarkup() : unfinishedPanelMarkup(lesson, quizDone);
-
-  main.innerHTML = `
-    <article class="lesson-article" aria-labelledby="lesson-title">
-      ${lessonHeaderMarkup(course, module, lesson, index, lessons.length, complete)}
-
-      <section class="theory" aria-label="Lesson notes">
-        ${lesson.theory.map(renderBlock).join('')}
-      </section>
-
-      <section class="exercise" aria-labelledby="quiz-heading">
-        <div class="exercise-head">
-          <h2 id="quiz-heading">Check your reading</h2>
-          <span class="exercise-kicker">Quiz</span>
-        </div>
-        <p class="quiz-question" id="quiz-question">${escapeHtml(lesson.quiz.question)}</p>
-        <div class="quiz-options" role="radiogroup" aria-labelledby="quiz-question">
-          ${quiz.options}
-        </div>
-        <div class="quiz-actions">
-          ${quizDone ? '' : '<button class="button button-secondary button-small" id="quiz-check" type="button">Check answer</button>'}
-        </div>
-        ${quiz.feedback}
-      </section>
-
-      <section class="exercise" id="challenge" aria-labelledby="challenge-heading">
-        <div class="exercise-head">
-          <h2 id="challenge-heading">${languageMeta.heading}</h2>
-          <span class="exercise-kicker">Challenge</span>
-        </div>
-        ${challengeMarkup(lesson, languageMeta, draft, checks, language)}
-      </section>
-
-      ${finishMarkup}
-    </article>
-
-    ${lessonNavMarkup(course, previous, next)}
+  return `
+    <section class="stage-panel" id="panel-complete" role="tabpanel" aria-labelledby="tab-complete" data-stage-panel="complete" hidden>
+      ${complete ? completedPanelMarkup() : unfinishedPanelMarkup(lesson)}
+      ${lessonNavMarkup(course, previous, next)}
+    </section>
   `;
+}
 
-  markLoaded('#lesson-main');
-  wireLesson(lesson, quizDone);
+function defaultStage() {
+  const hash = window.location.hash.replace('#', '');
+  if (STAGES.has(hash)) return hash;
+  const progress = getProgress();
+  return progress.completed[found.lesson.id] ? 'complete' : 'learn';
+}
+
+function setupStages(onChange) {
+  const tabs = [...document.querySelectorAll('.stage-tab')];
+  const panels = [...document.querySelectorAll('[data-stage-panel]')];
+  let current = defaultStage();
+
+  const apply = (stage, { focus = false, push = false } = {}) => {
+    current = STAGES.has(stage) ? stage : 'learn';
+    tabs.forEach((tab) => {
+      const active = tab.dataset.stage === current;
+      tab.setAttribute('aria-selected', String(active));
+      tab.tabIndex = active ? 0 : -1;
+      tab.classList.toggle('is-active', active);
+    });
+    panels.forEach((panel) => {
+      panel.hidden = panel.dataset.stagePanel !== current;
+    });
+    if (push) {
+      history.pushState({ stage: current }, '', `#${current}`);
+    }
+    if (focus) {
+      const panel = document.querySelector(`[data-stage-panel="${current}"]`);
+      const heading = panel?.querySelector('[data-stage-heading]') || panel;
+      if (heading) {
+        heading.setAttribute('tabindex', '-1');
+        heading.focus({ preventScroll: true });
+      }
+      const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      panel?.scrollIntoView({ block: 'start', behavior: reduceMotion ? 'auto' : 'smooth' });
+    }
+    onChange?.(current);
+  };
+
+  const show = (stage, options) => apply(stage, { focus: true, push: true, ...options });
+
+  document.querySelector('.stage-tabs')?.addEventListener('click', (event) => {
+    const tab = event.target.closest('.stage-tab');
+    if (tab) show(tab.dataset.stage);
+  });
+
+  document.querySelector('.stage-tabs')?.addEventListener('keydown', (event) => {
+    const tabsList = [...document.querySelectorAll('.stage-tab')];
+    const index = tabsList.indexOf(document.activeElement);
+    if (index < 0) return;
+    let next;
+    if (event.key === 'ArrowRight') next = (index + 1) % tabsList.length;
+    else if (event.key === 'ArrowLeft') next = (index - 1 + tabsList.length) % tabsList.length;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = tabsList.length - 1;
+    else return;
+    event.preventDefault();
+    tabsList[next].focus();
+    apply(tabsList[next].dataset.stage, { push: true });
+  });
+
+  document.addEventListener('click', (event) => {
+    const trigger = event.target.closest('[data-go-stage]');
+    if (!trigger) return;
+    event.preventDefault();
+    show(trigger.dataset.goStage);
+  });
+
+  const fromHash = () => apply(defaultStage(), { focus: false, push: false });
+  window.addEventListener('popstate', fromHash);
+  window.addEventListener('hashchange', fromHash);
+
+  apply(current);
+  return { apply, show, get: () => current };
 }
 
 function wireQuiz(lesson, state, updateFinishState) {
   const quizCheck = document.querySelector('#quiz-check');
+  const feedback = document.querySelector('#quiz-feedback');
+  const explanation = document.querySelector('#quiz-explanation');
+
+  document.querySelectorAll('input[name="quiz"]').forEach((input) => {
+    input.addEventListener('change', () => {
+      document.querySelectorAll('.quiz-option').forEach((label) => {
+        label.classList.remove('is-wrong');
+      });
+      if (feedback) {
+        feedback.hidden = true;
+        feedback.className = 'feedback';
+      }
+      if (explanation) explanation.hidden = true;
+      if (quizCheck) quizCheck.disabled = false;
+    });
+  });
 
   quizCheck?.addEventListener('click', () => {
     const selected = document.querySelector('input[name="quiz"]:checked');
-    const feedback = document.querySelector('#quiz-feedback');
     if (!selected) {
       toast('Choose an answer first.');
       document.querySelector('input[name="quiz"]')?.focus();
@@ -416,6 +559,7 @@ function wireQuiz(lesson, state, updateFinishState) {
         feedback.focus();
       }
       quizCheck.remove();
+      explanation?.remove();
       recordQuiz(lesson.id, true);
       updateFinishState();
       toast('Correct.');
@@ -424,53 +568,73 @@ function wireQuiz(lesson, state, updateFinishState) {
       if (feedback) {
         feedback.className = 'feedback is-fail';
         feedback.hidden = false;
-        feedback.innerHTML = `${icon('CircleX', { size: 16 })}<span>That is not the one. ${escapeHtml(lesson.quiz.explanation)}</span>`;
+        feedback.innerHTML = `${icon('CircleX', { size: 16 })}<span>That choice is incorrect. Try again or read the explanation.</span>`;
         feedback.focus();
+      }
+      if (explanation) {
+        explanation.open = false;
+        explanation.hidden = false;
       }
       toast('Not quite. Try again.');
     }
   });
-
-  document.querySelectorAll('input[name="quiz"]').forEach((input) => {
-    input.addEventListener('change', () => {
-      document.querySelectorAll('.quiz-option').forEach((label) => {
-        label.classList.remove('is-wrong');
-      });
-      const feedback = document.querySelector('#quiz-feedback');
-      if (feedback) {
-        feedback.hidden = true;
-        feedback.className = 'feedback';
-      }
-    });
-  });
 }
 
-function wireLesson(lesson, quizDone) {
+function finishHint(quizCorrect, testsPassed) {
+  if (quizCorrect && testsPassed) return 'Ready when you are.';
+  if (!quizCorrect && !testsPassed) return 'Answer the quiz and pass every check to finish.';
+  return quizCorrect ? 'Pass every check to finish.' : 'Answer the quiz to finish.';
+}
+
+function updateFinishRequirements(finishButton, quizCorrect, testsPassed) {
+  const quiz = document.querySelector('#finish-quiz');
+  const checks = document.querySelector('#finish-checks');
+  const hint = document.querySelector('#finish-hint');
+  const completeIcon = icon('CircleCheck', { size: 15 });
+  const pendingIcon = '<span class="check-pending"></span>';
+  if (quiz) {
+    quiz.classList.toggle('is-done', quizCorrect);
+    quiz.innerHTML = `${quizCorrect ? completeIcon : pendingIcon} ${quizCorrect ? 'Quiz answered' : 'Quiz not answered'}`;
+  }
+  if (checks) {
+    const summary = document.querySelector('#checks-summary')?.textContent.trim() || 'Not run';
+    checks.classList.toggle('is-done', testsPassed);
+    checks.innerHTML = `${testsPassed ? completeIcon : pendingIcon} Checks: ${escapeHtml(summary)}`;
+  }
+  if (finishButton) finishButton.disabled = !(quizCorrect && testsPassed);
+  if (hint) hint.textContent = finishHint(quizCorrect, testsPassed);
+}
+
+function updateFinishTabs(lessonId, quizCorrect, testsPassed) {
+  const quizMark = document.querySelector('[data-stage-mark="quiz"]');
+  const quizTab = document.querySelector('#tab-quiz');
+  const completeMark = document.querySelector('[data-stage-mark="complete"]');
+  const completeTab = document.querySelector('#tab-complete');
+  const check = icon('CircleCheck', { size: 14 });
+  if (quizMark) quizMark.innerHTML = quizCorrect ? check : '';
+  quizTab?.classList.toggle('is-done', quizCorrect);
+  quizTab?.setAttribute('aria-label', quizCorrect ? 'Quiz, answered' : 'Quiz');
+
+  const ready = quizCorrect && testsPassed;
+  const finished = Boolean(getProgress().completed[lessonId]);
+  if (completeMark) completeMark.innerHTML = ready || finished ? check : '';
+  completeTab?.classList.toggle('is-done', ready || finished);
+  let label = ready ? 'Complete, ready to finish' : 'Complete, not available yet';
+  if (finished) label = 'Complete, finished';
+  completeTab?.setAttribute('aria-label', label);
+}
+
+function wireLesson(lesson, quizDone, savedDraft) {
   const language = lesson.language || found.course.language || 'html';
   const finishButton = document.querySelector('#finish-lesson');
   const state = { quizCorrect: quizDone };
   let workspace;
+  let stages;
 
   const updateFinishState = () => {
-    if (!finishButton) return;
     const testsPassed = workspace?.state.testsPassed === true;
-    const quiz = document.querySelector('#finish-quiz');
-    const checks = document.querySelector('#finish-checks');
-    const hint = document.querySelector('#finish-hint');
-    if (quiz) {
-      quiz.classList.toggle('is-done', state.quizCorrect);
-      quiz.innerHTML = `${state.quizCorrect ? icon('CircleCheck', { size: 15 }) : '<span class="check-pending"></span>'} Quiz`;
-    }
-    if (checks) {
-      checks.classList.toggle('is-done', testsPassed);
-      checks.innerHTML = `${testsPassed ? icon('CircleCheck', { size: 15 }) : '<span class="check-pending"></span>'} Checks`;
-    }
-    finishButton.disabled = !(state.quizCorrect && testsPassed);
-    if (hint) {
-      hint.textContent = state.quizCorrect && testsPassed
-        ? 'Ready when you are.'
-        : 'Answer the quiz and pass every check to finish.';
-    }
+    updateFinishRequirements(finishButton, state.quizCorrect, testsPassed);
+    updateFinishTabs(lesson.id, state.quizCorrect, testsPassed);
   };
 
   workspace = mountWorkspace({
@@ -483,6 +647,10 @@ function wireLesson(lesson, quizDone) {
     language,
     preview: lesson.preview,
     tests: lesson.challenge.tests,
+    build: lesson.previewAssets ? async (raw) => {
+      const { embedLessonMedia } = await import('../editor/lesson-media.js');
+      return embedLessonMedia(await buildPreviewDocument(raw), lesson);
+    } : undefined,
     starter: lesson.challenge.starter,
     draftKey: `kodingu.draft.${lesson.id}`,
     beforeCheck: () => recordActivity('check', lesson.id),
@@ -491,12 +659,18 @@ function wireLesson(lesson, quizDone) {
     onReset: updateFinishState
   });
 
-  void workspace.runPreview();
+  // Restored JavaScript is never executed until the learner asks for it.
+  if (!(language === 'js' && savedDraft !== null)) {
+    void workspace.runPreview();
+  }
   updateFinishState();
   wireQuiz(lesson, state, updateFinishState);
 
   wireToggle('#hint-toggle', '#hint', 'Show hint', 'Hide hint');
   wireToggle('#solution-toggle', '#solution', 'Show solution', 'Hide solution');
+  wireOutlineToggle();
+
+  stages = setupStages(() => updateFinishState());
 
   finishButton?.addEventListener('click', () => {
     workspace.saveDraft();
@@ -507,16 +681,48 @@ function wireLesson(lesson, quizDone) {
     }
     toast(`Lesson complete. +${lesson.xp} XP.`);
     renderSidebar();
+    found.lesson = lesson;
     const panel = document.querySelector('#finish-panel');
-    if (panel) {
-      panel.outerHTML = completedPanelMarkup();
-      const heading = document.querySelector('#finish-heading');
-      heading?.setAttribute('tabindex', '-1');
-      heading?.focus();
-    }
+    if (panel) panel.outerHTML = completedPanelMarkup();
+    stages?.apply('complete');
+    updateFinishState();
+    const heading = document.querySelector('#finish-heading');
+    heading?.setAttribute('tabindex', '-1');
+    heading?.focus();
   });
 
   wireCopyCode(document.querySelector('#lesson-main'));
+}
+
+function renderMain() {
+  const { course, module, lesson } = found;
+  const lessons = getAllLessons(course);
+  const progress = getProgress();
+  const index = lessons.findIndex((item) => item.id === lesson.id);
+  const previous = getPreviousLesson(course, lesson.id);
+  const next = getNextLesson(course, lesson.id);
+  const quizDone = Boolean(progress.quizzes[lesson.id]?.correct);
+  const savedDraft = readDraft(lesson.id);
+  const draft = savedDraft ?? lesson.challenge.starter;
+  const language = lesson.language || course.language || 'html';
+  const languageMeta = languageMetaFor(language);
+  const main = document.querySelector('#lesson-main');
+  if (!main) return;
+
+  const quiz = quizMarkup(lesson, quizDone);
+  main.innerHTML = `
+    ${lessonHeaderMarkup(course, module, lesson, index, lessons.length)}
+    ${stageBarMarkup()}
+    <div class="stage-panels">
+      ${learnPanelMarkup(lesson)}
+      ${quizPanelMarkup(lesson, quiz, quizDone)}
+      ${workspaceSectionMarkup(lesson, languageMeta, draft, language)}
+      ${completePanelMarkup(course, lesson, previous, next)}
+    </div>
+  `;
+
+  markLoaded('#lesson-main');
+  wireLesson(lesson, quizDone, savedDraft);
 }
 
 function renderLoadFailure() {
@@ -527,11 +733,11 @@ function renderLoadFailure() {
   markLoaded('#lesson-sidebar');
   markLoaded('#lesson-main');
   if (!main) return;
-  const courseHref = `course.html?course=${encodeURIComponent(courseSummary?.id || 'html')}`;
+  const courseHref = `/course-${encodeURIComponent(courseSummary?.id || 'html')}`;
   main.innerHTML = `
     <div class="page-head">
       <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="catalog.html">Catalog</a>
+        <a href="catalog.html">Learn</a>
         <span class="sep" aria-hidden="true">/</span>
         <span>Unavailable</span>
       </nav>
@@ -557,7 +763,7 @@ function renderNotFound() {
   main.innerHTML = `
     <div class="page-head">
       <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="catalog.html">Catalog</a>
+        <a href="catalog.html">Learn</a>
         <span class="sep" aria-hidden="true">/</span>
         <span>Not found</span>
       </nav>
@@ -565,7 +771,7 @@ function renderNotFound() {
       <p class="lede">This lesson address does not match a lesson in the catalog.</p>
       <div class="hero-actions">
         <a class="button button-primary" href="catalog.html">Open the catalog</a>
-        <a class="button button-secondary" href="course.html?course=html">Open HTML</a>
+        <a class="button button-secondary" href="/course-html">Open HTML</a>
       </div>
     </div>
   `;
@@ -580,6 +786,7 @@ if (found) {
     path: `/lessons/${encodeURIComponent(found.lesson.id)}`
   });
   recordActivity('visit', found.lesson.id);
+  rememberLesson(found.course, found.lesson);
   renderSidebar();
   renderMain();
 } else if (lessonSummary && loadFailed) {

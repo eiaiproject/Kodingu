@@ -1,11 +1,8 @@
 import {
-  colorContrast,
   cssHas,
   cssIncludes,
   cssOrder,
-  cssRule,
-  cssValue,
-  parseColor
+  cssRule
 } from './data-helpers.js';
 
 const notesPreview = `<header>
@@ -321,31 +318,23 @@ a {
           tests: [
             {
               label: 'The body text is #1f1d1a.',
-              run: ({ css }) => cssHas(css, 'body', 'color', '#1f1d1a')
+              run: ({ computed }) => computed('body').getPropertyValue('color') === 'rgb(31, 29, 26)'
             },
             {
               label: 'The body background is #f3efe6.',
-              run: ({ css }) => cssHas(css, 'body', 'background-color', '#f3efe6')
+              run: ({ computed }) => computed('body').getPropertyValue('background-color') === 'rgb(243, 239, 230)'
             },
             {
               label: 'Links are #b23a2f.',
-              run: ({ css }) => cssHas(css, 'a', 'color', '#b23a2f')
+              run: ({ computed }) => computed('a').getPropertyValue('color') === 'rgb(178, 58, 47)'
             },
             {
               label: 'Body text reaches 4.5:1 against the background.',
-              run: ({ css }) => {
-                const ink = parseColor(cssValue(css, 'body', 'color'));
-                const paper = parseColor(cssValue(css, 'body', 'background-color'));
-                return colorContrast(ink, paper) >= 4.5;
-              }
+              run: ({ contrast }) => contrast('body') >= 4.5
             },
             {
               label: 'Link text reaches 4.5:1 against the background.',
-              run: ({ css }) => {
-                const link = parseColor(cssValue(css, 'a', 'color'));
-                const paper = parseColor(cssValue(css, 'body', 'background-color'));
-                return colorContrast(link, paper) >= 4.5;
-              }
+              run: ({ contrast }) => contrast('a') >= 4.5
             }
           ]
         }

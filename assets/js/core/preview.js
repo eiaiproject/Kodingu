@@ -42,17 +42,13 @@ export async function buildPreviewDocument(raw, options = {}) {
     a { color: #b23a2f; }
     strong { font-weight: 600; }
     em { font-style: italic; }
-    .preview-error { margin: 0.75rem 0 0; padding: 0.75rem; border: 1px solid #b23a2f; color: #b23a2f; font-size: 0.85rem; }
   </style>`;
   const source = String(raw || '');
   if (options.language === 'js') {
     const preview = options.preview || '<h1>Preview</h1><p>Write a script and run it.</p>';
     const result = await runJavaScriptLesson(source, preview);
-    const error = result.error
-      ? `<p class="preview-error">Script error: ${escapeHtml(result.error.message)}</p>`
-      : '';
-    const page = result.doc.documentElement.outerHTML;
-    return page.replace('</head>', `${style}</head>`).replace('</body>', `${error}</body>`);
+    const html = result.doc.documentElement.outerHTML.replace('</head>', `${style}</head>`);
+    return { html, error: result.error };
   }
   if (options.language === 'css') {
     const preview = options.preview || '<h1>Preview</h1><p>Write a rule and run it.</p>';

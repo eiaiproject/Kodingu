@@ -2,7 +2,7 @@ import { courses, getAllLessons } from '../data/course-index.js';
 import { escapeHtml } from './html.js';
 import { ICONS } from './icons.js';
 import { setPageTitle } from './seo.js';
-import { currentStreak, getProgress } from './storage.js';
+import { currentStreak, getCourseStats, getProgress, lessonActivity, readLastLesson } from './storage.js';
 
 const THEME_KEY = 'kodingu.theme';
 
@@ -52,29 +52,19 @@ export function pluralize(count, singular, plural = `${singular}s`) {
   return `${count} ${count === 1 ? singular : plural}`;
 }
 
-function readTheme() {
-  const stored = document.documentElement.dataset.theme;
-  return stored === 'dark' ? 'dark' : 'light';
+function updateThemeSelect(choice) {
+  const select = document.querySelector('#theme-toggle');
+  if (select) select.value = choice || 'system';
 }
 
-function updateThemeButton(theme) {
-  const button = document.querySelector('#theme-toggle');
-  if (!button) return;
-  const dark = theme === 'dark';
-  button.innerHTML = icon(dark ? 'Sun' : 'Moon', { size: 19 });
-  button.setAttribute('aria-label', dark ? 'Switch to light theme' : 'Switch to dark theme');
-  button.setAttribute('aria-pressed', String(dark));
-  button.title = dark ? 'Switch to light theme' : 'Switch to dark theme';
-}
-
-let themeOverride = null;
+let themeOverride;
 
 function systemTheme() {
   return window.matchMedia?.('(prefers-color-scheme: dark)').matches === true ? 'dark' : 'light';
 }
 
 function storedTheme() {
-  if (themeOverride) return themeOverride;
+  if (themeOverride !== undefined) return themeOverride;
   try {
     const value = localStorage.getItem(THEME_KEY);
     if (value === 'light' || value === 'dark') return value;
@@ -98,43 +88,80 @@ function applyTheme() {
     }
     meta.content = activeTheme === 'dark' ? '#191817' : '#F3EFE6';
   });
-  updateThemeButton(theme);
+  updateThemeSelect(stored);
 }
 
-function toggleTheme() {
-  const system = systemTheme();
-  const target = readTheme() === 'dark' ? 'light' : 'dark';
-  themeOverride = target === system ? null : target;
+function setTheme(choice) {
+  themeOverride = choice === 'system' ? null : choice;
   try {
     if (themeOverride) localStorage.setItem(THEME_KEY, themeOverride);
     else localStorage.removeItem(THEME_KEY);
-  } catch (error) {
-    // The choice still applies for this page view when storage is unavailable.
+  } catch {
+    // The current page keeps the selected theme in memory.
   }
   applyTheme();
 }
 
-export function getResumeTarget() {
-  const progress = getProgress();
-  const started = Object.keys(progress.completed).length > 0;
+function lessonContext(lessonId) {
+  if (!lessonId) return null;
   for (const course of courses) {
     const lessons = getAllLessons(course);
-    const next = lessons.find((lesson) => !progress.completed[lesson.id]);
-    if (next) {
+    const lesson = lessons.find((item) => item.id === lessonId);
+    if (lesson) return { course, lessons, lesson };
+  }
+  return null;
+}
+
+export function courseOverview(course) {
+  const lessons = getAllLessons(course);
+  return {
+    lessons,
+    minutes: lessons.reduce((total, lesson) => total + lesson.minutes, 0),
+    xp: lessons.reduce((total, lesson) => total + lesson.xp, 0)
+  };
+}
+
+export function formatDuration(minutes) {
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return rest ? `${hours} hr ${rest} min` : `${hours} hr`;
+}
+
+export function learnerState(stats) {
+  if (stats.percent === 100) return { label: 'Complete', className: 'status-complete' };
+  if (stats.started) return { label: 'In progress', className: 'status-progress' };
+  return { label: 'Not started', className: '' };
+}
+
+export function getResumeTarget() {
+  const progress = getProgress();
+  const last = readLastLesson();
+  const activity = lessonActivity(progress);
+  const recent = activity.find(({ lessonId }) => !progress.completed[lessonId]);
+  const recentContext = lessonContext((recent || activity[0])?.lessonId);
+  const lastCourse = courses.find(({ id }) => id === last?.course);
+  const lastUnfinished = last && !progress.completed[last.lesson];
+  let activeCourse = lastCourse || recentContext?.course;
+  if (!lastUnfinished && recent) activeCourse = recentContext?.course;
+  const order = activeCourse ? [activeCourse, ...courses.filter((course) => course !== activeCourse)] : courses;
+  for (const course of order) {
+    const { nextLesson, percent, started } = getCourseStats(course, progress, last, activity);
+    if (nextLesson && percent < 100) {
       return {
-        href: `lesson.html?course=${encodeURIComponent(course.id)}&lesson=${encodeURIComponent(next.id)}`,
+        href: `/lesson.html?course=${encodeURIComponent(course.id)}&lesson=${encodeURIComponent(nextLesson.id)}`,
         label: started ? 'Continue' : `Start ${course.title.split(' ')[0]}`,
-        title: next.title
+        title: nextLesson.title
       };
     }
   }
   const course = courses.find((item) => getAllLessons(item).length);
   const lesson = course ? getAllLessons(course)[0] : null;
   if (!course || !lesson) {
-    return { href: 'catalog.html', label: 'Browse catalog', title: 'the catalog' };
+    return { href: '/catalog.html', label: 'Browse catalog', title: 'the catalog' };
   }
   return {
-    href: `lesson.html?course=${encodeURIComponent(course.id)}&lesson=${encodeURIComponent(lesson.id)}`,
+    href: `/lesson.html?course=${encodeURIComponent(course.id)}&lesson=${encodeURIComponent(lesson.id)}`,
     label: 'Review',
     title: lesson.title
   };
@@ -189,31 +216,36 @@ function refreshHeaderStats() {
   applyHeaderCta();
 }
 
-function siteHeaderMarkup(progress, theme) {
+function siteHeaderMarkup(progress) {
   const stats = headerStatsMarkup(progress);
   return `
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="site-header">
       <div class="shell header-inner">
-        <a class="brand" href="index.html" aria-label="Kodingu home">
+        <a class="brand" href="/index.html" aria-label="Kodingu home">
           <span class="brand-mark" aria-hidden="true">${icon('Code', { size: 17 })}</span>
           <span class="brand-word">Kodingu</span>
         </a>
 
         <nav class="site-nav" id="site-nav" aria-label="Main">
-          <a href="catalog.html" data-nav="catalog">Catalog</a>
-          <a href="projects.html" data-nav="projects project">Projects</a>
-          <a href="practice.html" data-nav="practice challenge">Practice</a>
-          <a href="progress.html" data-nav="progress">Progress</a>
-          <a class="button button-primary nav-cta" data-header-cta href="lesson.html?course=html&amp;lesson=html-01">Start HTML</a>
+          <a href="/catalog.html" data-nav="catalog">Learn</a>
+          <a href="/projects.html" data-nav="projects project">Projects</a>
+          <a href="/practice.html" data-nav="practice challenge">Practice</a>
+          <a href="/progress.html" data-nav="progress">Progress</a>
+          <a class="button button-primary nav-cta" data-header-cta href="/lesson.html?course=html&amp;lesson=html-01">Start HTML</a>
         </nav>
 
         <div class="header-actions">
           <div class="header-stats" id="header-stats" ${stats ? '' : 'hidden'}>${stats}</div>
-          <button class="icon-button" id="theme-toggle" type="button" aria-label="Switch to dark theme" aria-pressed="false">
-            ${icon(theme === 'dark' ? 'Sun' : 'Moon', { size: 19 })}
-          </button>
-          <a class="button button-primary header-cta" data-header-cta href="lesson.html?course=html&amp;lesson=html-01">Start HTML</a>
+          <div class="select-control">
+            <select class="theme-select" id="theme-toggle" aria-label="Color theme">
+              <option value="system">System</option>
+              <option value="light">Light</option>
+              <option value="dark">Dark</option>
+            </select>
+            ${icon('ChevronDown', { size: 14 })}
+          </div>
+          <a class="button button-primary header-cta" data-header-cta href="/lesson.html?course=html&amp;lesson=html-01">Start HTML</a>
           <button class="icon-button nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
             ${icon('Menu', { size: 20 })}
             <span class="nav-toggle-label">Menu</span>
@@ -271,21 +303,27 @@ export function renderHeader() {
   if (!mount) return;
 
   const progress = getProgress();
-  const theme = readTheme();
-  const page = (window.location.pathname.split('/').pop() || 'index.html').replace(/\.html$/, '') || 'index';
+  const currentPage = (window.location.pathname.split('/').pop() || 'index.html').replace(/\.html$/, '') || 'index';
+  // Course and lesson routes belong to the Learn group; the certificate belongs to Progress.
+  let page = currentPage;
+  if (currentPage.startsWith('course') || currentPage === 'lesson') page = 'catalog';
+  else if (currentPage === 'certificate') page = 'progress';
 
-  mount.innerHTML = siteHeaderMarkup(progress, theme);
+  mount.innerHTML = siteHeaderMarkup(progress);
 
   mount.querySelectorAll('[data-nav]').forEach((link) => {
     const targets = (link.dataset.nav || '').split(' ');
-    if (targets.includes(page)) link.setAttribute('aria-current', 'page');
+    if (targets.includes(page)) {
+      link.classList.add('is-current');
+      if (targets[0] === currentPage) link.setAttribute('aria-current', 'page');
+    }
   });
   updateHeaderStats(progress);
   applyHeaderCta(mount);
-  updateThemeButton(theme);
+  updateThemeSelect(storedTheme());
 
-  const themeButton = mount.querySelector('#theme-toggle');
-  themeButton?.addEventListener('click', toggleTheme);
+  const themeSelect = mount.querySelector('#theme-toggle');
+  themeSelect?.addEventListener('change', () => setTheme(themeSelect.value));
 
   const scheme = window.matchMedia?.('(prefers-color-scheme: dark)');
   scheme?.addEventListener('change', () => {
@@ -293,7 +331,7 @@ export function renderHeader() {
   });
   window.addEventListener('storage', (event) => {
     if (event.key !== THEME_KEY) return;
-    themeOverride = null;
+    themeOverride = undefined;
     applyTheme();
   });
 
@@ -308,18 +346,18 @@ export function renderFooter() {
     <footer class="site-footer">
       <div class="shell footer-inner">
         <div class="footer-brand">
-          <a class="brand" href="index.html" aria-label="Kodingu home">
+          <a class="brand" href="/index.html" aria-label="Kodingu home">
             <span class="brand-mark" aria-hidden="true">${icon('Code', { size: 16 })}</span>
             <span class="brand-word">Kodingu</span>
           </a>
           <p>A quiet place to learn HTML, CSS, and JavaScript.</p>
         </div>
         <nav class="footer-nav" aria-label="Footer">
-          <a href="catalog.html">Catalog</a>
-          <a href="projects.html">Projects</a>
-          <a href="practice.html">Practice</a>
-          <a href="progress.html">Progress</a>
-          <a href="index.html#method">Method</a>
+          <a href="/catalog.html">Learn</a>
+          <a href="/projects.html">Projects</a>
+          <a href="/practice.html">Practice</a>
+          <a href="/progress.html">Progress</a>
+          <a href="/index.html#method">Method</a>
         </nav>
         <p class="footer-note">Icons from <a href="https://lucide.dev" rel="noopener">Lucide</a>. Progress stays in this browser.</p>
       </div>
@@ -333,6 +371,41 @@ export function initChrome() {
   hydrateIcons();
 }
 
+const OUTLINE_KEY = 'kodingu.ui.outline';
+
+export function outlineToggleMarkup(sidebarId) {
+  return `<button class="button outline-toggle" id="outline-toggle" type="button"
+    aria-expanded="true" aria-controls="${sidebarId}">
+    ${icon('PanelLeft', { size: 16 })} <span>Outline</span>
+  </button>`;
+}
+
+export function wireOutlineToggle() {
+  const layout = document.querySelector('.lesson-layout');
+  const toggle = document.querySelector('#outline-toggle');
+  if (!layout || !toggle) return;
+
+  const apply = (hidden) => {
+    layout.dataset.outline = hidden ? 'hidden' : 'visible';
+    toggle.setAttribute('aria-expanded', String(!hidden));
+  };
+
+  try {
+    apply(localStorage.getItem(OUTLINE_KEY) === 'hidden');
+  } catch {
+    apply(false);
+  }
+  toggle.addEventListener('click', () => {
+    const hidden = layout.dataset.outline !== 'hidden';
+    apply(hidden);
+    try {
+      localStorage.setItem(OUTLINE_KEY, layout.dataset.outline);
+    } catch {
+      return;
+    }
+  });
+}
+
 export function wireSidebar(root) {
   const toggle = root?.querySelector('#sidebar-toggle');
   const list = root?.querySelector('#sidebar-lessons');
@@ -341,6 +414,13 @@ export function wireSidebar(root) {
     toggle.setAttribute('aria-expanded', String(!open));
     if (list) list.dataset.open = String(!open);
   });
+  const closeWithEscape = (event) => {
+    if (event.key !== 'Escape' || toggle.getAttribute('aria-expanded') !== 'true') return;
+    toggle.click();
+    toggle.focus();
+  };
+  toggle?.addEventListener('keydown', closeWithEscape);
+  list?.addEventListener('keydown', closeWithEscape);
 }
 
 export function renderMissingPage({ mount, sidebar, title, message, actionHref, actionLabel, parentHref, parentLabel }) {
@@ -350,7 +430,7 @@ export function renderMissingPage({ mount, sidebar, title, message, actionHref, 
   mount.innerHTML = `
     <div class="page-head">
       <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="catalog.html">Catalog</a>
+        <a href="/catalog.html">Catalog</a>
         <span class="sep" aria-hidden="true">/</span>
         <a href="${escapeHtml(parentHref)}">${escapeHtml(parentLabel)}</a>
       </nav>

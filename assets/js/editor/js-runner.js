@@ -1,7 +1,7 @@
 const CHANNEL = 'kodingu-runner';
 const PREFLIGHT_CHANNEL = 'kodingu-preflight';
 const TIMEOUT = 10000;
-const PREFLIGHT_TIMEOUT = 4000;
+const PREFLIGHT_TIMEOUT = 6000;
 let sequence = 0;
 
 function blankDocument(preview) {
@@ -24,10 +24,12 @@ let workerSourcePromise;
 
 function loadWorkerSource() {
   if (!workerSourcePromise) {
-    workerSourcePromise = fetch('/assets/js/editor/preflight-worker.js')
-      .then((response) => {
+    workerSourcePromise = fetch('/assets/js/editor/preflight-worker.js', { signal: AbortSignal.timeout(PREFLIGHT_TIMEOUT) })
+      .then(async (response) => {
         if (!response.ok) throw new Error(`Preflight worker returned ${response.status}.`);
-        return response.text();
+        const source = await response.text();
+        if (!source.trim()) throw new Error('The preflight worker is empty.');
+        return source;
       })
       .catch((error) => {
         workerSourcePromise = null;
@@ -51,13 +53,13 @@ function preflightDocument(source, token, workerSource) {
 }
 
 export async function preflightJavaScript(source) {
-  if (typeof Worker === 'undefined') return 'ok';
+  if (typeof Worker === 'undefined') return 'unavailable';
   let workerSource;
   try {
     workerSource = await loadWorkerSource();
   } catch (error) {
     console.warn('Kodingu: the script preflight could not load.', error);
-    return 'ok';
+    return 'unavailable';
   }
   return new Promise((resolve) => {
     let frame = null;
@@ -80,20 +82,27 @@ export async function preflightJavaScript(source) {
       frame.tabIndex = -1;
       frame.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;border:0;';
       onMessage = (event) => {
-        if (event.source !== frame.contentWindow) return;
+        if (event.origin !== 'null' || event.source !== frame.contentWindow) return;
         const data = event.data;
         if (data?.channel !== PREFLIGHT_CHANNEL || data.token !== token) return;
-        finish(data.result === 'timeout' ? 'timeout' : 'ok');
+        finish(['ok', 'timeout'].includes(data.result) ? data.result : 'unavailable');
       };
       window.addEventListener('message', onMessage);
       frame.srcdoc = preflightDocument(source, token, workerSource);
       document.body.append(frame);
-      timer = window.setTimeout(() => finish('timeout'), PREFLIGHT_TIMEOUT);
+      timer = window.setTimeout(() => finish('unavailable'), PREFLIGHT_TIMEOUT);
     } catch (error) {
       console.warn('Kodingu: the script preflight could not start.', error);
-      finish('ok');
+      finish('unavailable');
     }
   });
+}
+
+export async function preflightError(source) {
+  const result = await preflightJavaScript(source);
+  if (result === 'ok') return null;
+  if (result === 'timeout') return timeoutError(4);
+  return new Error('The JavaScript checker could not start. Try Run or Check again.');
 }
 
 function runnerDocument(source, preview, requestId, tests) {
@@ -135,12 +144,13 @@ export async function runJavaScriptLesson(raw, preview = '', tests = [], options
     };
   }
 
-  if (options.preflight !== false && (await preflightJavaScript(source)) === 'timeout') {
+  const error = options.preflight === false ? null : await preflightError(source);
+  if (error) {
     return {
       doc: blankDocument(preview),
       raw: source,
       css: '',
-      error: timeoutError(4),
+      error,
       results: tests.map(() => false)
     };
   }

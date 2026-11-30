@@ -22,6 +22,12 @@ export const lesson = {
   "title": "Video, audio, and captions",
   "minutes": 8,
   "xp": 25,
+  "previewDownloads": true,
+  "previewAssets": [
+    "cover.jpg",
+    "tour.mp4",
+    "tour-en.vtt"
+  ],
   "objective": "Embed a video with controls, a poster, a captions track, and a fallback link.",
   "theory": [
     {
@@ -31,7 +37,7 @@ export const lesson = {
     {
       "type": "code",
       "lang": "html",
-      "code": "<video controls width=\"640\" poster=\"cover.jpg\">\n  <source src=\"tour.mp4\" type=\"video/mp4\">\n  <track kind=\"captions\" src=\"tour-en.vtt\" srclang=\"en\" label=\"English\">\n  <p>Your browser cannot play this video. <a href=\"tour.mp4\">Download it instead</a>.</p>\n</video>"
+      "code": "<video controls crossorigin=\"anonymous\" width=\"640\" poster=\"cover.jpg\">\n  <source src=\"tour.mp4\" type=\"video/mp4\">\n  <track kind=\"captions\" src=\"tour-en.vtt\" srclang=\"en\" label=\"English\">\n</video>\n<p><a href=\"tour.mp4\" download>Download the video</a>.</p>"
     },
     {
       "type": "p",
@@ -39,7 +45,7 @@ export const lesson = {
     },
     {
       "type": "note",
-      "text": "Content between the tags is the fallback. It appears when the browser cannot play the file, so put a link there instead of leaving the element empty."
+      "text": "Older browsers that lack a video player show the content inside the video tags. Put a download link below the player so readers can also reach the file if playback fails."
     }
   ],
   "quiz": {
@@ -53,17 +59,17 @@ export const lesson = {
     "explanation": "A track element with kind=\"captions\" points at a WebVTT file. source points at the video file."
   },
   "challenge": {
-    "prompt": "Embed a video with controls and a poster, an MP4 source, an English captions track, and a fallback paragraph with a download link.",
+    "prompt": "Embed a video with controls and a poster, an MP4 source, an English captions track, and a download link below the player.",
     "requirements": [
-      "Use a video element with the controls attribute.",
+      "Use controls and crossorigin=\"anonymous\" so the preview can load the captions.",
       "Add a source with src=\"tour.mp4\" and type=\"video/mp4\".",
       "Add a track with kind=\"captions\", src=\"tour-en.vtt\", srclang=\"en\", and label=\"English\".",
       "Set a poster image.",
-      "Include fallback text with a link to tour.mp4."
+      "Add a fallback link to tour.mp4. Place it after the player so readers can always reach it."
     ],
     "starter": "<body>\n    <h1>Field notes</h1>\n    <video width=\"640\"></video>\n  </body>",
-    "solution": "<body>\n    <h1>Field notes</h1>\n    <video controls width=\"640\" poster=\"cover.jpg\">\n      <source src=\"tour.mp4\" type=\"video/mp4\">\n      <track kind=\"captions\" src=\"tour-en.vtt\" srclang=\"en\" label=\"English\">\n      <p>Your browser cannot play this video. <a href=\"tour.mp4\">Download it instead</a>.</p>\n    </video>\n  </body>",
-    "hint": "The source, the track, and the fallback paragraph all sit inside the video element, after each other.",
+    "solution": "<body>\n    <h1>Field notes</h1>\n    <video controls crossorigin=\"anonymous\" width=\"640\" poster=\"cover.jpg\">\n      <source src=\"tour.mp4\" type=\"video/mp4\">\n      <track kind=\"captions\" src=\"tour-en.vtt\" srclang=\"en\" label=\"English\">\n    </video>\n    <p><a href=\"tour.mp4\" download>Download the video</a>.</p>\n  </body>",
+    "hint": "Put the source and track inside the player. Put the download link after the closing video tag.",
     "tests": [
       {
         "label": "The video has player controls.",
@@ -96,12 +102,15 @@ export const lesson = {
         "run": ({ doc }) => Boolean(doc.querySelector('video')?.getAttribute('poster'))
       },
       {
-        "label": "The fallback text links to the video file.",
+        "label": "The fallback links to the video file.",
         "run": ({ doc }) => {
-              return (
-                (doc.querySelector('video')?.textContent || '').includes('Download') &&
-                doc.querySelector('video a')?.getAttribute('href') === 'tour.mp4'
+              const video = doc.querySelector('video');
+              const legacyFallback = video?.textContent.includes('Download') &&
+                video.querySelector('a')?.getAttribute('href') === 'tour.mp4';
+              const visibleFallback = Array.from(doc.querySelectorAll('a[href="tour.mp4"]')).some((link) =>
+                !link.closest('video') && link.textContent.trim()
               );
+              return Boolean(legacyFallback || visibleFallback);
             }
       }
     ]

@@ -17,10 +17,10 @@ const names = [
   ['GraduationCap', 'graduation-cap'],
   ['Layers', 'layers'],
   ['Menu', 'menu'],
-  ['Moon', 'moon'],
+  ['PanelLeft', 'panel-left'],
   ['Play', 'play'],
+  ['RotateCw', 'rotate-cw'],
   ['Save', 'save'],
-  ['Sun', 'sun'],
   ['Target', 'target']
 ];
 

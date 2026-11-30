@@ -1,16 +1,30 @@
-import { courses } from '../data/course-index.js';
+import { courses, getAllLessons } from '../data/course-index.js';
+import { projects } from '../data/data-projects.js';
 import {
   buildPreviewDocument,
+  courseOverview,
   escapeHtml,
+  formatDuration,
+  getCourseStats,
   getResumeTarget,
   icon,
   initChrome,
-  pluralize,
-  statusLabel
+  learnerState,
+  pluralize
 } from '../core/app.js';
 
-function courseLessonCount(course) {
-  return course.modules.reduce((total, module) => total + module.lessons.length, 0);
+function courseAction(course, stats) {
+  const courseHref = `/course-${encodeURIComponent(course.id)}`;
+  if (stats.percent === 100) {
+    return { href: courseHref, label: 'Review course' };
+  }
+  if (stats.nextLesson) {
+    return {
+      href: `lesson.html?course=${encodeURIComponent(course.id)}&amp;lesson=${encodeURIComponent(stats.nextLesson.id)}`,
+      label: stats.started ? 'Continue course' : 'Start lesson 01'
+    };
+  }
+  return { href: courseHref, label: 'Open course' };
 }
 
 function renderHeroNote() {
@@ -18,7 +32,7 @@ function renderHeroNote() {
   if (!note) return;
 
   const counts = courses.map((course) => {
-    const lessonCount = courseLessonCount(course);
+    const lessonCount = getAllLessons(course).length;
     return `${lessonCount} ${course.title} ${lessonCount === 1 ? 'lesson' : 'lessons'}`;
   });
   const list = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' });
@@ -34,7 +48,7 @@ function renderHeroCta() {
   if (target.label === 'Continue') label.textContent = `Continue: ${target.title}`;
   else if (target.label === 'Review') label.textContent = `Review: ${target.title}`;
   else if (target.label === 'Browse catalog') label.textContent = 'Browse the catalog';
-  else label.textContent = 'Start the HTML course';
+  else label.textContent = `Start the ${target.label.slice('Start '.length)} course`;
   link.setAttribute('aria-label', `${target.label}: ${target.title}`);
 }
 
@@ -44,20 +58,58 @@ function renderCourses() {
 
   list.innerHTML = courses
     .map((course, index) => {
-      const lessonCount = courseLessonCount(course);
-      const meta = lessonCount ? pluralize(lessonCount, 'lesson') : 'Being written';
+      const { lessons, minutes, xp } = courseOverview(course);
+      const stats = getCourseStats(course);
+      const state = learnerState(stats);
+      const action = courseAction(course, stats);
+      const lessonNumber = stats.nextLesson
+        ? lessons.findIndex((lesson) => lesson.id === stats.nextLesson.id) + 1
+        : 0;
+      const courseHref = `/course-${encodeURIComponent(course.id)}`;
+      const nextLabel = stats.completed ? 'Next' : 'First';
+      const nextLine = stats.nextLesson
+        ? `${nextLabel}: <a href="${action.href}">${escapeHtml(stats.nextLesson.title)}</a>`
+        : 'All lessons complete';
+
       return `
-        <li class="course-row">
-          <a class="course-row-link" href="course.html?course=${encodeURIComponent(course.id)}">
-            <span class="course-index">${String(index + 1).padStart(2, '0')}</span>
-            <span class="course-main">
-              <span class="course-title">${escapeHtml(course.title)}</span>
-              <span class="course-sub">${escapeHtml(course.subtitle)}</span>
-            </span>
-            <span class="course-meta">${meta}</span>
-            <span class="status ${course.status === 'open' ? 'status-open' : 'status-progress'}">${statusLabel(course.status)}</span>
-            <span class="course-arrow">${icon('ArrowRight', { size: 18 })}</span>
-          </a>
+        <li class="path-step">
+          <span class="path-index">${String(index + 1).padStart(2, '0')}</span>
+          <div class="path-main">
+            <p class="path-kicker">${escapeHtml(course.level)} · ${pluralize(lessons.length, 'lesson')} · ${formatDuration(minutes)} · ${xp} XP</p>
+            <h3 class="path-title">
+              <a href="${courseHref}">${escapeHtml(course.title)}</a>
+              <span>${escapeHtml(course.subtitle)}</span>
+            </h3>
+            <p class="path-description">${escapeHtml(course.description)}</p>
+            <p class="path-next">${lessonNumber && stats.percent !== 100 ? `Lesson ${String(lessonNumber).padStart(2, '0')} · ` : ''}${nextLine}</p>
+          </div>
+          <div class="path-side">
+            <span class="status ${state.className}">${state.label}</span>
+            <a class="button button-secondary button-small" href="${action.href}">
+              ${action.label}
+              ${icon('ArrowRight', { size: 16 })}
+            </a>
+          </div>
+        </li>
+      `;
+    })
+    .join('');
+}
+
+function renderProjects() {
+  const list = document.querySelector('#home-projects');
+  if (!list) return;
+
+  list.innerHTML = projects
+    .map((project) => {
+      const href = `project.html?project=${encodeURIComponent(project.id)}`;
+      return `
+        <li class="home-project">
+          <p class="home-project-language">${escapeHtml(project.language)}</p>
+          <h3><a href="${href}">${escapeHtml(project.title)}</a></h3>
+          <p>${escapeHtml(project.summary)}</p>
+          <p class="home-project-outcome">${escapeHtml(project.outcomes[0])}</p>
+          <p class="home-project-meta">${project.minutes} min · ${project.xp} XP</p>
         </li>
       `;
     })
@@ -89,4 +141,5 @@ initChrome();
 renderHeroNote();
 renderHeroCta();
 renderCourses();
+renderProjects();
 initDemo();

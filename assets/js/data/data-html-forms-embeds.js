@@ -436,7 +436,8 @@ export const htmlModulesFormsEmbeds = [
             }),
             raw('The source writes the ampersand as an entity.', /&amp;/)
           ]
-        )
+        ),
+        { previewAssets: ['images/seal.svg', 'notes/field-notes.html'] }
       )
     ]
   )
