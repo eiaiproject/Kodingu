@@ -71,7 +71,7 @@ The ranges are min/max at the responsive breakpoints, not fixed values at every 
 
 ## Reading and workspace
 
-Paragraphs fill their content column. Lesson lists and quiz options can use the `68ch` measure. The code and preview panels share the full workspace width. At 900px and below the workspace uses tabs. The learning outline switches at 1080px so the editor and preview still have room beside it on wide screens. The 860px and 600px rules adjust public-page grids and narrow navigation. The 1024px and coarse-pointer rules apply the larger touch targets independently of those layouts.
+Lesson prose uses the `68ch` reading measure inside the full-width stage. Goal cards, lists, callouts, quiz questions, and requirements share that measure, and each paragraph fills its own reading container. Code examples, the editor, and the preview keep the full workspace width. Static articles keep their 780px column with the same prose cap. At 900px and below the workspace uses tabs. The learning outline switches at 1080px so the editor and preview still have room beside it on wide screens. The 860px and 600px rules adjust public-page grids and narrow navigation. The 1024px and coarse-pointer rules apply the larger touch targets independently of those layouts.
 - Mobile sticky actions: padding `--space-3`, plus `env(safe-area-inset-bottom)` so the bar clears a phone edge.
 - Learning-path row: padding `--space-7` block, gap `--grid-gap-sm`; index and side column use `--space-1` optical top offset.
 - Module disclosure: summary padding `--space-5` block, gap `--space-4`; body bottom padding `--space-6`.
@@ -95,7 +95,7 @@ Do not add to this table for a new layout. Use a token instead.
 
 ## Checking
 
-`npm run audit:ui` checks overflow, asymmetric shells, grid gaps, line length, touch targets, contrast, and focus. There is no separate spacing linter, so review the source as well:
+`npm run audit:ui` checks overflow, asymmetric shells, grid gaps, prose line length, touch targets, contrast, and focus. It also runs fixtures that must catch overlong and clipped prose and pass a correctly capped column. There is no separate spacing linter, so review the source as well:
 
 ```bash
 rg -n 'clamp\(' assets/css

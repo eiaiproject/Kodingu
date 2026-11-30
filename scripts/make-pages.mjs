@@ -60,7 +60,7 @@ function headerMarkup() {
           <span class="brand-word">Kodingu</span>
         </a>
         <nav class="site-nav static-nav" aria-label="Main">
-          <a href="../catalog.html">Catalog</a>
+          <a href="../catalog.html">Learn</a>
           <a href="../projects.html">Projects</a>
           <a href="../practice.html">Practice</a>
           <a href="../progress.html">Progress</a>
@@ -81,7 +81,7 @@ function footerMarkup() {
           <p>A quiet place to learn HTML, CSS, and JavaScript.</p>
         </div>
         <nav class="footer-nav" aria-label="Footer">
-          <a href="../catalog.html">Catalog</a>
+          <a href="../catalog.html">Learn</a>
           <a href="../projects.html">Projects</a>
           <a href="../practice.html">Practice</a>
           <a href="../progress.html">Progress</a>
@@ -189,7 +189,7 @@ function renderLessonPage({ course, module, lesson, index, lessons }) {
     <div class="shell static-page">
       <article class="static-article">
         <nav class="breadcrumb" aria-label="Breadcrumb">
-          <a href="../catalog.html">Catalog</a>
+          <a href="../catalog.html">Learn</a>
           <span class="sep" aria-hidden="true">/</span>
           <a href="${courseHref}">${escapeHtml(course.title)}</a>
           <span class="sep" aria-hidden="true">/</span>

@@ -323,6 +323,7 @@ function workspaceSectionMarkup(lesson, languageMeta, draft, language) {
           <ul class="requirements">
             ${lesson.challenge.requirements.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
           </ul>
+          <p class="task-note">Requirements describe the task. Checks test the code, and one requirement can need more than one check.</p>
         </details>
       </div>
 

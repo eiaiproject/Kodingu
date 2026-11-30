@@ -1,10 +1,10 @@
 import { createServer } from 'node:http';
-import { readFile, stat } from 'node:fs/promises';
-import { extname, join, normalize, relative, resolve, sep } from 'node:path';
+import { readdir, readFile } from 'node:fs/promises';
+import { extname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const rootPath = fileURLToPath(new URL('..', import.meta.url));
-const root = rootPath.endsWith(sep) ? rootPath.slice(0, -1) : rootPath;
+const defaultRootPath = fileURLToPath(new URL('..', import.meta.url));
+const defaultRoot = defaultRootPath.endsWith(sep) ? defaultRootPath.slice(0, -1) : defaultRootPath;
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -57,7 +57,7 @@ function parseHeaderRules(source) {
 
 export async function loadHeaderRules() {
   try {
-    return parseHeaderRules(await readFile(join(root, '_headers'), 'utf8'));
+    return parseHeaderRules(await readFile(join(defaultRoot, '_headers'), 'utf8'));
   } catch (error) {
     console.warn('Kodingu dev: _headers could not be read.', error.message);
     return [];
@@ -91,37 +91,36 @@ export function collectHeaders(rules, pathname) {
   );
 }
 
-function insideRoot(pathname) {
-  const target = normalize(join(root, decodeURIComponent(pathname)));
-  if (target !== root && !target.startsWith(root + sep)) return null;
-  return target;
-}
-
-async function isFile(path) {
-  return stat(path).then((info) => info.isFile()).catch(() => false);
-}
-
-async function resolveFile(pathname) {
-  if (pathname.endsWith('/')) {
-    const index = join(insideRoot(pathname) || root, 'index.html');
-    return (await isFile(index)) ? index : null;
+// Index the servable files once at startup. A request path is then a lookup
+// key instead of a filesystem path, so a traversal attempt can only miss.
+// Hidden entries and dependencies are not part of the site.
+async function indexFiles(rootPath) {
+  const files = new Map();
+  const entries = await readdir(rootPath, { recursive: true, withFileTypes: true });
+  for (const entry of entries) {
+    if (!entry.isFile()) continue;
+    const absolute = join(entry.parentPath, entry.name);
+    const relativePath = relative(rootPath, absolute).split(sep).join('/');
+    const parts = relativePath.split('/');
+    if (parts.some((part) => part.startsWith('.') || part === 'node_modules')) continue;
+    files.set(`/${relativePath}`, absolute);
   }
-  const direct = insideRoot(pathname);
-  if (!direct) return null;
-  if (await isFile(direct)) return direct;
+  return files;
+}
+
+function resolveFile(files, pathname) {
+  const requested = pathname.endsWith('/') ? `${pathname}index.html` : pathname;
+  const direct = files.get(requested);
+  if (direct) return direct;
   // Cloudflare Pages serves /lesson for lesson.html.
-  if (!extname(direct)) {
-    const html = `${direct}.html`;
-    if (await isFile(html)) return html;
-  }
-  return null;
+  return extname(requested) ? null : files.get(`${requested}.html`) || null;
 }
 
 // Build the redirect from the file that resolveFile found, never from the raw
 // request path, so a crafted //host URL cannot become an off-site Location.
 // Query keys and values are allowlisted to the route parameters the site uses.
 function canonicalRedirect(file, searchParams) {
-  const relativePath = relative(root, file).split(sep).join('/');
+  const relativePath = relative(defaultRoot, file).split(sep).join('/');
   const pathname = relativePath === 'index.html'
     ? '/'
     : `/${relativePath.replace(/\.html$/, '')}`;
@@ -157,16 +156,22 @@ function sendVideoRange(request, response, headers, body) {
 
 export async function startServer({ port = 4173, host = '127.0.0.1', canonicalRedirects = false } = {}) {
   const rules = await loadHeaderRules();
+  const files = await indexFiles(defaultRoot);
 
   const server = createServer(async (request, response) => {
     const url = new URL(request.url || '/', `http://${request.headers.host || 'localhost'}`);
-    const pathname = url.pathname === '/' ? '/index.html' : url.pathname;
+    let pathname;
+    try {
+      pathname = decodeURIComponent(url.pathname);
+    } catch {
+      pathname = url.pathname;
+    }
+    if (pathname === '/') pathname = '/index.html';
     const headers = collectHeaders(rules, url.pathname);
 
-    const file = await resolveFile(pathname);
+    const file = resolveFile(files, pathname);
     if (!file) {
-      const notFound = join(root, '404.html');
-      const body = await readFile(notFound).catch(() => 'Not found');
+      const body = await readFile(join(defaultRoot, '404.html')).catch(() => 'Not found');
       response.writeHead(404, { 'Content-Type': TYPES['.html'], ...headers });
       response.end(request.method === 'HEAD' ? undefined : body);
       return;

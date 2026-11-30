@@ -6,6 +6,7 @@ import { startServer } from './dev-server.mjs';
 import { runSeries } from './series.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
+const proseLinesScript = fileURLToPath(new URL('./lib/prose-lines.js', import.meta.url));
 
 const WIDTHS = [1920, 1440, 1280, 1080, 1024, 768, 414, 390, 360, 320];
 const THEMES = ['light', 'dark'];
@@ -54,6 +55,20 @@ const MEASURE = (options = {}) => {
   const selectorOf = (el) => {
     const cls = String(el.className || '').trim().split(/\s+/).find(Boolean);
     return el.tagName.toLowerCase() + (cls ? '.' + cls : '');
+  };
+  // Measure the real advance of "0" in an element's font. Assuming 0.5em
+  // overestimates the character count for Public Sans and reports a 68ch
+  // measure as roughly 82 characters.
+  const charWidth = (el) => {
+    const size = Number.parseFloat(getComputedStyle(el).fontSize);
+    if (!Number.isFinite(size) || size <= 0) return 0;
+    const probe = document.createElement('span');
+    probe.textContent = '0';
+    probe.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;font:inherit';
+    el.append(probe);
+    const width = probe.getBoundingClientRect().width || size * 0.5;
+    probe.remove();
+    return width;
   };
 
   const measureDuplicateIds = () => {
@@ -244,19 +259,9 @@ const MEASURE = (options = {}) => {
         (rect) => rect.width > 1 && rect.height > 1
       );
       if (!rects.length) continue;
-      const style = getComputedStyle(el);
-      const size = Number.parseFloat(style.fontSize);
-      if (!Number.isFinite(size) || size <= 0) continue;
       const width = Math.max(...rects.map((rect) => rect.width));
-      // Measure the real advance of "0" in this element's font. Assuming
-      // 0.5em overestimates the character count for Public Sans and reports
-      // a 68ch measure as roughly 82 characters.
-      const probe = document.createElement('span');
-      probe.textContent = '0';
-      probe.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;font:inherit';
-      el.append(probe);
-      const ch = probe.getBoundingClientRect().width || size * 0.5;
-      probe.remove();
+      const ch = charWidth(el);
+      if (!ch) continue;
       const chars = width / ch;
       if (chars > 76) {
         wideText.push({ sel: selectorOf(el), chars: Math.round(chars) });
@@ -265,36 +270,98 @@ const MEASURE = (options = {}) => {
     return wideText;
   };
 
+  const isSingleColumn = (layout) => {
+    const flex = layout.display.includes('flex');
+    const grid = layout.display.includes('grid');
+    return !(flex || grid) ||
+      (flex && layout.flexDirection.startsWith('column')) ||
+      (grid && /^\d+(?:\.\d+)?px$/.test(layout.gridTemplateColumns));
+  };
+
+  // A deliberate reading column is valid. Check that its actual measure is
+  // readable and that the text stays inside the container.
+  const cappedColumnIssues = (paragraph, bounds, available) => {
+    const issues = [];
+    const ch = charWidth(paragraph);
+    const chars = ch > 0 ? bounds.width / ch : 0;
+    if (bounds.width > available + 1) {
+      issues.push(`${selectorOf(paragraph)} reading column exceeds its parent`);
+    }
+    if (bounds.width < available - 1 && chars > 0 && chars < 40) {
+      issues.push(`${selectorOf(paragraph)} reading column ${Math.round(chars)}ch is too narrow`);
+    }
+    if (chars > 80) {
+      issues.push(`${selectorOf(paragraph)} reading column ${Math.round(chars)}ch is too wide`);
+    }
+    return issues;
+  };
+
+  const textOverflows = (paragraph, bounds) => {
+    const text = document.createRange();
+    text.selectNodeContents(paragraph);
+    return [...text.getClientRects()].some(
+      ({ left, right }) => left < bounds.left - 1 || right > bounds.right + 1
+    );
+  };
+
   const measureParagraphs = () => {
     const issues = [];
     for (const paragraph of document.querySelectorAll('p')) {
       if (!visible(paragraph)) continue;
       const bounds = paragraph.getBoundingClientRect();
       const style = getComputedStyle(paragraph);
-      const parent = paragraph.parentElement;
-      const layout = getComputedStyle(parent);
-      const flex = layout.display.includes('flex');
-      const grid = layout.display.includes('grid');
-      const singleColumn = !(flex || grid) ||
-        (flex && layout.flexDirection.startsWith('column')) ||
-        (grid && /^\d+(?:\.\d+)?px$/.test(layout.gridTemplateColumns));
-      const available = parent.clientWidth - Number.parseFloat(layout.paddingLeft) - Number.parseFloat(layout.paddingRight);
-      if (style.maxInlineSize !== 'none' && style.maxInlineSize !== '100%') {
-        issues.push(`${selectorOf(paragraph)} width limit ${style.maxInlineSize}`);
-      }
-      if (singleColumn && style.position === 'static' && available > 0 && Math.abs(bounds.width - available) > 1) {
+      const layout = getComputedStyle(paragraph.parentElement);
+      const available = paragraph.parentElement.clientWidth -
+        Number.parseFloat(layout.paddingLeft) - Number.parseFloat(layout.paddingRight);
+      const capped = style.maxInlineSize !== 'none' && style.maxInlineSize !== '100%';
+      if (capped) {
+        issues.push(...cappedColumnIssues(paragraph, bounds, available));
+      } else if (isSingleColumn(layout) && style.position === 'static' && available > 0 &&
+        Math.abs(bounds.width - available) > 1) {
         issues.push(`${selectorOf(paragraph)} width ${Math.round(bounds.width)}/${Math.round(available)}`);
       }
-      const text = document.createRange();
-      text.selectNodeContents(paragraph);
-      if ([...text.getClientRects()].some(({ left, right }) => left < bounds.left - 1 || right > bounds.right + 1)) {
+      if (textOverflows(paragraph, bounds)) {
         issues.push(`${selectorOf(paragraph)} text overflow`);
       }
     }
     return issues;
   };
 
-  const textMetrics = { wideText: measureWideLists(), paragraphIssues: measureParagraphs() };
+  // This is a readability check, not a container check; a short final line is
+  // normal.
+  const measureProseLines = () => {
+    const measured = [];
+    const issues = [];
+    for (const el of document.querySelectorAll('.theory p, .goal p, .challenge-prompt, .feedback > span')) {
+      if (!visible(el)) continue;
+      const text = el.textContent.replace(/\s+/g, ' ').trim();
+      if (text.length < 200) continue;
+      const ch = charWidth(el);
+      if (!ch) continue;
+      const widths = globalThis.__kodinguProseLineWidths(el, ch);
+      if (widths.length < 3) continue;
+      const longLines = widths.filter((width) => width > 76).length;
+      const record = {
+        sel: selectorOf(el),
+        lines: widths.length,
+        maxChars: Math.round(Math.max(...widths)),
+        longLines
+      };
+      measured.push(record);
+      if (longLines >= 2) {
+        issues.push(`${record.sel} ${record.maxChars}ch on ${longLines} lines`);
+      }
+    }
+    return { issues, measured };
+  };
+
+  const proseLines = measureProseLines();
+  const textMetrics = {
+    wideText: measureWideLists(),
+    paragraphIssues: measureParagraphs(),
+    longProse: proseLines.issues,
+    proseMeasured: proseLines.measured
+  };
   if (options.textOnly) return textMetrics;
 
   const duplicateIds = measureDuplicateIds();
@@ -335,8 +402,41 @@ const report = [];
 const server = await startServer({ port: 0 });
 const browser = await chromium.launch();
 
+async function auditedContext(options) {
+  const context = await browser.newContext(options);
+  await context.addInitScript({ path: proseLinesScript });
+  return context;
+}
+
+// Negative and positive fixtures for the prose detector. A passing audit that
+// cannot catch overlong or clipped text is not evidence.
+const proseFixtures = [];
+{
+  const fixtureContext = await auditedContext({ viewport: { width: 1440, height: 900 } });
+  const fixturePage = await fixtureContext.newPage();
+  const prose = 'A quiet lesson explains one idea, then asks the learner to write it. '.repeat(40);
+  await fixturePage.setContent(
+    `<style>body{margin:0}.theory{display:grid}p{font:16px/1.6 sans-serif;inline-size:100%}</style><div class="theory"><p>${prose}</p></div>`
+  );
+  const overlong = await fixturePage.evaluate(MEASURE);
+  proseFixtures.push({ name: 'overlong prose is flagged', pass: overlong.longProse.length > 0, detail: overlong.longProse });
+
+  await fixturePage.setContent(
+    `<style>body{margin:0}.theory{display:grid}p{font:16px/1.6 sans-serif;inline-size:100%;max-inline-size:68ch}</style><div class="theory"><p>${prose}</p></div>`
+  );
+  const constrained = await fixturePage.evaluate(MEASURE);
+  proseFixtures.push({ name: 'constrained prose passes', pass: constrained.longProse.length === 0 && constrained.paragraphIssues.length === 0, detail: constrained.longProse });
+
+  await fixturePage.setContent(
+    `<style>body{margin:0}.clip{inline-size:300px;overflow:hidden}p{font:16px/1.6 sans-serif;white-space:nowrap;margin:0}</style><div class="clip"><p>${prose}</p></div>`
+  );
+  const clipped = await fixturePage.evaluate(MEASURE);
+  proseFixtures.push({ name: 'clipped text is flagged', pass: clipped.paragraphIssues.some((issue) => issue.includes('text overflow')), detail: clipped.paragraphIssues });
+  await fixtureContext.close();
+}
+
 async function auditViewport(theme, { width, height = 900, short = false }) {
-  const context = await browser.newContext({
+  const context = await auditedContext({
     viewport: { width, height },
     serviceWorkers: 'block',
     reducedMotion: 'reduce'
@@ -372,7 +472,7 @@ await runSeries(THEMES, (theme) => runSeries(SHORT_VIEWPORTS, (viewport) => audi
 // read without JavaScript, so a lighter pass checks every one at three widths.
 const staticWide = [];
 await runSeries([1280, 768, 390], async (width) => {
-  const context = await browser.newContext({
+  const context = await auditedContext({
     viewport: { width, height: 900 },
     serviceWorkers: 'block',
     reducedMotion: 'reduce'
@@ -392,7 +492,7 @@ await runSeries([1280, 768, 390], async (width) => {
 // A 1024px tablet has a coarse pointer even though the width looks like desktop.
 const touchReport = [];
 {
-  const context = await browser.newContext({
+  const context = await auditedContext({
     viewport: { width: 1024, height: 900 },
     hasTouch: true,
     serviceWorkers: 'block',
@@ -415,7 +515,7 @@ report.push(...touchReport);
 
 // Populated header is the densest state; check it separately.
 await runSeries([390, 320], async (width) => {
-  const context = await browser.newContext({
+  const context = await auditedContext({
     viewport: { width, height: 900 },
     serviceWorkers: 'block'
   });
@@ -442,9 +542,37 @@ await runSeries([390, 320], async (width) => {
   await context.close();
 });
 
+// Forced-colors users get system palette decisions, so this pass checks
+// structure and overflow rather than authored contrast.
+const forcedReport = [];
+{
+  const context = await auditedContext({
+    viewport: { width: 1280, height: 900 },
+    forcedColors: 'active',
+    reducedMotion: 'reduce',
+    serviceWorkers: 'block'
+  });
+  const page = await context.newPage();
+  await runSeries(
+    [
+      ['home', '/index.html'],
+      ['lesson', '/lesson.html?course=html&lesson=html-01'],
+      ['workspace', '/lesson.html?course=html&lesson=html-01#code'],
+      ['progress', '/progress.html']
+    ],
+    async ([name, url]) => {
+      await page.goto(`${server.url}${url}`, { waitUntil: 'load' });
+      await page.evaluate(() => document.fonts.ready);
+      const metrics = await page.evaluate(MEASURE);
+      forcedReport.push({ page: name, ...metrics });
+    }
+  );
+  await context.close();
+}
+
 const focusIssues = [];
 {
-  const context = await browser.newContext({
+  const context = await auditedContext({
     viewport: { width: 1280, height: 900 },
     serviceWorkers: 'block'
   });
@@ -482,7 +610,7 @@ const focusIssues = [];
   await context.close();
 }
 
-const reducedContext = await browser.newContext({
+const reducedContext = await auditedContext({
   viewport: { width: 390, height: 900 },
   reducedMotion: 'reduce',
   serviceWorkers: 'block'
@@ -514,16 +642,25 @@ const totals = {
   gridGaps: report.reduce((sum, entry) => sum + entry.gridGaps.length, 0),
   wideText: report.filter((entry) => entry.wideText.length > 0).length,
   paragraphIssues: [...report, ...staticWide].reduce((sum, entry) => sum + entry.paragraphIssues.length, 0),
+  longProse: [...report, ...staticWide].reduce((sum, entry) => sum + entry.longProse.length, 0),
+  proseParagraphs: [...report, ...staticWide].reduce((sum, entry) => sum + entry.proseMeasured.length, 0),
+  maxProseChars: Math.max(0, ...[...report, ...staticWide].flatMap((entry) => entry.proseMeasured.map((item) => item.maxChars))),
+  forcedOverflow: forcedReport.filter((entry) => entry.overflow.doc > 0 || entry.overflow.body > 0).length,
+  forcedOutside: forcedReport.filter((entry) => entry.outside.length > 0).length,
+  forcedDuplicateIds: forcedReport.filter((entry) => entry.duplicateIds.length > 0).length,
+  forcedH1NotOne: forcedReport.filter((entry) => entry.h1Count !== 1).length,
   staticPages: staticWide.length,
   staticWideText: staticWide.reduce((sum, entry) => sum + entry.wideText.length, 0),
   focusIssues: focusIssues.length,
-  reducedMotionTransition: reducedMotion
+  reducedMotionTransition: reducedMotion,
+  proseFixtureFailures: proseFixtures.filter((fixture) => !fixture.pass).length
 };
 
 console.log(JSON.stringify(totals, null, 2));
 const required = [
   'overflow', 'outside', 'smallTouchTargets', 'desktopTargetsBelow24', 'emptyLinks', 'contrastFailures', 'duplicateIds',
-  'h1NotOne', 'asymmetricShells', 'gridGaps', 'wideText', 'paragraphIssues', 'staticWideText', 'focusIssues'
+  'h1NotOne', 'asymmetricShells', 'gridGaps', 'wideText', 'paragraphIssues', 'longProse', 'staticWideText',
+  'focusIssues', 'proseFixtureFailures', 'forcedOverflow', 'forcedOutside', 'forcedDuplicateIds', 'forcedH1NotOne'
 ];
 const violations = required.filter((key) => totals[key] > 0);
 if (Number.parseFloat(reducedMotion) > 0.001) violations.push('reducedMotionTransition');
@@ -533,7 +670,11 @@ if (violations.length) {
 }
 
 for (const entry of staticWide) {
-  const details = [...entry.wideText.map((item) => `${item.sel}:${item.chars}ch`), ...entry.paragraphIssues];
+  const details = [
+    ...entry.wideText.map((item) => `${item.sel}:${item.chars}ch`),
+    ...entry.longProse.map((item) => `${item.sel}:${item.lines} lines, ${item.longLines} over 76ch`),
+    ...entry.paragraphIssues
+  ];
   if (details.length) console.log(`light ${entry.width} ${entry.page}: ${details.join(', ')}`);
 }
 
@@ -549,6 +690,7 @@ for (const entry of report) {
     entry.symmetry.shellMismatches.length ? `asym:${entry.symmetry.shellMismatches.length}` : '',
     entry.gridGaps.length ? `grid:${gaps}` : '',
     entry.wideText.length ? `wide:${entry.wideText.length}` : '',
+    entry.longProse.length ? `long-prose:${entry.longProse.length}` : '',
     entry.paragraphIssues.join(', ')
   ].filter(Boolean);
   if (issues.length) {

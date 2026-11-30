@@ -1,7 +1,10 @@
 import { readFile } from 'node:fs/promises';
+import { fileURLToPath } from 'node:url';
 import { courses, getAllLessons } from '../assets/js/data/data.js';
 import { startServer } from './dev-server.mjs';
 import { runSeries } from './series.mjs';
+
+const proseLinesScript = fileURLToPath(new URL('./lib/prose-lines.js', import.meta.url));
 
 const lessonById = new Map(courses.flatMap(getAllLessons).map((lesson) => [lesson.id, lesson]));
 const lessonPath = (id) => `/lesson.html?course=${id.split('-')[0]}&lesson=${id}`;
@@ -74,6 +77,7 @@ async function checkEditor(page, base, assert) {
   });
   await page.waitForFunction(() => !document.querySelector('#check-code').disabled);
   assert(await page.locator('#checks-summary').textContent() === 'Code changed. Check again.' &&
+    await page.locator('[data-check-guidance]').textContent() === 'Code changed. Check again to test the current draft.' &&
     await page.locator('#finish-lesson').isDisabled(), 'checking: editing during a run clears the pending summary and finish state');
 
   const checks = await page.evaluate(async (origin) => {
@@ -133,13 +137,15 @@ async function checkCheckerFailure(page, base, assert) {
   await page.locator('#check-code').click();
   await page.locator('#script-error').filter({ hasText: 'Try Run or Check again' }).waitFor();
   assert(!await page.locator('.check-item.is-pass').count() && await page.locator('[data-check-retry]').isVisible() &&
+    await page.locator('[data-check-guidance]').textContent() === 'Fix the error, then choose Check code again.' &&
     await page.locator('#finish-lesson').isDisabled(),
-  'preflight: an unavailable checker blocks the run and offers a retry action');
+  'preflight: an unavailable checker blocks the run and offers a retry action with a next step');
   await page.unroute('**/preflight-worker.js');
   await page.locator('[data-check-retry]').click();
   await page.waitForFunction(() => document.querySelector('#checks-summary').textContent.startsWith('All '));
-  assert(await page.locator('#script-error').isHidden() && await page.locator('[data-check-retry]').isHidden(),
-    'preflight: the explicit retry succeeds and clears the error state');
+  assert(await page.locator('#script-error').isHidden() && await page.locator('[data-check-retry]').isHidden() &&
+    await page.locator('[data-check-guidance]').textContent() === 'All checks passed. Review the remaining criteria, then finish.',
+  'preflight: the explicit retry succeeds, clears the error state, and names the next step');
 }
 
 async function checkStorage(page, base, assert) {
@@ -163,6 +169,20 @@ async function checkStorage(page, base, assert) {
     'storage: a full store still displays and exports saved XP');
   await page.locator('#reset-progress').click();
   await page.locator('#confirm-dialog[open]').waitFor();
+  const dialogBounds = await page.locator('#confirm-dialog').evaluate((dialog) => {
+    const rect = dialog.getBoundingClientRect();
+    return {
+      left: rect.left,
+      right: window.innerWidth - rect.right,
+      top: rect.top,
+      bottom: window.innerHeight - rect.bottom,
+      width: rect.width,
+      height: rect.height
+    };
+  });
+  assert(Math.abs(dialogBounds.left - dialogBounds.right) <= 2 && dialogBounds.top > 0 &&
+    dialogBounds.bottom > 0 && dialogBounds.width <= 544,
+  'dialog: the confirmation is centered, within the viewport, and keeps its measured width', JSON.stringify(dialogBounds));
   await page.locator('#confirm-action').click();
   await page.waitForFunction((key) => localStorage.getItem(key) === null, progressKey, { timeout: 5000 });
   assert(true, 'storage: reset can delete saved progress when new writes fail');
@@ -258,6 +278,13 @@ async function checkNavigation(browser, base, assert) {
         await page.locator('a[href^="/lessons/"]').count() === getAllLessons(course).length,
         `${course.title}: the initial HTML provides course-specific metadata and all reading links`);
     });
+
+    await page.goto(base + '/lessons/html-01');
+    const staticNav = await page.locator('.static-nav a').allTextContents();
+    const staticCrumb = await page.locator('.static-article .breadcrumb a').first().textContent();
+    assert(staticNav[0] === 'Learn' && staticCrumb === 'Learn',
+      'static reading: the generated navigation and breadcrumb use the public Learn label',
+      JSON.stringify({ staticNav, staticCrumb }));
   } finally {
     await context.close();
   }
@@ -443,6 +470,19 @@ async function checkResponsiveWorkspace(page, base, assert) {
     'mobile reading: prose uses the available width at 390px', JSON.stringify(mobileReading));
   await openStage(page, 'code');
   const editor = page.locator('#editor-code');
+  await editor.focus();
+  const actionsWhileEditing = await page.locator('.workspace-actions').evaluate((node) => getComputedStyle(node).position);
+  await editor.evaluate((node) => node.blur());
+  const actionsWhenIdle = await page.locator('.workspace-actions').evaluate((node) => getComputedStyle(node).position);
+  await page.locator('#check-code').scrollIntoViewIfNeeded();
+  const checkReachable = await page.locator('#check-code').evaluate((button) => {
+    const rect = button.getBoundingClientRect();
+    const hit = document.elementFromPoint(rect.left + rect.width / 2, rect.top + rect.height / 2);
+    return Boolean(hit && (hit === button || button.contains(hit)));
+  });
+  assert(actionsWhileEditing === 'static' && actionsWhenIdle === 'sticky' && checkReachable,
+    'mobile keyboard: focus releases the sticky bar, idle actions stay reachable, and Check code is not covered',
+    JSON.stringify({ actionsWhileEditing, actionsWhenIdle, checkReachable }));
   await openMore(page);
   await page.locator('[data-editor-size-select]').selectOption('small');
   const mobileFont = await editor.evaluate((node) => getComputedStyle(node).fontSize);
@@ -536,22 +576,84 @@ async function checkResponsiveWorkspace(page, base, assert) {
     return { latest, editWins: frame.srcdoc === '<p>second</p>' && status === 'stale' };
   }, new URL('/assets/js/editor/workspace.js', base).href);
   assert(revisions.latest && revisions.editWins, 'preview: late renders cannot replace newer output or override an edit');
+
+  await page.goto(base + '/progress.html');
+  await page.locator('#reset-progress').click();
+  await page.locator('#confirm-dialog[open]').waitFor();
+  const actionOrder = await page.locator('#confirm-dialog .confirm-actions .button:not([hidden])').evaluateAll(
+    (buttons) => buttons.map((button) => ({ id: button.id, top: button.getBoundingClientRect().top }))
+  );
+  const cancelTop = actionOrder.find((button) => button.id === 'confirm-cancel')?.top || 0;
+  const deleteTop = actionOrder.find((button) => button.id === 'confirm-action')?.top || 0;
+  assert(actionOrder.length >= 2 && cancelTop < deleteTop,
+    'mobile dialog: cancel and backup are visually ordered before the destructive action', JSON.stringify(actionOrder));
+  await page.keyboard.press('Escape');
+
+  await page.setViewportSize({ width: 844, height: 390 });
+  await page.goto(base + '/index.html');
+  await openLesson(page, base, 'css-01');
+  const landscape = await page.evaluate(() => ({
+    overflow: document.documentElement.scrollWidth - window.innerWidth,
+    tabs: getComputedStyle(document.querySelector('.ws-tabs')).display,
+    runHeight: document.querySelector('#run-code').getBoundingClientRect().height
+  }));
+  assert(landscape.overflow <= 1 && landscape.tabs === 'flex' && landscape.runHeight >= 44,
+    'mobile landscape: the workspace reflows with reachable controls and no page overflow', JSON.stringify(landscape));
 }
 
 async function checkWorkspaceAccessibility(page, base, assert) {
   await page.setViewportSize({ width: 1440, height: 900 });
+  await page.goto(base + '/index.html');
+  await page.keyboard.press('Tab');
+  const skipLink = await page.evaluate(() => ({
+    text: document.activeElement?.textContent?.trim(),
+    className: document.activeElement?.className
+  }));
+  await page.keyboard.press('Enter');
+  const mainFocused = await page.evaluate(() => document.activeElement?.id === 'main');
+  assert(skipLink.text === 'Skip to content' && skipLink.className === 'skip-link' && mainFocused,
+    'keyboard: the first Tab reaches the skip link and Enter moves focus to main', JSON.stringify({ skipLink, mainFocused }));
   await openLesson(page, base, 'html-01');
   await openStage(page, 'learn');
   const readingWidths = await page.locator('#panel-learn .theory > p').first().evaluate((paragraph) => {
+    const measure = (node) => {
+      const probe = document.createElement('span');
+      probe.textContent = '0';
+      probe.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;font:inherit';
+      node.append(probe);
+      const ch = probe.getBoundingClientRect().width;
+      probe.remove();
+      const widths = globalThis.__kodinguProseLineWidths(node, ch);
+      return {
+        chars: Math.max(0, ...widths),
+        lines: widths.length,
+        worst: widths.filter((width) => width > 76).length
+      };
+    };
+    const panel = paragraph.closest('.stage-panel').getBoundingClientRect();
+    const initial = measure(paragraph);
+    const style = document.createElement('style');
+    style.textContent = '#panel-learn .theory > p { max-inline-size: none }';
+    document.head.append(style);
+    const uncapped = measure(paragraph);
+    style.remove();
     return {
       paragraph: paragraph.getBoundingClientRect().width,
       column: paragraph.closest('.stage-panels').getBoundingClientRect().width,
-      panel: paragraph.closest('.stage-panel').getBoundingClientRect().width
+      panel: panel.width,
+      leftAligned: Math.abs(paragraph.getBoundingClientRect().left - panel.left) < 2,
+      measure: getComputedStyle(paragraph).maxInlineSize,
+      initial,
+      uncapped
     };
   });
-  assert(readingWidths.column > 900 && Math.abs(readingWidths.paragraph - readingWidths.column) < 1 &&
-    Math.abs(readingWidths.panel - readingWidths.column) < 1,
-  'lesson: desktop prose and its stage fill the lesson column', JSON.stringify(readingWidths));
+  assert(readingWidths.column > 900 && readingWidths.panel === readingWidths.column &&
+    readingWidths.paragraph < readingWidths.column - 100 && readingWidths.leftAligned &&
+    readingWidths.initial.lines >= 2 && readingWidths.initial.chars >= 45 &&
+    readingWidths.initial.chars <= 78 && readingWidths.initial.worst === 0,
+  'lesson: desktop prose uses its own readable column inside the full-width stage', JSON.stringify(readingWidths));
+  assert(readingWidths.uncapped.chars > 90 && readingWidths.uncapped.worst > 0,
+    'lesson: removing the reading column is detected as an overlong line regression', JSON.stringify(readingWidths.uncapped));
   await openStage(page, 'code');
   const codeWidths = await page.evaluate(() => ({
     workspace: document.querySelector('.workspace').getBoundingClientRect().width,
@@ -903,6 +1005,7 @@ export async function verifyRegressions(browser, base, assert) {
   ];
   await runSeries(groups, async (group) => {
     const context = await browser.newContext({ serviceWorkers: 'block' });
+    await context.addInitScript({ path: proseLinesScript });
     try {
       const page = await context.newPage();
       page.setDefaultTimeout(8000);

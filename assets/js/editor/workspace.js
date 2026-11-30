@@ -9,6 +9,11 @@ export function renderScriptError(mount, error) {
   mount.textContent = error ? `Script error: ${error.message}` : '';
 }
 
+function setCheckGuidance(text) {
+  const guidance = document.querySelector('[data-check-guidance]');
+  if (guidance) guidance.textContent = text;
+}
+
 export function renderChecks(results, error) {
   const items = document.querySelectorAll('.check-item');
   results.forEach((pass, index) => {
@@ -26,11 +31,16 @@ export function renderChecks(results, error) {
   const summary = document.querySelector('#checks-summary');
   if (summary && error) {
     summary.textContent = 'Check interrupted. Try again after reviewing the error.';
+    setCheckGuidance('Fix the error, then choose Check code again.');
   } else if (summary) {
     const passed = results.filter(Boolean).length;
-    summary.textContent = passed === results.length
+    const allPassed = passed === results.length;
+    summary.textContent = allPassed
       ? `All ${results.length} passed`
       : `${passed} of ${results.length} passed`;
+    setCheckGuidance(allPassed
+      ? 'All checks passed. Review the remaining criteria, then finish.'
+      : 'Read each check below, then compare the code with the requirements and the hint.');
   }
 }
 
@@ -44,6 +54,9 @@ export function resetChecks(stale = false) {
   });
   const summary = document.querySelector('#checks-summary');
   if (summary) summary.textContent = stale ? 'Code changed. Check again.' : 'Not run';
+  setCheckGuidance(stale
+    ? 'Code changed. Check again to test the current draft.'
+    : 'Choose Check code to test this draft.');
 }
 
 async function loadHtmlDocument(html) {
@@ -273,6 +286,7 @@ export function workspaceMarkup({
         ${showChecks ? `
         <section class="ws-pane ws-checks" id="${panelId('checks')}" aria-labelledby="${titleId('checks')}" data-ws-title="${titleId('checks')}" data-ws-panel="checks">
           <div class="checks-head"><span class="ws-pane-title" id="${titleId('checks')}" tabindex="-1">Checks</span><span id="checks-summary" aria-live="polite">Not run</span></div>
+          <p class="checks-guidance" data-check-guidance>Choose Check code to test this draft.</p>
           <output class="editor-error" data-check-error hidden></output>
           <button class="button button-secondary button-small check-retry" type="button" data-check-retry hidden>Try check again</button>
           <ul id="test-list">${checkItemsMarkup(tests)}</ul>
@@ -529,6 +543,7 @@ function updateCheckPending({ checkButton, runButton, pending }) {
   if (runButton) runButton.disabled = pending;
   const summary = document.querySelector('#checks-summary');
   if (summary && pending) summary.textContent = 'Checking...';
+  if (pending) setCheckGuidance('Testing the current draft.');
 }
 
 function createResetHandler({

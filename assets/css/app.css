@@ -1074,6 +1074,7 @@
 .goal {
   display: grid;
   gap: var(--space-2);
+  max-inline-size: var(--measure-prose);
   margin-top: var(--space-8);
   padding: var(--space-5);
   border: 1px solid var(--line);
@@ -1215,6 +1216,7 @@
 
 .exercise-head {
   display: flex;
+  max-inline-size: min(100%, var(--measure-prose));
   align-items: baseline;
   justify-content: space-between;
   gap: var(--space-5);
@@ -1325,6 +1327,7 @@
 
 /* Challenge */
 .challenge-prompt {
+  max-inline-size: var(--measure-prose);
   margin-top: var(--space-5);
   color: var(--ink-soft);
 }
@@ -1400,6 +1403,13 @@
   color: var(--ink-meta);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
+}
+
+.checks-guidance,
+.task-note {
+  color: var(--ink-meta);
+  font-size: var(--text-sm);
+  line-height: 1.5;
 }
 
 .check-item {
@@ -2449,14 +2459,19 @@
   font-size: var(--text-sm);
 }
 
+/* The lesson shell and stage controls stay wide; prose that is read line by
+   line sits in its own column. Code examples remain full width so they scroll
+   locally instead of widening every paragraph. */
+.theory > p,
 .theory > ul,
 .theory > ol,
 .theory > h3,
+.theory > .note,
 .project-steps,
 .quiz-question,
 .feedback > span,
 .requirements li {
-  max-inline-size: var(--measure-prose);
+  max-inline-size: min(100%, var(--measure-prose));
 }
 
 .breadcrumb + .section-label {
@@ -3024,6 +3039,10 @@
 
 .task-details .requirements {
   margin-top: 0;
+  padding-bottom: var(--space-3);
+}
+
+.task-details .task-note {
   padding-bottom: var(--space-4);
 }
 
@@ -3443,6 +3462,11 @@
   padding: var(--space-2) var(--space-3);
 }
 
+.ws-checks .checks-guidance {
+  margin: 0;
+  padding: 0 var(--space-3) var(--space-2);
+}
+
 .ws-checks ul {
   margin: 0;
   padding: var(--space-1) var(--space-3) var(--space-2);
@@ -3560,6 +3584,10 @@
   border-top: 1px solid var(--line);
 }
 
+/* The course overview has its own contextual resume action in the course rail;
+   a second global Start CTA would compete with it. */
+body[data-course] .header-cta,
+body[data-course] .site-nav .nav-cta,
 /* Learning pages keep the reading and coding surfaces distinct. */
 .learning-page .header-cta,
 .learning-page .site-nav .nav-cta {
@@ -4506,7 +4534,10 @@
 
 .confirm-dialog {
   width: min(calc(100% - (var(--gutter) * 2)), 34rem);
+  max-block-size: calc(100dvh - (var(--space-7) * 2));
+  margin: auto;
   padding: 0;
+  overflow: auto;
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-overlay);
   background: var(--paper-raised);
@@ -4680,7 +4711,7 @@
   }
 
   .confirm-actions {
-    flex-direction: column-reverse;
+    flex-direction: column;
   }
 
   .confirm-actions .button {
