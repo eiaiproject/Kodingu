@@ -5,6 +5,7 @@ import {
   getProgress,
   icon,
   initChrome,
+  learnerState,
   pluralize,
   progressBar,
   setMetaDescription,
@@ -39,12 +40,6 @@ function renderNotFound() {
   }
   if (content) content.replaceChildren();
   markLoaded();
-}
-
-function learnerState(stats) {
-  if (stats.percent === 100) return { label: 'Complete', className: 'status-complete' };
-  if (stats.started) return { label: 'In progress', className: 'status-progress' };
-  return { label: 'Not started', className: '' };
 }
 
 function lessonRows(course, module, numbering, progress, nextLessonId) {

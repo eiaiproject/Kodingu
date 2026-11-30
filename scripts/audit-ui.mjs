@@ -346,24 +346,23 @@ const server = await startServer({ port: 0 });
 await mkdir(outDir, { recursive: true });
 const browser = await chromium.launch();
 
-await runSeries(THEMES, async (theme) => {
-  await runSeries(WIDTHS, async (width) => {
-    const context = await browser.newContext({
-      viewport: { width, height: 900 },
-      serviceWorkers: 'block',
-      reducedMotion: 'reduce'
-    });
-    await context.addInitScript((value) => {
-      localStorage.setItem('kodingu.theme', value);
-    }, theme);
+async function auditViewport(theme, { width, height = 900, short = false }) {
+  const context = await browser.newContext({
+    viewport: { width, height },
+    serviceWorkers: 'block',
+    reducedMotion: 'reduce'
+  });
+  try {
+    await context.addInitScript((value) => localStorage.setItem('kodingu.theme', value), theme);
     const page = await context.newPage();
-
     await runSeries(PAGES, async (target) => {
       await page.goto(`${server.url}${target.url}`, { waitUntil: 'load' });
       await page.evaluate(() => document.fonts.ready);
       await page.waitForTimeout(120);
       const metrics = await page.evaluate(MEASURE);
-      report.push({ theme, width, page: target.id, ...metrics });
+      const dimensions = short ? { width, height, short } : { width };
+      report.push({ theme, ...dimensions, page: target.id, ...metrics });
+      if (short) return;
 
       if (target.id === 'home' && await page.locator('#nav-toggle').isVisible()) {
         await page.locator('#nav-toggle').click();
@@ -371,40 +370,19 @@ await runSeries(THEMES, async (theme) => {
         report.push({ theme, width, page: 'home-menu-open', ...openMenu });
         await page.keyboard.press('Escape');
       }
-
       if (SHOTS.has(`${theme}:${width}:${target.id}`)) {
         const dir = join(outDir, theme, String(width));
         await mkdir(dir, { recursive: true });
         await page.screenshot({ path: join(dir, `${target.id}.png`), fullPage: true });
       }
     });
+  } finally {
     await context.close();
-  });
-});
+  }
+}
 
-// Short viewports catch sticky actions and clipped controls that a tall
-// emulated phone can hide. Run the full page set in both themes.
-await runSeries(THEMES, async (theme) => {
-  await runSeries(SHORT_VIEWPORTS, async ({ width, height }) => {
-    const context = await browser.newContext({
-      viewport: { width, height },
-      serviceWorkers: 'block',
-      reducedMotion: 'reduce'
-    });
-    await context.addInitScript((value) => {
-      localStorage.setItem('kodingu.theme', value);
-    }, theme);
-    const page = await context.newPage();
-    await runSeries(PAGES, async (target) => {
-      await page.goto(`${server.url}${target.url}`, { waitUntil: 'load' });
-      await page.evaluate(() => document.fonts.ready);
-      await page.waitForTimeout(120);
-      const metrics = await page.evaluate(MEASURE);
-      report.push({ theme, width, height, short: true, page: target.id, ...metrics });
-    });
-    await context.close();
-  });
-});
+await runSeries(THEMES, (theme) => runSeries(WIDTHS, (width) => auditViewport(theme, { width })));
+await runSeries(THEMES, (theme) => runSeries(SHORT_VIEWPORTS, (viewport) => auditViewport(theme, { ...viewport, short: true })));
 
 // Static reading pages share the typography but are not in PAGES above. They
 // read without JavaScript, so a lighter pass checks every one at three widths.

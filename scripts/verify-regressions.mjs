@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { courses, getAllLessons } from '../assets/js/data/data.js';
 import { startServer } from './dev-server.mjs';
+import { runSeries } from './series.mjs';
 
 const lessonById = new Map(courses.flatMap(getAllLessons).map((lesson) => [lesson.id, lesson]));
 const lessonPath = (id) => `/lesson.html?course=${id.split('-')[0]}&lesson=${id}`;
@@ -75,21 +76,21 @@ async function checkEditor(page, base, assert) {
   assert(await page.locator('#checks-summary').textContent() === 'Code changed. Check again.' &&
     await page.locator('#finish-lesson').isDisabled(), 'checking: editing during a run clears the pending summary and finish state');
 
-  const checks = await page.evaluate(async () => {
-    const { runChecks } = await import('/assets/js/editor/workspace.js');
-    const { extraChallenges } = await import('/assets/js/data/data-challenges.js');
-    const { lesson } = await import('/assets/js/data/lessons/css-04.js');
+  const checks = await page.evaluate(async (origin) => {
+    const { runChecks } = await import(new URL('/assets/js/editor/workspace.js', origin).href);
+    const { extraChallenges } = await import(new URL('/assets/js/data/data-challenges.js', origin).href);
+    const { lesson } = await import(new URL('/assets/js/data/lessons/css-04.js', origin).href);
     const grade = async (exercise, raw) => (await runChecks({
       language: 'css', preview: exercise.preview, tests: (exercise.challenge || exercise).tests, raw
     })).results;
     const split = 'body { color: #1f1d1a } body { background-color: #f3efe6 } a { color: #b23a2f }';
-    const compact = [];
-    for (const id of ['css-11', 'css-12', 'extra-css-01', 'extra-css-02']) {
+    const ids = ['css-11', 'css-12', 'extra-css-01', 'extra-css-02'];
+    const compact = await Promise.all(ids.map(async (id) => {
       const exercise = extraChallenges.find((item) => item.id === id) ||
-        (await import(`/assets/js/data/lessons/${id}.js`)).lesson;
+        (await import(new URL(`/assets/js/data/lessons/${id}.js`, origin).href)).lesson;
       const raw = (exercise.challenge || exercise).solution.replace(/(width):\s*/g, '$1:');
-      compact.push((await grade(exercise, raw)).every(Boolean));
-    }
+      return (await grade(exercise, raw)).every(Boolean);
+    }));
     return {
       split: await grade(lesson, split),
       overridden: await grade(lesson, split + ' html body { color: #f3efe6 }'),
@@ -97,7 +98,7 @@ async function checkEditor(page, base, assert) {
       important: await grade(lesson, split + ' body { color: #1f1d1a !important } body { color: white }'),
       compact
     };
-  });
+  }, base);
   assert(checks.split.every(Boolean) && checks.important.every(Boolean) && !checks.overridden[3] && !checks.linkBackground[4],
     'CSS: split rules, specificity and !important match the rendered contrast', JSON.stringify(checks));
   assert(checks.compact.every(Boolean), 'CSS: compact media queries pass in both lessons and both challenges');
@@ -106,10 +107,10 @@ async function checkEditor(page, base, assert) {
   await frame.locator('#name').waitFor();
   await page.locator('#editor-code').focus();
   const stops = [];
-  for (let step = 0; step < 5; step += 1) {
+  await runSeries(Array.from({ length: 5 }), async () => {
     await page.keyboard.press('Tab');
     stops.push(await page.evaluate(() => document.activeElement.tagName));
-  }
+  });
   await page.keyboard.type('Mira');
   const name = await frame.locator('#name').inputValue();
   await page.keyboard.press('Tab');
@@ -166,12 +167,12 @@ async function checkStorage(page, base, assert) {
 
 async function checkPartialImport(page, base, assert) {
   await page.goto(base + '/progress');
-  await page.evaluate(async () => {
-    const app = await import('/assets/js/core/app.js');
-    const { projects } = await import('/assets/js/data/data-projects.js');
+  await page.evaluate(async (origin) => {
+    const app = await import(new URL('/assets/js/core/app.js', origin).href);
+    const { projects } = await import(new URL('/assets/js/data/data-projects.js', origin).href);
     app.recordQuiz('css-01', true);
     app.toggleProjectRequirement(projects[0], projects[0].requirements[0], true);
-  });
+  }, base);
   const backup = { format: 'kodingu-progress', version: 2, progress: {} };
   const file = { name: 'empty.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)) };
   await page.locator('#import-file').setInputFiles(file);
@@ -198,7 +199,7 @@ async function checkPartialImport(page, base, assert) {
 }
 
 async function checkMedia(page, base, assert) {
-  for (const id of ['html-24', 'html-32']) {
+  await runSeries(['html-24', 'html-32'], async (id) => {
     const frame = await previewSolution(page, base, id);
     await frame.locator('img').evaluate((img) => img.decode());
     assert(await frame.locator('img').evaluate((img) => img.naturalWidth > 0), `${id}: the exercise image decodes in the preview`);
@@ -207,7 +208,7 @@ async function checkMedia(page, base, assert) {
       await frame.getByText(/north path/).waitFor();
       assert(true, 'relative paths: the field notes link opens the supplied reading inside the preview');
     }
-  }
+  });
   const frame = await previewSolution(page, base, 'html-25');
   const video = frame.locator('video:has(track)');
   await video.evaluate(async (player) => {
@@ -235,16 +236,16 @@ async function checkNavigation(browser, base, assert) {
   const context = await browser.newContext({ javaScriptEnabled: false, serviceWorkers: 'block' });
   try {
     const page = await context.newPage();
-    for (const path of ['/', '/catalog']) {
+    await runSeries(['/', '/catalog'], async (path) => {
       await page.goto(base + path);
-      for (const id of ['html', 'css', 'js']) {
+      await runSeries(['html', 'css', 'js'], async (id) => {
         await page.locator(`a[href="/lessons/${id}-01"]`).click();
         await page.getByRole('heading', { level: 1, name: lessonById.get(id + '-01').title }).waitFor();
         await page.goBack();
-      }
+      });
       assert(true, `${path}: readers can reach all three courses with JavaScript disabled`);
-    }
-    for (const course of courses) {
+    });
+    await runSeries(courses, async (course) => {
       const path = '/course-' + course.id;
       await page.goto(base + path);
       const canonical = await page.locator('link[rel=canonical]').getAttribute('href');
@@ -253,7 +254,7 @@ async function checkNavigation(browser, base, assert) {
         (await page.locator('meta[name="description"]').getAttribute('content')) === course.description &&
         await page.locator('a[href^="/lessons/"]').count() === getAllLessons(course).length,
         `${course.title}: the initial HTML provides course-specific metadata and all reading links`);
-    }
+    });
   } finally {
     await context.close();
   }
@@ -264,7 +265,7 @@ async function checkProjectsAndResume(page, base, assert) {
   const boxes = page.locator('.checklist input');
   await boxes.first().waitFor();
   const count = await boxes.count();
-  for (const input of await boxes.all()) await input.check();
+  await runSeries(await boxes.all(), (input) => input.check());
   await page.locator('#finish-project').click();
   await page.locator('#finish-panel.is-complete').waitFor();
   await page.locator('#project-editor').fill('<h1>My recipe</h1>');
@@ -292,11 +293,11 @@ async function checkProjectsAndResume(page, base, assert) {
   await downloadedPage.close();
 
   await page.goto(base + '/');
-  await page.evaluate(async () => {
-    const app = await import('/assets/js/core/app.js');
+  await page.evaluate(async (url) => {
+    const app = await import(url);
     app.resetProgress();
     app.completeLesson({ id: 'css-01', xp: 25, title: 'A CSS rule' });
-  });
+  }, new URL('/assets/js/core/app.js', base).href);
   await page.reload();
   assert((await page.locator('#hero-cta').getAttribute('href')).includes('lesson=css-02'),
     'resume: finishing a CSS lesson continues in CSS');
@@ -344,11 +345,12 @@ async function checkRedirectedOffline(browser, assert) {
       'offline: a controlled lesson reaches the server once for its document and once for its data', JSON.stringify(requests));
 
     await context.setOffline(true);
-    for (const path of ['/catalog.html', '/course?course=html', '/course.html?course=html', '/course-html']) {
+    const coursePaths = ['/catalog.html', '/course?course=html', '/course.html?course=html', '/course-html'];
+    await runSeries(coursePaths, async (path) => {
       await page.goto(server.url + path);
       const title = path.includes('catalog') ? 'One language at a time.' : 'HTML';
       await page.getByRole('heading', { name: title, level: 1 }).waitFor();
-    }
+    });
     assert(true, 'offline: catalog and both legacy course aliases open offline on a server with 308 redirects');
     await page.goto(server.url + '/lessons/html-01');
     await page.getByRole('heading', { name: lessonById.get('html-01').title, exact: true }).waitFor();
@@ -378,7 +380,7 @@ async function checkResponsiveWorkspace(page, base, assert) {
   const panel = page.locator('[data-preview-width]');
   const frame = page.frameLocator('#editor-frame');
   await frame.getByText('Responsive').waitFor();
-  for (const width of [375, 768, 1024]) {
+  await runSeries([375, 768, 1024], async (width) => {
     await panel.selectOption(String(width));
     const viewport = await frame.locator('body').evaluate((body) => ({
       width: innerWidth,
@@ -386,7 +388,7 @@ async function checkResponsiveWorkspace(page, base, assert) {
     }));
     assert(viewport.width === width && viewport.desktop === (width >= 700),
       `mobile preview: ${width}px changes the actual iframe and evaluates learner media queries`);
-  }
+  });
   await page.locator('[data-ws-tab="code"]').click();
   assert(await editor.evaluate((node) => node.selectionStart === 2 && node.selectionEnd === 8),
     'mobile workspace: switching panels preserves the selection');
@@ -418,8 +420,8 @@ async function checkResponsiveWorkspace(page, base, assert) {
   assert((await page.locator('#checks-summary').textContent()).includes('interrupted'),
     'mobile checks: syntax errors appear in the visible Checks panel');
 
-  const revisions = await page.evaluate(async () => {
-    const { createPreviewRunner } = await import('/assets/js/editor/workspace.js');
+  const revisions = await page.evaluate(async (url) => {
+    const { createPreviewRunner } = await import(url);
     const editor = document.createElement('textarea');
     const frame = document.createElement('iframe');
     const builds = new Map();
@@ -446,7 +448,7 @@ async function checkResponsiveWorkspace(page, base, assert) {
     builds.get('third')('<p>third</p>');
     await third;
     return { latest, editWins: frame.srcdoc === '<p>second</p>' && status === 'stale' };
-  });
+  }, new URL('/assets/js/editor/workspace.js', base).href);
   assert(revisions.latest && revisions.editWins, 'preview: late renders cannot replace newer output or override an edit');
 }
 
@@ -532,7 +534,7 @@ async function checkDraftRecovery(page, base, assert) {
   await page.locator('#reset-project').click();
   assert(!await box.isChecked(), 'project: confirming a checklist-only reset clears the checklist');
 
-  for (const input of await page.locator('.checklist input').all()) await input.check();
+  await runSeries(await page.locator('.checklist input').all(), (input) => input.check());
   const source = '<h1>Draft available in memory</h1>';
   await page.evaluate(() => {
     const original = Storage.prototype.setItem;
@@ -559,7 +561,11 @@ async function checkDraftRecovery(page, base, assert) {
 }
 
 export async function verifyRegressions(browser, base, assert) {
-  for (const group of [checkEditor, checkCheckerFailure, checkStorage, checkPartialImport, checkMedia, checkProjectsAndResume, checkResponsiveWorkspace, checkDraftRecovery, checkWorkspaceAccessibility]) {
+  const groups = [
+    checkEditor, checkCheckerFailure, checkStorage, checkPartialImport, checkMedia,
+    checkProjectsAndResume, checkResponsiveWorkspace, checkDraftRecovery, checkWorkspaceAccessibility
+  ];
+  await runSeries(groups, async (group) => {
     const context = await browser.newContext({ serviceWorkers: 'block' });
     try {
       const page = await context.newPage();
@@ -568,7 +574,7 @@ export async function verifyRegressions(browser, base, assert) {
     } finally {
       await context.close();
     }
-  }
+  });
   await checkNavigation(browser, base, assert);
   await checkRedirectedOffline(browser, assert);
 }

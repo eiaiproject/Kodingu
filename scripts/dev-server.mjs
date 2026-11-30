@@ -131,7 +131,28 @@ function canonicalRedirect(file, searchParams) {
     if (value && /^[a-z0-9-]+$/.test(value)) query.set(key, value);
   }
   const search = query.toString();
-  return `${pathname}${search ? `?${search}` : ''}`;
+  return search ? `${pathname}?${search}` : pathname;
+}
+
+function sendVideoRange(request, response, headers, body) {
+  headers['Accept-Ranges'] = 'bytes';
+  const range = /^bytes=(\d+)-(\d*)$/.exec(request.headers.range || '');
+  if (!range) return false;
+
+  const start = Number(range[1]);
+  const end = Math.min(range[2] ? Number(range[2]) : body.length - 1, body.length - 1);
+  if (start > end) {
+    response.writeHead(416, { ...headers, 'Content-Range': `bytes */${body.length}` });
+    response.end();
+    return true;
+  }
+
+  response.writeHead(206, {
+    ...headers, 'Content-Type': 'video/mp4', 'Content-Length': end - start + 1,
+    'Content-Range': `bytes ${start}-${end}/${body.length}`
+  });
+  response.end(request.method === 'HEAD' ? undefined : body.subarray(start, end + 1));
+  return true;
 }
 
 export async function startServer({ port = 4173, host = '127.0.0.1', canonicalRedirects = false } = {}) {
@@ -159,25 +180,7 @@ export async function startServer({ port = 4173, host = '127.0.0.1', canonicalRe
 
     try {
       const body = await readFile(file);
-      if (extname(file) === '.mp4') {
-        headers['Accept-Ranges'] = 'bytes';
-        const range = /^bytes=(\d+)-(\d*)$/.exec(request.headers.range || '');
-        if (range) {
-          const start = Number(range[1]);
-          const end = Math.min(range[2] ? Number(range[2]) : body.length - 1, body.length - 1);
-          if (start > end) {
-            response.writeHead(416, { ...headers, 'Content-Range': `bytes */${body.length}` });
-            response.end();
-          } else {
-            response.writeHead(206, {
-              ...headers, 'Content-Type': 'video/mp4', 'Content-Length': end - start + 1,
-              'Content-Range': `bytes ${start}-${end}/${body.length}`
-            });
-            response.end(request.method === 'HEAD' ? undefined : body.subarray(start, end + 1));
-          }
-          return;
-        }
-      }
+      if (extname(file) === '.mp4' && sendVideoRange(request, response, headers, body)) return;
       response.writeHead(200, {
         'Content-Type': TYPES[extname(file).toLowerCase()] || 'application/octet-stream',
         'Content-Length': body.length,

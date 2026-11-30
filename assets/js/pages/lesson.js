@@ -25,7 +25,7 @@ import {
   workspaceMarkup
 } from '../editor/workspace.js';
 
-const STAGES = ['learn', 'quiz', 'code', 'complete'];
+const STAGES = new Set(['learn', 'quiz', 'code', 'complete']);
 
 function findLesson(course, lessonId) {
   for (const module of course?.modules || []) {
@@ -313,6 +313,9 @@ function languageMetaFor(language) {
 }
 
 function workspaceSectionMarkup(lesson, languageMeta, draft, language) {
+  let previewNote = 'Run after an edit to refresh the page.';
+  if (language === 'js') previewNote = 'Snapshot after your script runs. Run again to refresh.';
+  else if (lesson.previewDownloads) previewNote = 'Downloads stay inside the preview. Run again after an edit.';
   return `
     <section class="stage-panel" id="panel-code" role="tabpanel" aria-labelledby="tab-code" data-stage-panel="code" hidden>
       <div class="stage-task">
@@ -335,12 +338,7 @@ function workspaceSectionMarkup(lesson, languageMeta, draft, language) {
         tests: lesson.challenge.tests,
         frameTitle: `Preview of your ${languageMeta.frame}`,
         frameSandbox: lesson.previewDownloads ? 'allow-downloads' : '',
-        previewNote:
-          language === 'js'
-            ? 'Snapshot after your script runs. Run again to refresh.'
-            : lesson.previewDownloads
-              ? 'Downloads stay inside the preview. Run again after an edit.'
-              : 'Run after an edit to refresh the page.',
+        previewNote,
         actionNote: 'Ctrl+Enter runs. Ctrl+Shift+Enter checks.'
       })}
 
@@ -445,7 +443,7 @@ function completePanelMarkup(course, lesson, previous, next) {
 
 function defaultStage() {
   const hash = window.location.hash.replace('#', '');
-  if (STAGES.includes(hash)) return hash;
+  if (STAGES.has(hash)) return hash;
   const progress = getProgress();
   return progress.completed[found.lesson.id] ? 'complete' : 'learn';
 }
@@ -456,7 +454,7 @@ function setupStages(onChange) {
   let current = defaultStage();
 
   const apply = (stage, { focus = false, push = false } = {}) => {
-    current = STAGES.includes(stage) ? stage : 'learn';
+    current = STAGES.has(stage) ? stage : 'learn';
     tabs.forEach((tab) => {
       const active = tab.dataset.stage === current;
       tab.setAttribute('aria-selected', String(active));
@@ -584,6 +582,50 @@ function wireQuiz(lesson, state, updateFinishState) {
   });
 }
 
+function finishHint(quizCorrect, testsPassed) {
+  if (quizCorrect && testsPassed) return 'Ready when you are.';
+  if (!quizCorrect && !testsPassed) return 'Answer the quiz and pass every check to finish.';
+  return quizCorrect ? 'Pass every check to finish.' : 'Answer the quiz to finish.';
+}
+
+function updateFinishRequirements(finishButton, quizCorrect, testsPassed) {
+  const quiz = document.querySelector('#finish-quiz');
+  const checks = document.querySelector('#finish-checks');
+  const hint = document.querySelector('#finish-hint');
+  const completeIcon = icon('CircleCheck', { size: 15 });
+  const pendingIcon = '<span class="check-pending"></span>';
+  if (quiz) {
+    quiz.classList.toggle('is-done', quizCorrect);
+    quiz.innerHTML = `${quizCorrect ? completeIcon : pendingIcon} ${quizCorrect ? 'Quiz answered' : 'Quiz not answered'}`;
+  }
+  if (checks) {
+    const summary = document.querySelector('#checks-summary')?.textContent.trim() || 'Not run';
+    checks.classList.toggle('is-done', testsPassed);
+    checks.innerHTML = `${testsPassed ? completeIcon : pendingIcon} Checks: ${escapeHtml(summary)}`;
+  }
+  if (finishButton) finishButton.disabled = !(quizCorrect && testsPassed);
+  if (hint) hint.textContent = finishHint(quizCorrect, testsPassed);
+}
+
+function updateFinishTabs(lessonId, quizCorrect, testsPassed) {
+  const quizMark = document.querySelector('[data-stage-mark="quiz"]');
+  const quizTab = document.querySelector('#tab-quiz');
+  const completeMark = document.querySelector('[data-stage-mark="complete"]');
+  const completeTab = document.querySelector('#tab-complete');
+  const check = icon('CircleCheck', { size: 14 });
+  if (quizMark) quizMark.innerHTML = quizCorrect ? check : '';
+  quizTab?.classList.toggle('is-done', quizCorrect);
+  quizTab?.setAttribute('aria-label', quizCorrect ? 'Quiz, answered' : 'Quiz');
+
+  const ready = quizCorrect && testsPassed;
+  const finished = Boolean(getProgress().completed[lessonId]);
+  if (completeMark) completeMark.innerHTML = ready || finished ? check : '';
+  completeTab?.classList.toggle('is-done', ready || finished);
+  let label = ready ? 'Complete, ready to finish' : 'Complete, not available yet';
+  if (finished) label = 'Complete, finished';
+  completeTab?.setAttribute('aria-label', label);
+}
+
 function wireLesson(lesson, quizDone, savedDraft) {
   const language = lesson.language || found.course.language || 'html';
   const finishButton = document.querySelector('#finish-lesson');
@@ -593,37 +635,8 @@ function wireLesson(lesson, quizDone, savedDraft) {
 
   const updateFinishState = () => {
     const testsPassed = workspace?.state.testsPassed === true;
-    const quiz = document.querySelector('#finish-quiz');
-    const checks = document.querySelector('#finish-checks');
-    const hint = document.querySelector('#finish-hint');
-    if (quiz) {
-      quiz.classList.toggle('is-done', state.quizCorrect);
-      quiz.innerHTML = `${state.quizCorrect ? icon('CircleCheck', { size: 15 }) : '<span class="check-pending"></span>'} ${state.quizCorrect ? 'Quiz answered' : 'Quiz not answered'}`;
-    }
-    if (checks) {
-      const summary = document.querySelector('#checks-summary')?.textContent.trim() || 'Not run';
-      checks.classList.toggle('is-done', testsPassed);
-      checks.innerHTML = `${testsPassed ? icon('CircleCheck', { size: 15 }) : '<span class="check-pending"></span>'} Checks: ${escapeHtml(summary)}`;
-    }
-    if (finishButton) finishButton.disabled = !(state.quizCorrect && testsPassed);
-    if (hint) {
-      if (state.quizCorrect && testsPassed) hint.textContent = 'Ready when you are.';
-      else if (!state.quizCorrect && !testsPassed) hint.textContent = 'Answer the quiz and pass every check to finish.';
-      else if (!state.quizCorrect) hint.textContent = 'Answer the quiz to finish.';
-      else hint.textContent = 'Pass every check to finish.';
-    }
-    const quizMark = document.querySelector('[data-stage-mark="quiz"]');
-    if (quizMark) quizMark.innerHTML = state.quizCorrect ? icon('CircleCheck', { size: 14 }) : '';
-    const quizTab = document.querySelector('#tab-quiz');
-    quizTab?.classList.toggle('is-done', state.quizCorrect);
-    quizTab?.setAttribute('aria-label', state.quizCorrect ? 'Quiz, answered' : 'Quiz');
-    const completeMark = document.querySelector('[data-stage-mark="complete"]');
-    const completeTab = document.querySelector('#tab-complete');
-    const ready = state.quizCorrect && testsPassed;
-    const finished = Boolean(getProgress().completed[lesson.id]);
-    if (completeMark) completeMark.innerHTML = ready || finished ? icon('CircleCheck', { size: 14 }) : '';
-    completeTab?.classList.toggle('is-done', ready || finished);
-    completeTab?.setAttribute('aria-label', finished ? 'Complete, finished' : ready ? 'Complete, ready to finish' : 'Complete, not available yet');
+    updateFinishRequirements(finishButton, state.quizCorrect, testsPassed);
+    updateFinishTabs(lesson.id, state.quizCorrect, testsPassed);
   };
 
   workspace = mountWorkspace({

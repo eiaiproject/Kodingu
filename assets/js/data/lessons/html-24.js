@@ -82,8 +82,8 @@ export const lesson = {
         "label": "srcset offers both the 480w and 960w candidates.",
         "run": ({ doc }) => {
               const srcset = doc.querySelector('img')?.getAttribute('srcset') || '';
-              const candidates = srcset.split(',').map((item) => item.trim().replace(/\s+/g, ' '));
-              return candidates.includes('field-notes-480.jpg 480w') && candidates.includes('field-notes-960.jpg 960w');
+              const candidates = new Set(srcset.split(',').map((item) => item.trim().replace(/\s+/g, ' ')));
+              return candidates.has('field-notes-480.jpg 480w') && candidates.has('field-notes-960.jpg 960w');
             }
       },
       {

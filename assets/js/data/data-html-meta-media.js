@@ -324,8 +324,8 @@ export const htmlModulesMetaMedia = [
             attr('The image has descriptive alt text.', 'img', 'alt', 'Open field notes on a desk'),
             check('srcset offers both the 480w and 960w candidates.', ({ doc }) => {
               const srcset = doc.querySelector('img')?.getAttribute('srcset') || '';
-              const candidates = srcset.split(',').map((item) => item.trim().replace(/\s+/g, ' '));
-              return candidates.includes('field-notes-480.jpg 480w') && candidates.includes('field-notes-960.jpg 960w');
+              const candidates = new Set(srcset.split(',').map((item) => item.trim().replace(/\s+/g, ' ')));
+              return candidates.has('field-notes-480.jpg 480w') && candidates.has('field-notes-960.jpg 960w');
             }),
             attrIncludes(
               'sizes includes a narrow-screen rule at 600px.',

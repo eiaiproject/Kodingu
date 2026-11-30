@@ -112,6 +112,28 @@ function lessonContext(lessonId) {
   return null;
 }
 
+export function courseOverview(course) {
+  const lessons = getAllLessons(course);
+  return {
+    lessons,
+    minutes: lessons.reduce((total, lesson) => total + lesson.minutes, 0),
+    xp: lessons.reduce((total, lesson) => total + lesson.xp, 0)
+  };
+}
+
+export function formatDuration(minutes) {
+  if (minutes < 60) return `${minutes} min`;
+  const hours = Math.floor(minutes / 60);
+  const rest = minutes % 60;
+  return rest ? `${hours} hr ${rest} min` : `${hours} hr`;
+}
+
+export function learnerState(stats) {
+  if (stats.percent === 100) return { label: 'Complete', className: 'status-complete' };
+  if (stats.started) return { label: 'In progress', className: 'status-progress' };
+  return { label: 'Not started', className: '' };
+}
+
 export function getResumeTarget() {
   const progress = getProgress();
   const last = readLastLesson();
@@ -119,8 +141,9 @@ export function getResumeTarget() {
   const recent = activity.find(({ lessonId }) => !progress.completed[lessonId]);
   const recentContext = lessonContext((recent || activity[0])?.lessonId);
   const lastCourse = courses.find(({ id }) => id === last?.course);
-  const activeCourse = last && !progress.completed[last.lesson]
-    ? lastCourse : (recent ? recentContext?.course : lastCourse || recentContext?.course);
+  const lastUnfinished = last && !progress.completed[last.lesson];
+  let activeCourse = lastCourse || recentContext?.course;
+  if (!lastUnfinished && recent) activeCourse = recentContext?.course;
   const order = activeCourse ? [activeCourse, ...courses.filter((course) => course !== activeCourse)] : courses;
   for (const course of order) {
     const { nextLesson, percent, started } = getCourseStats(course, progress, last, activity);
@@ -282,11 +305,9 @@ export function renderHeader() {
   const progress = getProgress();
   const currentPage = (window.location.pathname.split('/').pop() || 'index.html').replace(/\.html$/, '') || 'index';
   // Course and lesson routes belong to the Learn group; the certificate belongs to Progress.
-  const page = currentPage.startsWith('course') || currentPage === 'lesson'
-    ? 'catalog'
-    : currentPage === 'certificate'
-      ? 'progress'
-      : currentPage;
+  let page = currentPage;
+  if (currentPage.startsWith('course') || currentPage === 'lesson') page = 'catalog';
+  else if (currentPage === 'certificate') page = 'progress';
 
   mount.innerHTML = siteHeaderMarkup(progress);
 

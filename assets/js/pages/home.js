@@ -1,39 +1,17 @@
-import { courses } from '../data/course-index.js';
+import { courses, getAllLessons } from '../data/course-index.js';
 import { projects } from '../data/data-projects.js';
 import {
   buildPreviewDocument,
+  courseOverview,
   escapeHtml,
+  formatDuration,
   getCourseStats,
   getResumeTarget,
   icon,
   initChrome,
+  learnerState,
   pluralize
 } from '../core/app.js';
-
-function lessonsOf(course) {
-  return course.modules.flatMap((module) => module.lessons);
-}
-
-function courseMinutes(course) {
-  return lessonsOf(course).reduce((total, lesson) => total + lesson.minutes, 0);
-}
-
-function courseXp(course) {
-  return lessonsOf(course).reduce((total, lesson) => total + lesson.xp, 0);
-}
-
-function formatDuration(minutes) {
-  if (minutes < 60) return `${minutes} min`;
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  return rest ? `${hours} hr ${rest} min` : `${hours} hr`;
-}
-
-function learnerState(stats) {
-  if (stats.percent === 100) return { label: 'Complete', className: 'status-complete' };
-  if (stats.started) return { label: 'In progress', className: 'status-progress' };
-  return { label: 'Not started', className: '' };
-}
 
 function courseAction(course, stats) {
   const courseHref = `/course-${encodeURIComponent(course.id)}`;
@@ -54,7 +32,7 @@ function renderHeroNote() {
   if (!note) return;
 
   const counts = courses.map((course) => {
-    const lessonCount = lessonsOf(course).length;
+    const lessonCount = getAllLessons(course).length;
     return `${lessonCount} ${course.title} ${lessonCount === 1 ? 'lesson' : 'lessons'}`;
   });
   const list = new Intl.ListFormat('en', { style: 'long', type: 'conjunction' });
@@ -80,7 +58,7 @@ function renderCourses() {
 
   list.innerHTML = courses
     .map((course, index) => {
-      const lessons = lessonsOf(course);
+      const { lessons, minutes, xp } = courseOverview(course);
       const stats = getCourseStats(course);
       const state = learnerState(stats);
       const action = courseAction(course, stats);
@@ -88,15 +66,16 @@ function renderCourses() {
         ? lessons.findIndex((lesson) => lesson.id === stats.nextLesson.id) + 1
         : 0;
       const courseHref = `/course-${encodeURIComponent(course.id)}`;
+      const nextLabel = stats.completed ? 'Next' : 'First';
       const nextLine = stats.nextLesson
-        ? `${stats.completed ? 'Next' : 'First'}: <a href="${action.href}">${escapeHtml(stats.nextLesson.title)}</a>`
+        ? `${nextLabel}: <a href="${action.href}">${escapeHtml(stats.nextLesson.title)}</a>`
         : 'All lessons complete';
 
       return `
         <li class="path-step">
           <span class="path-index">${String(index + 1).padStart(2, '0')}</span>
           <div class="path-main">
-            <p class="path-kicker">${escapeHtml(course.level)} · ${pluralize(lessons.length, 'lesson')} · ${formatDuration(courseMinutes(course))} · ${courseXp(course)} XP</p>
+            <p class="path-kicker">${escapeHtml(course.level)} · ${pluralize(lessons.length, 'lesson')} · ${formatDuration(minutes)} · ${xp} XP</p>
             <h3 class="path-title">
               <a href="${courseHref}">${escapeHtml(course.title)}</a>
               <span>${escapeHtml(course.subtitle)}</span>

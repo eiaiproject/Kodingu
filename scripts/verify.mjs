@@ -1695,10 +1695,11 @@ async function checkSeo(base) {
     stalePages.slice(0, 5).join(' | ')
   );
 
-  for (const [name, expected] of await buildCoursePages()) {
+  const coursePages = await buildCoursePages();
+  await runSeries([...coursePages], async ([name, expected]) => {
     const file = new URL('../' + name, import.meta.url);
     assert(await readFile(file, 'utf8').catch(() => '') === expected, `${name}: matches the generated course page`);
-  }
+  });
 
   const sampleLesson = await (await fetch(`${base}/lessons/html-01`)).text();
   assert(

@@ -334,14 +334,15 @@ async function writeLessonPages(pages) {
 async function run() {
   const check = process.argv.includes('--check');
   const pages = buildLessonPages();
-  for (const [name, html] of await buildCoursePages()) {
+  const coursePages = await buildCoursePages();
+  await Promise.all(Array.from(coursePages, async ([name, html]) => {
     const file = new URL('../' + name, import.meta.url);
     if (!check) await writeFile(file, html);
     else if (await readFile(file, 'utf8').catch(() => '') !== html) {
       console.error(`Stale or missing course page: ${name}`);
       process.exitCode = 1;
     }
-  }
+  }));
   await mkdir(LESSONS_DIR, { recursive: true });
 
   if (check) {

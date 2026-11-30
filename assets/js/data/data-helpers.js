@@ -17,7 +17,7 @@ export function parseJsonLd(doc) {
 
 function mediaText(value) {
   return value.trim().toLowerCase().replace(/^(?:all|screen) and /, '')
-    .replace(/^\((.*)\)$/, '$1').replace(/\s*:\s*/g, ':');
+    .replace(/^\((.*)\)$/, '$1').split(':').map((part) => part.trim()).join(':');
 }
 
 export function parseCss(css, media = null) {

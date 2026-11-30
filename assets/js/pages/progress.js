@@ -15,6 +15,7 @@ import {
   icon,
   importProgressPayload,
   initChrome,
+  learnerState,
   MAX_IMPORT_BYTES,
   pluralize,
   progressBar,
@@ -23,12 +24,6 @@ import {
   storageAvailable,
   toast
 } from '../core/app.js';
-
-function learnerState(stats) {
-  if (stats.percent === 100) return { label: 'Complete', className: 'status-complete' };
-  if (stats.started) return { label: 'In progress', className: 'status-progress' };
-  return { label: 'Not started', className: '' };
-}
 
 function renderStats() {
   const mount = document.querySelector('#stats');
@@ -80,11 +75,16 @@ function renderResume() {
   const allComplete = completedLessons > 0 && completedLessons === courses.reduce((total, item) => total + getAllLessons(item).length, 0);
   const fresh = target.label.startsWith('Start ');
 
+  const courseTitle = escapeHtml(course?.title || 'Kodingu');
+  const position = lessonNumber ? ` · lesson ${String(lessonNumber).padStart(2, '0')}` : '';
+  const total = lessonNumber ? ` of ${lessons.length}` : '';
+  const completion = stats ? ` · ${stats.completed} of ${pluralize(lessons.length, 'lesson')} complete` : '';
   let kicker = 'Pick up where you left off';
-  let detail = `${escapeHtml(course?.title || 'Kodingu')}${lessonNumber ? ` · lesson ${String(lessonNumber).padStart(2, '0')} of ${lessons.length}` : ''}${stats ? ` · ${stats.completed} of ${pluralize(lessons.length, 'lesson')} complete` : ''}.`;
+  let detail = `${courseTitle}${position}${total}${completion}.`;
   if (fresh) {
     kicker = 'Start here';
-    detail = `${escapeHtml(course?.title || 'Kodingu')}${lessonNumber ? ` · lesson ${String(lessonNumber).padStart(2, '0')}` : ''}${targetLesson ? ` · ${targetLesson.minutes} minutes` : ''}. No account and no setup.`;
+    const duration = targetLesson ? ` · ${targetLesson.minutes} minutes` : '';
+    detail = `${courseTitle}${position}${duration}. No account and no setup.`;
   } else if (allComplete) {
     kicker = 'All lessons complete';
     detail = 'Every course is complete. Review a lesson, open a certificate, or keep practicing with a project.';
@@ -135,11 +135,9 @@ function renderCourses() {
           let action = 'Start lesson 01';
           if (stats.percent === 100) action = 'Review course';
           else if (stats.started) action = `Continue lesson ${String(nextNumber).padStart(2, '0')}`;
-          const next = stats.percent === 100
-            ? 'All lessons complete.'
-            : stats.nextLesson
-              ? `Next: ${escapeHtml(stats.nextLesson.title)}`
-              : 'Lessons are being written.';
+          let next = 'Lessons are being written.';
+          if (stats.percent === 100) next = 'All lessons complete.';
+          else if (stats.nextLesson) next = `Next: ${escapeHtml(stats.nextLesson.title)}`;
           return `
             <li class="progress-course">
               <div class="progress-course-head">
@@ -390,7 +388,7 @@ async function importProgress(file) {
     return;
   }
 
-  if (!payload || payload.format !== 'kodingu-progress') {
+  if (payload?.format !== 'kodingu-progress') {
     setDataStatus('This file is not a Kodingu backup. Choose a JSON file exported from this page.', true);
     return;
   }

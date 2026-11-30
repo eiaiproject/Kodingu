@@ -24,15 +24,17 @@ function readDataUrl(path) {
 
 export async function embedLessonMedia(html, lesson) {
   if (navigator.onLine && !lesson.previewDownloads) return html;
-  const resolveFile = (value) => lesson.previewAssets.includes(value) ? readDataUrl(value) : value;
+  const assets = new Set(lesson.previewAssets);
+  const resolveFile = (value) => assets.has(value) ? readDataUrl(value) : value;
   const doc = new DOMParser().parseFromString(html, 'text/html');
-  for (const node of doc.querySelectorAll('img, source, video, track, a')) {
-    for (const attr of ['src', 'poster', 'href']) {
+  await Promise.all(Array.from(doc.querySelectorAll('img, source, video, track, a'), async (node) => {
+    const attributes = ['src', 'poster', 'href'].map(async (attr) => {
       const value = node.getAttribute(attr);
-      if (!lesson.previewAssets.includes(value)) continue;
+      if (!assets.has(value)) return;
       if (attr === 'href' && node.hasAttribute('download') && !node.download) node.download = value;
       node.setAttribute(attr, await resolveFile(value));
-    }
+    });
+    await Promise.all(attributes);
     const srcset = node.getAttribute('srcset');
     if (srcset && !srcset.includes('data:')) {
       const candidates = await Promise.all(srcset.split(',').map(async (candidate) => {
@@ -41,6 +43,6 @@ export async function embedLessonMedia(html, lesson) {
       }));
       node.setAttribute('srcset', candidates.join(', '));
     }
-  }
+  }));
   return '<!doctype html>' + doc.documentElement.outerHTML;
 }

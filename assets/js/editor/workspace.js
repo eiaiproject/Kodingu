@@ -17,12 +17,10 @@ export function renderChecks(results, error) {
     item.classList.toggle('is-fail', !pass && !error);
     const iconMount = item.querySelector('.check-icon');
     const stateMount = item.querySelector('.check-state');
-    if (iconMount) {
-      iconMount.innerHTML = error ? '<span class="check-pending"></span>' : pass
-        ? icon('CircleCheck', { size: 16 })
-        : icon('CircleX', { size: 16 });
-    }
-    if (stateMount) stateMount.textContent = error ? 'Interrupted' : pass ? 'Pass' : 'Needs work';
+    const resultIcon = icon(pass ? 'CircleCheck' : 'CircleX', { size: 16 });
+    const resultLabel = pass ? 'Pass' : 'Needs work';
+    if (iconMount) iconMount.innerHTML = error ? '<span class="check-pending"></span>' : resultIcon;
+    if (stateMount) stateMount.textContent = error ? 'Interrupted' : resultLabel;
   });
   const summary = document.querySelector('#checks-summary');
   if (summary && error) {
@@ -326,8 +324,7 @@ function createDraftStore({ editor, draftKey, onSaveStatus }) {
       resetPending = false;
       onSaveStatus?.(savedState);
       return true;
-    } catch (error) {
-      // The draft stays in memory; the learner is told to download a copy.
+    } catch {
       onSaveStatus?.('error');
       return false;
     }
@@ -477,9 +474,11 @@ function createResetHandler({
   return () => {
     if (!editor) return;
     const additionalEffects = resetDetails?.();
+    const message = ['Reset the editor to the starter? Your current code will be discarded.', additionalEffects]
+      .filter(Boolean).join(' ');
     if (
       (editor.value !== starter || additionalEffects) &&
-      !window.confirm(`Reset the editor to the starter? Your current code will be discarded.${additionalEffects ? ` ${additionalEffects}` : ''}`)
+      !window.confirm(message)
     ) {
       return;
     }
@@ -589,7 +588,7 @@ function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, o
   tabs.forEach((tab, index) => {
     tab.addEventListener('click', () => setPanel(tab.dataset.wsTab));
     tab.addEventListener('keydown', (event) => {
-      const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+      const step = Number(event.key === 'ArrowRight') - Number(event.key === 'ArrowLeft');
       if (!step && event.key !== 'Home' && event.key !== 'End') return;
       event.preventDefault();
       let next;
@@ -699,6 +698,7 @@ function wireEditorAssistance(editor, noteEdit) {
     editor.setSelectionRange(start, end);
     let inserted;
     try {
+      // insertText keeps assisted edits in the textarea's native undo history.
       inserted = document.execCommand('insertText', false, text);
     } catch {
       inserted = false;
@@ -734,7 +734,7 @@ function wireEditorAssistance(editor, noteEdit) {
           totalGain += INDENT.length;
           return INDENT + line;
         }
-        const removed = line.startsWith(INDENT) ? INDENT.length : line.startsWith(' ') ? 1 : 0;
+        const removed = /^ {1,2}/.exec(line)?.[0].length ?? 0;
         if (index === 0) firstGain = -removed;
         if (index === lines.length - 1) lastLoss = removed;
         totalGain -= removed;
@@ -878,13 +878,13 @@ export function mountWorkspace(options) {
     saveDraft,
     onSaveStatus
   });
-  let restoredDraft;
+  let initialSaveState = 'idle';
   try {
-    restoredDraft = Boolean(draftKey && localStorage.getItem(draftKey) !== null);
-  } catch (error) {
-    restoredDraft = null;
+    if (draftKey && localStorage.getItem(draftKey) !== null) initialSaveState = 'saved';
+  } catch {
+    initialSaveState = 'unavailable';
   }
-  shell.setSaveState(restoredDraft === null ? 'unavailable' : restoredDraft ? 'saved' : 'idle');
+  shell.setSaveState(initialSaveState);
 
   const detachWorkspace = wireWorkspace({
     editor,

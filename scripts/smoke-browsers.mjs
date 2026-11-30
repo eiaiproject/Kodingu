@@ -1,5 +1,6 @@
 import { firefox, webkit } from 'playwright';
 import { startServer } from './dev-server.mjs';
+import { runSeries } from './series.mjs';
 
 const pages = [
   { path: '/index.html', name: 'home', selector: '#home-courses .path-step', count: 3 },
@@ -18,11 +19,12 @@ function check(condition, message, detail) {
     console.log(`  ok    ${message}`);
   } else {
     failures.push(message);
-    console.log(`  FAIL  ${message}${detail ? ` :: ${detail}` : ''}`);
+    const failure = `  FAIL  ${message}`;
+    console.log(detail ? `${failure} :: ${detail}` : failure);
   }
 }
 
-for (const [name, type] of [['Firefox', firefox], ['WebKit', webkit]]) {
+await runSeries([['Firefox', firefox], ['WebKit', webkit]], async ([name, type]) => {
   console.log(`\n${name}`);
   const browser = await type.launch();
   const context = await browser.newContext({
@@ -37,7 +39,7 @@ for (const [name, type] of [['Firefox', firefox], ['WebKit', webkit]]) {
     if (message.type() === 'error') pageErrors.push(message.text());
   });
 
-  for (const target of pages) {
+  await runSeries(pages, async (target) => {
     const response = await page.goto(`${server.url}${target.path}`, { waitUntil: 'load' });
     await page.waitForSelector(target.selector, { timeout: 15000 });
     const metrics = await page.evaluate((selector) => ({
@@ -53,7 +55,7 @@ for (const [name, type] of [['Firefox', firefox], ['WebKit', webkit]]) {
     if (target.count !== null) {
       check(metrics.count === target.count, `${target.name}: renders ${target.count} expected items`, String(metrics.count));
     }
-  }
+  });
 
   await page.goto(`${server.url}/course-html`, { waitUntil: 'load' });
   await page.waitForSelector('details.module');
@@ -89,7 +91,7 @@ for (const [name, type] of [['Firefox', firefox], ['WebKit', webkit]]) {
   check(!pageErrors.length, `${name}: no page or console errors`, pageErrors.slice(0, 3).join(' | '));
   await context.close();
   await browser.close();
-}
+});
 
 await server.close();
 

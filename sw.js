@@ -1,4 +1,4 @@
-const CACHE = 'kodingu-v37';
+const CACHE = 'kodingu-v38';
 
 const SHELL = [
   'index.html',
@@ -112,35 +112,47 @@ self.addEventListener('install', (event) => {
   event.waitUntil(precache().then(() => self.skipWaiting()));
 });
 
+function isVisitedResource(url) {
+  const { pathname, search } = url;
+  return pathname.startsWith('/lessons/') || pathname.startsWith('/notes/') ||
+    /\.(?:jpg|svg|mp4|vtt)$/.test(pathname) ||
+    pathname.startsWith('/assets/js/data/lessons/') ||
+    (search && SHELL.includes(htmlFile(url).slice(1)));
+}
+
+async function migrateVisitedResource(current, old, request) {
+  const url = new URL(request.url);
+  if (!isVisitedResource(url) || await current.match(request)) return;
+  try {
+    const shell = await current.match(htmlFile(url));
+    if (shell) await current.put(request, shell);
+    else await cacheDirect(current, request.url);
+  } catch {
+    const saved = await old.match(request);
+    if (!saved) return;
+    const copy = saved.redirected ? new Response(saved.body, {
+      status: saved.status, statusText: saved.statusText, headers: saved.headers
+    }) : saved;
+    await current.put(request, copy);
+  }
+}
+
 async function migrateVisitedPages() {
   const current = await caches.open(CACHE);
   const previous = (await caches.keys())
     .filter((key) => /^kodingu-v\d+$/.test(key) && key !== CACHE)
     .sort((a, b) => Number(b.split('-v')[1]) - Number(a.split('-v')[1]));
-  for (const key of previous) {
+  // Prefer a newer cache when multiple versions contain the same URL.
+  await previous.reduce(async (migration, key) => {
+    await migration;
     const old = await caches.open(key);
-    for (const request of await old.keys()) {
-      const url = new URL(request.url);
-      const visited = url.pathname.startsWith('/lessons/') || url.pathname.startsWith('/notes/') ||
-        /\.(?:jpg|svg|mp4|vtt)$/.test(url.pathname) ||
-        url.pathname.startsWith('/assets/js/data/lessons/') ||
-        (url.search && SHELL.includes(htmlFile(url).slice(1)));
-      if (!visited || await current.match(request)) continue;
-      try {
-        const shell = await current.match(htmlFile(url));
-        if (shell) await current.put(request, shell);
-        else await cacheDirect(current, request.url);
-      } catch {
-        const saved = await old.match(request);
-        if (!saved) continue;
-        const copy = saved.redirected ? new Response(saved.body, {
-          status: saved.status, statusText: saved.statusText, headers: saved.headers
-        }) : saved;
-        await current.put(request, copy);
-      }
-    }
+    const requests = await old.keys();
+    await requests.reduce(async (copied, request) => {
+      await copied;
+      await migrateVisitedResource(current, old, request);
+    }, Promise.resolve());
     await caches.delete(key);
-  }
+  }, Promise.resolve());
 }
 
 self.addEventListener('activate', (event) => {

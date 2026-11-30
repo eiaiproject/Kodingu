@@ -1,50 +1,28 @@
 import { courses } from '../data/course-index.js';
 import {
+  courseOverview,
   escapeHtml,
+  formatDuration,
   getCourseStats,
   initChrome,
+  learnerState,
   pluralize,
   progressBar,
   setPageTitle
 } from '../core/app.js';
 
-function lessonsOf(course) {
-  return course.modules.flatMap((module) => module.lessons);
-}
-
-function courseMinutes(course) {
-  return lessonsOf(course).reduce((total, lesson) => total + lesson.minutes, 0);
-}
-
-function courseXp(course) {
-  return lessonsOf(course).reduce((total, lesson) => total + lesson.xp, 0);
-}
-
-function formatDuration(minutes) {
-  if (minutes < 60) return `${minutes} min`;
-  const hours = Math.floor(minutes / 60);
-  const rest = minutes % 60;
-  return rest ? `${hours} hr ${rest} min` : `${hours} hr`;
-}
-
-function learnerState(stats) {
-  if (stats.percent === 100) return { label: 'Complete', className: 'status-complete' };
-  if (stats.started) return { label: 'In progress', className: 'status-progress' };
-  return { label: 'Not started', className: '' };
-}
-
-function courseAction(course, stats, lessonCount) {
+function courseAction(course, stats, lessons) {
   const courseHref = `/course-${encodeURIComponent(course.id)}`;
   if (stats.percent === 100) {
     return { href: courseHref, label: 'Review course' };
   }
   if (stats.nextLesson) {
-    const lessonNumber = lessonsOf(course).findIndex((lesson) => lesson.id === stats.nextLesson.id) + 1;
+    const lessonNumber = lessons.findIndex((lesson) => lesson.id === stats.nextLesson.id) + 1;
     return {
       href: `lesson.html?course=${encodeURIComponent(course.id)}&amp;lesson=${encodeURIComponent(stats.nextLesson.id)}`,
       label: stats.started
         ? `Continue lesson ${String(lessonNumber).padStart(2, '0')}`
-        : `Start lesson 01 of ${lessonCount}`
+        : `Start lesson 01 of ${lessons.length}`
     };
   }
   return { href: courseHref, label: 'Open course' };
@@ -56,20 +34,22 @@ function renderCatalog() {
 
   mount.innerHTML = courses
     .map((course, index) => {
-      const lessons = lessonsOf(course);
+      const { lessons, minutes, xp } = courseOverview(course);
       const stats = getCourseStats(course);
       const courseHref = `/course-${encodeURIComponent(course.id)}`;
       const state = learnerState(stats);
-      const action = courseAction(course, stats, lessons.length);
+      const action = courseAction(course, stats, lessons);
       const meta = [
         pluralize(lessons.length, 'lesson'),
         pluralize(course.modules.length, 'module'),
-        formatDuration(courseMinutes(course)),
-        `${courseXp(course)} XP`
+        formatDuration(minutes),
+        `${xp} XP`
       ].join(' · ');
-      const next = stats.nextLesson
-        ? `<p class="catalog-next">${stats.percent === 100 ? 'All lessons complete' : `Next: ${escapeHtml(stats.nextLesson.title)}`}</p>`
-        : '';
+      let next = '';
+      if (stats.nextLesson) {
+        const label = stats.percent === 100 ? 'All lessons complete' : `Next: ${escapeHtml(stats.nextLesson.title)}`;
+        next = `<p class="catalog-next">${label}</p>`;
+      }
       const topics = course.modules
         .slice(0, 5)
         .map((module) => `<li>${escapeHtml(module.title)}</li>`)
