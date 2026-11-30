@@ -1,12 +1,11 @@
 import { chromium } from 'playwright';
-import { mkdir, readdir, writeFile } from 'node:fs/promises';
+import { readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startServer } from './dev-server.mjs';
 import { runSeries } from './series.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const outDir = join(root, 'artifacts', 'audit');
 
 const WIDTHS = [1920, 1440, 1280, 1080, 1024, 768, 414, 390, 360, 320];
 const THEMES = ['light', 'dark'];
@@ -20,6 +19,8 @@ const PAGES = [
   { id: 'catalog', url: '/catalog.html' },
   { id: 'course-html', url: '/course-html' },
   { id: 'lesson-html', url: '/lesson.html?course=html&lesson=html-01' },
+  { id: 'lesson-quiz', url: '/lesson.html?course=html&lesson=html-01#quiz' },
+  { id: 'lesson-finish', url: '/lesson.html?course=html&lesson=html-01#complete' },
   { id: 'lesson-workspace', url: '/lesson.html?course=html&lesson=html-01#code' },
   { id: 'lesson-css', url: '/lesson.html?course=css&lesson=css-01#code' },
   { id: 'lesson-js', url: '/lesson.html?course=js&lesson=js-01#code' },
@@ -29,6 +30,7 @@ const PAGES = [
   { id: 'project', url: '/project.html?project=project-recipe' },
   { id: 'progress', url: '/progress.html' },
   { id: 'certificate', url: '/certificate.html?course=html' },
+  { id: 'offline', url: '/offline.html' },
   { id: 'notfound', url: '/404.html' }
 ];
 
@@ -36,43 +38,6 @@ const STATIC_PAGES = (await readdir(join(root, 'lessons')))
   .filter((name) => name.endsWith('.html'))
   .sort()
   .map((name) => ({ id: name.replace(/\.html$/, ''), url: `/lessons/${name}` }));
-
-const SHOTS = new Set([
-  'light:1440:home',
-  'dark:1440:home',
-  'light:1440:catalog',
-  'dark:1440:catalog',
-  'light:1440:course-html',
-  'dark:1440:course-html',
-  'light:1440:projects',
-  'dark:1440:projects',
-  'light:1440:progress',
-  'dark:1440:progress',
-  'light:390:projects',
-  'light:390:progress',
-  'light:1280:home',
-  'light:1280:catalog',
-  'light:1280:course-html',
-  'light:1280:lesson-html',
-  'light:1440:lesson-workspace',
-  'light:1920:lesson-workspace',
-  'dark:1440:lesson-workspace',
-  'light:390:lesson-workspace',
-  'dark:390:lesson-workspace',
-  'light:1280:practice',
-  'light:1280:progress',
-  'light:390:home',
-  'light:390:catalog',
-  'light:390:course-html',
-  'light:390:lesson-html',
-  'light:390:lesson-js',
-  'light:390:practice',
-  'light:390:progress',
-  'light:320:home',
-  'dark:1280:home',
-  'dark:390:lesson-html',
-  'dark:390:progress'
-]);
 
 const MEASURE = (options = {}) => {
   const vw = window.innerWidth;
@@ -269,24 +234,9 @@ const MEASURE = (options = {}) => {
     return gridGaps;
   };
 
-  const measureWideText = () => {
+  const measureWideLists = () => {
     const wideText = [];
-    const wideLessonParagraphs = [];
-    const selectors = [
-      '.theory p',
-      '.theory li',
-      '.goal p',
-      '.requirements li',
-      '.lede',
-      '.course-description',
-      '.challenge-prompt',
-      '.project-related',
-      '.project-body > p',
-      '.project-footnote',
-      '.planned-block > p',
-      '.data-note p'
-    ].join(', ');
-    for (const el of document.querySelectorAll(selectors)) {
+    for (const el of document.querySelectorAll('.theory li, .requirements li')) {
       if (!visible(el)) continue;
       const range = document.createRange();
       range.selectNodeContents(el);
@@ -298,17 +248,54 @@ const MEASURE = (options = {}) => {
       const size = Number.parseFloat(style.fontSize);
       if (!Number.isFinite(size) || size <= 0) continue;
       const width = Math.max(...rects.map((rect) => rect.width));
-      const chars = width / (size * 0.5);
-      if (chars > 80) {
-        const findings = el.matches('.stage-panel p') && style.maxInlineSize === 'none'
-          ? wideLessonParagraphs : wideText;
-        findings.push({ sel: selectorOf(el), chars: Math.round(chars), width: Math.round(width) });
+      // Measure the real advance of "0" in this element's font. Assuming
+      // 0.5em overestimates the character count for Public Sans and reports
+      // a 68ch measure as roughly 82 characters.
+      const probe = document.createElement('span');
+      probe.textContent = '0';
+      probe.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;font:inherit';
+      el.append(probe);
+      const ch = probe.getBoundingClientRect().width || size * 0.5;
+      probe.remove();
+      const chars = width / ch;
+      if (chars > 76) {
+        wideText.push({ sel: selectorOf(el), chars: Math.round(chars) });
       }
     }
-    return { wideText, wideLessonParagraphs };
+    return wideText;
   };
 
-  if (options.textOnly) return measureWideText();
+  const measureParagraphs = () => {
+    const issues = [];
+    for (const paragraph of document.querySelectorAll('p')) {
+      if (!visible(paragraph)) continue;
+      const bounds = paragraph.getBoundingClientRect();
+      const style = getComputedStyle(paragraph);
+      const parent = paragraph.parentElement;
+      const layout = getComputedStyle(parent);
+      const flex = layout.display.includes('flex');
+      const grid = layout.display.includes('grid');
+      const singleColumn = !(flex || grid) ||
+        (flex && layout.flexDirection.startsWith('column')) ||
+        (grid && /^\d+(?:\.\d+)?px$/.test(layout.gridTemplateColumns));
+      const available = parent.clientWidth - Number.parseFloat(layout.paddingLeft) - Number.parseFloat(layout.paddingRight);
+      if (style.maxInlineSize !== 'none' && style.maxInlineSize !== '100%') {
+        issues.push(`${selectorOf(paragraph)} width limit ${style.maxInlineSize}`);
+      }
+      if (singleColumn && style.position === 'static' && available > 0 && Math.abs(bounds.width - available) > 1) {
+        issues.push(`${selectorOf(paragraph)} width ${Math.round(bounds.width)}/${Math.round(available)}`);
+      }
+      const text = document.createRange();
+      text.selectNodeContents(paragraph);
+      if ([...text.getClientRects()].some(({ left, right }) => left < bounds.left - 1 || right > bounds.right + 1)) {
+        issues.push(`${selectorOf(paragraph)} text overflow`);
+      }
+    }
+    return issues;
+  };
+
+  const textMetrics = { wideText: measureWideLists(), paragraphIssues: measureParagraphs() };
+  if (options.textOnly) return textMetrics;
 
   const duplicateIds = measureDuplicateIds();
   const outside = measureOverflow();
@@ -335,7 +322,7 @@ const MEASURE = (options = {}) => {
     contrast: contrastResult,
     symmetry,
     gridGaps,
-    ...measureWideText(),
+    ...textMetrics,
     type: {
       h1: h1 ? getComputedStyle(h1).fontSize : null,
       h2: h2 ? getComputedStyle(h2).fontSize : null,
@@ -346,7 +333,6 @@ const MEASURE = (options = {}) => {
 
 const report = [];
 const server = await startServer({ port: 0 });
-await mkdir(outDir, { recursive: true });
 const browser = await chromium.launch();
 
 async function auditViewport(theme, { width, height = 900, short = false }) {
@@ -372,11 +358,6 @@ async function auditViewport(theme, { width, height = 900, short = false }) {
         const openMenu = await page.evaluate(MEASURE);
         report.push({ theme, width, page: 'home-menu-open', ...openMenu });
         await page.keyboard.press('Escape');
-      }
-      if (SHOTS.has(`${theme}:${width}:${target.id}`)) {
-        const dir = join(outDir, theme, String(width));
-        await mkdir(dir, { recursive: true });
-        await page.screenshot({ path: join(dir, `${target.id}.png`), fullPage: true });
       }
     });
   } finally {
@@ -458,11 +439,6 @@ await runSeries([390, 320], async (width) => {
   await page.waitForTimeout(120);
   const metrics = await page.evaluate(MEASURE);
   report.push({ theme: 'light', width, page: 'home-populated', ...metrics });
-  await mkdir(join(outDir, 'light', String(width)), { recursive: true });
-  await page.screenshot({
-    path: join(outDir, 'light', String(width), 'home-populated.png'),
-    fullPage: true
-  });
   await context.close();
 });
 
@@ -518,33 +494,8 @@ const reducedMotion = await reducedPage.evaluate(
 );
 await reducedContext.close();
 
-{
-  const context = await browser.newContext({ viewport: { width: 390, height: 900 }, serviceWorkers: 'block' });
-  await context.addInitScript(() => localStorage.setItem('kodingu.theme', 'light'));
-  const page = await context.newPage();
-  await page.goto(`${server.url}/index.html`, { waitUntil: 'load' });
-  await page.evaluate(() => document.fonts.ready);
-  await page.locator('.hero-demo').scrollIntoViewIfNeeded();
-  await page.waitForTimeout(300);
-  await page.screenshot({ path: join(outDir, 'light', '390', 'home-demo-viewport.png') });
-  await page.goto(`${server.url}/lesson.html?course=html&lesson=html-01#code`, { waitUntil: 'load' });
-  await page.evaluate(() => document.fonts.ready);
-  await page.locator('.workspace').scrollIntoViewIfNeeded();
-  await page.waitForTimeout(300);
-  await page.screenshot({ path: join(outDir, 'light', '390', 'lesson-editor-viewport.png') });
-  if (await page.locator('.ws-tab[data-ws-tab="preview"]').isVisible()) {
-    await page.locator('.ws-tab[data-ws-tab="preview"]').click();
-    await page.waitForTimeout(200);
-    await page.screenshot({ path: join(outDir, 'light', '390', 'lesson-preview-viewport.png') });
-  }
-  await context.close();
-}
-
 await browser.close();
 await server.close();
-
-await writeFile(join(outDir, 'report.json'), JSON.stringify(report, null, 2));
-await writeFile(join(outDir, 'static-wide.json'), JSON.stringify(staticWide, null, 2));
 
 const totals = {
   renders: report.length,
@@ -552,14 +503,17 @@ const totals = {
   outside: report.filter((entry) => entry.outside.length > 0).length,
   smallTouchTargets: report.filter((entry) => (entry.width <= 1024 || entry.touch) && entry.smallControls.length).length,
   compactDesktopControls: report.filter((entry) => entry.width > 1024 && !entry.touch && entry.smallControls.length).length,
+  desktopTargetsBelow24: report.filter((entry) => entry.width > 1024 && !entry.touch &&
+    entry.smallControls.some(({ w, h }) => w < 24 || h < 24)).length,
   emptyLinks: report.reduce((sum, entry) => sum + entry.emptyLinks, 0),
   contrastFailures: report.reduce((sum, entry) => sum + entry.contrast.failures.length, 0),
+  unknownContrast: report.reduce((sum, entry) => sum + entry.contrast.unknown, 0),
   duplicateIds: report.filter((entry) => entry.duplicateIds.length > 0).length,
   h1NotOne: report.filter((entry) => entry.h1Count !== 1).length,
   asymmetricShells: report.reduce((sum, entry) => sum + entry.symmetry.shellMismatches.length, 0),
   gridGaps: report.reduce((sum, entry) => sum + entry.gridGaps.length, 0),
   wideText: report.filter((entry) => entry.wideText.length > 0).length,
-  wideLessonParagraphs: report.filter((entry) => entry.wideLessonParagraphs.length > 0).length,
+  paragraphIssues: [...report, ...staticWide].reduce((sum, entry) => sum + entry.paragraphIssues.length, 0),
   staticPages: staticWide.length,
   staticWideText: staticWide.reduce((sum, entry) => sum + entry.wideText.length, 0),
   focusIssues: focusIssues.length,
@@ -568,8 +522,8 @@ const totals = {
 
 console.log(JSON.stringify(totals, null, 2));
 const required = [
-  'overflow', 'outside', 'smallTouchTargets', 'emptyLinks', 'contrastFailures', 'duplicateIds',
-  'h1NotOne', 'asymmetricShells', 'gridGaps', 'wideText', 'staticWideText', 'focusIssues'
+  'overflow', 'outside', 'smallTouchTargets', 'desktopTargetsBelow24', 'emptyLinks', 'contrastFailures', 'duplicateIds',
+  'h1NotOne', 'asymmetricShells', 'gridGaps', 'wideText', 'paragraphIssues', 'staticWideText', 'focusIssues'
 ];
 const violations = required.filter((key) => totals[key] > 0);
 if (Number.parseFloat(reducedMotion) > 0.001) violations.push('reducedMotionTransition');
@@ -579,9 +533,8 @@ if (violations.length) {
 }
 
 for (const entry of staticWide) {
-  if (!entry.wideText.length) continue;
-  const details = entry.wideText.map((item) => `${item.sel}:${item.chars}ch`).join(',');
-  console.log(`light ${entry.width} ${entry.page}: wide:${details}`);
+  const details = [...entry.wideText.map((item) => `${item.sel}:${item.chars}ch`), ...entry.paragraphIssues];
+  if (details.length) console.log(`light ${entry.width} ${entry.page}: ${details.join(', ')}`);
 }
 
 for (const entry of report) {
@@ -596,7 +549,7 @@ for (const entry of report) {
     entry.symmetry.shellMismatches.length ? `asym:${entry.symmetry.shellMismatches.length}` : '',
     entry.gridGaps.length ? `grid:${gaps}` : '',
     entry.wideText.length ? `wide:${entry.wideText.length}` : '',
-    entry.wideLessonParagraphs.length ? `wide-lesson-paragraphs:${entry.wideLessonParagraphs.length}` : ''
+    entry.paragraphIssues.join(', ')
   ].filter(Boolean);
   if (issues.length) {
     console.log(`${entry.theme} ${entry.width} ${entry.page}: ${issues.join(' ')}`);

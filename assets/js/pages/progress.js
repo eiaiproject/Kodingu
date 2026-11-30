@@ -255,11 +255,9 @@ function renderHistory() {
   const older = history.slice(6);
   mount.innerHTML = `
     <div class="progress-heading">
-      <div>
-        <p class="section-label">Recent activity</p>
-        <h2 id="history-heading">What you finished</h2>
-      </div>
-      <p>${pluralize(history.length, 'finished item')} in this browser. The latest six are shown first.</p>
+      <p class="section-label">Recent activity</p>
+      <h2 id="history-heading">What you finished</h2>
+      <p class="section-note">${pluralize(history.length, 'finished item')} in this browser.</p>
     </div>
     <ul class="history-grid">${recent.map(historyCard).join('')}</ul>
     ${older.length

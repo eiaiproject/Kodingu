@@ -57,12 +57,11 @@ function relatedMarkup(project) {
   `;
 }
 
-function previewMarkup(project) {
+function outcomeMarkup(project) {
   return `
-    <div class="project-preview" data-project-preview="text">
-      <p class="project-preview-kicker">Outcome preview · text</p>
-      <p class="project-preview-title">${escapeHtml(project.outcomes[0])}</p>
-      <p class="project-preview-note">One outcome from the brief. The finished page is yours.</p>
+    <div class="project-outcome" data-project-preview="text">
+      <p class="project-outcome-kicker">Outcome</p>
+      <p class="project-outcome-title">${escapeHtml(project.outcomes[0])}</p>
     </div>
   `;
 }
@@ -84,15 +83,15 @@ function renderProjects() {
         <article class="project-row" data-project-id="${escapeHtml(project.id)}">
           <span class="project-index">${String(index + 1).padStart(2, '0')}</span>
           <div class="project-body">
-            ${previewMarkup(project)}
             <div class="project-content">
               <div class="project-title-row">
                 <h2><a class="project-title" href="${href}">${escapeHtml(project.title)}</a></h2>
                 <span class="project-language">${escapeHtml(project.language)}</span>
               </div>
               <p>${escapeHtml(project.summary)}</p>
+              ${outcomeMarkup(project)}
               <ul class="project-skills" aria-label="${escapeHtml(project.title)} skills">
-                ${project.outcomes.map((outcome) => `<li>${escapeHtml(outcome)}</li>`).join('')}
+                ${project.outcomes.slice(1).map((outcome) => `<li>${escapeHtml(outcome)}</li>`).join('')}
               </ul>
               <div class="project-meta">
                 <span>${icon('Clock', { size: 15 })} ${project.minutes} min</span>

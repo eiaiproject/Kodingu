@@ -20,15 +20,15 @@ Patient, precise, calm, and direct. Encouraging without cheerleading. The produc
 
 Zen minimal with a Japanese accent. The accent is a vermilion seal, not a theme park. No torii gates, cherry blossoms, kanji decoration, or faux-Japanese typography. The restraint is the reference.
 
-- **Paper:** `#F3EFE6` for the page, `#FAF7F0` for raised surfaces, `#EAE4D8` for sunken bands.
-- **Sumi ink:** `#1F1D1A` for primary text, `#4A463F` for secondary text, `#6B655B` for meta text.
+- **Paper:** `#F8F7F4` for the page, `#FFFFFF` for working surfaces, `#EFEEE9` for sunken bands, and `#F3F4F2` for the editor.
+- **Sumi ink:** `#232320` for primary text, `#54534C` for secondary text, `#6B695F` for metadata.
 - **Vermilion seal:** `#B23A2F` for the single accent. It marks the brand, the active lesson, and the primary action. It does not color every icon, border, and heading.
-- **Lines:** `#D6CFC2` for quiet rules, `#B9B0A1` for stronger borders.
-- **Support colors:** `#2F6B4F` for passed checks, `#8A5A1F` for in-progress labels. Both are used only when they carry state.
+- **Lines:** `#DAD8D1` for quiet rules and `#8C8578` for control boundaries. The stronger control border stays distinct on the sunken surface.
+- **Support colors:** `#2F6B4F` for passes, `#8A5A1F` for in-progress labels, and `#A32F26` for errors. Text and icons identify the state.
 
-Dark mode is a sumi inversion: `#191817` paper, `#F0EBE1` ink, `#E0604F` accent. It is a working theme, not a filter.
+Dark mode uses `#181918` paper, `#212220` working surfaces, `#292B28` sunken bands, `#141513` editor paper, `#F0EFEA` ink, and `#E47766` accent. Its functional control border is `#7A7D74`. Preview documents keep their authored colors, on white by default.
 
-All contrast pairs were checked against WCAG AA before shipping. Normal text is at least 4.5:1; large text and UI boundaries are at least 3:1.
+The UI audit checks normal text at 4.5:1 and large text at 3:1. Focus outlines and functional boundaries target 3:1. The lightweight audit requires separate review of boundaries, disabled controls, and content it cannot measure.
 
 ## Typography
 
@@ -41,10 +41,10 @@ No large monospace headings. No uppercase labels with wide tracking. Labels are 
 ## Layout
 
 - Public pages use the 1200-class shell. Desktop uses a 12-column grid with an asymmetric hero: 6 columns of copy, 6 columns of product demo.
-- The four lesson stages fill the lesson column in a shell up to 1560px wide. Paragraphs use the available width within each stage.
+- The lesson shell can reach 1560px. Paragraphs and the coding workspace fill the lesson column. Code examples scroll locally. Static lessons use their article column.
 - A lesson moves through four stages: Learn, Quiz, Code, and Complete. The stage control is available from the top of the lesson, and Code opens the workspace in one action.
 - The desktop outline is a 256px sticky column grouped by module, with global lesson numbers and per-module completion. Below 1080px it becomes a disclosure above the lesson.
-- On a wide workspace, the editor and preview share the row and the checks sit beneath them. Below 900px the workspace becomes one panel at a time with Code, Preview, and Checks tabs and a sticky action bar.
+- From 901px, individually named editor and preview regions share the row with an adjustable split, and the checks sit beneath them. At 900px and below, Code, Preview, and Checks use a tab list. The action bar goes into normal flow when the textarea has focus.
 - The preview uses a real 375, 768, or 1024px iframe when a preset is selected. A wide iframe scrolls inside its panel. Desktop controls can expand, hide, and restore the preview. JavaScript output is a snapshot, and the panel labels stale output and errors.
 - Section spacing varies: the method band is tight and sunken, the catalog is open, the progress section is split. The rhythm is not one repeated centered stack.
 - The lesson demo in the hero is the only content surface that lifts as product proof. The open mobile menu and compact menus may also lift while they sit above the page.
@@ -77,7 +77,7 @@ Examples:
 
 - Blue-purple gradients, glow, glass, and neon.
 - Bento grids, three identical feature cards, three-step "How it works" sections, and fake terminal windows.
-- Pill-shaped buttons, inputs, and cards. Radius is 2px for controls and 4px for surfaces.
+- Pill-shaped buttons, inputs, and cards. Controls use 4px, working surfaces 6px, and menus and dialogs 10px. The printed certificate stays square.
 - Decorative left stripes, status dots without state, and arrows on every button.
 - Fake social proof, fake metrics, and fake people.
 - AI vocabulary and AI features.

@@ -31,6 +31,12 @@ body > .site-header {
   margin-top: 0;
 }
 
+.static-article .theory > ul,
+.static-article .theory > h3,
+.static-article .requirements li {
+  max-inline-size: var(--measure-prose);
+}
+
 .static-practice {
   display: flex;
   flex-wrap: wrap;
@@ -46,10 +52,10 @@ body > .site-header {
 
 .static-practice > div {
   flex: 1 1 18rem;
+  min-inline-size: 0;
 }
 
 .static-practice p {
-  max-width: 38rem;
   margin-top: var(--space-2);
   color: var(--ink-soft);
   font-size: var(--text-md);
@@ -62,6 +68,12 @@ body > .site-header {
 .static-challenge {
   padding-top: var(--space-8);
   border-top: 1px solid var(--line);
+}
+
+.static-article .exercise-head h2 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.75rem, 1.45rem + 1.1vw, 2.25rem);
 }
 
 .static-challenge .requirements {

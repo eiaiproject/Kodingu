@@ -32,8 +32,8 @@
     "inLanguage": "en"
   }
   </script>
-  <meta name="theme-color" content="#F3EFE6" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#191817" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F8F7F4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#181918" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/public-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/shippori-mincho-500.woff2" as="font" type="font/woff2" crossorigin>
@@ -79,7 +79,7 @@
                 <p class="demo-kicker">Try it · HTML</p>
                 <p class="demo-title">A heading and a paragraph</p>
               </div>
-              <button class="button button-small button-secondary" id="demo-run" type="button">
+              <button class="button button-small button-secondary" id="demo-run" type="button" aria-keyshortcuts="Control+Enter Meta+Enter">
                 Run
                 <span data-icon="Play" data-size="15"></span>
               </button>
@@ -93,10 +93,7 @@
                 <iframe id="demo-frame" title="Preview of the demo HTML" sandbox=""></iframe>
               </div>
             </div>
-            <p class="demo-foot">
-              <span data-icon="CircleCheck" data-size="16"></span>
-              This is a real editor. Change the text and run it.
-            </p>
+            <output class="demo-foot" id="demo-status" for="demo-code">Change the text, then run it.</output>
           </div>
         </div>
       </div>
@@ -138,11 +135,9 @@
     <section class="section path-section" aria-labelledby="catalog-heading">
       <div class="shell">
         <div class="section-head">
-          <div>
-            <p class="section-label">Learning path</p>
-            <h2 id="catalog-heading">One language at a time.</h2>
-          </div>
-          <p class="section-head-note">The page is built in order: HTML, then CSS, then JavaScript. All three courses are open, so you can start where you need to.</p>
+          <p class="section-label">Learning path</p>
+          <h2 id="catalog-heading">One language at a time.</h2>
+          <p class="section-head-note">Start with HTML, CSS, or JavaScript. All three courses are open.</p>
         </div>
         <ol class="path-list" id="home-courses"></ol>
       </div>
@@ -151,11 +146,9 @@
     <section class="section project-preview-section" aria-labelledby="projects-heading">
       <div class="shell">
         <div class="section-head">
-          <div>
-            <p class="section-label">Projects</p>
-            <h2 id="projects-heading">Finish with a page you can open.</h2>
-          </div>
-          <p class="section-head-note">Four optional builds. Each one uses the same single-file workspace as a lesson, with a brief and a self-check list instead of hidden tests.</p>
+          <p class="section-label">Projects</p>
+          <h2 id="projects-heading">Finish with a page you can open.</h2>
+          <p class="section-head-note">Build one HTML file and review your work with a self-check list.</p>
         </div>
         <ul class="home-project-list" id="home-projects"></ul>
         <div class="project-preview-actions">
@@ -165,47 +158,10 @@
       </div>
     </section>
 
-    <section class="method" id="method">
+    <section class="method" id="method" aria-labelledby="method-heading">
       <div class="shell method-grid">
-        <div class="method-intro">
-          <p class="section-label">The method</p>
-          <h2>Read one idea. Write a few lines. Check the result.</h2>
-          <p>No videos, no account, no AI tutor. Progress, quiz answers, and drafts stay in this browser.</p>
-        </div>
-        <ol class="method-list">
-          <li>
-            <span class="method-num">01</span>
-            <div>
-              <h3>Read the idea</h3>
-              <p>Each lesson teaches one part of the web and shows a real example.</p>
-            </div>
-          </li>
-          <li>
-            <span class="method-num">02</span>
-            <div>
-              <h3>Write the code</h3>
-              <p>Edit a working page, stylesheet, or script in the browser. Nothing is uploaded.</p>
-            </div>
-          </li>
-          <li>
-            <span class="method-num">03</span>
-            <div>
-              <h3>Run the checks</h3>
-              <p>Each challenge lists what passed and what needs another look.</p>
-            </div>
-          </li>
-        </ol>
-      </div>
-    </section>
-
-    <section class="closing">
-      <div class="shell closing-inner">
-        <div class="closing-seal" aria-hidden="true">
-          <span data-icon="Code" data-size="26"></span>
-        </div>
-        <h2>Start with one page.</h2>
-        <p>The first HTML lesson takes about eight minutes.</p>
-        <a class="button button-primary" href="lesson.html?course=html&amp;lesson=html-01">Open lesson 01</a>
+        <h2 id="method-heading">Learn at your own pace.</h2>
+        <p>Read one idea, edit the example, and check your code to see what passed. Your progress, quiz answers, and drafts stay in this browser.</p>
       </div>
     </section>
   </main>

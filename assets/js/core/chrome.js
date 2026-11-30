@@ -86,7 +86,7 @@ function applyTheme() {
       const media = meta.getAttribute('media') || '';
       activeTheme = media.includes('dark') ? 'dark' : 'light';
     }
-    meta.content = activeTheme === 'dark' ? '#191817' : '#F3EFE6';
+    meta.content = activeTheme === 'dark' ? '#181918' : '#F8F7F4';
   });
   updateThemeSelect(stored);
 }
@@ -216,7 +216,7 @@ function refreshHeaderStats() {
   applyHeaderCta();
 }
 
-function siteHeaderMarkup(progress) {
+function siteHeaderMarkup(progress, showLearningAction) {
   const stats = headerStatsMarkup(progress);
   return `
     <a class="skip-link" href="#main">Skip to content</a>
@@ -232,7 +232,7 @@ function siteHeaderMarkup(progress) {
           <a href="/projects.html" data-nav="projects project">Projects</a>
           <a href="/practice.html" data-nav="practice challenge">Practice</a>
           <a href="/progress.html" data-nav="progress">Progress</a>
-          <a class="button button-primary nav-cta" data-header-cta href="/lesson.html?course=html&amp;lesson=html-01">Start HTML</a>
+          ${showLearningAction ? `<a class="button button-primary nav-cta" data-header-cta href="/lesson.html?course=html&amp;lesson=html-01">Start HTML</a>` : ''}
         </nav>
 
         <div class="header-actions">
@@ -245,7 +245,7 @@ function siteHeaderMarkup(progress) {
             </select>
             ${icon('ChevronDown', { size: 14 })}
           </div>
-          <a class="button button-primary header-cta" data-header-cta href="/lesson.html?course=html&amp;lesson=html-01">Start HTML</a>
+          ${showLearningAction ? `<a class="button button-primary header-cta" data-header-cta href="/lesson.html?course=html&amp;lesson=html-01">Start HTML</a>` : ''}
           <button class="icon-button nav-toggle" id="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
             ${icon('Menu', { size: 20 })}
             <span class="nav-toggle-label">Menu</span>
@@ -309,7 +309,7 @@ export function renderHeader() {
   if (currentPage.startsWith('course') || currentPage === 'lesson') page = 'catalog';
   else if (currentPage === 'certificate') page = 'progress';
 
-  mount.innerHTML = siteHeaderMarkup(progress);
+  mount.innerHTML = siteHeaderMarkup(progress, currentPage !== 'index');
 
   mount.querySelectorAll('[data-nav]').forEach((link) => {
     const targets = (link.dataset.nav || '').split(' ');

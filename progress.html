@@ -22,8 +22,8 @@
   <meta name="twitter:title" content="Progress · Kodingu">
   <meta name="twitter:description" content="Your Kodingu XP, streak, finished lessons and projects, certificates, and history. Saved in this browser.">
   <meta name="twitter:image" content="https://kodingu.pages.dev/assets/og-image.png">
-  <meta name="theme-color" content="#F3EFE6" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#191817" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F8F7F4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#181918" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preload" href="assets/fonts/public-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="assets/fonts/shippori-mincho-500.woff2" as="font" type="font/woff2" crossorigin>
@@ -53,29 +53,34 @@
 
       <section class="data-management" id="data-note" aria-labelledby="data-heading">
         <div class="data-management-head">
-          <div>
-            <p class="section-label">Data management</p>
-            <h2 id="data-heading">Back up or clear this browser.</h2>
-          </div>
-          <p>Backups are JSON files. They are only as private as the place you save them.</p>
+          <p class="section-label">Data management</p>
+          <h2 id="data-heading">Back up or clear your learning data</h2>
         </div>
         <p id="storage-warning" hidden>This browser could not save new data. Back up your progress before leaving this page.</p>
         <div class="data-scope">
           <div>
-            <h3>Included in a backup</h3>
-            <p>Progress, XP, streak, finished lessons, quiz answers, project checklists, certificate name, history, and activity.</p>
+            <h3>Back up and restore</h3>
+            <div class="data-detail" id="backup-detail">
+              <p>The JSON backup includes your learning progress and certificate name.</p>
+              <p>Save it somewhere private. Download your code drafts separately.</p>
+            </div>
+            <div class="data-actions">
+              <button class="button button-secondary button-small" id="export-progress" type="button" aria-describedby="backup-detail">Back up progress</button>
+              <button class="button button-secondary button-small" id="import-progress" type="button" aria-describedby="backup-detail">Restore backup</button>
+              <label class="sr-only" for="import-file">Choose a Kodingu backup JSON file</label>
+              <input id="import-file" type="file" accept="application/json,.json" hidden>
+            </div>
           </div>
           <div>
-            <h3>Not included</h3>
-            <p>Lesson, challenge, and project code drafts. Copy or download any code you want to keep before deleting learning data.</p>
+            <h3>Clear this browser</h3>
+            <div class="data-detail" id="delete-detail">
+              <p>Deleting learning data also deletes your saved code drafts.</p>
+              <p>Download any code you want to keep first.</p>
+            </div>
+            <div class="data-actions">
+              <button class="button button-danger button-small" id="reset-progress" type="button" aria-describedby="delete-detail">Delete learning data</button>
+            </div>
           </div>
-        </div>
-        <div class="data-actions">
-          <button class="button button-secondary button-small" id="export-progress" type="button">Back up progress</button>
-          <button class="button button-secondary button-small" id="import-progress" type="button">Restore backup</button>
-          <label class="sr-only" for="import-file">Choose a Kodingu backup JSON file</label>
-          <input id="import-file" type="file" accept="application/json,.json" hidden>
-          <button class="button button-danger button-small" id="reset-progress" type="button">Delete learning data</button>
         </div>
         <output class="data-status" id="data-status" aria-live="polite"></output>
       </section>

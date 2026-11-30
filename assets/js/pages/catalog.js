@@ -39,6 +39,7 @@ function renderCatalog() {
       const courseHref = `/course-${encodeURIComponent(course.id)}`;
       const state = learnerState(stats);
       const action = courseAction(course, stats, lessons);
+      const nextId = `catalog-next-${course.id}`;
       const meta = [
         pluralize(lessons.length, 'lesson'),
         pluralize(course.modules.length, 'module'),
@@ -48,7 +49,7 @@ function renderCatalog() {
       let next = '';
       if (stats.nextLesson) {
         const label = stats.percent === 100 ? 'All lessons complete' : `Next: ${escapeHtml(stats.nextLesson.title)}`;
-        next = `<p class="catalog-next">${label}</p>`;
+        next = `<p class="catalog-next" id="${nextId}">${label}</p>`;
       }
       const topics = course.modules
         .slice(0, 5)
@@ -75,7 +76,7 @@ function renderCatalog() {
               ${progressBar(stats.percent, `${course.title} progress`)}
             </div>
             <div class="catalog-actions">
-              <a class="button button-secondary button-small" href="${action.href}">${action.label}</a>
+              <a class="button button-secondary button-small" href="${action.href}"${next ? ` aria-describedby="${nextId}"` : ''}>${action.label}</a>
             </div>
           </div>
         </article>

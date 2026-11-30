@@ -117,6 +117,19 @@ function checkItemsMarkup(tests) {
     .join('');
 }
 
+function workspaceTaskMarkup(task) {
+  if (!task) return '';
+  const prompt = task.prompt ? `<p>${escapeHtml(task.prompt)}</p>` : '';
+  const items = (task.requirements || []).map((item) => `<li>${escapeHtml(item)}</li>`).join('');
+  const requirements = items ? `<ul class="requirements">${items}</ul>` : '';
+  return `
+    <details class="ws-task">
+      <summary>Task and requirements</summary>
+      ${prompt}
+      ${requirements}
+    </details>`;
+}
+
 /**
  * Shared workspace markup for the lesson, challenge, and project pages.
  * Keep the ids in sync with mountWorkspace(), which wires them by id.
@@ -132,17 +145,20 @@ export function workspaceMarkup({
   resetId = 'reset-code',
   value = '',
   tests = [],
+  task = null,
   frameTitle = 'Preview of your page',
   frameSandbox = '',
   frameAllow = '',
   showChecks = true,
   showCheck = true,
+  allowResetRecovery = true,
   downloadMarkup = '',
   previewNote = '',
   actionNote = 'Ctrl+Enter runs. Ctrl+Shift+Enter checks.'
 }) {
   const panelId = (name) => `${editorId}-panel-${name}`;
   const tabId = (name) => `${editorId}-tab-${name}`;
+  const titleId = (name) => `${editorId}-title-${name}`;
   return `
     <div class="workspace" data-workspace data-ws-panel="code" data-file="${escapeHtml(file)}">
       <div class="ws-tabs" role="tablist" aria-label="Workspace panels">
@@ -150,11 +166,12 @@ export function workspaceMarkup({
         <button class="ws-tab" id="${tabId('preview')}" type="button" role="tab" data-ws-tab="preview" aria-selected="false" aria-controls="${panelId('preview')}" tabindex="-1">Preview</button>
         ${showChecks ? `<button class="ws-tab" id="${tabId('checks')}" type="button" role="tab" data-ws-tab="checks" aria-selected="false" aria-controls="${panelId('checks')}" tabindex="-1">Checks</button>` : ''}
       </div>
+      ${workspaceTaskMarkup(task)}
 
       <div class="ws-body">
-        <section class="ws-pane ws-editor" id="${panelId('code')}" role="tabpanel" aria-labelledby="${tabId('code')}" data-ws-panel="code">
+        <section class="ws-pane ws-editor" id="${panelId('code')}" aria-labelledby="${titleId('code')}" data-ws-title="${titleId('code')}" data-ws-panel="code">
           <div class="ws-pane-head">
-            <span class="editor-file">${escapeHtml(file)}</span>
+            <span class="editor-file" id="${titleId('code')}"><span class="sr-only">Code editor: </span>${escapeHtml(file)}</span>
             <span class="save-status" data-save-status data-state="idle">Draft saves automatically</span>
             <span class="sr-only" data-save-announcer role="status"></span>
             <div class="save-recovery" data-save-recovery hidden>
@@ -167,7 +184,20 @@ export function workspaceMarkup({
                 <button class="button button-quiet button-small" type="button" data-editor-undo disabled>Undo</button>
                 <button class="button button-quiet button-small" type="button" data-editor-redo disabled>Redo</button>
                 <button class="button button-quiet button-small" id="${resetId}" type="button">Reset code</button>
-                <p class="menu-note">Reset returns the starter and clears this draft. It cannot be undone.</p>
+                <button class="button button-quiet button-small" type="button" data-download-draft>Download code</button>
+                <p class="menu-note">${allowResetRecovery
+                  ? 'Reset returns the starter and clears this draft. You can restore your code until you edit, reset again, or leave the page.'
+                  : 'Reset returns the starter and clears this draft. It cannot be undone.'}</p>
+                <label class="editor-size-row" for="${editorId}-size">Text size
+                  <span class="select-control">
+                    <select id="${editorId}-size" data-editor-size-select aria-label="Editor text size">
+                      <option value="small">Small</option>
+                      <option value="normal" selected>Normal</option>
+                      <option value="large">Large</option>
+                    </select>
+                    ${icon('ChevronDown', { size: 14 })}
+                  </span>
+                </label>
                 <details class="shortcuts">
                   <summary>Keyboard shortcuts</summary>
                   <p class="menu-note">On Mac, press Command in place of Ctrl.</p>
@@ -184,18 +214,38 @@ export function workspaceMarkup({
               </div>
             </details>
           </div>
-          <label class="sr-only" for="${editorId}">${escapeHtml(editorLabel)}</label>
-          <textarea class="editor-code" id="${editorId}" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off">${escapeHtml(value)}</textarea>
+          ${allowResetRecovery ? `<div class="reset-recovery" data-reset-recovery hidden>
+            <p>Your previous code is still available.</p>
+            <div class="reset-recovery-actions">
+              <button class="button button-secondary button-small" type="button" data-reset-restore>Restore code</button>
+              <button class="button button-quiet button-small" type="button" data-reset-dismiss>Dismiss</button>
+            </div>
+          </div>` : ''}
+          <div class="editor-shell">
+            <div class="editor-gutter" data-editor-gutter aria-hidden="true"></div>
+            <label class="sr-only" for="${editorId}">${escapeHtml(editorLabel)}</label>
+            <textarea class="editor-code" id="${editorId}" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off">${escapeHtml(value)}</textarea>
+          </div>
           <output class="editor-error" id="${errorId}" hidden></output>
         </section>
 
-        <section class="ws-pane ws-preview" id="${panelId('preview')}" role="tabpanel" aria-labelledby="${tabId('preview')}" data-ws-panel="preview">
+        <section class="ws-pane ws-preview" id="${panelId('preview')}" aria-labelledby="${titleId('preview')}" data-ws-title="${titleId('preview')}" data-ws-panel="preview">
           <div class="ws-pane-head">
-            <span class="ws-pane-title">Preview</span>
+            <span class="ws-pane-title" id="${titleId('preview')}" tabindex="-1">Preview</span>
             <span class="preview-status" role="status" data-preview-status data-state="idle">Not run</span>
             <div class="preview-tools">
+              <label class="split-control">Split
+                <span class="select-control select-control-compact">
+                  <select data-split-select aria-label="Workspace split">
+                    <option value="equal">Equal</option>
+                    <option value="code">More code</option>
+                    <option value="preview">More preview</option>
+                  </select>
+                  ${icon('ChevronDown', { size: 14 })}
+                </span>
+              </label>
               <label class="preview-width">Width
-                <span class="select-control">
+                <span class="select-control select-control-compact">
                   <select data-preview-width aria-label="Preview viewport width">
                     <option value="full">Fit</option>
                     <option value="375">375 px</option>
@@ -216,13 +266,15 @@ export function workspaceMarkup({
             <div class="preview-viewport" data-preview-viewport data-width="full">
               <iframe id="${frameId}" title="${escapeHtml(frameTitle)}" sandbox="${frameSandbox}" ${frameAllow ? `allow="${escapeHtml(frameAllow)}"` : ''}></iframe>
             </div>
+            <p class="preview-empty" data-preview-empty>Run to see your page here.</p>
           </div>
         </section>
 
         ${showChecks ? `
-        <section class="ws-pane ws-checks" id="${panelId('checks')}" role="tabpanel" aria-labelledby="${tabId('checks')}" data-ws-panel="checks">
-          <div class="checks-head"><span class="ws-pane-title">Checks</span><span id="checks-summary" aria-live="polite">Not run</span></div>
+        <section class="ws-pane ws-checks" id="${panelId('checks')}" aria-labelledby="${titleId('checks')}" data-ws-title="${titleId('checks')}" data-ws-panel="checks">
+          <div class="checks-head"><span class="ws-pane-title" id="${titleId('checks')}" tabindex="-1">Checks</span><span id="checks-summary" aria-live="polite">Not run</span></div>
           <output class="editor-error" data-check-error hidden></output>
+          <button class="button button-secondary button-small check-retry" type="button" data-check-retry hidden>Try check again</button>
           <ul id="test-list">${checkItemsMarkup(tests)}</ul>
         </section>` : ''}
       </div>
@@ -238,6 +290,7 @@ export function workspaceMarkup({
         </div>
         <p class="workspace-action-note">${escapeHtml(actionNote)}</p>
         <div class="workspace-actions-secondary">
+          <button class="button button-quiet button-small ws-return" type="button" data-return-to-code>Return to code</button>
           <button class="button button-secondary button-small" type="button" data-preview-show hidden>Show preview</button>
           ${downloadMarkup}
         </div>
@@ -246,14 +299,18 @@ export function workspaceMarkup({
   `;
 }
 
-export function createPreviewRunner({ editor, frame, build, onBuild, onStatus }) {
+export function createPreviewRunner({ editor, frame, build, onBuild, onStatus, isEmpty }) {
   let sequence = 0;
   let renderedValue = null;
   let pending = false;
   let disposed = false;
 
   const runPreview = async () => {
-    if (!editor || !frame || disposed) return null;
+    if (disposed) return null;
+    if (!editor || !frame || !('srcdoc' in frame)) {
+      onStatus?.('unavailable');
+      return null;
+    }
     const request = ++sequence;
     const value = editor.value;
     pending = true;
@@ -265,7 +322,7 @@ export function createPreviewRunner({ editor, frame, build, onBuild, onStatus })
       const error = typeof result === 'string' ? null : result.error;
       if (error) {
         onBuild?.(result);
-        onStatus?.('error', error);
+        onStatus?.('error', error, renderedValue !== null);
         return result;
       }
       frame.srcdoc = typeof result === 'string' ? result : result.html;
@@ -275,11 +332,11 @@ export function createPreviewRunner({ editor, frame, build, onBuild, onStatus })
       if (disposed || request !== sequence) return null;
       if (typeof result !== 'string') onBuild?.(result);
       renderedValue = value;
-      onStatus?.('current');
+      onStatus?.(isEmpty?.(value) ? 'empty' : 'current');
       return result;
     } catch (error) {
       if (disposed || request !== sequence) return null;
-      onStatus?.('error', error);
+      onStatus?.('error', error, renderedValue !== null);
       return null;
     } finally {
       if (request === sequence) pending = false;
@@ -379,7 +436,12 @@ function createCheckRunner({
   setCheckPending,
   state
 }) {
-  const checkError = editor?.closest('[data-workspace]')?.querySelector('[data-check-error]');
+  const root = editor?.closest('[data-workspace]');
+  const checkError = root?.querySelector('[data-check-error]');
+  const retryButton = root?.querySelector('[data-check-retry]');
+  const setRetryVisible = (visible) => {
+    if (retryButton) retryButton.hidden = !visible;
+  };
   let lastCheckedValue = null;
   let checkSequence = 0;
   let checking = false;
@@ -395,6 +457,7 @@ function createCheckRunner({
     beforeCheck?.();
     resetChecks();
     renderScriptError(checkError, null);
+    setRetryVisible(false);
     setCheckPending(true);
     state.testsPassed = false;
     onCheck?.();
@@ -407,6 +470,7 @@ function createCheckRunner({
       lastCheckedValue = value;
       state.testsPassed = !error && results.length > 0 && results.every(Boolean);
       renderChecks(results, error);
+      setRetryVisible(Boolean(error));
       if (!error) void runPreview();
       onCheck?.(results);
       if (!error) toast(state.testsPassed ? 'All checks passed.' : 'Some checks need work.');
@@ -417,6 +481,7 @@ function createCheckRunner({
         state.testsPassed = false;
         renderScriptError(checkError, error);
         renderChecks(tests.map(() => false), error);
+        setRetryVisible(true);
         onCheck?.();
       }
       return [];
@@ -449,6 +514,7 @@ function createCheckRunner({
     resetChecks();
     renderScriptError(errorMount, null);
     renderScriptError(checkError, null);
+    setRetryVisible(false);
   };
 
   return { checkCode, noteEdit, resetState };
@@ -471,34 +537,98 @@ function createResetHandler({
   resetState,
   cancelSave,
   clearDraft,
+  saveDraft,
   editorHistory,
   onReset,
+  onRestore,
+  refreshEditor,
   runPreview,
   resetMessage,
-  resetDetails
+  resetDetails,
+  allowRecovery = true
 }) {
-  return () => {
+  const root = editor?.closest('[data-workspace]');
+  const recoveryBar = allowRecovery ? root?.querySelector('[data-reset-recovery]') : null;
+  const listeners = new AbortController();
+  let recovery = null;
+
+  const hideRecovery = () => {
+    recovery = null;
+    if (recoveryBar) recoveryBar.hidden = true;
+  };
+
+  const reset = () => {
     if (!editor) return;
     const additionalEffects = resetDetails?.();
-    const message = ['Reset the editor to the starter? Your current code will be discarded.', additionalEffects]
-      .filter(Boolean).join(' ');
+    const message = [
+      'Reset the editor to the starter? Your current code will be replaced.',
+      allowRecovery
+        ? 'You can restore it until you edit or reset again.'
+        : 'This cannot be undone.',
+      additionalEffects
+    ].filter(Boolean).join(' ');
     if (
       (editor.value !== starter || additionalEffects) &&
       !window.confirm(message)
     ) {
       return;
     }
+    const snapshot = editor.value === starter && !additionalEffects ? null : {
+      value: editor.value,
+      start: editor.selectionStart,
+      end: editor.selectionEnd,
+      direction: editor.selectionDirection
+    };
+    hideRecovery();
     resetState();
     cancelSave();
     editor.value = starter;
     editorHistory?.reset();
+    refreshEditor?.();
     clearDraft();
     const menu = editor.closest('.ws-pane')?.querySelector('.editor-menu');
     if (menu) menu.open = false;
     onReset?.();
     void runPreview();
-    toast(resetMessage);
+    if (snapshot && recoveryBar) {
+      recovery = snapshot;
+      recoveryBar.hidden = false;
+    }
+    toast(snapshot ? 'Editor reset. Previous code can be restored.' : resetMessage);
     editor.focus();
+  };
+
+  const restore = () => {
+    if (!editor || !recovery) return;
+    const snapshot = recovery;
+    hideRecovery();
+    // Checks and preview state belong to the current source. Never revive a
+    // prior pass, and never execute restored learner scripts automatically.
+    resetState();
+    cancelSave();
+    editor.value = snapshot.value;
+    editorHistory?.reset();
+    editor.setSelectionRange(snapshot.start, snapshot.end, snapshot.direction);
+    refreshEditor?.();
+    const saved = saveDraft();
+    onRestore?.();
+    toast(saved
+      ? 'Previous code restored. Run and check it again.'
+      : 'Previous code restored, but it could not be saved. Download a copy before leaving.');
+    editor.focus();
+  };
+
+  recoveryBar?.querySelector('[data-reset-restore]')?.addEventListener('click', restore, { signal: listeners.signal });
+  recoveryBar?.querySelector('[data-reset-dismiss]')?.addEventListener('click', () => {
+    hideRecovery();
+    editor?.focus();
+  }, { signal: listeners.signal });
+
+  return {
+    reset,
+    restore,
+    noteEdit: () => { if (recovery) hideRecovery(); },
+    dispose: () => listeners.abort()
   };
 }
 
@@ -514,11 +644,13 @@ const PREVIEW_LABELS = {
   idle: 'Not run',
   running: 'Rendering…',
   current: 'Up to date',
+  empty: 'Up to date · empty page',
   stale: 'Edited, run again',
-  error: 'Preview failed'
+  error: 'Preview failed',
+  unavailable: 'Preview unavailable. Check code or download your source.'
 };
 
-function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, onSaveStatus }) {
+function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, onSaveStatus, onSizeChange }) {
   const root = editor?.closest('[data-workspace]');
   const saveStatus = root?.querySelector('[data-save-status]');
   const saveAnnouncer = root?.querySelector('[data-save-announcer]');
@@ -527,15 +659,20 @@ function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, o
   root?.querySelector('[data-retry-save]')?.addEventListener('click', () => {
     if (saveDraft()) editor.focus();
   });
-  root?.querySelector('[data-download-draft]')?.addEventListener('click', () => {
-    const url = URL.createObjectURL(new Blob([editor.value], { type: 'text/plain' }));
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = root.dataset.file;
-    root.append(link);
-    link.click();
-    link.remove();
-    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  root?.querySelectorAll('[data-download-draft]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const filename = (root.dataset.file || 'kodingu-code.txt').replace(/[^\w.-]+/g, '-');
+      const url = URL.createObjectURL(new Blob([editor.value], { type: 'text/plain' }));
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = filename;
+      root.append(link);
+      link.click();
+      link.remove();
+      button.closest('.editor-menu')?.removeAttribute('open');
+      window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+      toast(`Downloaded ${filename}.`);
+    });
   });
   menu?.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || !menu.open) return;
@@ -543,6 +680,10 @@ function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, o
     menu.open = false;
     menu.querySelector('summary').focus();
   });
+  const closeMenuOnOutside = (event) => {
+    if (menu?.open && !menu.contains(event.target)) menu.open = false;
+  };
+  document.addEventListener('pointerdown', closeMenuOnOutside);
   const previewError = root?.querySelector('[data-preview-error]');
   const previewStatus = root?.querySelector('[data-preview-status]');
   const viewport = root?.querySelector('[data-preview-viewport]');
@@ -552,7 +693,26 @@ function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, o
   const refreshButton = root?.querySelector('[data-preview-refresh]');
   const hideButton = root?.querySelector('[data-preview-hide]');
   const showButton = root?.querySelector('[data-preview-show]');
+  const previewEmpty = root?.querySelector('[data-preview-empty]');
+  const splitSelect = root?.querySelector('[data-split-select]');
+  const sizeSelect = root?.querySelector('[data-editor-size-select]');
   const tabs = [...(root?.querySelectorAll('[data-ws-tab]') || [])];
+  const panels = [...(root?.querySelectorAll('.ws-pane') || [])];
+  const smallWorkspace = matchMedia('(max-width: 900px)');
+  const syncPanelRoles = () => {
+    tabs.forEach((tab, index) => {
+      const panel = panels[index];
+      if (smallWorkspace.matches) {
+        panel.setAttribute('role', 'tabpanel');
+        panel.setAttribute('aria-labelledby', tab.id);
+      } else {
+        panel.removeAttribute('role');
+        panel.setAttribute('aria-labelledby', panel.dataset.wsTitle);
+      }
+    });
+  };
+  syncPanelRoles();
+  smallWorkspace.addEventListener('change', syncPanelRoles);
 
   const setSaveState = (state) => {
     if (!saveStatus) return;
@@ -566,30 +726,49 @@ function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, o
     onSaveStatus?.(state);
   };
 
-  const setPreviewState = (state, error) => {
+  const setPreviewState = (state, error, hasPreviousOutput = false) => {
     if (previewError) {
       previewError.hidden = !error;
       previewError.textContent = error?.message || '';
     }
+    if (previewEmpty) {
+      previewEmpty.hidden = state !== 'idle' || Boolean(root?.querySelector('iframe')?.srcdoc);
+    }
     if (previewStatus) {
       previewStatus.dataset.state = state;
       const measured = viewport ? Math.round(viewport.getBoundingClientRect().width) : 0;
+      let label = PREVIEW_LABELS[state] || PREVIEW_LABELS.idle;
+      if (state === 'error' && hasPreviousOutput) label += ' · showing previous output';
       previewStatus.textContent = state === 'current' && measured
         ? `${measured} px · up to date`
-        : PREVIEW_LABELS[state] || PREVIEW_LABELS.idle;
+        : label;
     }
   };
 
   const setPanel = (name) => {
     if (!root) return;
-    const moveFocus = document.activeElement?.closest('.ws-pane') && matchMedia('(max-width: 900px)').matches;
+    const moveFocus = document.activeElement?.closest('.ws-pane') && smallWorkspace.matches;
     root.dataset.wsPanel = name;
     tabs.forEach((tab) => {
       const active = tab.dataset.wsTab === name;
       tab.setAttribute('aria-selected', String(active));
       tab.tabIndex = active ? 0 : -1;
       if (active && moveFocus && !document.activeElement?.getClientRects().length) tab.focus();
+      if (active) tab.scrollIntoView({ block: 'nearest', inline: 'nearest' });
     });
+  };
+
+  root?.querySelector('[data-return-to-code]')?.addEventListener('click', () => {
+    setPanel('code');
+    tabs[0]?.focus();
+  });
+
+  const showResult = (name) => {
+    setPanel(name);
+    if (!smallWorkspace.matches) return;
+    const heading = root?.querySelector(`.ws-pane[data-ws-panel="${name}"] .ws-pane-title`);
+    heading?.focus({ preventScroll: true });
+    heading?.scrollIntoView({ block: 'start' });
   };
 
   tabs.forEach((tab, index) => {
@@ -621,6 +800,50 @@ function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, o
       previewStatus.textContent = `${measured} px · up to date`;
     }
   };
+
+  const splitPreference = 'kodingu.ui.split';
+  const sizePreference = 'kodingu.ui.editorSize';
+  const applySplit = (value) => {
+    const valid = ['equal', 'code', 'preview'].includes(value) ? value : 'equal';
+    if (!root) return;
+    if (valid === 'equal') delete root.dataset.split;
+    else root.dataset.split = valid;
+    if (splitSelect) splitSelect.value = valid;
+  };
+  const applyEditorSize = (value) => {
+    const valid = ['small', 'normal', 'large'].includes(value) ? value : 'normal';
+    if (!root) return;
+    if (valid === 'normal') delete root.dataset.editorSize;
+    else root.dataset.editorSize = valid;
+    if (sizeSelect) sizeSelect.value = valid;
+  };
+  try {
+    applySplit(localStorage.getItem(splitPreference));
+  } catch {
+    applySplit('equal');
+  }
+  try {
+    applyEditorSize(localStorage.getItem(sizePreference));
+  } catch {
+    applyEditorSize('normal');
+  }
+  splitSelect?.addEventListener('change', () => {
+    applySplit(splitSelect.value);
+    try {
+      localStorage.setItem(splitPreference, splitSelect.value);
+    } catch {
+      // The selected layout still applies for this visit.
+    }
+  });
+  sizeSelect?.addEventListener('change', () => {
+    applyEditorSize(sizeSelect.value);
+    try {
+      localStorage.setItem(sizePreference, sizeSelect.value);
+    } catch {
+      // The selected size still applies for this visit.
+    }
+    onSizeChange?.();
+  });
 
   const widthPreference = 'kodingu.ui.previewWidth';
   try {
@@ -664,19 +887,19 @@ function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, o
   });
 
   refreshButton?.addEventListener('click', () => {
-    setPanel('preview');
+    showResult('preview');
     void runPreview();
   });
 
   const run = () => {
     root?.classList.remove('is-preview-hidden');
     if (showButton) showButton.hidden = true;
-    setPanel('preview');
+    showResult('preview');
     return runPreview();
   };
 
   const check = async () => {
-    setPanel('checks');
+    showResult('checks');
     return checkCode();
   };
 
@@ -692,8 +915,38 @@ function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, o
     setPreviewState,
     setPanel,
     updateViewport,
-    dispose: () => resizeObserver.disconnect()
+    showSplit: () => {
+      if (root?.classList.contains('is-preview-expanded')) expandButton?.click();
+      if (root?.classList.contains('is-preview-hidden')) showButton?.click();
+    },
+    dispose: () => {
+      resizeObserver.disconnect();
+      smallWorkspace.removeEventListener('change', syncPanelRoles);
+      document.removeEventListener('pointerdown', closeMenuOnOutside);
+    }
   };
+}
+
+function createEditorGutter(editor, root) {
+  const gutter = root?.querySelector('[data-editor-gutter]');
+  if (!gutter || !editor) return null;
+  const listeners = new AbortController();
+  let lines = 0;
+  const syncScroll = () => { gutter.scrollTop = editor.scrollTop; };
+  const render = () => {
+    const count = editor.value.split('\n').length;
+    if (count !== lines) {
+      lines = count;
+      const numbers = [];
+      for (let index = 1; index <= count; index += 1) numbers.push(String(index));
+      gutter.textContent = numbers.join('\n');
+    }
+    syncScroll();
+  };
+  editor.addEventListener('input', render, { signal: listeners.signal });
+  editor.addEventListener('scroll', syncScroll, { signal: listeners.signal });
+  render();
+  return { render, syncScroll, dispose: () => listeners.abort() };
 }
 
 function wireEditorAssistance(editor, history) {
@@ -811,6 +1064,7 @@ export function mountWorkspace(options) {
     onReset,
     onSaveStatus,
     resetDetails,
+    allowResetRecovery = true,
     resetMessage = 'Editor reset to the starter.'
   } = options;
 
@@ -820,7 +1074,8 @@ export function mountWorkspace(options) {
     editor,
     frame,
     onBuild,
-    onStatus: (status, error) => shell?.setPreviewState(status, error),
+    onStatus: (...args) => shell?.setPreviewState(...args),
+    isEmpty: !build && language === 'html' ? (value) => !value.trim() : undefined,
     build: build || ((value) => buildPreviewDocument(value, { language, preview }))
   });
   const { saveDraft, clearDraft, cancelSave, flushDraft, scheduleSave } = createDraftStore({
@@ -847,30 +1102,41 @@ export function mountWorkspace(options) {
     state
   });
   const editorHistory = editor ? wireEditorHistory(editor) : null;
-  const reset = createResetHandler({
+  let gutter = null;
+  const resetHandler = createResetHandler({
     editor,
     editorHistory,
     starter,
     resetState,
     cancelSave,
     clearDraft,
+    saveDraft,
     onReset,
+    onRestore: () => {
+      markStale();
+      shell?.setPreviewState('stale');
+      onReset?.();
+    },
+    refreshEditor: () => gutter?.render(),
     runPreview,
     resetMessage,
-    resetDetails
+    resetDetails,
+    allowRecovery: allowResetRecovery
   });
 
   shell = wireWorkspaceShell({
     editor,
-    reset,
+    reset: resetHandler.reset,
     checkCode,
     runPreview: () => {
       saveDraft();
       return runPreview();
     },
     saveDraft,
-    onSaveStatus
+    onSaveStatus,
+    onSizeChange: () => gutter?.render()
   });
+  gutter = createEditorGutter(editor, shell.root);
   let initialSaveState = 'idle';
   try {
     if (draftKey && localStorage.getItem(draftKey) !== null) initialSaveState = 'saved';
@@ -890,6 +1156,9 @@ export function mountWorkspace(options) {
     markStalePreview: markStale
   });
   const detachEditorAssistance = editor ? wireEditorAssistance(editor, editorHistory) : null;
+  const recoveryListeners = new AbortController();
+  editor?.addEventListener('input', () => resetHandler.noteEdit(), { signal: recoveryListeners.signal });
+  shell.root?.querySelector('[data-check-retry]')?.addEventListener('click', () => { void shell.check(); });
   shell.updateViewport();
 
   resetButton?.addEventListener('click', () => shell.reset());
@@ -905,11 +1174,15 @@ export function mountWorkspace(options) {
     saveDraft,
     setPanel: shell.setPanel,
     setPreviewState: shell.setPreviewState,
+    showSplit: shell.showSplit,
     dispose: () => {
       dispose();
       shell.dispose();
       detachWorkspace();
       detachEditorAssistance?.();
+      recoveryListeners.abort();
+      resetHandler.dispose();
+      gutter?.dispose();
       editorHistory?.dispose();
     }
   };

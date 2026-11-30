@@ -68,6 +68,10 @@ The ranges are min/max at the responsive breakpoints, not fixed values at every 
 - Stage bar: block padding `--space-2`, inline gap `--space-3`, tab padding `--space-2` and `--space-4`.
 - Workspace head: padding `--space-2` and `--space-3`; compact gaps use `--space-2` or `--space-3`.
 - Workspace panels: editor padding `--space-5`; checks rows `--space-3`; action bar padding `--space-3`.
+
+## Reading and workspace
+
+Paragraphs fill their content column. Lesson lists and quiz options can use the `68ch` measure. The code and preview panels share the full workspace width. At 900px and below the workspace uses tabs. The learning outline switches at 1080px so the editor and preview still have room beside it on wide screens. The 860px and 600px rules adjust public-page grids and narrow navigation. The 1024px and coarse-pointer rules apply the larger touch targets independently of those layouts.
 - Mobile sticky actions: padding `--space-3`, plus `env(safe-area-inset-bottom)` so the bar clears a phone edge.
 - Learning-path row: padding `--space-7` block, gap `--grid-gap-sm`; index and side column use `--space-1` optical top offset.
 - Module disclosure: summary padding `--space-5` block, gap `--space-4`; body bottom padding `--space-6`.
