@@ -31,11 +31,8 @@ body > .site-header {
   margin-top: 0;
 }
 
-/* Keep prose comfortable while code samples may use the article width. */
-.static-article .theory > p,
 .static-article .theory > ul,
 .static-article .theory > h3,
-.static-article .goal p,
 .static-article .requirements li {
   max-inline-size: var(--measure-prose);
 }
@@ -55,10 +52,10 @@ body > .site-header {
 
 .static-practice > div {
   flex: 1 1 18rem;
+  min-inline-size: 0;
 }
 
 .static-practice p {
-  max-width: 38rem;
   margin-top: var(--space-2);
   color: var(--ink-soft);
   font-size: var(--text-md);

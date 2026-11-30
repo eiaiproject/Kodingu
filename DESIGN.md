@@ -41,7 +41,7 @@ No large monospace headings. No uppercase labels with wide tracking. Labels are 
 ## Layout
 
 - Public pages use the 1200-class shell. Desktop uses a 12-column grid with an asymmetric hero: 6 columns of copy, 6 columns of product demo.
-- The lesson shell can reach 1560px. Reading text takes up to 68ch and stays aligned to the lesson column. Code examples scroll locally, and the workspace uses the full column.
+- The lesson shell can reach 1560px. Paragraphs and the coding workspace fill the lesson column. Code examples scroll locally. Static lessons use their article column.
 - A lesson moves through four stages: Learn, Quiz, Code, and Complete. The stage control is available from the top of the lesson, and Code opens the workspace in one action.
 - The desktop outline is a 256px sticky column grouped by module, with global lesson numbers and per-module completion. Below 1080px it becomes a disclosure above the lesson.
 - From 901px, individually named editor and preview regions share the row with an adjustable split, and the checks sit beneath them. At 900px and below, Code, Preview, and Checks use a tab list. The action bar goes into normal flow when the textarea has focus.

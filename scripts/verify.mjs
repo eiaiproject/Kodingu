@@ -1469,12 +1469,19 @@ async function checkPages(page, base) {
 async function checkProgressTotals(page, base) {
   await openPage(page, base, '/progress.html');
   await page.waitForSelector('.stat-value', { timeout: 10000 });
-  const progressPage = await page.evaluate(() => ({
-    resume: Boolean(document.querySelector('.resume-card')),
-    resumeTitle: document.querySelector('#resume-heading')?.textContent.trim() || '',
-    courseActions: document.querySelectorAll('.progress-course > .button').length,
-    dataLabels: [...document.querySelectorAll('.data-actions .button')].map((node) => node.textContent.trim())
-  }));
+  const progressPage = await page.evaluate(() => {
+    const dataWidth = document.querySelector('.data-management').getBoundingClientRect().width;
+    const detailWidths = [...document.querySelectorAll('.data-detail p')]
+      .map((note) => note.getBoundingClientRect().width);
+    return {
+      resume: Boolean(document.querySelector('.resume-card')),
+      resumeTitle: document.querySelector('#resume-heading')?.textContent.trim() || '',
+      courseActions: document.querySelectorAll('.progress-course > .button').length,
+      dataLabels: [...document.querySelectorAll('.data-actions .button')].map((node) => node.textContent.trim()),
+      dataWidth,
+      detailWidths
+    };
+  });
   assert(
     progressPage.resume && progressPage.resumeTitle && progressPage.courseActions === 3,
     'progress: resume card and one action per course render',
@@ -1484,6 +1491,12 @@ async function checkProgressTotals(page, base) {
     progressPage.dataLabels.join('|') === 'Back up progress|Restore backup|Delete learning data',
     'progress: data controls use backup and delete language',
     progressPage.dataLabels.join('|')
+  );
+  assert(
+    progressPage.detailWidths.length > 0 &&
+      progressPage.detailWidths.every((width) => Math.abs(width - progressPage.dataWidth) < 1),
+    'progress: backup and delete notes fill the data management section',
+    JSON.stringify(progressPage.detailWidths)
   );
   const values = await page.$$eval('.stat-value', (nodes) =>
     nodes.map((node) => Number(node.textContent.trim()))

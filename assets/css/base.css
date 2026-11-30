@@ -63,9 +63,7 @@
   --shell: 1160px;
   --shell-workspace: 1560px;
   --gutter: clamp(1.25rem, 4vw, 2.5rem);
-  /* A comfortable reading measure. Code and the workspace stay wider. */
   --measure-prose: 68ch;
-  --measure-reading: 48rem;
 
   /* Layout rhythm. Section and grid rules use these tokens. */
   --section-space-sm: clamp(2rem, 4vw, 3rem);
@@ -179,6 +177,9 @@ h3 {
 }
 
 p {
+  inline-size: 100%;
+  min-inline-size: 0;
+  overflow-wrap: anywhere;
   text-wrap: pretty;
 }
 
@@ -225,7 +226,6 @@ ol {
 }
 
 .lede {
-  max-width: 34rem;
   color: var(--ink-soft);
   font-size: clamp(1.05rem, 1rem + 0.35vw, 1.2rem);
 }

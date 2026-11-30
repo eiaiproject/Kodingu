@@ -543,23 +543,15 @@ async function checkWorkspaceAccessibility(page, base, assert) {
   await openLesson(page, base, 'html-01');
   await openStage(page, 'learn');
   const readingWidths = await page.locator('#panel-learn .theory > p').first().evaluate((paragraph) => {
-    const probe = document.createElement('span');
-    probe.textContent = '0';
-    probe.style.cssText = 'position:absolute;visibility:hidden;font:inherit';
-    paragraph.append(probe);
-    const char = probe.getBoundingClientRect().width || 8;
-    probe.remove();
-    const width = paragraph.getBoundingClientRect().width;
     return {
-      paragraph: width,
-      chars: width / char,
+      paragraph: paragraph.getBoundingClientRect().width,
       column: paragraph.closest('.stage-panels').getBoundingClientRect().width,
       panel: paragraph.closest('.stage-panel').getBoundingClientRect().width
     };
   });
-  assert(readingWidths.column > 900 && readingWidths.chars >= 60 && readingWidths.chars <= 75 &&
-    readingWidths.panel <= 770,
-  'lesson: desktop prose keeps a comfortable 60-75ch measure inside an uncapped column', JSON.stringify(readingWidths));
+  assert(readingWidths.column > 900 && Math.abs(readingWidths.paragraph - readingWidths.column) < 1 &&
+    Math.abs(readingWidths.panel - readingWidths.column) < 1,
+  'lesson: desktop prose and its stage fill the lesson column', JSON.stringify(readingWidths));
   await openStage(page, 'code');
   const codeWidths = await page.evaluate(() => ({
     workspace: document.querySelector('.workspace').getBoundingClientRect().width,

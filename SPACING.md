@@ -71,7 +71,7 @@ The ranges are min/max at the responsive breakpoints, not fixed values at every 
 
 ## Reading and workspace
 
-The `68ch` prose measure controls line length. The code and preview panels share the full workspace width. At 900px and below the workspace uses tabs. The learning outline switches at 1080px so the editor and preview still have room beside it on wide screens. The 860px and 600px rules adjust public-page grids and narrow navigation. The 1024px and coarse-pointer rules apply the larger touch targets independently of those layouts.
+Paragraphs fill their content column. Lesson lists and quiz options can use the `68ch` measure. The code and preview panels share the full workspace width. At 900px and below the workspace uses tabs. The learning outline switches at 1080px so the editor and preview still have room beside it on wide screens. The 860px and 600px rules adjust public-page grids and narrow navigation. The 1024px and coarse-pointer rules apply the larger touch targets independently of those layouts.
 - Mobile sticky actions: padding `--space-3`, plus `env(safe-area-inset-bottom)` so the bar clears a phone edge.
 - Learning-path row: padding `--space-7` block, gap `--grid-gap-sm`; index and side column use `--space-1` optical top offset.
 - Module disclosure: summary padding `--space-5` block, gap `--space-4`; body bottom padding `--space-6`.

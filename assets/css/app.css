@@ -473,16 +473,11 @@
 }
 
 .method-grid p {
-  max-inline-size: var(--measure-prose);
   color: var(--ink-soft);
 }
 
 /* Section heads and course rows */
 .section-head {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: var(--space-8);
   margin-bottom: var(--space-8);
 }
 
@@ -492,7 +487,7 @@
 }
 
 .section-head-note {
-  max-width: 24rem;
+  margin-block-start: var(--space-3);
   color: var(--ink-meta);
   font-size: var(--text-md);
 }
@@ -571,7 +566,6 @@
 }
 
 .split-intro > p:last-child {
-  max-width: 32rem;
   margin-top: var(--space-5);
   color: var(--ink-soft);
 }
@@ -615,7 +609,6 @@
 }
 
 .footer-brand p {
-  max-width: 22rem;
   margin-top: var(--space-4);
   color: var(--ink-meta);
   font-size: var(--text-md);
@@ -726,7 +719,6 @@
 }
 
 .catalog-item > div > p {
-  max-width: 38rem;
   margin-top: var(--space-3);
   color: var(--ink-soft);
   font-size: var(--text-base);
@@ -796,7 +788,6 @@
 }
 
 .course-description {
-  max-width: 38rem;
   margin-top: var(--space-5);
   color: var(--ink-soft);
 }
@@ -843,7 +834,6 @@
 }
 
 .course-note {
-  max-width: 46rem;
   margin-top: var(--space-7);
   padding: var(--space-5) var(--space-5);
   border: 1px solid var(--line);
@@ -866,7 +856,6 @@
 }
 
 .module-desc {
-  max-width: 36rem;
   margin-top: var(--space-3);
   color: var(--ink-soft);
   font-size: var(--text-base);
@@ -1628,7 +1617,6 @@
 }
 
 .section-note {
-  max-width: 34rem;
   color: var(--ink-meta);
   font-size: var(--text-md);
   line-height: 1.55;
@@ -1738,7 +1726,6 @@
 }
 
 .mission-desc {
-  max-width: 56ch;
   margin-top: var(--space-1);
   color: var(--ink-meta);
   font-size: var(--text-sm);
@@ -1894,28 +1881,7 @@
 }
 
 .empty p {
-  max-width: 34rem;
   color: var(--ink-soft);
-}
-
-.data-note {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-5);
-  margin-block: var(--section-space-sm);
-  padding: var(--space-5);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-surface);
-}
-
-.data-note p {
-  max-width: 38rem;
-  min-width: 0;
-  overflow-wrap: anywhere;
-  color: var(--ink-meta);
-  font-size: var(--text-md);
 }
 
 .data-actions {
@@ -1925,8 +1891,8 @@
 }
 
 .data-status {
-  flex-basis: 100%;
-  margin: 0;
+  display: block;
+  margin-block-start: var(--space-4);
 }
 
 .data-status:empty {
@@ -1945,7 +1911,6 @@
 .certificate-actions {
   display: grid;
   gap: var(--space-3);
-  max-width: 32rem;
   margin-bottom: var(--space-7);
 }
 
@@ -1956,6 +1921,8 @@
 }
 
 .certificate-actions input {
+  inline-size: 100%;
+  max-inline-size: 32rem;
   min-height: 44px;
   padding: var(--space-4) var(--space-4);
   border: 1px solid var(--control-border);
@@ -2013,8 +1980,6 @@
 }
 
 .certificate-name {
-  min-width: 16rem;
-  max-width: 100%;
   padding-bottom: var(--space-3);
   border-bottom: 1px solid var(--line-strong);
   font-family: var(--font-display);
@@ -2028,7 +1993,6 @@
 }
 
 .certificate-copy {
-  max-width: 32rem;
   color: var(--ink-soft);
 }
 
@@ -2057,7 +2021,6 @@
 }
 
 .certificate-note {
-  max-width: 30rem;
   color: var(--ink-meta);
   font-size: var(--text-xs);
   line-height: 1.5;
@@ -2119,7 +2082,6 @@
 }
 
 .project-body > p {
-  max-width: 40rem;
   color: var(--ink-soft);
   font-size: var(--text-md);
 }
@@ -2157,7 +2119,6 @@
 }
 
 .project-footnote {
-  max-inline-size: var(--measure-prose);
   margin-block: var(--space-8);
   color: var(--ink-meta);
   font-size: var(--text-sm);
@@ -2252,7 +2213,6 @@
 }
 
 .practice-summary-note {
-  max-width: 42rem;
   color: var(--ink-soft);
   font-size: var(--text-md);
 }
@@ -2441,7 +2401,6 @@
 
 /* Offline and missing-lesson evidence */
 .offline-status {
-  max-inline-size: var(--measure-prose);
   margin-top: var(--space-7);
   padding-top: var(--space-5);
   border-top: 1px solid var(--line);
@@ -2462,7 +2421,6 @@
 }
 
 .lesson-cache-status {
-  max-inline-size: var(--measure-prose);
   margin-top: var(--space-5);
   font-size: var(--text-md);
 }
@@ -2491,30 +2449,13 @@
   font-size: var(--text-sm);
 }
 
-/* Reading measure. Prose, notes, and the goal card are capped; code blocks,
-   tables, media, and the workspace keep the full stage width. */
-.theory .note,
-.goal {
-  max-inline-size: var(--measure-prose);
-}
-
-.theory > p,
 .theory > ul,
 .theory > ol,
 .theory > h3,
 .project-steps,
-.theory .note p,
-.goal p,
 .quiz-question,
 .feedback > span,
-.requirements li,
-.challenge-prompt,
-.project-related,
-.project-body > p,
-.project-footnote,
-.planned-block > p,
-.data-note p,
-.solution-note {
+.requirements li {
   max-inline-size: var(--measure-prose);
 }
 
@@ -2744,15 +2685,6 @@
     grid-row: 1 / span 2;
   }
 
-  .section-head {
-    display: grid;
-    gap: var(--space-4);
-  }
-
-  .section-head-note {
-    max-width: 34rem;
-  }
-
   .catalog-index {
     grid-row: 1 / span 2;
   }
@@ -2913,17 +2845,8 @@
     flex: 1 1 100%;
   }
 
-  .data-note .button {
-    width: 100%;
-  }
-
   .certificate {
     padding: var(--space-7);
-  }
-
-  .certificate-name {
-    min-width: 0;
-    width: 100%;
   }
 }
 
@@ -3036,17 +2959,6 @@
   scroll-margin-top: calc(var(--header-height) + var(--space-10));
 }
 
-/* The reading stages use an intentional column; the code stage stays wide. */
-.stage-panel[data-stage-panel="learn"],
-.stage-panel[data-stage-panel="quiz"],
-.stage-panel[data-stage-panel="complete"] {
-  max-inline-size: var(--measure-reading);
-}
-
-.stage-panel p {
-  overflow-wrap: break-word;
-}
-
 .stage-panel:focus,
 .stage-heading:focus,
 .finish-title:focus {
@@ -3144,7 +3056,6 @@
 }
 
 .ws-task p {
-  max-inline-size: var(--measure-prose);
   color: var(--ink-soft);
   font-size: var(--text-sm);
   line-height: 1.6;
@@ -3913,7 +3824,6 @@
 }
 
 .outcome-intro > p:last-child {
-  max-width: 30rem;
   margin-top: var(--space-5);
   color: var(--ink-soft);
 }
@@ -3945,7 +3855,6 @@
 }
 
 .outcome-list p {
-  max-width: 56ch;
   margin-top: var(--space-1);
   color: var(--ink-soft);
   font-size: var(--text-md);
@@ -4014,7 +3923,6 @@
 }
 
 .path-description {
-  max-width: 56ch;
   margin-top: var(--space-3);
   color: var(--ink-soft);
   font-size: var(--text-md);
@@ -4074,7 +3982,6 @@
 }
 
 .home-project > p:not(.home-project-language, .home-project-outcome, .home-project-meta) {
-  max-width: 52ch;
   color: var(--ink-soft);
   font-size: var(--text-md);
 }
@@ -4101,10 +4008,6 @@
 }
 
 /* Catalog path */
-.catalog-head .lede {
-  max-width: 44rem;
-}
-
 .catalog-sequence-note {
   margin-top: var(--space-4);
   color: var(--ink-meta);
@@ -4187,7 +4090,6 @@
 }
 
 .course-overview-intro > p:last-child {
-  max-width: 34rem;
   margin-top: var(--space-5);
   color: var(--ink-soft);
   font-size: var(--text-md);
@@ -4220,7 +4122,6 @@
 }
 
 .course-outcomes p {
-  max-inline-size: var(--measure-prose);
   margin-top: var(--space-1);
   color: var(--ink-meta);
   font-size: var(--text-sm);
@@ -4231,10 +4132,6 @@
 }
 
 .course-modules-head {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: var(--grid-gap-sm);
   margin-bottom: var(--space-6);
 }
 
@@ -4243,7 +4140,7 @@
 }
 
 .course-modules-head > p {
-  max-width: 26rem;
+  margin-block-start: var(--space-3);
   color: var(--ink-meta);
   font-size: var(--text-md);
 }
@@ -4338,10 +4235,6 @@
   min-width: 0;
 }
 
-.project-content > p:not(.project-related) {
-  max-inline-size: var(--measure-prose);
-}
-
 .project-outcome {
   display: grid;
   align-content: start;
@@ -4428,7 +4321,6 @@
 }
 
 .resume-detail {
-  max-width: 46rem;
   margin-top: var(--space-4);
   color: var(--ink-soft);
   font-size: var(--text-md);
@@ -4446,10 +4338,6 @@
 }
 
 .progress-heading {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: var(--grid-gap-sm);
   margin-bottom: var(--space-5);
 }
 
@@ -4458,10 +4346,8 @@
   font-size: var(--text-2xl);
 }
 
-.progress-heading > p {
-  max-width: 30rem;
-  color: var(--ink-meta);
-  font-size: var(--text-md);
+.progress-heading > .section-note {
+  margin-block-start: var(--space-3);
 }
 
 .course-progress-list {
@@ -4569,56 +4455,41 @@
   border-top: 1px solid var(--line-strong);
 }
 
-.data-management-head {
-  display: flex;
-  align-items: end;
-  justify-content: space-between;
-  gap: var(--grid-gap-sm);
-  margin-bottom: var(--space-5);
-}
-
 .data-management-head h2 {
   margin-top: var(--space-3);
   font-size: var(--text-2xl);
 }
 
-.data-management-head > p {
-  max-width: 28rem;
-  color: var(--ink-meta);
-  font-size: var(--text-md);
-}
-
 #storage-warning {
-  margin-bottom: var(--space-5);
+  margin-block-start: var(--space-4);
   color: var(--warn);
   font-size: var(--text-md);
 }
 
 .data-scope {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--grid-gap-sm);
-  margin-block: var(--space-6);
+  margin-block-start: var(--space-6);
 }
 
 .data-scope > div {
-  padding-top: var(--space-4);
-  border-top: 1px solid var(--line);
+  display: grid;
+  align-content: start;
+  gap: var(--space-3);
+  padding-block-start: var(--space-4);
+  border-block-start: 1px solid var(--line);
 }
 
 .data-scope h3 {
   font-size: var(--text-base);
 }
 
-.data-scope p {
-  max-inline-size: var(--measure-prose);
-  margin-top: var(--space-2);
+.data-detail {
+  display: grid;
+  align-content: start;
+  gap: var(--space-2);
   color: var(--ink-meta);
   font-size: var(--text-sm);
-}
-
-.data-management .data-actions {
-  margin-top: var(--space-5);
 }
 
 .button-danger {
@@ -4700,13 +4571,8 @@
     align-items: center;
   }
 
-  .resume-card,
-  .progress-heading,
-  .data-management-head {
-    grid-template-columns: 1fr;
-  }
-
   .resume-card {
+    grid-template-columns: 1fr;
     align-items: start;
   }
 
@@ -4714,11 +4580,6 @@
     justify-content: flex-start;
   }
 
-  .progress-heading,
-  .data-management-head {
-    display: grid;
-    align-items: start;
-  }
 }
 
 @media (max-width: 600px) {
@@ -4816,10 +4677,6 @@
     grid-area: action;
     justify-self: start;
     width: auto;
-  }
-
-  .data-scope {
-    grid-template-columns: 1fr;
   }
 
   .confirm-actions {

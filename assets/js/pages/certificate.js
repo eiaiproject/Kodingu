@@ -98,11 +98,11 @@ function renderCertificate() {
     <section class="certificate-wrap" aria-labelledby="certificate-heading">
       <div class="certificate-actions">
         <label for="certificate-name">Name on certificate</label>
-        <input id="certificate-name" name="certificate-name" type="text" maxlength="60" autocomplete="name" placeholder="Your name" value="">
+        <input id="certificate-name" name="certificate-name" type="text" maxlength="60" autocomplete="name" placeholder="Your name" aria-describedby="certificate-hint" value="">
+        <p class="certificate-hint" id="certificate-hint">Add your name to enable printing.</p>
         <button class="button button-primary" id="print-certificate" type="button" disabled>
           ${raw(icon('Award', { size: 16 }))} Print or save as PDF
         </button>
-        <p class="certificate-hint" id="certificate-hint">Add your name to print.</p>
       </div>
 
       <article class="certificate" id="certificate">
@@ -134,7 +134,9 @@ function renderCertificate() {
     display.textContent = value || 'Your name';
     display.classList.toggle('is-placeholder', !value);
     printButton.disabled = !value;
-    hint.textContent = value ? 'Print or save as PDF from your browser.' : 'Add your name to print.';
+    hint.hidden = Boolean(value);
+    if (value) input.removeAttribute('aria-describedby');
+    else input.setAttribute('aria-describedby', hint.id);
   };
 
   input.addEventListener('input', updateName);

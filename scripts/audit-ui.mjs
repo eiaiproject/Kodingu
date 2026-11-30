@@ -19,6 +19,8 @@ const PAGES = [
   { id: 'catalog', url: '/catalog.html' },
   { id: 'course-html', url: '/course-html' },
   { id: 'lesson-html', url: '/lesson.html?course=html&lesson=html-01' },
+  { id: 'lesson-quiz', url: '/lesson.html?course=html&lesson=html-01#quiz' },
+  { id: 'lesson-finish', url: '/lesson.html?course=html&lesson=html-01#complete' },
   { id: 'lesson-workspace', url: '/lesson.html?course=html&lesson=html-01#code' },
   { id: 'lesson-css', url: '/lesson.html?course=css&lesson=css-01#code' },
   { id: 'lesson-js', url: '/lesson.html?course=js&lesson=js-01#code' },
@@ -28,6 +30,7 @@ const PAGES = [
   { id: 'project', url: '/project.html?project=project-recipe' },
   { id: 'progress', url: '/progress.html' },
   { id: 'certificate', url: '/certificate.html?course=html' },
+  { id: 'offline', url: '/offline.html' },
   { id: 'notfound', url: '/404.html' }
 ];
 
@@ -231,24 +234,9 @@ const MEASURE = (options = {}) => {
     return gridGaps;
   };
 
-  const measureWideText = () => {
+  const measureWideLists = () => {
     const wideText = [];
-    const wideLessonParagraphs = [];
-    const selectors = [
-      '.theory p',
-      '.theory li',
-      '.goal p',
-      '.requirements li',
-      '.lede',
-      '.course-description',
-      '.challenge-prompt',
-      '.project-related',
-      '.project-body > p',
-      '.project-footnote',
-      '.planned-block > p',
-      '.data-note p'
-    ].join(', ');
-    for (const el of document.querySelectorAll(selectors)) {
+    for (const el of document.querySelectorAll('.theory li, .requirements li')) {
       if (!visible(el)) continue;
       const range = document.createRange();
       range.selectNodeContents(el);
@@ -271,15 +259,43 @@ const MEASURE = (options = {}) => {
       probe.remove();
       const chars = width / ch;
       if (chars > 76) {
-        const findings = el.matches('.stage-panel p') && style.maxInlineSize === 'none'
-          ? wideLessonParagraphs : wideText;
-        findings.push({ sel: selectorOf(el), chars: Math.round(chars), width: Math.round(width) });
+        wideText.push({ sel: selectorOf(el), chars: Math.round(chars) });
       }
     }
-    return { wideText, wideLessonParagraphs };
+    return wideText;
   };
 
-  if (options.textOnly) return measureWideText();
+  const measureParagraphs = () => {
+    const issues = [];
+    for (const paragraph of document.querySelectorAll('p')) {
+      if (!visible(paragraph)) continue;
+      const bounds = paragraph.getBoundingClientRect();
+      const style = getComputedStyle(paragraph);
+      const parent = paragraph.parentElement;
+      const layout = getComputedStyle(parent);
+      const flex = layout.display.includes('flex');
+      const grid = layout.display.includes('grid');
+      const singleColumn = !(flex || grid) ||
+        (flex && layout.flexDirection.startsWith('column')) ||
+        (grid && /^\d+(?:\.\d+)?px$/.test(layout.gridTemplateColumns));
+      const available = parent.clientWidth - Number.parseFloat(layout.paddingLeft) - Number.parseFloat(layout.paddingRight);
+      if (style.maxInlineSize !== 'none' && style.maxInlineSize !== '100%') {
+        issues.push(`${selectorOf(paragraph)} width limit ${style.maxInlineSize}`);
+      }
+      if (singleColumn && style.position === 'static' && available > 0 && Math.abs(bounds.width - available) > 1) {
+        issues.push(`${selectorOf(paragraph)} width ${Math.round(bounds.width)}/${Math.round(available)}`);
+      }
+      const text = document.createRange();
+      text.selectNodeContents(paragraph);
+      if ([...text.getClientRects()].some(({ left, right }) => left < bounds.left - 1 || right > bounds.right + 1)) {
+        issues.push(`${selectorOf(paragraph)} text overflow`);
+      }
+    }
+    return issues;
+  };
+
+  const textMetrics = { wideText: measureWideLists(), paragraphIssues: measureParagraphs() };
+  if (options.textOnly) return textMetrics;
 
   const duplicateIds = measureDuplicateIds();
   const outside = measureOverflow();
@@ -306,7 +322,7 @@ const MEASURE = (options = {}) => {
     contrast: contrastResult,
     symmetry,
     gridGaps,
-    ...measureWideText(),
+    ...textMetrics,
     type: {
       h1: h1 ? getComputedStyle(h1).fontSize : null,
       h2: h2 ? getComputedStyle(h2).fontSize : null,
@@ -497,7 +513,7 @@ const totals = {
   asymmetricShells: report.reduce((sum, entry) => sum + entry.symmetry.shellMismatches.length, 0),
   gridGaps: report.reduce((sum, entry) => sum + entry.gridGaps.length, 0),
   wideText: report.filter((entry) => entry.wideText.length > 0).length,
-  wideLessonParagraphs: report.filter((entry) => entry.wideLessonParagraphs.length > 0).length,
+  paragraphIssues: [...report, ...staticWide].reduce((sum, entry) => sum + entry.paragraphIssues.length, 0),
   staticPages: staticWide.length,
   staticWideText: staticWide.reduce((sum, entry) => sum + entry.wideText.length, 0),
   focusIssues: focusIssues.length,
@@ -507,7 +523,7 @@ const totals = {
 console.log(JSON.stringify(totals, null, 2));
 const required = [
   'overflow', 'outside', 'smallTouchTargets', 'desktopTargetsBelow24', 'emptyLinks', 'contrastFailures', 'duplicateIds',
-  'h1NotOne', 'asymmetricShells', 'gridGaps', 'wideText', 'wideLessonParagraphs', 'staticWideText', 'focusIssues'
+  'h1NotOne', 'asymmetricShells', 'gridGaps', 'wideText', 'paragraphIssues', 'staticWideText', 'focusIssues'
 ];
 const violations = required.filter((key) => totals[key] > 0);
 if (Number.parseFloat(reducedMotion) > 0.001) violations.push('reducedMotionTransition');
@@ -517,9 +533,8 @@ if (violations.length) {
 }
 
 for (const entry of staticWide) {
-  if (!entry.wideText.length) continue;
-  const details = entry.wideText.map((item) => `${item.sel}:${item.chars}ch`).join(',');
-  console.log(`light ${entry.width} ${entry.page}: wide:${details}`);
+  const details = [...entry.wideText.map((item) => `${item.sel}:${item.chars}ch`), ...entry.paragraphIssues];
+  if (details.length) console.log(`light ${entry.width} ${entry.page}: ${details.join(', ')}`);
 }
 
 for (const entry of report) {
@@ -534,7 +549,7 @@ for (const entry of report) {
     entry.symmetry.shellMismatches.length ? `asym:${entry.symmetry.shellMismatches.length}` : '',
     entry.gridGaps.length ? `grid:${gaps}` : '',
     entry.wideText.length ? `wide:${entry.wideText.length}` : '',
-    entry.wideLessonParagraphs.length ? `wide-lesson-paragraphs:${entry.wideLessonParagraphs.length}` : ''
+    entry.paragraphIssues.join(', ')
   ].filter(Boolean);
   if (issues.length) {
     console.log(`${entry.theme} ${entry.width} ${entry.page}: ${issues.join(' ')}`);
