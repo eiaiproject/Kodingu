@@ -1,5 +1,6 @@
 import { buildPreviewDocument, escapeHtml, icon, toast } from '../core/app.js';
 import { textContrast } from '../data/data-helpers.js';
+import { wireEditorHistory } from './editor-history.js';
 import { preflightError, runJavaScriptLesson } from './js-runner.js';
 
 export function renderScriptError(mount, error) {
@@ -163,6 +164,8 @@ export function workspaceMarkup({
             <details class="editor-menu">
               <summary>More ${icon('ChevronDown', { size: 14 })}</summary>
               <div class="editor-menu-list">
+                <button class="button button-quiet button-small" type="button" data-editor-undo disabled>Undo</button>
+                <button class="button button-quiet button-small" type="button" data-editor-redo disabled>Redo</button>
                 <button class="button button-quiet button-small" id="${resetId}" type="button">Reset code</button>
                 <p class="menu-note">Reset returns the starter and clears this draft. It cannot be undone.</p>
                 <details class="shortcuts">
@@ -173,6 +176,8 @@ export function workspaceMarkup({
                     ${showCheck ? '<li><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Enter</kbd> Check the code</li>' : ''}
                     <li><kbd>Ctrl</kbd> + <kbd>]</kbd> Indent the selection</li>
                     <li><kbd>Ctrl</kbd> + <kbd>[</kbd> Outdent the selection</li>
+                    <li><kbd>Ctrl</kbd> + <kbd>Z</kbd> Undo</li>
+                    <li><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>Z</kbd> Redo</li>
                     <li><kbd>Tab</kbd> moves to the next control</li>
                   </ul>
                 </details>
@@ -466,6 +471,7 @@ function createResetHandler({
   resetState,
   cancelSave,
   clearDraft,
+  editorHistory,
   onReset,
   runPreview,
   resetMessage,
@@ -485,6 +491,7 @@ function createResetHandler({
     resetState();
     cancelSave();
     editor.value = starter;
+    editorHistory?.reset();
     clearDraft();
     const menu = editor.closest('.ws-pane')?.querySelector('.editor-menu');
     if (menu) menu.open = false;
@@ -689,26 +696,9 @@ function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, o
   };
 }
 
-function wireEditorAssistance(editor, noteEdit) {
-  if (!editor) return;
+function wireEditorAssistance(editor, history) {
   const INDENT = '  ';
-
-  const insert = (text, start, end) => {
-    editor.focus();
-    editor.setSelectionRange(start, end);
-    let inserted;
-    try {
-      // insertText keeps assisted edits in the textarea's native undo history.
-      inserted = document.execCommand('insertText', false, text);
-    } catch {
-      inserted = false;
-    }
-    if (!inserted) {
-      editor.setRangeText(text, start, end, 'end');
-      editor.dispatchEvent(new Event('input', { bubbles: true }));
-    }
-    return inserted;
-  };
+  const listeners = new AbortController();
 
   editor.addEventListener('keydown', (event) => {
     if (event.isComposing) return;
@@ -741,12 +731,13 @@ function wireEditorAssistance(editor, noteEdit) {
         return removed ? line.slice(removed) : line;
       }).join('\n');
       if (changed !== block) {
-        insert(changed, lineStart, lineEnd);
         const nextStart = Math.max(lineStart, start + firstGain);
         const lastStart = value.lastIndexOf('\n', end - 1) + 1;
         const nextEnd = Math.max(nextStart, end + totalGain + Math.max(0, lastLoss - (end - lastStart)));
-        editor.setSelectionRange(nextStart, nextEnd, direction);
-        noteEdit();
+        history.edit(() => {
+          editor.setRangeText(changed, lineStart, lineEnd, 'end');
+          editor.setSelectionRange(nextStart, nextEnd, direction);
+        });
       }
       return;
     }
@@ -758,10 +749,10 @@ function wireEditorAssistance(editor, noteEdit) {
       const opensBlock = /[{(:]\s*$/.test(line) && !/^\s*[\])}]/.test(value.slice(start));
       const text = `\n${indent}${opensBlock ? INDENT : ''}`;
       event.preventDefault();
-      insert(text, start, end);
-      noteEdit();
+      history.edit(() => editor.setRangeText(text, start, end, 'end'));
     }
-  });
+  }, { signal: listeners.signal });
+  return () => listeners.abort();
 }
 
 function wireWorkspace({
@@ -855,8 +846,10 @@ export function mountWorkspace(options) {
     setCheckPending,
     state
   });
+  const editorHistory = editor ? wireEditorHistory(editor) : null;
   const reset = createResetHandler({
     editor,
+    editorHistory,
     starter,
     resetState,
     cancelSave,
@@ -896,7 +889,7 @@ export function mountWorkspace(options) {
     flushDraft,
     markStalePreview: markStale
   });
-  wireEditorAssistance(editor, noteEdit);
+  const detachEditorAssistance = editor ? wireEditorAssistance(editor, editorHistory) : null;
   shell.updateViewport();
 
   resetButton?.addEventListener('click', () => shell.reset());
@@ -916,6 +909,8 @@ export function mountWorkspace(options) {
       dispose();
       shell.dispose();
       detachWorkspace();
+      detachEditorAssistance?.();
+      editorHistory?.dispose();
     }
   };
 }

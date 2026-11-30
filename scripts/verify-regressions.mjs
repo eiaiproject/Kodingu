@@ -501,6 +501,43 @@ async function checkWorkspaceAccessibility(page, base, assert) {
     'accessibility: the quiz reflows at 320 CSS pixels');
 }
 
+async function checkEditorHistory(page, base, assert) {
+  await openLesson(page, base, 'html-01');
+  const editor = page.locator('#editor-code');
+  await editor.fill('');
+  await editor.pressSequentially('abc');
+  await editor.press('Control+]');
+  await editor.press('ControlOrMeta+z');
+  const afterIndentUndo = await editor.inputValue();
+  await editor.press('ControlOrMeta+z');
+  assert(afterIndentUndo === 'abc' && await editor.inputValue() === '',
+    'editor history: Undo reverses indentation before the preceding typing group');
+  await editor.press('ControlOrMeta+Shift+z');
+  await editor.press('ControlOrMeta+Shift+z');
+  assert(await editor.inputValue() === '  abc', 'editor history: Redo replays typing and indentation in order');
+
+  await editor.fill('  if (ready) {');
+  await editor.press('End');
+  await editor.press('Enter');
+  assert(await editor.inputValue() === '  if (ready) {\n    ', 'editor history: Enter inserts an indented line');
+  await openMore(page);
+  await page.locator('[data-editor-undo]').click();
+  assert(await editor.inputValue() === '  if (ready) {' && await editor.evaluate((node) => node === document.activeElement),
+    'editor history: the Undo control restores the line and returns focus to the editor');
+  await editor.press('a');
+  await openMore(page);
+  assert(await page.locator('[data-editor-redo]').isDisabled(), 'editor history: a new edit discards the redo branch');
+
+  await editor.press('Escape');
+  await editor.focus();
+  await openMore(page);
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.locator('#reset-code').click();
+  const starter = await editor.inputValue();
+  await editor.press('ControlOrMeta+z');
+  assert(await editor.inputValue() === starter, 'editor history: Reset clears earlier edits from Undo');
+}
+
 async function checkDraftRecovery(page, base, assert) {
   await openLesson(page, base, 'css-07');
   await page.locator('#editor-code').fill('p { color: teal; }');
@@ -571,7 +608,8 @@ async function checkDraftRecovery(page, base, assert) {
 export async function verifyRegressions(browser, base, assert) {
   const groups = [
     checkEditor, checkCheckerFailure, checkStorage, checkPartialImport, checkMedia,
-    checkProjectsAndResume, checkResponsiveWorkspace, checkDraftRecovery, checkWorkspaceAccessibility
+    checkProjectsAndResume, checkResponsiveWorkspace, checkDraftRecovery, checkWorkspaceAccessibility,
+    checkEditorHistory
   ];
   await runSeries(groups, async (group) => {
     const context = await browser.newContext({ serviceWorkers: 'block' });

@@ -1,4 +1,4 @@
-const CACHE = 'kodingu-v42';
+const CACHE = 'kodingu-v43';
 
 const SHELL = [
   'index.html',
@@ -54,6 +54,7 @@ const SHELL = [
   'assets/js/editor/runner-frame.js',
   'assets/js/core/theme-init.js',
   'assets/js/editor/lesson-media.js',
+  'assets/js/editor/editor-history.js',
   'assets/js/editor/workspace.js'
 ];
 
