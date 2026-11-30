@@ -24,6 +24,7 @@ import {
   wireToggle,
   workspaceMarkup
 } from '../editor/workspace.js';
+import { offlineReadingPaths, probeCachedPaths } from '../core/offline.js';
 
 const STAGES = new Set(['learn', 'quiz', 'code', 'complete']);
 
@@ -294,10 +295,6 @@ function quizPanelMarkup(lesson, quiz, quizDone) {
       </fieldset>
       ${quizDone ? '' : `<div class="quiz-actions"><button class="button button-secondary button-small" id="quiz-check" type="button" disabled>Check answer</button></div>`}
       ${quiz.feedback}
-      ${quizDone ? '' : `<details id="quiz-explanation" hidden>
-        <summary>Read the explanation</summary>
-        <p>${escapeHtml(lesson.quiz.explanation)}</p>
-      </details>`}
     </section>
   `;
 }
@@ -334,6 +331,7 @@ function workspaceSectionMarkup(lesson, languageMeta, draft, language) {
         editorLabel: languageMeta.label,
         value: draft,
         tests: lesson.challenge.tests,
+        task: { prompt: lesson.challenge.prompt, requirements: lesson.challenge.requirements },
         frameTitle: `Preview of your ${languageMeta.frame}`,
         frameSandbox: lesson.previewDownloads ? 'allow-downloads' : '',
         previewNote,
@@ -347,7 +345,7 @@ function workspaceSectionMarkup(lesson, languageMeta, draft, language) {
 
       <div class="stage-tools">
         <div class="quiz-actions">
-          <button class="button button-quiet button-small" id="hint-toggle" type="button" aria-expanded="false" aria-controls="hint">Show hint</button>
+          <button class="button button-secondary button-small" id="hint-toggle" type="button" aria-expanded="false" aria-controls="hint">Get a hint</button>
           <button class="button button-quiet button-small" id="solution-toggle" type="button" aria-expanded="false" aria-controls="solution">Show solution</button>
         </div>
         <div class="hint" id="hint" hidden>${escapeHtml(lesson.challenge.hint)}</div>
@@ -382,6 +380,7 @@ function completedPanelMarkup() {
       <h2 class="finish-title" id="finish-heading" data-stage-heading tabindex="-1">${icon('CircleCheck', { size: 20 })} ${allDone ? 'Course complete' : 'Lesson complete'}</h2>
       <p class="muted">Finished ${escapeHtml(formatRelativeDate(entry?.at))}. You earned ${entry?.xp ?? lesson.xp} XP.</p>
       <p>${escapeHtml(lesson.objective)}</p>
+      <p class="muted">Completion is recorded on this device. Editing or checking the draft again does not remove it.</p>
       <div class="finish-actions">
         <a class="button button-primary" href="${nextHref}">${nextLabel}</a>
         ${allDone ? `<a class="button button-secondary" href="certificate.html?course=${encodeURIComponent(course.id)}">Open certificate</a>` : ''}
@@ -518,7 +517,6 @@ function setupStages(onChange) {
 function wireQuiz(lesson, state, updateFinishState) {
   const quizCheck = document.querySelector('#quiz-check');
   const feedback = document.querySelector('#quiz-feedback');
-  const explanation = document.querySelector('#quiz-explanation');
 
   document.querySelectorAll('input[name="quiz"]').forEach((input) => {
     input.addEventListener('change', () => {
@@ -529,7 +527,6 @@ function wireQuiz(lesson, state, updateFinishState) {
         feedback.hidden = true;
         feedback.className = 'feedback';
       }
-      if (explanation) explanation.hidden = true;
       if (quizCheck) quizCheck.disabled = false;
     });
   });
@@ -559,23 +556,16 @@ function wireQuiz(lesson, state, updateFinishState) {
         feedback.focus();
       }
       quizCheck.remove();
-      explanation?.remove();
       recordQuiz(lesson.id, true);
       updateFinishState();
-      toast('Correct.');
     } else {
       selected.closest('.quiz-option')?.classList.add('is-wrong');
       if (feedback) {
         feedback.className = 'feedback is-fail';
         feedback.hidden = false;
-        feedback.innerHTML = `${icon('CircleX', { size: 16 })}<span>That choice is incorrect. Try again or read the explanation.</span>`;
+        feedback.innerHTML = `${icon('CircleX', { size: 16 })}<span>That choice is incorrect. Try again.</span>`;
         feedback.focus();
       }
-      if (explanation) {
-        explanation.open = false;
-        explanation.hidden = false;
-      }
-      toast('Not quite. Try again.');
     }
   });
 }
@@ -666,11 +656,14 @@ function wireLesson(lesson, quizDone, savedDraft) {
   updateFinishState();
   wireQuiz(lesson, state, updateFinishState);
 
-  wireToggle('#hint-toggle', '#hint', 'Show hint', 'Hide hint');
+  wireToggle('#hint-toggle', '#hint', 'Get a hint', 'Hide hint');
   wireToggle('#solution-toggle', '#solution', 'Show solution', 'Hide solution');
   wireOutlineToggle();
 
-  stages = setupStages(() => updateFinishState());
+  stages = setupStages((stage) => {
+    if (stage === 'code') workspace?.showSplit();
+    updateFinishState();
+  });
 
   finishButton?.addEventListener('click', () => {
     workspace.saveDraft();
@@ -725,6 +718,31 @@ function renderMain() {
   wireLesson(lesson, quizDone, savedDraft);
 }
 
+async function hydrateCacheStatus() {
+  const mount = document.querySelector('#lesson-cache-status');
+  if (!mount || !lessonSummary) return;
+  const readingPaths = offlineReadingPaths(lessonSummary.lesson.id);
+  const dataPath = `/assets/js/data/lessons/${lessonSummary.lesson.id}.js`;
+  const result = await probeCachedPaths([...readingPaths, dataPath]);
+  if (!result.supported) {
+    mount.textContent = 'Kodingu could not check what is saved. Reconnect and try again.';
+    return;
+  }
+  mount.replaceChildren();
+  const readingPath = readingPaths.find((path) => result.cached.includes(path));
+  if (readingPath) {
+    mount.append('The reading page is saved on this device. ');
+    const link = document.createElement('a');
+    link.href = readingPath;
+    link.textContent = 'Open the saved reading';
+    mount.append(link, '. The interactive checks need the lesson data.');
+  } else if (result.cached.includes(dataPath)) {
+    mount.textContent = 'The lesson data is saved on this device, but it did not load. Try again.';
+  } else {
+    mount.textContent = 'This lesson is not saved on this device. Reconnect and try again.';
+  }
+}
+
 function renderLoadFailure() {
   setPageTitle('Lesson could not load');
   const sidebar = document.querySelector('#lesson-sidebar');
@@ -742,14 +760,16 @@ function renderLoadFailure() {
         <span>Unavailable</span>
       </nav>
       <h1>Lesson could not load</h1>
-      <p class="lede">The lesson data did not arrive. If you are offline, this lesson has not been saved on this device yet. Reconnect to the internet and try again.</p>
+      <p class="lede">The lesson data did not load. Try again or open the course overview.</p>
       <div class="hero-actions">
         <button class="button button-primary" id="retry-lesson" type="button">Try again</button>
         <a class="button button-secondary" href="${courseHref}">Back to the course</a>
       </div>
+      <p class="muted lesson-cache-status" id="lesson-cache-status">Checking what is saved on this device…</p>
     </div>
   `;
   document.querySelector('#retry-lesson')?.addEventListener('click', () => window.location.reload());
+  void hydrateCacheStatus();
 }
 
 function renderNotFound() {

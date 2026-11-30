@@ -1,5 +1,6 @@
-/* Breakpoints: 600 phone, 860 tablet, 1080 narrow desktop. 1024 also targets coarse pointers.
-   Spacing below 0.25rem is an optical correction, not part of the scale. */
+/* Breakpoints: 600 phone, 860 tablet, 900 one-panel workspace, 1024 coarse
+   pointer, 1080 narrow desktop. Spacing below 0.25rem is an optical correction,
+   not part of the scale. */
 
 /* Header */
 #site-header {
@@ -247,9 +248,17 @@
   cursor: not-allowed;
 }
 
-.button[disabled]:hover {
+.button-primary[disabled]:hover {
   background: var(--accent);
   border-color: var(--accent);
+}
+
+.button-secondary[disabled]:hover,
+.button-quiet[disabled]:hover {
+  background: transparent;
+  border-color: var(--control-border);
+  color: var(--ink);
+  text-decoration: none;
 }
 
 /* Status and progress */
@@ -401,6 +410,7 @@
 .demo-code {
   width: 100%;
   min-height: 300px;
+  resize: none;
   padding: var(--space-5);
   border: 0;
   border-right: 1px solid var(--line);
@@ -411,7 +421,6 @@
   font-size: var(--text-xs);
   line-height: 1.65;
   tab-size: 2;
-  resize: vertical;
 }
 
 .demo-preview {
@@ -449,10 +458,6 @@
   font-size: var(--text-xs);
 }
 
-.demo-foot .icon {
-  color: var(--pass);
-}
-
 /* Method band */
 .method {
   padding-block: var(--section-space);
@@ -462,50 +467,14 @@
 
 .method-grid {
   display: grid;
-  grid-template-columns: 0.9fr 1.1fr;
-  gap: var(--grid-gap-lg);
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  align-items: baseline;
+  gap: var(--grid-gap-sm);
 }
 
-.method-intro h2 {
-  max-width: 14ch;
-  margin-top: var(--space-4);
-}
-
-.method-intro > p:last-child {
-  max-width: 32rem;
-  margin-top: var(--space-5);
+.method-grid p {
+  max-inline-size: var(--measure-prose);
   color: var(--ink-soft);
-}
-
-.method-list {
-  padding: 0;
-  border-top: 1px solid var(--line-strong);
-  list-style: none;
-}
-
-.method-list li {
-  display: grid;
-  grid-template-columns: 3rem minmax(0, 1fr);
-  gap: var(--space-5);
-  padding: var(--space-5) 0;
-  border-bottom: 1px solid var(--line);
-}
-
-.method-num {
-  padding-top: var(--space-1);
-  color: var(--accent);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-}
-
-.method-list h3 {
-  font-size: var(--text-lg);
-}
-
-.method-list p {
-  margin-top: var(--space-1);
-  color: var(--ink-soft);
-  font-size: var(--text-md);
 }
 
 /* Section heads and course rows */
@@ -631,41 +600,6 @@
   font-size: var(--text-md);
 }
 
-/* Closing */
-.closing {
-  padding-block: var(--section-space-lg);
-  border-top: 1px solid var(--line);
-}
-
-.closing-inner {
-  display: grid;
-  justify-items: start;
-  gap: var(--space-5);
-}
-
-.closing-seal {
-  display: grid;
-  place-items: center;
-  width: 56px;
-  height: 56px;
-  margin-bottom: var(--space-3);
-  border-radius: var(--radius-surface);
-  background: var(--accent);
-  color: var(--accent-ink);
-}
-
-.closing h2 {
-  max-width: 18ch;
-}
-
-.closing p {
-  color: var(--ink-soft);
-}
-
-.closing .button {
-  margin-top: var(--space-4);
-}
-
 /* Footer */
 .site-footer {
   padding-block: var(--section-space-sm);
@@ -721,6 +655,7 @@
 
 .page-head h1 {
   margin-top: var(--space-4);
+  font-size: clamp(2rem, 1.65rem + 1.4vw, 2.5rem);
   hyphens: manual;
 }
 
@@ -1114,11 +1049,6 @@
   min-width: 0;
 }
 
-.lesson-main > .theory,
-.lesson-main > .brief {
-  max-inline-size: 760px;
-}
-
 .loading-note {
   display: block;
   padding-block: var(--space-8);
@@ -1132,7 +1062,8 @@
 
 .lesson-head h1 {
   margin-top: var(--space-3);
-  font-size: clamp(2.1rem, 1.5rem + 2.4vw, 3.3rem);
+  font-size: clamp(1.75rem, 1.45rem + 1.1vw, 2rem);
+  line-height: 1.15;
 }
 
 .lesson-meta-row {
@@ -1249,7 +1180,7 @@
 }
 
 .copy-status[data-state="error"] {
-  color: var(--accent);
+  color: var(--error);
 }
 
 .code-block pre {
@@ -1395,7 +1326,7 @@
 }
 
 .feedback.is-fail {
-  color: var(--accent);
+  color: var(--error);
 }
 
 .feedback .icon {
@@ -1452,10 +1383,12 @@
   margin: 0;
   padding: var(--space-4) var(--space-5);
   border-top: 1px solid var(--line-strong);
-  color: var(--accent);
+  background: var(--paper-sunken);
+  color: var(--error);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   line-height: 1.5;
+  overflow-wrap: anywhere;
 }
 
 .checks {
@@ -1500,7 +1433,7 @@
 }
 
 .check-item.is-fail .check-icon {
-  color: var(--accent);
+  color: var(--error);
 }
 
 .check-pending {
@@ -1522,7 +1455,7 @@
 }
 
 .check-item.is-fail .check-state {
-  color: var(--accent);
+  color: var(--error);
 }
 
 .hint {
@@ -1870,9 +1803,6 @@
 .certificate-locked-label {
   grid-column: 2;
   justify-self: start;
-}
-
-.certificate-locked-label {
   color: var(--ink-meta);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
@@ -2135,8 +2065,9 @@
 .certificate-locked {
   display: grid;
   gap: var(--space-5);
-  max-width: 40rem;
+  max-width: 46rem;
   margin-top: var(--space-5);
+  margin-inline: auto;
   padding: var(--space-8);
   border: 1px solid var(--line-strong);
   background: var(--paper-raised);
@@ -2225,7 +2156,7 @@
 }
 
 .project-footnote {
-  max-width: 62ch;
+  max-inline-size: var(--measure-prose);
   margin-block: var(--space-8);
   color: var(--ink-meta);
   font-size: var(--text-sm);
@@ -2403,12 +2334,6 @@
   font-weight: 500;
 }
 
-.challenge-language {
-  color: var(--ink-meta);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
-}
-
 .challenge-summary {
   color: var(--ink-soft);
   font-size: var(--text-md);
@@ -2505,6 +2430,46 @@
   transform: translate(-50%, 0);
 }
 
+/* On a phone the sticky workspace action bar owns the bottom edge. Keep the
+   toast above it so Run and Check code never sit under a status message. */
+@media (max-width: 900px) {
+  body:has(.workspace) .toast {
+    bottom: calc(var(--space-12) + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* Offline and missing-lesson evidence */
+.offline-status {
+  max-inline-size: var(--measure-prose);
+  margin-top: var(--space-7);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--line);
+  color: var(--ink-meta);
+  font-size: var(--text-md);
+}
+
+.offline-status ul {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: var(--space-3);
+  padding-left: var(--space-5);
+}
+
+.offline-status a {
+  color: var(--ink);
+  text-decoration-color: var(--control-border);
+}
+
+.lesson-cache-status {
+  max-inline-size: var(--measure-prose);
+  margin-top: var(--space-5);
+  font-size: var(--text-md);
+}
+
+.lesson-cache-status a {
+  color: var(--ink);
+}
+
 /* 404 */
 .not-found {
   display: grid;
@@ -2525,19 +2490,35 @@
   font-size: var(--text-sm);
 }
 
-/* Reading measure */
-.theory p,
-.theory li,
+/* Reading measure. Prose, notes, and the goal card are capped; code blocks,
+   tables, media, and the workspace keep the full stage width. */
 .theory .note,
+.goal {
+  max-inline-size: var(--measure-prose);
+}
+
+.theory > p,
+.theory > ul,
+.theory > ol,
+.theory > h3,
+.project-steps,
+.theory .note p,
 .goal p,
+.quiz-question,
+.feedback > span,
 .requirements li,
 .challenge-prompt,
 .project-related,
 .project-body > p,
 .project-footnote,
 .planned-block > p,
-.data-note p {
-  max-width: 62ch;
+.data-note p,
+.solution-note {
+  max-inline-size: var(--measure-prose);
+}
+
+.quiz-option {
+  max-inline-size: var(--measure-prose);
 }
 
 .breadcrumb + .section-label {
@@ -2572,7 +2553,6 @@
     grid-template-columns: 1fr;
   }
 
-  .method-intro h2,
   .split-intro h2 {
     max-width: 20ch;
   }
@@ -2742,11 +2722,6 @@
 
   .course-row-link .course-title {
     font-size: min(var(--text-2xl), 8vw);
-  }
-
-  .method-list li {
-    grid-template-columns: 1.5rem minmax(0, 1fr);
-    gap: var(--space-3);
   }
 
   .course-index {
@@ -3064,10 +3039,15 @@
   scroll-margin-top: calc(var(--header-height) + var(--space-10));
 }
 
-.stage-panel p,
-.stage-panel .theory .note {
-  max-inline-size: none;
-  overflow-wrap: anywhere;
+/* The reading stages use an intentional column; the code stage stays wide. */
+.stage-panel[data-stage-panel="learn"],
+.stage-panel[data-stage-panel="quiz"],
+.stage-panel[data-stage-panel="complete"] {
+  max-inline-size: var(--measure-reading);
+}
+
+.stage-panel p {
+  overflow-wrap: break-word;
 }
 
 .stage-panel:focus,
@@ -3150,9 +3130,45 @@
   display: none;
 }
 
+/* The task summary is for narrow screens, where the full brief may be above
+   the current panel. Desktop shows the authored task beside the workspace. */
+.ws-task,
+.ws-return {
+  display: none;
+}
+
+.ws-task summary {
+  min-height: 44px;
+  padding-block: var(--space-2);
+  color: var(--ink-soft);
+  cursor: pointer;
+  font-size: var(--text-sm);
+}
+
+.ws-task p {
+  max-inline-size: var(--measure-prose);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+.ws-task .requirements {
+  margin-top: var(--space-3);
+  padding-left: var(--space-5);
+  font-size: var(--text-sm);
+}
+
 .ws-body {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.workspace[data-split="code"] .ws-body {
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+}
+
+.workspace[data-split="preview"] .ws-body {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
 }
 
 .ws-pane {
@@ -3171,16 +3187,22 @@
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2) var(--space-3);
-  min-height: 44px;
+  min-height: 48px;
   padding: var(--space-2) var(--space-3);
   border-bottom: 1px solid var(--line);
   background: var(--paper-sunken);
 }
 
 .ws-pane-title {
-  color: var(--ink-meta);
-  font-family: var(--font-mono);
-  font-size: var(--text-xs);
+  scroll-margin-block-start: calc(var(--header-height) + var(--space-4));
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--text-md);
+  font-weight: 600;
+}
+
+.learning-page .ws-pane-title {
+  scroll-margin-block-start: calc(var(--header-height) + var(--space-11));
 }
 
 .save-recovery {
@@ -3189,9 +3211,43 @@
   gap: var(--space-2);
 }
 
+.reset-recovery {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--line);
+  background: var(--paper-sunken);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+  line-height: 1.5;
+}
+
+.reset-recovery p {
+  flex: 1 1 16rem;
+}
+
+.reset-recovery-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-inline-start: auto;
+}
+
+.reset-recovery .button {
+  flex: none;
+}
+
+.check-retry {
+  justify-self: start;
+  margin: var(--space-1) var(--space-3) var(--space-3);
+}
+
 .save-status {
   color: var(--ink-meta);
   font-size: var(--text-xs);
+  line-height: 1.4;
   transition: color var(--motion) ease;
 }
 
@@ -3200,7 +3256,7 @@
 }
 
 .save-status[data-state="error"] {
-  color: var(--accent);
+  color: var(--error);
 }
 
 .editor-menu {
@@ -3237,6 +3293,9 @@
   display: grid;
   gap: var(--space-3);
   width: 17rem;
+  max-block-size: min(70vh, 34rem);
+  overflow-y: auto;
+  overscroll-behavior: contain;
   padding: var(--space-4);
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-overlay);
@@ -3280,12 +3339,62 @@
   font-size: 0.95em;
 }
 
+/* Editor shell: a synchronized, non-interactive line-number gutter beside the
+   native textarea. The textarea remains the only editing surface. */
+.editor-shell {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  block-size: 440px;
+  background: var(--editor-paper);
+}
+
+.editor-gutter {
+  overflow: hidden;
+  min-inline-size: 3.25rem;
+  padding: var(--space-5) var(--space-3) var(--space-5) var(--space-4);
+  border-inline-end: 1px solid var(--line);
+  color: var(--ink-meta);
+  font-family: var(--font-mono);
+  font-size: var(--editor-font-size, var(--text-sm));
+  line-height: 1.7;
+  text-align: end;
+  white-space: pre;
+  user-select: none;
+}
+
+.workspace {
+  --editor-font-size: var(--text-sm);
+}
+
+.workspace[data-editor-size="small"] {
+  --editor-font-size: var(--text-xs);
+}
+
+.workspace[data-editor-size="large"] {
+  --editor-font-size: var(--text-base);
+}
+
 .ws-editor .editor-code {
-  min-height: 440px;
+  block-size: 100%;
+  min-height: 0;
   border: 0;
   border-radius: 0;
-  font-size: var(--text-md);
+  background: var(--editor-paper);
+  font-size: var(--editor-font-size, var(--text-sm));
   line-height: 1.7;
+  resize: none;
+}
+
+.editor-menu .select-control select {
+  inline-size: 100%;
+  min-block-size: 40px;
+}
+
+.editor-size-row {
+  display: grid;
+  gap: var(--space-2);
+  color: var(--ink-meta);
+  font-size: var(--text-xs);
 }
 
 .ws-editor .editor-error {
@@ -3302,7 +3411,8 @@
   font-size: var(--text-xs);
 }
 
-.preview-status[data-state="current"] {
+.preview-status[data-state="current"],
+.preview-status[data-state="empty"] {
   color: var(--pass);
 }
 
@@ -3312,7 +3422,7 @@
 }
 
 .preview-status[data-state="error"] {
-  color: var(--accent);
+  color: var(--error);
 }
 
 .preview-tools {
@@ -3323,13 +3433,24 @@
   margin-inline-start: auto;
 }
 
-.preview-width {
+.preview-width,
+.split-control {
   display: inline-flex;
   align-items: center;
   gap: var(--space-2);
   color: var(--ink-meta);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
+}
+
+.select-control-compact select {
+  min-block-size: 32px;
+  padding-inline: var(--space-2) var(--space-6);
+  font-size: var(--text-xs);
+}
+
+.select-control-compact > .icon {
+  inset-inline-end: var(--space-2);
 }
 
 .ws-tool {
@@ -3366,10 +3487,24 @@
 }
 
 .preview-stage {
+  position: relative;
   display: flex;
   flex: 1;
   overflow: auto;
   background: var(--preview-paper);
+}
+
+.preview-empty {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  padding: var(--space-6);
+  background: var(--preview-paper);
+  color: var(--preview-meta);
+  font-size: var(--text-md);
+  line-height: 1.6;
+  text-align: center;
 }
 
 .preview-viewport {
@@ -3587,8 +3722,39 @@
     font-weight: 500;
   }
 
-  .ws-body {
+  .ws-body,
+  .workspace[data-split] .ws-body {
     grid-template-columns: 1fr;
+  }
+
+  .workspace,
+  .workspace[data-editor-size] {
+    --editor-font-size: var(--text-base);
+  }
+
+  .workspace[data-editor-size="large"] {
+    --editor-font-size: var(--text-lg);
+  }
+
+  .split-control {
+    display: none;
+  }
+
+  .ws-task {
+    display: block;
+    padding: var(--space-3);
+    border-bottom: 1px solid var(--line);
+    background: var(--paper);
+  }
+
+  /* The authored task is already visible above the workspace on the code
+     panel; the summary is for the other panels. */
+  .workspace[data-ws-panel="code"] .ws-task {
+    display: none;
+  }
+
+  .workspace:not([data-ws-panel="code"]) .ws-return {
+    display: inline-flex;
   }
 
   .ws-pane {
@@ -3605,10 +3771,15 @@
     border-inline-end: 0;
   }
 
-  .ws-editor .editor-code {
-    min-height: 46vh;
-    min-height: 46dvh;
-    font-size: var(--text-base);
+  .editor-shell {
+    block-size: 46vh;
+    block-size: 46dvh;
+  }
+
+  .ws-editor .editor-code,
+  .ws-editor .editor-gutter {
+    block-size: 100%;
+    min-block-size: 0;
   }
 
   .preview-viewport,
@@ -3646,6 +3817,31 @@
 }
 
 @media (max-width: 600px) {
+  :root {
+    --header-height: 60px;
+  }
+
+  /* Duplicate course context lives in the lesson head on a phone. Keep only
+     the lesson-index disclosure so the stage bar and task reach the screen. */
+  .sidebar-course,
+  .sidebar-module,
+  .sidebar-progress {
+    display: none;
+  }
+
+  .lesson-layout {
+    padding-block-start: var(--space-4);
+  }
+
+  .lesson-sidebar {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .sidebar-toggle {
+    border-top: 1px solid var(--line-strong);
+  }
+
   .lesson-head-row {
     display: grid;
     gap: var(--space-4);
@@ -3836,10 +4032,6 @@
   font-size: var(--text-sm);
 }
 
-.path-next a {
-  color: var(--ink);
-}
-
 .path-side {
   display: grid;
   gap: var(--space-4);
@@ -3954,10 +4146,11 @@
 }
 
 .catalog-topics li {
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-control);
-  color: var(--ink-meta);
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: var(--paper-sunken);
+  color: var(--ink-soft);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
   line-height: 1.5;
@@ -4033,7 +4226,7 @@
 }
 
 .course-outcomes p {
-  max-width: 62ch;
+  max-inline-size: var(--measure-prose);
   margin-top: var(--space-1);
   color: var(--ink-meta);
   font-size: var(--text-sm);
@@ -4137,7 +4330,7 @@
   line-height: 1.5;
 }
 
-/* Project library: written outcome previews, no stock images. */
+/* Project library: written outcomes, no stock images or fake thumbnails. */
 .project-row {
   display: grid;
   grid-template-columns: 2.5rem minmax(0, 1fr) 13rem;
@@ -4148,55 +4341,35 @@
 }
 
 .project-body {
-  display: grid;
-  gap: var(--grid-gap-sm);
   min-width: 0;
-  grid-template-columns: 15rem minmax(0, 1fr);
-  align-items: start;
 }
 
-.project-preview {
+.project-content > p:not(.project-related) {
+  max-inline-size: var(--measure-prose);
+}
+
+.project-outcome {
   display: grid;
   align-content: start;
   gap: var(--space-2);
-  padding: var(--space-4);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-surface);
-  background: var(--paper-sunken);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--line-strong);
 }
 
-.project-preview-kicker {
-  color: var(--accent);
+.project-content .project-outcome {
+  margin-block: var(--space-1) var(--space-2);
+}
+
+.project-outcome-kicker {
+  color: var(--ink-meta);
   font-family: var(--font-mono);
   font-size: var(--text-xs);
 }
 
-.project-preview-title {
+.project-outcome-title {
   font-family: var(--font-display);
-  font-size: var(--text-base);
+  font-size: var(--text-lg);
   line-height: 1.3;
-}
-
-.project-preview-summary {
-  color: var(--ink-soft);
-  font-size: var(--text-sm);
-  line-height: 1.5;
-}
-
-.project-preview-outcomes {
-  display: grid;
-  gap: var(--space-1);
-  padding-left: var(--space-5);
-  color: var(--ink-soft);
-  font-size: var(--text-xs);
-  line-height: 1.5;
-}
-
-.project-preview-note {
-  padding-top: var(--space-2);
-  border-top: 1px solid var(--line);
-  color: var(--ink-meta);
-  font-size: var(--text-xs);
 }
 
 .project-content {
@@ -4444,7 +4617,7 @@
 }
 
 .data-scope p {
-  max-width: 62ch;
+  max-inline-size: var(--measure-prose);
   margin-top: var(--space-2);
   color: var(--ink-meta);
   font-size: var(--text-sm);
@@ -4455,14 +4628,14 @@
 }
 
 .button-danger {
-  border-color: var(--accent);
+  border-color: var(--error);
   background: transparent;
-  color: var(--accent);
+  color: var(--error);
 }
 
 .button-danger:hover {
-  border-color: var(--accent-strong);
-  background: var(--accent);
+  border-color: var(--error);
+  background: var(--error);
   color: var(--accent-ink);
 }
 
@@ -4531,20 +4704,6 @@
     grid-column: 2;
     grid-template-columns: auto 1fr;
     align-items: center;
-  }
-
-  .project-body {
-    grid-template-columns: 1fr;
-  }
-
-  .project-preview {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .project-preview-summary,
-  .project-preview-outcomes,
-  .project-preview-note {
-    grid-column: 1 / -1;
   }
 
   .resume-card,
@@ -4632,16 +4791,6 @@
     grid-column: 2;
   }
 
-  .project-preview {
-    grid-template-columns: 1fr;
-  }
-
-  .project-preview-summary,
-  .project-preview-outcomes,
-  .project-preview-note {
-    grid-column: 1;
-  }
-
   .resume-card {
     padding: var(--space-6);
   }
@@ -4685,6 +4834,15 @@
 
   .confirm-actions .button {
     width: 100%;
+  }
+}
+
+/* Keep the compact workspace selects at a full touch target where the pointer
+   or viewport calls for it. This sits after the compact defaults on purpose. */
+@media (max-width: 1024px), (pointer: coarse) {
+  .select-control-compact select,
+  .editor-menu .select-control select {
+    min-block-size: 44px;
   }
 }
 

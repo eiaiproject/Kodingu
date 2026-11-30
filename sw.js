@@ -1,4 +1,4 @@
-const CACHE = 'kodingu-v44';
+const CACHE = 'kodingu-v46';
 
 const SHELL = [
   'index.html',
@@ -29,6 +29,7 @@ const SHELL = [
   'assets/js/core/app.js',
   'assets/js/core/chrome.js',
   'assets/js/core/html.js',
+  'assets/js/core/offline.js',
   'assets/js/core/preview.js',
   'assets/js/core/seo.js',
   'assets/js/core/storage.js',
@@ -47,6 +48,7 @@ const SHELL = [
   'assets/js/editor/preflight-worker.js',
   'assets/js/pages/lesson.js',
   'assets/js/pages/not-found.js',
+  'assets/js/pages/offline.js',
   'assets/js/pages/practice.js',
   'assets/js/pages/progress.js',
   'assets/js/pages/project.js',
@@ -163,6 +165,10 @@ self.addEventListener('activate', (event) => {
 self.addEventListener('message', (event) => {
   if (event.origin !== self.location.origin) return;
   const data = event.data;
+  if (data?.type === 'offline-cache-name') {
+    event.ports[0]?.postMessage(CACHE);
+    return;
+  }
   if (data?.type !== 'cache-page' || typeof data.url !== 'string') return;
   const url = new URL(data.url);
   if (url.origin !== self.location.origin) return;

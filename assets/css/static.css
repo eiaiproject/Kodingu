@@ -31,6 +31,15 @@ body > .site-header {
   margin-top: 0;
 }
 
+/* Keep prose comfortable while code samples may use the article width. */
+.static-article .theory > p,
+.static-article .theory > ul,
+.static-article .theory > h3,
+.static-article .goal p,
+.static-article .requirements li {
+  max-inline-size: var(--measure-prose);
+}
+
 .static-practice {
   display: flex;
   flex-wrap: wrap;
@@ -62,6 +71,12 @@ body > .site-header {
 .static-challenge {
   padding-top: var(--space-8);
   border-top: 1px solid var(--line);
+}
+
+.static-article .exercise-head h2 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(1.75rem, 1.45rem + 1.1vw, 2.25rem);
 }
 
 .static-challenge .requirements {

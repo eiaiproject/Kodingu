@@ -170,8 +170,8 @@ function renderLessonPage({ course, module, lesson, index, lessons }) {
   <meta name="twitter:title" content="${escapeHtml(title)}">
   <meta name="twitter:description" content="${escapeHtml(description)}">
   <meta name="twitter:image" content="${ORIGIN}/assets/og-image.png">
-  <meta name="theme-color" content="#F3EFE6" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#191817" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F8F7F4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#181918" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="../favicon.svg" type="image/svg+xml">
   <link rel="preload" href="../assets/fonts/public-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="../assets/fonts/shippori-mincho-500.woff2" as="font" type="font/woff2" crossorigin>

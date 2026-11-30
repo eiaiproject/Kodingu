@@ -1012,13 +1012,19 @@ async function checkUnitLessonEditor(page, base) {
   await page.route('**/assets/js/data/lessons/html-02.js', (route) => route.abort());
   await openPage(page, base, '/lesson.html?course=html&lesson=html-02');
   await page.waitForSelector('#lesson-main h1', { timeout: 10000 });
+  await page.waitForFunction(() => {
+    const status = document.querySelector('#lesson-cache-status')?.textContent || '';
+    return status && !status.startsWith('Checking');
+  });
   const failedLoad = await page.evaluate(() => ({
     title: document.querySelector('#lesson-main h1')?.textContent.trim(),
-    retry: Boolean(document.querySelector('#retry-lesson'))
+    retry: Boolean(document.querySelector('#retry-lesson')),
+    cacheStatus: document.querySelector('#lesson-cache-status')?.textContent.trim() || ''
   }));
   assert(
-    failedLoad.title === 'Lesson could not load' && failedLoad.retry,
-    'lesson: a failed data load is not reported as a missing lesson',
+    failedLoad.title === 'Lesson could not load' && failedLoad.retry &&
+      failedLoad.cacheStatus === 'Kodingu could not check what is saved. Reconnect and try again.',
+    'lesson: a failed data load is distinct from a missing lesson and reports unknown cache status without a worker',
     JSON.stringify(failedLoad)
   );
   const retryRequest = page.waitForRequest(
@@ -1806,7 +1812,7 @@ async function checkOffline(base) {
   }));
   assert(
     offlineTheme.theme === 'dark' &&
-      offlineTheme.background === 'rgb(25, 24, 23)' &&
+      offlineTheme.background === 'rgb(24, 25, 24)' &&
       offlineTheme.colorScheme === 'dark',
     'offline page follows the saved theme',
     JSON.stringify(offlineTheme)

@@ -95,8 +95,8 @@ function courseSideMarkup(course, lessons, stats, xp) {
         ${progressBar(stats.percent, `${course.title} progress`)}
         <div class="course-side-label"><span>${stats.completed} of ${pluralize(lessons.length, 'lesson')}</span><span>${xp} XP total</span></div>
       </div>
-      <a class="button button-primary" href="${nextHref}">${actionLabel}</a>
-      <p class="course-side-next">${escapeHtml(nextLabel)}</p>
+      <a class="button button-primary" href="${nextHref}" aria-describedby="course-next">${actionLabel}</a>
+      <p class="course-side-next" id="course-next">${escapeHtml(nextLabel)}</p>
       ${certificateLink}
       <p class="muted">Progress is saved in this browser.</p>
     `;
@@ -129,7 +129,7 @@ function overviewMarkup(course) {
   `;
 }
 
-function modulesMarkup(course, progress, numbering, activeModule) {
+function modulesMarkup(course, progress, numbering, activeModule, nextLessonId) {
   return `
     <section class="course-modules" aria-labelledby="modules-heading">
       <div class="course-modules-head">
@@ -144,7 +144,7 @@ function modulesMarkup(course, progress, numbering, activeModule) {
           .map((module, moduleIndex) => {
             const completed = module.lessons.filter((lesson) => progress.completed[lesson.id]).length;
             const isActive = module.id === activeModule?.id;
-            const rows = lessonRows(course, module, numbering, progress, activeModule?.lessons.find((lesson) => !progress.completed[lesson.id])?.id);
+            const rows = lessonRows(course, module, numbering, progress, nextLessonId);
             return `
               <details class="module" id="${escapeHtml(module.id)}"${isActive ? ' open' : ''}>
                 <summary class="module-summary">
@@ -211,12 +211,12 @@ function renderCourse(course) {
   `;
 
   content.innerHTML = lessons.length
-    ? `${overviewMarkup(course)}${modulesMarkup(course, progress, numbering, activeModule)}`
+    ? `${overviewMarkup(course)}${modulesMarkup(course, progress, numbering, activeModule, activeLesson?.id)}`
     : `<div class="empty"><h2>Lessons are being written.</h2><p>This course has no lessons yet. The learning path has the courses that are ready.</p><a class="button button-primary" href="catalog.html">Open the learning path</a></div>`;
   markLoaded();
 
   if (location.hash) {
-    const target = document.querySelector(location.hash);
+    const target = document.getElementById(location.hash.slice(1));
     if (target?.matches('details.module')) {
       content.querySelectorAll('details.module[open]').forEach((details) => {
         if (details !== target) details.open = false;

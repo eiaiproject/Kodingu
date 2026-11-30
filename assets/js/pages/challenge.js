@@ -188,6 +188,7 @@ function challengeWorkspaceMarkup(challenge, meta, draft) {
         resetId: 'reset-challenge',
         value: draft,
         tests: challenge.tests,
+        task: { prompt: challenge.prompt, requirements: challenge.requirements },
         frameTitle: `Preview of your ${meta.frame}`,
         previewNote:
           challenge.language === 'js'
@@ -198,7 +199,7 @@ function challengeWorkspaceMarkup(challenge, meta, draft) {
 
       <div class="stage-tools">
         <div class="quiz-actions">
-          <button class="button button-quiet button-small" id="hint-toggle" type="button" aria-expanded="false" aria-controls="hint">Show hint</button>
+          <button class="button button-secondary button-small" id="hint-toggle" type="button" aria-expanded="false" aria-controls="hint">Get a hint</button>
           <button class="button button-quiet button-small" id="solution-toggle" type="button" aria-expanded="false" aria-controls="solution">Show solution</button>
         </div>
         <div class="hint" id="hint" hidden>${escapeHtml(challenge.hint)}</div>
@@ -304,7 +305,7 @@ function wireChallenge(savedDraft) {
   }
   updateFinishState();
 
-  wireToggle('#hint-toggle', '#hint', 'Show hint', 'Hide hint');
+  wireToggle('#hint-toggle', '#hint', 'Get a hint', 'Hide hint');
   wireToggle('#solution-toggle', '#solution', 'Show solution', 'Hide solution');
 
   finishButton?.addEventListener('click', () => {

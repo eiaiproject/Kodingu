@@ -88,6 +88,57 @@ await runSeries([['Firefox', firefox], ['WebKit', webkit]], async ([name, type])
     JSON.stringify(afterClose)
   );
 
+  await page.goto(`${server.url}/lesson.html?course=html&lesson=html-01#code`);
+  await page.getByRole('region', { name: 'Code editor: index.html' }).waitFor();
+  check(await page.getByRole('region', { name: 'Preview', exact: true }).isVisible(),
+    'workspace: desktop exposes named, simultaneous regions');
+
+  await page.setViewportSize({ width: 390, height: 500 });
+  const tabs = page.getByRole('tablist', { name: 'Workspace panels' });
+  const codeTab = tabs.getByRole('tab', { name: 'Code', exact: true });
+  const editor = page.locator('#editor-code');
+  await page.locator('.ws-body').getByRole('tabpanel', { name: 'Code', exact: true }).waitFor();
+  await codeTab.focus();
+  await codeTab.press('ArrowRight');
+  const preview = page.locator('.ws-body').getByRole('tabpanel', { name: 'Preview', exact: true });
+  await preview.waitFor();
+  check(await preview.isVisible() && !await editor.isVisible(),
+    'workspace: ArrowRight selects only the preview on a short viewport');
+  await page.getByRole('button', { name: 'Return to code' }).press('Enter');
+  check(await editor.isVisible() && await codeTab.evaluate((tab) => document.activeElement === tab),
+    'workspace: Return to code restores the editor tab and its focus');
+
+  const source = '<style>@media (min-width: 750px) { h1 { font-size: 48px } }</style><h1>Viewport test</h1>';
+  await editor.fill(source);
+  await page.locator('#run-code').click();
+  const width = preview.getByRole('combobox', { name: 'Preview viewport width' });
+  const frame = page.frameLocator('#editor-frame');
+  const heading = frame.getByRole('heading', { name: 'Viewport test' });
+  await width.selectOption('375');
+  const narrow = await heading.evaluate((node) => [innerWidth, getComputedStyle(node).fontSize]);
+  await width.selectOption('768');
+  const wide = await heading.evaluate((node) => [innerWidth, getComputedStyle(node).fontSize]);
+  check(narrow[0] === 375 && wide[0] === 768 && narrow[1] !== '48px' && wide[1] === '48px',
+    'workspace: presets drive the actual learner media query', JSON.stringify({ narrow, wide }));
+
+  await page.getByRole('button', { name: 'Return to code' }).click();
+  await editor.press('End');
+  await editor.press('Space');
+  await editor.press('Control+z');
+  check(await editor.inputValue() === source, 'workspace: keyboard Undo restores the edited draft');
+
+  await page.evaluate(() => {
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (key, value) {
+      if (key === 'kodingu.draft.html-01') throw new DOMException('Storage full', 'QuotaExceededError');
+      return write.call(this, key, value);
+    };
+  });
+  await editor.fill(source + '\n<!-- Draft edit -->');
+  await page.locator('[data-save-status][data-state="error"]').waitFor();
+  check(await page.getByRole('button', { name: 'Retry save', exact: true }).isVisible(),
+    'workspace: a failed draft write offers recovery');
+
   check(!pageErrors.length, `${name}: no page or console errors`, pageErrors.slice(0, 3).join(' | '));
   await context.close();
   await browser.close();

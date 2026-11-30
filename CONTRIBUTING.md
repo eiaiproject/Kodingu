@@ -28,10 +28,13 @@ Run these before opening a pull request:
 npm run lint
 npm run verify
 npm run audit:ui
+npm run smoke:browsers
 npm run audit:deps
 ```
 
 `npm run verify` drives Chromium through every lesson, challenge, project, and page. It is the main check. If it fails, fix the cause instead of loosening the check.
+
+Install Firefox and WebKit with `npx playwright install firefox webkit` before running the smoke checks. The UI audit prints its findings in the terminal.
 
 ## Content changes
 

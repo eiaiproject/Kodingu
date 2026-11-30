@@ -2,21 +2,26 @@
   color-scheme: light dark;
   accent-color: var(--accent);
 
-  --paper: light-dark(#f3efe6, #191817);
-  --paper-raised: light-dark(#faf7f0, #211f1d);
-  --paper-sunken: light-dark(#eae4d8, #141312);
-  --ink: light-dark(#1f1d1a, #f0ebe1);
-  --ink-soft: light-dark(#4a463f, #c9c2b6);
-  --ink-meta: light-dark(#6b655b, #a39b8d);
-  --line: light-dark(#d6cfc2, #3a3632);
-  --line-strong: light-dark(#b9b0a1, #4e4943);
-  --control-border: light-dark(#857c6d, #7a746d);
-  --accent: light-dark(#b23a2f, #e0604f);
-  --accent-strong: light-dark(#963027, #ef7a6a);
-  --accent-ink: light-dark(#ffffff, #191817);
+  /* Surfaces step from warm page to white working paper; the editor steps
+     down so the writing surface reads as a tool, not a document card. */
+  --paper: light-dark(#f8f7f4, #181918);
+  --paper-raised: light-dark(#ffffff, #212220);
+  --paper-sunken: light-dark(#efeee9, #292b28);
+  --editor-paper: light-dark(#f3f4f2, #141513);
+  --ink: light-dark(#232320, #f0efea);
+  --ink-soft: light-dark(#54534c, #c2c3bc);
+  --ink-meta: light-dark(#6b695f, #a6a8a1);
+  --line: light-dark(#dad8d1, #41433e);
+  --line-strong: light-dark(#c6c2b7, #565953);
+  /* Interactive boundaries need 3:1 against every surface they sit on. */
+  --control-border: light-dark(#8c8578, #7a7d74);
+  --accent: light-dark(#b23a2f, #e47766);
+  --accent-strong: light-dark(#963027, #f08d7e);
+  --accent-ink: light-dark(#ffffff, #181918);
   --pass: light-dark(#2f6b4f, #8cc4a6);
   --warn: light-dark(#8a5a1f, #d6a05c);
-  --focus: light-dark(#1f1d1a, #f0ebe1);
+  --error: light-dark(#a32f26, #f09a8c);
+  --focus: light-dark(#232320, #f0efea);
 
   /* Spacing scale: 4px base. 6px is the only half-step, for tight inline
      and controls. Add values here, not in component rules. See SPACING.md. */
@@ -33,10 +38,10 @@
   --space-11: 4rem;
   --space-12: 5rem;
 
-  /* Type scale */
-  --text-xs: 0.75rem;
-  --text-sm: 0.8125rem;
-  --text-md: 0.875rem;
+  /* Type scale. 13px is the smallest functional label; prose stays at 16px. */
+  --text-xs: 0.8125rem;
+  --text-sm: 0.875rem;
+  --text-md: 0.9375rem;
   --text-base: 1rem;
   --text-lg: 1.125rem;
   --text-xl: 1.25rem;
@@ -45,10 +50,11 @@
   --text-4xl: 2rem;
   --text-5xl: 2.5rem;
 
-  /* Radius */
-  --radius-control: 2px;
-  --radius-surface: 4px;
-  --radius-overlay: 6px;
+  /* Radius. Controls 4, working surfaces 6, overlays 10. The printed
+     certificate stays square because it stands in for paper. */
+  --radius-control: 4px;
+  --radius-surface: 6px;
+  --radius-overlay: 10px;
 
   --font-display: "Shippori Mincho", "Iowan Old Style", Georgia, serif;
   --font-body: "Public Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -57,6 +63,9 @@
   --shell: 1160px;
   --shell-workspace: 1560px;
   --gutter: clamp(1.25rem, 4vw, 2.5rem);
+  /* A comfortable reading measure. Code and the workspace stay wider. */
+  --measure-prose: 68ch;
+  --measure-reading: 48rem;
 
   /* Layout rhythm. Section and grid rules use these tokens. */
   --section-space-sm: clamp(2rem, 4vw, 3rem);
@@ -69,12 +78,13 @@
 
   --motion: 150ms;
   --scroll-behavior: smooth;
-  --shadow-overlay: 0 16px 40px -24px rgba(31, 29, 26, 0.45);
+  --shadow-overlay: 0 16px 40px -24px rgba(23, 23, 20, 0.35);
 
   /* Preview surfaces stay white, like a browser. */
   --preview-paper: #ffffff;
-  --preview-line: #e4ded2;
-  --preview-meta: #6b655b;
+  --preview-line: #dddcd5;
+  --preview-ink: #232320;
+  --preview-meta: #6f6d65;
 }
 
 :root:has(> head > meta[name="color-scheme"][content="light"]) {
@@ -113,7 +123,7 @@ body {
   color: var(--ink);
   font-family: var(--font-body);
   font-size: var(--text-base);
-  line-height: 1.65;
+  line-height: 1.7;
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
 }
@@ -156,7 +166,7 @@ h4 {
 }
 
 h1 {
-  font-size: clamp(2.5rem, 1.7rem + 3.4vw, 4.4rem);
+  font-size: clamp(2.5rem, 1.85rem + 2.6vw, 4rem);
 }
 
 h2 {

@@ -33,6 +33,10 @@ All notable changes to Kodingu are recorded here. The format follows [Keep a Cha
 
 ### Changed
 
+- UI/UX 2.1 gives prose a readable line measure, preserves a full-width coding workspace, and distinguishes working surfaces in both themes.
+- The editor adds an automatic line-number gutter, adjustable desktop text size, source download, and single-session restore after a lesson or challenge reset.
+- Offline recovery checks the active worker's cache before offering a saved lesson, and keeps cached reading available independently.
+
 - Reading measure now covers goals, requirements, project summaries, footnotes, and notes; project footnotes get vertical breathing room.
 - Control borders now meet 3:1 contrast, and no interface text is smaller than `0.75rem`.
 - Spacing, type, radius, motion, and preview colors use shared tokens; responsive rules use 600, 860, and 1080px.
@@ -51,7 +55,7 @@ All notable changes to Kodingu are recorded here. The format follows [Keep a Cha
 - Critical text fonts are preloaded.
 - Certificate and page renderers use escaped HTML templates and smaller helpers.
 - README claims now match the shipped UI, sitemap, reset behavior, and content files.
-- The service worker cache advances to v37.
+- The service worker cache advances to v46 and preserves visited reading pages and lesson data across updates.
 - Lesson, challenge, and project workspaces share one full-width editor, preview, and check surface. Reading stays in a narrow measure; the workspace no longer inherits it.
 - Draft save status follows the actual `localStorage` write instead of a timer, and a failed write tells the learner to copy or download the code.
 - Restored JavaScript drafts and project scripts no longer run automatically; Run is explicit. The preview is labeled as a snapshot where that is the honest description.

@@ -66,9 +66,9 @@ function renderCourses() {
         ? lessons.findIndex((lesson) => lesson.id === stats.nextLesson.id) + 1
         : 0;
       const courseHref = `/course-${encodeURIComponent(course.id)}`;
-      const nextLabel = stats.completed ? 'Next' : 'First';
-      const nextLine = stats.nextLesson
-        ? `${nextLabel}: <a href="${action.href}">${escapeHtml(stats.nextLesson.title)}</a>`
+      const nextLabel = stats.started ? 'Next' : 'First';
+      const nextLine = stats.percent !== 100 && stats.nextLesson
+        ? `${nextLabel}: ${escapeHtml(stats.nextLesson.title)}`
         : 'All lessons complete';
 
       return `
@@ -120,17 +120,23 @@ function initDemo() {
   const code = document.querySelector('#demo-code');
   const frame = document.querySelector('#demo-frame');
   const run = document.querySelector('#demo-run');
+  const status = document.querySelector('#demo-status');
   if (!code || !frame || !run) return;
 
-  const update = async () => {
-    frame.srcdoc = await buildPreviewDocument(code.value);
+  const update = async (announce = false) => {
+    const source = code.value;
+    frame.srcdoc = await buildPreviewDocument(source);
+    if (announce && status) status.textContent = source.trim() ? 'Preview updated.' : 'Preview updated. The page is empty.';
   };
 
-  run.addEventListener('click', update);
+  run.addEventListener('click', () => { void update(true); });
+  code.addEventListener('input', () => {
+    if (status && status.textContent !== 'Run to preview your changes.') status.textContent = 'Run to preview your changes.';
+  });
   code.addEventListener('keydown', (event) => {
     if ((event.metaKey || event.ctrlKey) && event.key === 'Enter') {
       event.preventDefault();
-      void update();
+      void update(true);
     }
   });
 

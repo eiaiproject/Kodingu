@@ -27,8 +27,8 @@ function renderSummary(progress) {
     </div>
     <p class="practice-summary-note">
       ${completed.length
-        ? `${xp} XP earned from extra practice. The courses are unchanged.`
-        : 'Start anywhere. Each challenge takes about 12 to 16 minutes.'}
+        ? `${xp} XP earned from extra practice.`
+        : 'Choose a skill to practice. Each challenge lists its estimated time.'}
     </p>
   `;
 }
@@ -54,12 +54,8 @@ function renderGroups(progress) {
               .map((challenge) => {
                 const complete = Boolean(progress.completedChallenges[challenge.id]);
                 const started = hasDraft(`kodingu.challengeDraft.${challenge.id}`);
-                let status = started ? 'In progress' : 'Not started';
-                let action = started ? 'Continue challenge' : 'Start challenge';
-                if (complete) {
-                  status = 'Complete';
-                  action = 'Review challenge';
-                }
+                const status = complete ? 'Complete' : started ? 'In progress' : 'Not started';
+                const action = complete ? 'Review challenge' : started ? 'Continue challenge' : 'Start challenge';
                 return `
                   <li>
                     <a class="challenge-row" href="challenge.html?challenge=${encodeURIComponent(challenge.id)}">
@@ -67,7 +63,6 @@ function renderGroups(progress) {
                       <span class="challenge-body">
                         <span class="challenge-title-row">
                           <span class="challenge-title">${escapeHtml(challenge.title)}</span>
-                          <span class="challenge-language">${group.label}</span>
                         </span>
                         <span class="challenge-summary">${escapeHtml(challenge.summary)}</span>
                         <span class="challenge-meta">

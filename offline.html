@@ -7,8 +7,8 @@
   <title>Offline · Kodingu</title>
   <meta name="description" content="Kodingu could not reach the network. Cached pages may still be available offline.">
   <meta name="robots" content="noindex, nofollow">
-  <meta name="theme-color" content="#F3EFE6" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#191817" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" content="#F8F7F4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#181918" media="(prefers-color-scheme: dark)">
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="preload" href="/assets/fonts/public-sans.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="/assets/fonts/shippori-mincho-500.woff2" as="font" type="font/woff2" crossorigin>
@@ -34,9 +34,12 @@
     <h1>You are offline.</h1>
     <p class="lede">Kodingu could not reach the network. Cached pages may still be available, and your progress stays in this browser.</p>
     <nav class="hero-actions" aria-label="Offline">
-      <a class="button button-primary" href="/index.html">Try the home page</a>
+      <button class="button button-primary" id="offline-retry" type="button" hidden>Retry</button>
       <a class="button button-secondary" href="/catalog.html">Open the catalog</a>
     </nav>
+    <div class="offline-status" id="offline-status" aria-live="polite">
+      <p>Reconnect to load a page that is unavailable offline.</p>
+    </div>
   </main>
 
   <footer class="site-footer">
@@ -44,5 +47,6 @@
       <p class="footer-note">Reconnect to load a page you have not opened yet.</p>
     </div>
   </footer>
+  <script type="module" src="/assets/js/pages/offline.js"></script>
 </body>
 </html>

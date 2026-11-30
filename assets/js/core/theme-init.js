@@ -21,7 +21,7 @@
       const media = meta.getAttribute('media') || '';
       activeTheme = media.includes('dark') ? 'dark' : 'light';
     }
-    meta.content = activeTheme === 'dark' ? '#191817' : '#F3EFE6';
+    meta.content = activeTheme === 'dark' ? '#181918' : '#F8F7F4';
   });
 
   // Reading pages only load this script, so skip-link focus lives here too.

@@ -203,8 +203,10 @@ function projectWorkspaceMarkup(project, draft) {
         resetId: 'reset-project',
         value: draft,
         tests: [],
+        task: { prompt: project.summary, requirements: project.requirements },
         showChecks: false,
         showCheck: false,
+        allowResetRecovery: false,
         frameTitle: 'Snapshot preview of your project',
         previewNote: 'Snapshot of the page after any script runs. Download the file to test real interactions in your browser.',
         downloadMarkup: `<button class="button button-secondary" id="download-project" type="button">${icon('Save', { size: 15 })} Download</button>`,
@@ -314,7 +316,7 @@ function wireWorkspace(savedDraft) {
     },
     resetMessage: 'Project code reset to the starter.',
     resetDetails: () => !getProgress().completedProjects[project.id] && getProjectChecks(project).length
-      ? 'This also clears your self-checks.' : '',
+      ? 'This also clears your self-checks, and project reset cannot be undone.' : 'Project reset cannot be undone.',
     onReset: () => {
       if (getProgress().completedProjects[project.id]) return;
       document.querySelectorAll('.checklist input').forEach((input) => {

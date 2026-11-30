@@ -107,20 +107,21 @@ async function checkEditor(page, base, assert) {
   await frame.locator('#name').waitFor();
   await page.locator('#editor-code').focus();
   const stops = [];
-  await runSeries(Array.from({ length: 5 }), async () => {
+  await runSeries(Array.from({ length: 6 }), async () => {
     await page.keyboard.press('Tab');
     stops.push(await page.evaluate(() => document.activeElement.tagName));
   });
+  await frame.locator('#name').focus();
   await page.keyboard.type('Mira');
   const name = await frame.locator('#name').inputValue();
   await page.keyboard.press('Tab');
+  const formTabLeavesInput = await frame.locator('#name').evaluate((input) => document.activeElement !== input);
   assert(
-    stops[0] === 'SELECT' &&
-      stops.slice(1, 4).every((tag) => tag === 'BUTTON') &&
-      stops[4] === 'IFRAME' &&
-      name === 'Mira' &&
-      await page.evaluate(() => document.activeElement.tagName === 'BUTTON'),
-    'keyboard: the preview controls, preview form, and workspace are all reachable by Tab',
+    stops.slice(0, 2).every((tag) => tag === 'SELECT') &&
+      stops.slice(2, 5).every((tag) => tag === 'BUTTON') &&
+      stops[5] === 'IFRAME' &&
+      name === 'Mira' && formTabLeavesInput,
+    'keyboard: the split, viewport controls, preview form, and workspace are all reachable by Tab',
     JSON.stringify(stops)
   );
 }
@@ -131,12 +132,14 @@ async function checkCheckerFailure(page, base, assert) {
   await page.locator('#editor-code').fill(lessonById.get('js-01').challenge.solution);
   await page.locator('#check-code').click();
   await page.locator('#script-error').filter({ hasText: 'Try Run or Check again' }).waitFor();
-  assert(!await page.locator('.check-item.is-pass').count() && await page.locator('#finish-lesson').isDisabled(),
-    'preflight: an unavailable checker blocks the run and gives a retry action');
+  assert(!await page.locator('.check-item.is-pass').count() && await page.locator('[data-check-retry]').isVisible() &&
+    await page.locator('#finish-lesson').isDisabled(),
+  'preflight: an unavailable checker blocks the run and offers a retry action');
   await page.unroute('**/preflight-worker.js');
-  await page.locator('#check-code').click();
+  await page.locator('[data-check-retry]').click();
   await page.waitForFunction(() => document.querySelector('#checks-summary').textContent.startsWith('All '));
-  assert(await page.locator('#script-error').isHidden(), 'preflight: retry succeeds after the checker becomes available');
+  assert(await page.locator('#script-error').isHidden() && await page.locator('[data-check-retry]').isHidden(),
+    'preflight: the explicit retry succeeds and clears the error state');
 }
 
 async function checkStorage(page, base, assert) {
@@ -318,9 +321,11 @@ async function checkRedirectedOffline(browser, assert) {
     const page = await context.newPage();
     await page.goto(server.url + '/robots.txt');
     await page.evaluate(async () => {
-      const old = await caches.open('kodingu-v1');
+      const old = await caches.open('kodingu-v44');
       await old.addAll(['/lessons/html-01.html', '/assets/js/data/lessons/html-01.js']);
       await (await caches.open('unrelated-app')).put('/keep', new Response('kept'));
+      localStorage.setItem('kodingu.progress.v1', JSON.stringify({ version: 2, xp: 0 }));
+      localStorage.setItem('kodingu.draft.html-01', '<h1>A draft kept during the upgrade</h1>');
     });
     await page.goto(server.url + '/');
     await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
@@ -328,12 +333,23 @@ async function checkRedirectedOffline(browser, assert) {
       const keys = await caches.keys();
       const current = await caches.open(keys.find((key) => /^kodingu-v\d+$/.test(key)));
       const catalog = await current.match('/catalog.html');
-      return !keys.includes('kodingu-v1') && keys.includes('unrelated-app') &&
+      return !keys.includes('kodingu-v44') && keys.includes('unrelated-app') &&
         catalog?.ok && !catalog.redirected &&
         Boolean(await current.match('/lessons/html-01.html')) &&
-        Boolean(await current.match('/assets/js/data/lessons/html-01.js'));
+        Boolean(await current.match('/assets/js/data/lessons/html-01.js')) &&
+        localStorage.getItem('kodingu.progress.v1') === JSON.stringify({ version: 2, xp: 0 }) &&
+        localStorage.getItem('kodingu.draft.html-01') === '<h1>A draft kept during the upgrade</h1>';
     });
-    assert(migrated, 'offline: activation migrates visited reading and module, preserving unrelated caches');
+    assert(migrated, 'offline: a v44 upgrade preserves saved reading, module, progress, draft and unrelated cache');
+
+    const probe = await page.evaluate(async (origin) => {
+      const { probeCachedPaths } = await import(new URL('/assets/js/core/offline.js', origin).href);
+      return probeCachedPaths(['/catalog.html', '/lessons/html-01.html', '/lessons/html-30']);
+    }, server.url);
+    assert(probe.supported && probe.cached.includes('/catalog.html') &&
+      probe.cached.includes('/lessons/html-01.html') && !probe.cached.includes('/lessons/html-30'),
+    'offline: the cache probe reports real saved paths and never invents an unavailable one',
+    JSON.stringify(probe));
 
     requests.length = 0;
     await openLesson(page, server.url, 'html-02');
@@ -344,7 +360,46 @@ async function checkRedirectedOffline(browser, assert) {
     assert(documentRequests === 1 && requests.filter((path) => path === modulePath).length === 1,
       'offline: a controlled lesson reaches the server once for its document and once for its data', JSON.stringify(requests));
 
+    await page.goto(server.url + '/lessons/html-02');
+    await page.waitForFunction(async () => Boolean(await caches.match('/lessons/html-02')));
     await context.setOffline(true);
+    await page.goto(server.url + '/offline.html');
+    await page.locator('#offline-status a[href="/catalog.html"]').waitFor({ timeout: 8000 });
+    const offlineStatus = await page.locator('#offline-status').innerText();
+    const offlineLinks = await page.locator('#offline-status a').evaluateAll((links) => links.map((link) => link.getAttribute('href')));
+    const offlineLast = await page.evaluate(() => localStorage.getItem('kodingu.ui.lastLesson'));
+    assert(offlineStatus.includes('Saved on this device') &&
+      offlineLinks.includes('/catalog.html') &&
+      (offlineLinks.includes('/lesson?course=html&lesson=html-02') ||
+       offlineLinks.includes('/lesson.html?course=html&lesson=html-02')) &&
+      (offlineLinks.includes('/course-html') ||
+       offlineLinks.includes('/course-html.html')),
+    'offline: the fallback lists only entry points that the cache actually holds, including the last lesson',
+    JSON.stringify({ offlineStatus, offlineLinks, offlineLast }));
+    await page.locator('#offline-status').getByRole('link', { name: 'Last lesson', exact: true }).click();
+    await page.locator('#lesson-title').waitFor();
+    await page.evaluate(async (path) => {
+      const keys = await caches.keys();
+      const active = await caches.open(keys.find((key) => /^kodingu-v\d+$/.test(key)));
+      const module = await active.match(path);
+      const unclaimed = await caches.open('kodingu-v99999');
+      await unclaimed.put(path, module);
+      await active.delete(path);
+    }, modulePath);
+    await page.goto(server.url + '/offline.html');
+    await page.locator('#offline-status a[href="/catalog.html"]').waitFor();
+    assert(await page.locator('#offline-status').getByRole('link', { name: 'Last lesson', exact: true }).count() === 0,
+      'offline: a cached lesson shell and a module in an inactive cache do not imply readiness');
+    await page.goto(server.url + '/lesson?course=html&lesson=html-02');
+    const savedReading = page.locator('#lesson-cache-status').getByRole('link', { name: 'Open the saved reading' });
+    await savedReading.click();
+    assert(await page.locator('.static-article h1').innerText() === lessonById.get('html-02').title,
+      'offline: a failed interactive lesson links to cached no-JavaScript reading');
+    await page.evaluate(async (path) => {
+      const activeName = (await caches.keys()).find((key) => /^kodingu-v\d+$/.test(key) && key !== 'kodingu-v99999');
+      await (await caches.open(activeName)).put(path, await (await caches.open('kodingu-v99999')).match(path));
+      await caches.delete('kodingu-v99999');
+    }, modulePath);
     const coursePaths = ['/catalog.html', '/course?course=html', '/course.html?course=html', '/course-html'];
     await runSeries(coursePaths, async (path) => {
       await page.goto(server.url + path);
@@ -360,7 +415,13 @@ async function checkRedirectedOffline(browser, assert) {
     await page.goto(server.url + '/lessons/missing/deeper');
     await page.getByRole('link', { name: 'Open the catalog' }).click();
     await page.getByRole('heading', { level: 1, name: 'One language at a time.' }).waitFor();
+    await page.goto(server.url + '/lessons/html-32');
+    await page.getByRole('heading', { name: 'You are offline.' }).waitFor();
     await context.setOffline(false);
+    await page.getByRole('button', { name: 'Retry', exact: true }).click();
+    const retryTitle = await page.getByRole('main').getByRole('heading', { level: 1 }).innerText();
+    assert(retryTitle === lessonById.get('html-32').title,
+      'offline: Retry reopens the originally requested page after reconnecting', retryTitle);
     await page.goto(server.url + '/lessons/missing/deeper');
     await page.getByRole('navigation', { name: 'Main' }).getByRole('link', { name: 'Learn' }).click();
     assert(new URL(page.url()).pathname === '/catalog', 'navigation: nested offline and 404 pages recover to the real catalog');
@@ -373,7 +434,21 @@ async function checkRedirectedOffline(browser, assert) {
 async function checkResponsiveWorkspace(page, base, assert) {
   await page.setViewportSize({ width: 390, height: 500 });
   await openLesson(page, base, 'html-01');
+  await openStage(page, 'learn');
+  const mobileReading = await page.locator('#panel-learn .theory > p').first().evaluate((paragraph) => ({
+    paragraph: paragraph.getBoundingClientRect().width,
+    panel: paragraph.closest('.stage-panel').getBoundingClientRect().width
+  }));
+  assert(mobileReading.paragraph >= mobileReading.panel - 2 && mobileReading.paragraph <= mobileReading.panel + 1,
+    'mobile reading: prose uses the available width at 390px', JSON.stringify(mobileReading));
+  await openStage(page, 'code');
   const editor = page.locator('#editor-code');
+  await openMore(page);
+  await page.locator('[data-editor-size-select]').selectOption('small');
+  const mobileFont = await editor.evaluate((node) => getComputedStyle(node).fontSize);
+  await page.locator('[data-editor-size-select]').selectOption('normal');
+  await page.keyboard.press('Escape');
+  assert(mobileFont === '16px', 'mobile editor: the text size stays at 16px to avoid focus zoom', mobileFont);
   await editor.fill('<style>@media(min-width:700px){p{color:rgb(0,128,0)}}</style><p>Responsive</p>');
   await editor.evaluate((node) => node.setSelectionRange(2, 8));
   await page.locator('#run-code').click();
@@ -404,10 +479,13 @@ async function checkResponsiveWorkspace(page, base, assert) {
   await openStage(page, 'quiz');
   await page.locator('input[name=quiz]').nth((lessonById.get('html-01').quiz.answer + 1) % 3).check();
   await page.locator('#quiz-check').click();
-  assert(!await page.locator('#quiz-explanation p').isVisible(), 'quiz: explanation starts collapsed after an incorrect answer');
-  await page.locator('#quiz-explanation summary').click();
-  assert(await page.locator('#quiz-explanation p').innerText() === lessonById.get('html-01').quiz.explanation,
-    'quiz: explanation is available on request after an incorrect answer');
+  assert(await page.locator('#quiz-feedback').innerText() === 'That choice is incorrect. Try again.' &&
+    await page.getByText(lessonById.get('html-01').quiz.explanation, { exact: true }).count() === 0,
+    'quiz: incorrect feedback offers a retry without disclosing the explanation');
+  await page.locator('input[name=quiz]').nth(lessonById.get('html-01').quiz.answer).check();
+  await page.locator('#quiz-check').click();
+  assert(await page.locator('#quiz-feedback').innerText() === lessonById.get('html-01').quiz.explanation,
+    'quiz: the explanation appears after the correct answer');
 
   await openLesson(page, base, 'js-01');
   await editor.fill('const value = ;');
@@ -419,6 +497,14 @@ async function checkResponsiveWorkspace(page, base, assert) {
   await page.locator('[data-check-error]').filter({ hasText: 'Unexpected token' }).waitFor();
   assert((await page.locator('#checks-summary').textContent()).includes('interrupted'),
     'mobile checks: syntax errors appear in the visible Checks panel');
+  assert(await page.locator('.ws-task').isVisible() &&
+    await page.locator('.ws-task .requirements li').count() > 0,
+  'mobile workspace: the task summary is reachable from the Checks panel');
+  await page.getByRole('button', { name: 'Return to code' }).click();
+  assert(!await page.locator('.ws-task').isVisible() &&
+    await page.locator('[data-ws-tab="code"]').evaluate((tab) => tab === document.activeElement) &&
+    await editor.inputValue() === 'const value = ;',
+    'mobile workspace: Return to code restores the tab and preserves the draft');
 
   const revisions = await page.evaluate(async (url) => {
     const { createPreviewRunner } = await import(url);
@@ -456,13 +542,35 @@ async function checkWorkspaceAccessibility(page, base, assert) {
   await page.setViewportSize({ width: 1440, height: 900 });
   await openLesson(page, base, 'html-01');
   await openStage(page, 'learn');
-  const readingWidths = await page.locator('#panel-learn .theory > p').first().evaluate((paragraph) => ({
-    paragraph: paragraph.getBoundingClientRect().width,
-    column: paragraph.closest('.stage-panels').getBoundingClientRect().width
-  }));
-  assert(readingWidths.column > 760 && Math.abs(readingWidths.paragraph - readingWidths.column) < 1,
-    'lesson: desktop paragraphs fill the full lesson column');
+  const readingWidths = await page.locator('#panel-learn .theory > p').first().evaluate((paragraph) => {
+    const probe = document.createElement('span');
+    probe.textContent = '0';
+    probe.style.cssText = 'position:absolute;visibility:hidden;font:inherit';
+    paragraph.append(probe);
+    const char = probe.getBoundingClientRect().width || 8;
+    probe.remove();
+    const width = paragraph.getBoundingClientRect().width;
+    return {
+      paragraph: width,
+      chars: width / char,
+      column: paragraph.closest('.stage-panels').getBoundingClientRect().width,
+      panel: paragraph.closest('.stage-panel').getBoundingClientRect().width
+    };
+  });
+  assert(readingWidths.column > 900 && readingWidths.chars >= 60 && readingWidths.chars <= 75 &&
+    readingWidths.panel <= 770,
+  'lesson: desktop prose keeps a comfortable 60-75ch measure inside an uncapped column', JSON.stringify(readingWidths));
   await openStage(page, 'code');
+  const codeWidths = await page.evaluate(() => ({
+    workspace: document.querySelector('.workspace').getBoundingClientRect().width,
+    editor: document.querySelector('.ws-editor').getBoundingClientRect().width
+  }));
+  assert(codeWidths.workspace > 900 && codeWidths.editor > 400,
+    'lesson: the workspace and editor keep their width instead of inheriting the reading measure', JSON.stringify(codeWidths));
+  assert(await page.getByRole('region', { name: 'Code editor: index.html' }).isVisible() &&
+    await page.getByRole('region', { name: 'Preview', exact: true }).isVisible() &&
+    await page.getByRole('region', { name: 'Checks', exact: true }).isVisible(),
+  'desktop workspace: simultaneous panes have names independent of the mobile tabs');
   await page.locator('[data-preview-expand]').click();
   assert(!await page.locator('#editor-code').isVisible(), 'desktop preview: Expand brings the preview across the workspace');
   await page.locator('[data-preview-expand]').click();
@@ -538,6 +646,196 @@ async function checkEditorHistory(page, base, assert) {
   assert(await editor.inputValue() === starter, 'editor history: Reset clears earlier edits from Undo');
 }
 
+async function checkEditorErgonomics(page, base, assert) {
+  await page.setViewportSize({ width: 1440, height: 900 });
+  await openLesson(page, base, 'html-01');
+  const editor = page.locator('#editor-code');
+  await editor.fill(Array.from({ length: 80 }, (_, index) => `line ${index + 1}`).join('\n'));
+  await page.waitForFunction(() => document.querySelector('[data-editor-gutter]').textContent.endsWith('80'));
+  const gutterState = await page.evaluate(() => ({
+    hidden: document.querySelector('[data-editor-gutter]').getAttribute('aria-hidden'),
+    numbers: document.querySelector('[data-editor-gutter]').textContent.split('\n').length,
+    sourceLines: document.querySelector('#editor-code').value.split('\n').length
+  }));
+  assert(gutterState.hidden === 'true' && gutterState.numbers === gutterState.sourceLines,
+    'editor: the decorative gutter numbers every line without changing the source', JSON.stringify(gutterState));
+
+  await editor.evaluate((node) => { node.scrollTop = 160; node.dispatchEvent(new Event('scroll')); });
+  const scrolled = await page.evaluate(() => ({
+    gutter: document.querySelector('[data-editor-gutter]').scrollTop,
+    editor: document.querySelector('#editor-code').scrollTop
+  }));
+  assert(Math.abs(scrolled.gutter - scrolled.editor) <= 1 && scrolled.editor > 0,
+    'editor: the gutter follows the textarea scroll', JSON.stringify(scrolled));
+
+  await openMore(page);
+  const downloadButton = page.locator('.editor-menu-list [data-download-draft]');
+  assert(await downloadButton.isVisible(), 'editor: source download is available before any failure');
+  const download = page.waitForEvent('download');
+  await downloadButton.click();
+  const file = await download;
+  assert(['index.html', 'kodingu-code.txt'].includes(file.suggestedFilename()),
+    'editor: the always-available download uses the real filename', file.suggestedFilename());
+
+  const widths = () => page.evaluate(() => ({
+    editor: document.querySelector('.ws-editor').getBoundingClientRect().width,
+    preview: document.querySelector('.ws-preview').getBoundingClientRect().width
+  }));
+  const equal = await widths();
+  await page.locator('[data-split-select]').selectOption('code');
+  const moreCode = await widths();
+  await page.locator('[data-split-select]').selectOption('preview');
+  const morePreview = await widths();
+  assert(moreCode.editor > equal.editor + 20 && moreCode.preview < equal.preview - 20 &&
+    morePreview.preview > equal.preview + 20,
+  'workspace: the split control changes real panel widths', JSON.stringify({ equal, moreCode, morePreview }));
+
+  await page.locator('[data-split-select]').selectOption('code');
+  await page.reload();
+  await openStage(page, 'code');
+  assert(await page.locator('[data-split-select]').inputValue() === 'code' &&
+    await page.locator('.workspace').getAttribute('data-split') === 'code',
+  'workspace: a valid split preference survives reload');
+  await page.evaluate(() => localStorage.setItem('kodingu.ui.split', 'impossible'));
+  await page.reload();
+  await openStage(page, 'code');
+  assert(await page.locator('[data-split-select]').inputValue() === 'equal' &&
+    await page.locator('.workspace').getAttribute('data-split') === null,
+  'workspace: an invalid stored split falls back to Equal');
+
+  await openMore(page);
+  await page.locator('[data-editor-size-select]').selectOption('large');
+  const large = await editor.evaluate((node) => getComputedStyle(node).fontSize);
+  await page.reload();
+  await openStage(page, 'code');
+  const restoredSize = await page.locator('[data-editor-size-select]').inputValue();
+  assert(large === '16px' && restoredSize === 'large',
+    'editor: the text-size preference applies and survives reload', `${large} ${restoredSize}`);
+  await openMore(page);
+  await page.locator('[data-editor-size-select]').selectOption('normal');
+
+  await page.evaluate(() => localStorage.setItem('kodingu.draft.js-01', 'console.log("saved draft");'));
+  await openLesson(page, base, 'js-01');
+  assert(await page.locator('[data-preview-empty]').isVisible() &&
+    await page.locator('[data-preview-status]').getAttribute('data-state') === 'idle',
+  'preview: restored JavaScript waits with an explicit not-run empty state');
+  await page.locator('#run-code').click();
+  await page.waitForFunction(() => document.querySelector('[data-preview-status]')?.dataset.state === 'current');
+  assert(await page.locator('[data-preview-empty]').isHidden(),
+    'preview: the empty guidance yields to real output');
+}
+
+async function checkResetRecovery(page, base, assert) {
+  await openLesson(page, base, 'html-01');
+  const editor = page.locator('#editor-code');
+  const custom = '<h1>My own draft</h1>';
+  await editor.fill(custom);
+  await openMore(page);
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.locator('#reset-code').click();
+  await page.locator('[data-reset-recovery]').waitFor();
+  assert(await editor.inputValue() !== custom && await page.locator('[data-reset-restore]').isVisible(),
+    'reset: a confirmed reset offers a persistent restore action');
+  await page.locator('[data-reset-restore]').click();
+  const checks = await page.locator('.check-state').allTextContents();
+  assert(await editor.inputValue() === custom && await page.locator('[data-reset-recovery]').isHidden() &&
+    checks.every((text) => text === 'Not run') && await page.locator('#finish-lesson').isDisabled(),
+  'reset: restore returns the exact source and never revives checks or completion');
+  assert(await page.locator('[data-preview-status]').getAttribute('data-state') === 'stale',
+    'reset: restored code asks for a fresh run instead of reusing preview output');
+
+  const keep = '<h1>Keep this</h1>';
+  await editor.fill(keep);
+  await openMore(page);
+  page.once('dialog', (dialog) => dialog.dismiss());
+  await page.locator('#reset-code').click();
+  assert(await editor.inputValue() === keep && await page.locator('[data-reset-recovery]').isHidden(),
+    'reset: cancelling keeps the source and does not create a recovery');
+
+  await openMore(page);
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.locator('#reset-code').click();
+  await page.locator('[data-reset-restore]').waitFor();
+  await editor.press('End');
+  await editor.type('x');
+  assert(await page.locator('[data-reset-recovery]').isHidden(),
+    'reset: the recovery expires on the next edit');
+
+  await page.goto(base + '/project.html?project=project-recipe');
+  await page.locator('#project-editor').waitFor();
+  await page.locator('#project-editor').fill('<h1>Project change</h1>');
+  await openMore(page);
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.locator('#reset-project').click();
+  assert(await page.locator('[data-reset-recovery]').count() === 0,
+    'project: reset is explicitly irreversible because it also clears the self-check');
+
+  await openLesson(page, base, 'js-01');
+  await page.locator('#editor-code').fill(lessonById.get('js-01').challenge.solution + '\n// restored marker');
+  await page.locator('#run-code').click();
+  await page.waitForFunction(() => document.querySelector('[data-preview-status]')?.dataset.state === 'current');
+  await openMore(page);
+  page.once('dialog', (dialog) => dialog.accept());
+  await page.locator('#reset-code').click();
+  await page.locator('[data-reset-restore]').waitFor();
+  await page.locator('[data-reset-restore]').click();
+  const jsFrame = page.frameLocator('#editor-frame');
+  await page.waitForTimeout(200);
+  assert(await page.locator('[data-preview-status]').getAttribute('data-state') === 'stale' &&
+    !(await jsFrame.locator('body').innerText()).includes('Field notes'),
+  'reset: restoring JavaScript does not execute it or reuse the previous preview');
+}
+
+async function checkWorkspaceBreakpoints(page, base, assert) {
+  await page.setViewportSize({ width: 901, height: 900 });
+  await openLesson(page, base, 'html-01');
+  await openStage(page, 'code');
+  const wide = await page.evaluate(() => ({
+    tabs: getComputedStyle(document.querySelector('.ws-tabs')).display,
+    split: getComputedStyle(document.querySelector('.split-control')).display,
+    editor: document.querySelector('.ws-editor').getBoundingClientRect().width,
+    preview: document.querySelector('.ws-preview').getBoundingClientRect().width
+  }));
+  assert(wide.tabs === 'none' && wide.split !== 'none' && wide.editor > 0 && wide.preview > 0,
+    'breakpoints: 901px keeps two panes and the split control', JSON.stringify(wide));
+
+  await page.setViewportSize({ width: 900, height: 900 });
+  const narrow = await page.evaluate(() => ({
+    tabs: getComputedStyle(document.querySelector('.ws-tabs')).display,
+    split: getComputedStyle(document.querySelector('.split-control')).display,
+    editor: document.querySelector('.ws-editor').getBoundingClientRect().width,
+    preview: document.querySelector('.ws-preview').getBoundingClientRect().width
+  }));
+  assert(narrow.tabs === 'flex' && narrow.split === 'none' && narrow.editor > 0 && narrow.preview === 0,
+    'breakpoints: 900px switches to one panel with tabs', JSON.stringify(narrow));
+  await page.locator('.ws-body').getByRole('tabpanel', { name: 'Code', exact: true }).locator('#editor-code').waitFor();
+  assert(await page.locator('.ws-body').getByRole('tabpanel').count() === 1,
+    'breakpoints: only the selected workspace tab panel is exposed after resizing');
+
+  await page.locator('#editor-code').fill('');
+  await page.locator('#run-code').click();
+  await page.locator('[data-preview-status][data-state="empty"]').waitFor();
+  assert(await page.locator('[data-preview-status]').innerText() === 'Up to date · empty page' &&
+    await page.frameLocator('#editor-frame').locator('body').innerText() === '',
+  'preview: a blank HTML draft renders successfully with guidance outside the iframe');
+
+  await page.setViewportSize({ width: 1081, height: 900 });
+  await openLesson(page, base, 'html-01');
+  const outlineWide = await page.evaluate(() => ({
+    toggle: getComputedStyle(document.querySelector('.outline-toggle')).display,
+    sidebar: getComputedStyle(document.querySelector('.lesson-sidebar')).position
+  }));
+  await page.setViewportSize({ width: 1080, height: 900 });
+  const outlineNarrow = await page.evaluate(() => ({
+    toggle: getComputedStyle(document.querySelector('.outline-toggle')).display,
+    sidebar: getComputedStyle(document.querySelector('.lesson-sidebar')).position
+  }));
+  assert(outlineWide.toggle !== 'none' && outlineWide.sidebar === 'sticky' &&
+    outlineNarrow.toggle === 'none' && outlineNarrow.sidebar === 'static',
+  'breakpoints: the sticky outline becomes a disclosure at 1080px',
+  JSON.stringify({ outlineWide, outlineNarrow }));
+}
+
 async function checkDraftRecovery(page, base, assert) {
   await openLesson(page, base, 'css-07');
   await page.locator('#editor-code').fill('p { color: teal; }');
@@ -592,7 +890,7 @@ async function checkDraftRecovery(page, base, assert) {
   await page.locator('#finish-project').click();
   assert(await page.locator('#project-editor').inputValue() === source &&
     await page.locator('#finish-heading').evaluate((node) => node === document.activeElement) &&
-    await page.locator('[data-download-draft]').isVisible(),
+    await page.locator('.save-recovery [data-download-draft]').isVisible(),
   'project: completing with a failed draft write keeps the code, offers download and focuses the finish heading');
 
   await openLesson(page, base, 'html-25');
@@ -609,7 +907,7 @@ export async function verifyRegressions(browser, base, assert) {
   const groups = [
     checkEditor, checkCheckerFailure, checkStorage, checkPartialImport, checkMedia,
     checkProjectsAndResume, checkResponsiveWorkspace, checkDraftRecovery, checkWorkspaceAccessibility,
-    checkEditorHistory
+    checkEditorHistory, checkEditorErgonomics, checkResetRecovery, checkWorkspaceBreakpoints
   ];
   await runSeries(groups, async (group) => {
     const context = await browser.newContext({ serviceWorkers: 'block' });
