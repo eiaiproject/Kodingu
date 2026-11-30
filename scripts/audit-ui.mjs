@@ -1,22 +1,11 @@
 import { chromium } from 'playwright';
-import { execFileSync } from 'node:child_process';
-import { mkdir, readdir, writeFile } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { readdir } from 'node:fs/promises';
+import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startServer } from './dev-server.mjs';
 import { runSeries } from './series.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const cli = {};
-for (let index = 2; index < process.argv.length; index += 1) {
-  const value = process.argv[index];
-  if (!value.startsWith('--')) continue;
-  const [key, inline] = value.slice(2).split('=');
-  if (inline !== undefined) cli[key] = inline;
-  else if (process.argv[index + 1] && !process.argv[index + 1].startsWith('--')) cli[key] = process.argv[++index];
-  else cli[key] = true;
-}
-const rootOverride = cli.root ? resolve(String(cli.root)) : null;
 
 const WIDTHS = [1920, 1440, 1280, 1080, 1024, 768, 414, 390, 360, 320];
 const THEMES = ['light', 'dark'];
@@ -65,6 +54,20 @@ const MEASURE = (options = {}) => {
   const selectorOf = (el) => {
     const cls = String(el.className || '').trim().split(/\s+/).find(Boolean);
     return el.tagName.toLowerCase() + (cls ? '.' + cls : '');
+  };
+  // Measure the real advance of "0" in an element's font. Assuming 0.5em
+  // overestimates the character count for Public Sans and reports a 68ch
+  // measure as roughly 82 characters.
+  const charWidth = (el) => {
+    const size = Number.parseFloat(getComputedStyle(el).fontSize);
+    if (!Number.isFinite(size) || size <= 0) return 0;
+    const probe = document.createElement('span');
+    probe.textContent = '0';
+    probe.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;font:inherit';
+    el.append(probe);
+    const width = probe.getBoundingClientRect().width || size * 0.5;
+    probe.remove();
+    return width;
   };
 
   const measureDuplicateIds = () => {
@@ -255,19 +258,9 @@ const MEASURE = (options = {}) => {
         (rect) => rect.width > 1 && rect.height > 1
       );
       if (!rects.length) continue;
-      const style = getComputedStyle(el);
-      const size = Number.parseFloat(style.fontSize);
-      if (!Number.isFinite(size) || size <= 0) continue;
       const width = Math.max(...rects.map((rect) => rect.width));
-      // Measure the real advance of "0" in this element's font. Assuming
-      // 0.5em overestimates the character count for Public Sans and reports
-      // a 68ch measure as roughly 82 characters.
-      const probe = document.createElement('span');
-      probe.textContent = '0';
-      probe.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;font:inherit';
-      el.append(probe);
-      const ch = probe.getBoundingClientRect().width || size * 0.5;
-      probe.remove();
+      const ch = charWidth(el);
+      if (!ch) continue;
       const chars = width / ch;
       if (chars > 76) {
         wideText.push({ sel: selectorOf(el), chars: Math.round(chars) });
@@ -276,51 +269,78 @@ const MEASURE = (options = {}) => {
     return wideText;
   };
 
+  const isSingleColumn = (layout) => {
+    const flex = layout.display.includes('flex');
+    const grid = layout.display.includes('grid');
+    return !(flex || grid) ||
+      (flex && layout.flexDirection.startsWith('column')) ||
+      (grid && /^\d+(?:\.\d+)?px$/.test(layout.gridTemplateColumns));
+  };
+
+  // A deliberate reading column is valid. Check that its actual measure is
+  // readable and that the text stays inside the container.
+  const cappedColumnIssues = (paragraph, bounds, available) => {
+    const issues = [];
+    const ch = charWidth(paragraph);
+    const chars = ch > 0 ? bounds.width / ch : 0;
+    if (bounds.width > available + 1) {
+      issues.push(`${selectorOf(paragraph)} reading column exceeds its parent`);
+    }
+    if (bounds.width < available - 1 && chars > 0 && chars < 40) {
+      issues.push(`${selectorOf(paragraph)} reading column ${Math.round(chars)}ch is too narrow`);
+    }
+    if (chars > 80) {
+      issues.push(`${selectorOf(paragraph)} reading column ${Math.round(chars)}ch is too wide`);
+    }
+    return issues;
+  };
+
+  const textOverflows = (paragraph, bounds) => {
+    const text = document.createRange();
+    text.selectNodeContents(paragraph);
+    return [...text.getClientRects()].some(
+      ({ left, right }) => left < bounds.left - 1 || right > bounds.right + 1
+    );
+  };
+
   const measureParagraphs = () => {
     const issues = [];
     for (const paragraph of document.querySelectorAll('p')) {
       if (!visible(paragraph)) continue;
       const bounds = paragraph.getBoundingClientRect();
       const style = getComputedStyle(paragraph);
-      const parent = paragraph.parentElement;
-      const layout = getComputedStyle(parent);
-      const flex = layout.display.includes('flex');
-      const grid = layout.display.includes('grid');
-      const singleColumn = !(flex || grid) ||
-        (flex && layout.flexDirection.startsWith('column')) ||
-        (grid && /^\d+(?:\.\d+)?px$/.test(layout.gridTemplateColumns));
-      const available = parent.clientWidth - Number.parseFloat(layout.paddingLeft) - Number.parseFloat(layout.paddingRight);
+      const layout = getComputedStyle(paragraph.parentElement);
+      const available = paragraph.parentElement.clientWidth -
+        Number.parseFloat(layout.paddingLeft) - Number.parseFloat(layout.paddingRight);
       const capped = style.maxInlineSize !== 'none' && style.maxInlineSize !== '100%';
       if (capped) {
-        // A deliberate reading column is valid. Check that its actual measure
-        // is readable and that the text stays inside the container.
-        const size = Number.parseFloat(style.fontSize);
-        const probe = document.createElement('span');
-        probe.textContent = '0';
-        probe.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;font:inherit';
-        paragraph.append(probe);
-        const ch = probe.getBoundingClientRect().width || size * 0.5;
-        probe.remove();
-        const chars = ch > 0 ? bounds.width / ch : 0;
-        if (bounds.width > available + 1) {
-          issues.push(`${selectorOf(paragraph)} reading column exceeds its parent`);
-        }
-        if (bounds.width < available - 1 && chars > 0 && chars < 40) {
-          issues.push(`${selectorOf(paragraph)} reading column ${Math.round(chars)}ch is too narrow`);
-        }
-        if (chars > 80) {
-          issues.push(`${selectorOf(paragraph)} reading column ${Math.round(chars)}ch is too wide`);
-        }
-      } else if (singleColumn && style.position === 'static' && available > 0 && Math.abs(bounds.width - available) > 1) {
+        issues.push(...cappedColumnIssues(paragraph, bounds, available));
+      } else if (isSingleColumn(layout) && style.position === 'static' && available > 0 &&
+        Math.abs(bounds.width - available) > 1) {
         issues.push(`${selectorOf(paragraph)} width ${Math.round(bounds.width)}/${Math.round(available)}`);
       }
-      const text = document.createRange();
-      text.selectNodeContents(paragraph);
-      if ([...text.getClientRects()].some(({ left, right }) => left < bounds.left - 1 || right > bounds.right + 1)) {
+      if (textOverflows(paragraph, bounds)) {
         issues.push(`${selectorOf(paragraph)} text overflow`);
       }
     }
     return issues;
+  };
+
+  const lineWidths = (el, ch) => {
+    const range = document.createRange();
+    range.selectNodeContents(el);
+    const lines = [];
+    for (const rect of range.getClientRects()) {
+      if (rect.width <= 1 || rect.height <= 1) continue;
+      const line = lines.find((item) => Math.abs(item.top - rect.top) < 2);
+      if (line) {
+        line.left = Math.min(line.left, rect.left);
+        line.right = Math.max(line.right, rect.right);
+      } else {
+        lines.push({ top: rect.top, left: rect.left, right: rect.right });
+      }
+    }
+    return lines.map((line) => (line.right - line.left) / ch);
   };
 
   // Group real line fragments and convert each line to characters. This is a
@@ -332,28 +352,9 @@ const MEASURE = (options = {}) => {
       if (!visible(el)) continue;
       const text = el.textContent.replace(/\s+/g, ' ').trim();
       if (text.length < 200) continue;
-      const size = Number.parseFloat(getComputedStyle(el).fontSize);
-      if (!Number.isFinite(size) || size <= 0) continue;
-      const probe = document.createElement('span');
-      probe.textContent = '0';
-      probe.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;font:inherit';
-      el.append(probe);
-      const ch = probe.getBoundingClientRect().width || size * 0.5;
-      probe.remove();
-      const range = document.createRange();
-      range.selectNodeContents(el);
-      const lines = [];
-      for (const rect of range.getClientRects()) {
-        if (rect.width <= 1 || rect.height <= 1) continue;
-        const line = lines.find((item) => Math.abs(item.top - rect.top) < 2);
-        if (line) {
-          line.left = Math.min(line.left, rect.left);
-          line.right = Math.max(line.right, rect.right);
-        } else {
-          lines.push({ top: rect.top, left: rect.left, right: rect.right });
-        }
-      }
-      const widths = lines.map((line) => (line.right - line.left) / ch);
+      const ch = charWidth(el);
+      if (!ch) continue;
+      const widths = lineWidths(el, ch);
       if (widths.length < 3) continue;
       const longLines = widths.filter((width) => width > 76).length;
       const record = {
@@ -414,9 +415,8 @@ const MEASURE = (options = {}) => {
 };
 
 const report = [];
-const server = await startServer({ port: 0, root: rootOverride || undefined });
+const server = await startServer({ port: 0 });
 const browser = await chromium.launch();
-const browserVersion = browser.version();
 
 // Negative and positive fixtures for the prose detector. A passing audit that
 // cannot catch overlong or clipped text is not evidence.
@@ -664,34 +664,6 @@ const totals = {
   reducedMotionTransition: reducedMotion,
   proseFixtureFailures: proseFixtures.filter((fixture) => !fixture.pass).length
 };
-
-const source = {
-  sha: (() => {
-    try {
-      return execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
-    } catch {
-      return null;
-    }
-  })(),
-  root: rootOverride || 'working tree',
-  node: process.version,
-  platform: process.platform,
-  engine: `chromium ${browserVersion}`
-};
-const auditReport = {
-  generatedAt: new Date().toISOString(),
-  source,
-  totals,
-  proseFixtures,
-  forcedColors: forcedReport.map(({ page, overflow, outside, duplicateIds, h1Count }) => ({ page, overflow, outside, duplicateIds, h1Count })),
-  cases: [...report, ...staticWide]
-};
-if (cli.out) {
-  const target = resolve(String(cli.out));
-  await mkdir(dirname(target), { recursive: true });
-  await writeFile(target, `${JSON.stringify(auditReport, null, 2)}\n`);
-  console.log(`Wrote ${target}`);
-}
 
 console.log(JSON.stringify(totals, null, 2));
 const required = [
