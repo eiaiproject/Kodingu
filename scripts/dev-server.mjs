@@ -96,15 +96,15 @@ export function collectHeaders(rules, pathname) {
 // Hidden entries and dependencies are not part of the site.
 async function indexFiles(rootPath) {
   const files = new Map();
-  const walk = async (directory, prefix) => {
-    for (const entry of await readdir(directory, { withFileTypes: true })) {
-      if (entry.name.startsWith('.') || entry.name === 'node_modules') continue;
-      const relativePath = prefix ? `${prefix}/${entry.name}` : entry.name;
-      if (entry.isDirectory()) await walk(join(directory, entry.name), relativePath);
-      else files.set(`/${relativePath}`, join(directory, entry.name));
-    }
-  };
-  await walk(rootPath, '');
+  const entries = await readdir(rootPath, { recursive: true, withFileTypes: true });
+  for (const entry of entries) {
+    if (!entry.isFile()) continue;
+    const absolute = join(entry.parentPath, entry.name);
+    const relativePath = relative(rootPath, absolute).split(sep).join('/');
+    const parts = relativePath.split('/');
+    if (parts.some((part) => part.startsWith('.') || part === 'node_modules')) continue;
+    files.set(`/${relativePath}`, absolute);
+  }
   return files;
 }
 
