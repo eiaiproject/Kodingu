@@ -353,7 +353,7 @@ After changing the shell (`index.html`, CSS, JavaScript, fonts, or icons), bump 
 
 The theme follows the OS by default, uses `light-dark()` tokens, and offers System, Light, and Dark choices. The static reading pages include the same theme bootstrap, so they do not flash a different palette.
 
-The learning workspace is separate from the reading measure: reading is capped near 760px, while the editor and preview use a wider shell of up to 1560px. At 900px and below the workspace shows one panel at a time, with a sticky Run and Check bar that clears the phone safe area.
+All four lesson stages fill the lesson column in the learning shell, which can reach 1560px. Paragraphs use the available width within each stage. At 900px and below the workspace shows one panel at a time, with a sticky Run and Check bar that clears the phone safe area.
 
 The site uses one `main` and one `h1` per page, labelled navigation and complementary landmarks, a skip link, keyboard-operable controls, visible focus, and reduced-motion support. Buttons, primary navigation, and form-control labels use at least 44px targets at 1024px and below or on coarse pointers; native radio and checkbox inputs sit inside those labels. `npm run audit:ui` checks contrast, overflow, focus, symmetric shells, grid gaps, and line length in light and dark themes, including short phone viewports. `npm run smoke:browsers` repeats the key page and dialog flows in Firefox and WebKit.
 

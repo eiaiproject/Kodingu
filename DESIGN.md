@@ -41,7 +41,7 @@ No large monospace headings. No uppercase labels with wide tracking. Labels are 
 ## Layout
 
 - Public pages use the 1200-class shell. Desktop uses a 12-column grid with an asymmetric hero: 6 columns of copy, 6 columns of product demo.
-- Reading is capped near 760px. The learning workspace is a separate, wider shell of up to 1560px, so the editor and preview are never constrained by the reading measure.
+- The four lesson stages fill the lesson column in a shell up to 1560px wide. Paragraphs use the available width within each stage.
 - A lesson moves through four stages: Learn, Quiz, Code, and Complete. The stage control is available from the top of the lesson, and Code opens the workspace in one action.
 - The desktop outline is a 256px sticky column grouped by module, with global lesson numbers and per-module completion. Below 1080px it becomes a disclosure above the lesson.
 - On a wide workspace, the editor and preview share the row and the checks sit beneath them. Below 900px the workspace becomes one panel at a time with Code, Preview, and Checks tabs and a sticky action bar.
@@ -91,7 +91,6 @@ Examples:
 - **Asymmetric hero:** the copy and the working lesson demo are different jobs, so they get different widths.
 - **One content shadow:** the demo is the only content surface that needs to sit above the page. The mobile menu is an overlay and may lift while open.
 - **Radius follows role:** controls and chips use 2px, framed surfaces use 4px, compact overlay menus use 6px, and the printable certificate stays square because it stands in for paper.
-- **Reading and coding are different surfaces:** a 760px measure serves reading, while the workspace uses the available width. Sharing one capped column made the editor and preview unusable on desktop.
 - **Stages instead of a long scroll:** Learn, Quiz, Code, and Complete keep one activity in focus without adding a mandatory reading gate. Quiz and Code can be opened immediately.
 - **Mobile switches panels:** one active workspace panel with Code, Preview, and Checks tabs is better than stacking a full editor above a full preview and a check list.
 - **Autosave tells the truth:** the save label changes only after a real write, and a failed write tells the learner to copy or download the code. A timer finishing is not a save.

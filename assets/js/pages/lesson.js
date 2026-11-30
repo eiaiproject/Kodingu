@@ -266,7 +266,7 @@ function quizMarkup(lesson, quizDone) {
 
 function learnPanelMarkup(lesson) {
   return `
-    <section class="stage-panel reading-measure" id="panel-learn" role="tabpanel" aria-labelledby="tab-learn" data-stage-panel="learn">
+    <section class="stage-panel" id="panel-learn" role="tabpanel" aria-labelledby="tab-learn" data-stage-panel="learn">
       <div class="goal">
         <span class="goal-label">Goal</span>
         <p>${escapeHtml(lesson.objective)}</p>
@@ -286,20 +286,18 @@ function learnPanelMarkup(lesson) {
 function quizPanelMarkup(lesson, quiz, quizDone) {
   return `
     <section class="stage-panel" id="panel-quiz" role="tabpanel" aria-labelledby="tab-quiz" data-stage-panel="quiz" hidden>
-      <div class="reading-measure">
-        <p class="section-label">Quiz</p>
-        <h2 class="stage-heading" id="quiz-heading" data-stage-heading tabindex="-1">Check your reading</h2>
-        <fieldset class="quiz-options">
-          <legend class="quiz-question">${escapeHtml(lesson.quiz.question)}</legend>
-          ${quiz.options}
-        </fieldset>
-        ${quizDone ? '' : `<div class="quiz-actions"><button class="button button-secondary button-small" id="quiz-check" type="button" disabled>Check answer</button></div>`}
-        ${quiz.feedback}
-        ${quizDone ? '' : `<details id="quiz-explanation" hidden>
-          <summary>Read the explanation</summary>
-          <p>${escapeHtml(lesson.quiz.explanation)}</p>
-        </details>`}
-      </div>
+      <p class="section-label">Quiz</p>
+      <h2 class="stage-heading" id="quiz-heading" data-stage-heading tabindex="-1">Check your reading</h2>
+      <fieldset class="quiz-options">
+        <legend class="quiz-question">${escapeHtml(lesson.quiz.question)}</legend>
+        ${quiz.options}
+      </fieldset>
+      ${quizDone ? '' : `<div class="quiz-actions"><button class="button button-secondary button-small" id="quiz-check" type="button" disabled>Check answer</button></div>`}
+      ${quiz.feedback}
+      ${quizDone ? '' : `<details id="quiz-explanation" hidden>
+        <summary>Read the explanation</summary>
+        <p>${escapeHtml(lesson.quiz.explanation)}</p>
+      </details>`}
     </section>
   `;
 }
@@ -434,7 +432,7 @@ function completePanelMarkup(course, lesson, previous, next) {
   const progress = getProgress();
   const complete = Boolean(progress.completed[lesson.id]);
   return `
-    <section class="stage-panel reading-measure" id="panel-complete" role="tabpanel" aria-labelledby="tab-complete" data-stage-panel="complete" hidden>
+    <section class="stage-panel" id="panel-complete" role="tabpanel" aria-labelledby="tab-complete" data-stage-panel="complete" hidden>
       ${complete ? completedPanelMarkup() : unfinishedPanelMarkup(lesson)}
       ${lessonNavMarkup(course, previous, next)}
     </section>

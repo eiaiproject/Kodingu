@@ -2984,6 +2984,25 @@
   flex: none;
 }
 
+.outline-toggle {
+  flex: none;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-color: var(--control-border);
+  color: var(--ink-soft);
+  white-space: nowrap;
+}
+
+.outline-toggle[aria-expanded="true"],
+.outline-toggle:hover {
+  background: var(--paper-sunken);
+  color: var(--ink);
+}
+
+.outline-toggle[aria-expanded="true"] > .icon {
+  color: var(--accent);
+}
+
 /* Stage control */
 .stage-bar {
   position: sticky;
@@ -3040,14 +3059,15 @@
 }
 
 .stage-panel {
+  inline-size: 100%;
   padding-block: var(--space-6) var(--space-10);
   scroll-margin-top: calc(var(--header-height) + var(--space-10));
 }
 
-.stage-panel.reading-measure,
-.reading-measure {
-  max-width: 760px;
-  margin-inline: auto;
+.stage-panel p,
+.stage-panel .theory .note {
+  max-inline-size: none;
+  overflow-wrap: anywhere;
 }
 
 .stage-panel:focus,
@@ -3088,7 +3108,11 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: var(--space-4) var(--space-7);
-  max-width: 900px;
+}
+
+.stage-task > div {
+  flex: 1 1 24rem;
+  min-inline-size: 0;
 }
 
 .stage-task .challenge-prompt {

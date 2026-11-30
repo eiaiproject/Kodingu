@@ -374,9 +374,9 @@ export function initChrome() {
 const OUTLINE_KEY = 'kodingu.ui.outline';
 
 export function outlineToggleMarkup(sidebarId) {
-  return `<button class="button button-quiet button-small outline-toggle" id="outline-toggle" type="button"
+  return `<button class="button outline-toggle" id="outline-toggle" type="button"
     aria-expanded="true" aria-controls="${sidebarId}">
-    ${icon('PanelLeft', { size: 16 })} <span>Hide outline</span>
+    ${icon('PanelLeft', { size: 16 })} <span>Outline</span>
   </button>`;
 }
 
@@ -388,7 +388,6 @@ export function wireOutlineToggle() {
   const apply = (hidden) => {
     layout.dataset.outline = hidden ? 'hidden' : 'visible';
     toggle.setAttribute('aria-expanded', String(!hidden));
-    toggle.querySelector('span').textContent = hidden ? 'Show outline' : 'Hide outline';
   };
 
   try {
