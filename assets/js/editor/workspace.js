@@ -117,6 +117,19 @@ function checkItemsMarkup(tests) {
     .join('');
 }
 
+function workspaceTaskMarkup(task) {
+  if (!task) return '';
+  const prompt = task.prompt ? `<p>${escapeHtml(task.prompt)}</p>` : '';
+  const items = (task.requirements || []).map((item) => `<li>${escapeHtml(item)}</li>`).join('');
+  const requirements = items ? `<ul class="requirements">${items}</ul>` : '';
+  return `
+    <details class="ws-task">
+      <summary>Task and requirements</summary>
+      ${prompt}
+      ${requirements}
+    </details>`;
+}
+
 /**
  * Shared workspace markup for the lesson, challenge, and project pages.
  * Keep the ids in sync with mountWorkspace(), which wires them by id.
@@ -146,12 +159,6 @@ export function workspaceMarkup({
   const panelId = (name) => `${editorId}-panel-${name}`;
   const tabId = (name) => `${editorId}-tab-${name}`;
   const titleId = (name) => `${editorId}-title-${name}`;
-  const taskMarkup = task ? `
-      <details class="ws-task">
-        <summary>Task and requirements</summary>
-        ${task.prompt ? `<p>${escapeHtml(task.prompt)}</p>` : ''}
-        ${task.requirements?.length ? `<ul class="requirements">${task.requirements.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>` : ''}
-      </details>` : '';
   return `
     <div class="workspace" data-workspace data-ws-panel="code" data-file="${escapeHtml(file)}">
       <div class="ws-tabs" role="tablist" aria-label="Workspace panels">
@@ -159,7 +166,7 @@ export function workspaceMarkup({
         <button class="ws-tab" id="${tabId('preview')}" type="button" role="tab" data-ws-tab="preview" aria-selected="false" aria-controls="${panelId('preview')}" tabindex="-1">Preview</button>
         ${showChecks ? `<button class="ws-tab" id="${tabId('checks')}" type="button" role="tab" data-ws-tab="checks" aria-selected="false" aria-controls="${panelId('checks')}" tabindex="-1">Checks</button>` : ''}
       </div>
-      ${taskMarkup}
+      ${workspaceTaskMarkup(task)}
 
       <div class="ws-body">
         <section class="ws-pane ws-editor" id="${panelId('code')}" aria-labelledby="${titleId('code')}" data-ws-title="${titleId('code')}" data-ws-panel="code">

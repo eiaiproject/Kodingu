@@ -54,8 +54,12 @@ function renderGroups(progress) {
               .map((challenge) => {
                 const complete = Boolean(progress.completedChallenges[challenge.id]);
                 const started = hasDraft(`kodingu.challengeDraft.${challenge.id}`);
-                const status = complete ? 'Complete' : started ? 'In progress' : 'Not started';
-                const action = complete ? 'Review challenge' : started ? 'Continue challenge' : 'Start challenge';
+                let status = started ? 'In progress' : 'Not started';
+                let action = started ? 'Continue challenge' : 'Start challenge';
+                if (complete) {
+                  status = 'Complete';
+                  action = 'Review challenge';
+                }
                 return `
                   <li>
                     <a class="challenge-row" href="challenge.html?challenge=${encodeURIComponent(challenge.id)}">

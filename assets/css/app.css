@@ -1268,6 +1268,7 @@
 
 .quiz-option {
   display: flex;
+  max-inline-size: var(--measure-prose);
   align-items: flex-start;
   gap: var(--space-4);
   padding: var(--space-4);
@@ -2517,10 +2518,6 @@
   max-inline-size: var(--measure-prose);
 }
 
-.quiz-option {
-  max-inline-size: var(--measure-prose);
-}
-
 .breadcrumb + .section-label {
   margin-top: var(--space-5);
 }
@@ -3120,6 +3117,7 @@
 
 /* Workspace */
 .workspace {
+  --editor-font-size: var(--text-sm);
   margin-top: var(--space-6);
   border: 1px solid var(--line-strong);
   border-radius: var(--radius-surface);
@@ -3360,10 +3358,6 @@
   text-align: end;
   white-space: pre;
   user-select: none;
-}
-
-.workspace {
-  --editor-font-size: var(--text-sm);
 }
 
 .workspace[data-editor-size="small"] {
