@@ -6,6 +6,7 @@ import { startServer } from './dev-server.mjs';
 import { runSeries } from './series.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
+const proseLinesScript = fileURLToPath(new URL('./lib/prose-lines.js', import.meta.url));
 
 const WIDTHS = [1920, 1440, 1280, 1080, 1024, 768, 414, 390, 360, 320];
 const THEMES = ['light', 'dark'];
@@ -326,25 +327,8 @@ const MEASURE = (options = {}) => {
     return issues;
   };
 
-  const lineWidths = (el, ch) => {
-    const range = document.createRange();
-    range.selectNodeContents(el);
-    const lines = [];
-    for (const rect of range.getClientRects()) {
-      if (rect.width <= 1 || rect.height <= 1) continue;
-      const line = lines.find((item) => Math.abs(item.top - rect.top) < 2);
-      if (line) {
-        line.left = Math.min(line.left, rect.left);
-        line.right = Math.max(line.right, rect.right);
-      } else {
-        lines.push({ top: rect.top, left: rect.left, right: rect.right });
-      }
-    }
-    return lines.map((line) => (line.right - line.left) / ch);
-  };
-
-  // Group real line fragments and convert each line to characters. This is a
-  // readability check, not a container check; a short final line is normal.
+  // This is a readability check, not a container check; a short final line is
+  // normal.
   const measureProseLines = () => {
     const measured = [];
     const issues = [];
@@ -354,7 +338,7 @@ const MEASURE = (options = {}) => {
       if (text.length < 200) continue;
       const ch = charWidth(el);
       if (!ch) continue;
-      const widths = lineWidths(el, ch);
+      const widths = globalThis.__kodinguProseLineWidths(el, ch);
       if (widths.length < 3) continue;
       const longLines = widths.filter((width) => width > 76).length;
       const record = {
@@ -418,11 +402,18 @@ const report = [];
 const server = await startServer({ port: 0 });
 const browser = await chromium.launch();
 
+async function auditedContext(options) {
+  const context = await browser.newContext(options);
+  await context.addInitScript({ path: proseLinesScript });
+  return context;
+}
+
 // Negative and positive fixtures for the prose detector. A passing audit that
 // cannot catch overlong or clipped text is not evidence.
 const proseFixtures = [];
 {
-  const fixturePage = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const fixtureContext = await auditedContext({ viewport: { width: 1440, height: 900 } });
+  const fixturePage = await fixtureContext.newPage();
   const prose = 'A quiet lesson explains one idea, then asks the learner to write it. '.repeat(40);
   await fixturePage.setContent(
     `<style>body{margin:0}.theory{display:grid}p{font:16px/1.6 sans-serif;inline-size:100%}</style><div class="theory"><p>${prose}</p></div>`
@@ -441,11 +432,11 @@ const proseFixtures = [];
   );
   const clipped = await fixturePage.evaluate(MEASURE);
   proseFixtures.push({ name: 'clipped text is flagged', pass: clipped.paragraphIssues.some((issue) => issue.includes('text overflow')), detail: clipped.paragraphIssues });
-  await fixturePage.close();
+  await fixtureContext.close();
 }
 
 async function auditViewport(theme, { width, height = 900, short = false }) {
-  const context = await browser.newContext({
+  const context = await auditedContext({
     viewport: { width, height },
     serviceWorkers: 'block',
     reducedMotion: 'reduce'
@@ -481,7 +472,7 @@ await runSeries(THEMES, (theme) => runSeries(SHORT_VIEWPORTS, (viewport) => audi
 // read without JavaScript, so a lighter pass checks every one at three widths.
 const staticWide = [];
 await runSeries([1280, 768, 390], async (width) => {
-  const context = await browser.newContext({
+  const context = await auditedContext({
     viewport: { width, height: 900 },
     serviceWorkers: 'block',
     reducedMotion: 'reduce'
@@ -501,7 +492,7 @@ await runSeries([1280, 768, 390], async (width) => {
 // A 1024px tablet has a coarse pointer even though the width looks like desktop.
 const touchReport = [];
 {
-  const context = await browser.newContext({
+  const context = await auditedContext({
     viewport: { width: 1024, height: 900 },
     hasTouch: true,
     serviceWorkers: 'block',
@@ -524,7 +515,7 @@ report.push(...touchReport);
 
 // Populated header is the densest state; check it separately.
 await runSeries([390, 320], async (width) => {
-  const context = await browser.newContext({
+  const context = await auditedContext({
     viewport: { width, height: 900 },
     serviceWorkers: 'block'
   });
@@ -555,7 +546,7 @@ await runSeries([390, 320], async (width) => {
 // structure and overflow rather than authored contrast.
 const forcedReport = [];
 {
-  const context = await browser.newContext({
+  const context = await auditedContext({
     viewport: { width: 1280, height: 900 },
     forcedColors: 'active',
     reducedMotion: 'reduce',
@@ -581,7 +572,7 @@ const forcedReport = [];
 
 const focusIssues = [];
 {
-  const context = await browser.newContext({
+  const context = await auditedContext({
     viewport: { width: 1280, height: 900 },
     serviceWorkers: 'block'
   });
@@ -619,7 +610,7 @@ const focusIssues = [];
   await context.close();
 }
 
-const reducedContext = await browser.newContext({
+const reducedContext = await auditedContext({
   viewport: { width: 390, height: 900 },
   reducedMotion: 'reduce',
   serviceWorkers: 'block'
