@@ -2,6 +2,11 @@ const HISTORY_LIMIT = 100;
 const GROUP_DELAY = 750;
 const GROUPABLE_INPUTS = new Set(['insertText', 'deleteContentBackward', 'deleteContentForward']);
 
+function pushSnapshot(stack, snapshot) {
+  stack.push(snapshot);
+  if (stack.length > HISTORY_LIMIT) stack.shift();
+}
+
 function historyAction(inputType) {
   if (inputType === 'historyUndo') return 'undo';
   if (inputType === 'historyRedo') return 'redo';
@@ -43,11 +48,6 @@ export function wireEditorHistory(editor) {
     }
   }
 
-  function push(stack, snapshot) {
-    stack.push(snapshot);
-    if (stack.length > HISTORY_LIMIT) stack.shift();
-  }
-
   function record(before, after, inputType) {
     current = after;
     if (before.value === after.value) return;
@@ -56,7 +56,7 @@ export function wireEditorHistory(editor) {
     const groupable = GROUPABLE_INPUTS.has(inputType) && before.start === before.end && after.start === after.end;
     const continues = groupable && group?.inputType === inputType && time - group.time <= GROUP_DELAY &&
       before.start === group.end && before.value === group.value;
-    if (!continues) push(undo, before);
+    if (!continues) pushSnapshot(undo, before);
     group = groupable ? { inputType, time, end: after.end, value: after.value } : null;
     redo.length = 0;
     updateActions();
@@ -78,7 +78,7 @@ export function wireEditorHistory(editor) {
       restore(before);
       return false;
     }
-    push(destination, before);
+    pushSnapshot(destination, before);
     restore(next);
     updateActions();
     return true;
