@@ -430,7 +430,7 @@ export function renderMissingPage({ mount, sidebar, title, message, actionHref, 
   mount.innerHTML = `
     <div class="page-head">
       <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="/catalog.html">Catalog</a>
+        <a href="/catalog.html">Learn</a>
         <span class="sep" aria-hidden="true">/</span>
         <a href="${escapeHtml(parentHref)}">${escapeHtml(parentLabel)}</a>
       </nav>

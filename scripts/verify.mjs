@@ -602,12 +602,21 @@ async function checkPageRedesignStates(page, base) {
       next: document.querySelector('.course-side-next')?.textContent.trim() || '',
       nextRow: document.querySelector('.lesson-row.is-next .lesson-num')?.textContent.trim() || '',
       open: document.querySelectorAll('details.module[open]').length,
-      firstModule: document.querySelector('details.module')?.id || ''
+      firstModule: document.querySelector('details.module')?.id || '',
+      headerCtaVisible: (() => {
+        const cta = document.querySelector('[data-header-cta]');
+        return Boolean(cta && getComputedStyle(cta).display !== 'none');
+      })()
     }));
     assert(
       partialCourse.action === 'Continue lesson 02' && partialCourse.next === 'Next: Headings carry rank' &&
         partialCourse.nextRow === '02' && partialCourse.open === 1 && partialCourse.firstModule === 'html-m1',
       'partial course: active module opens and the next action names lesson 02',
+      JSON.stringify(partialCourse)
+    );
+    assert(
+      partialCourse.headerCtaVisible === false,
+      'partial course: the course rail is the only primary resume action',
       JSON.stringify(partialCourse)
     );
 

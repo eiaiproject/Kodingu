@@ -1,11 +1,22 @@
 import { chromium } from 'playwright';
-import { readdir } from 'node:fs/promises';
-import { join } from 'node:path';
+import { execFileSync } from 'node:child_process';
+import { mkdir, readdir, writeFile } from 'node:fs/promises';
+import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { startServer } from './dev-server.mjs';
 import { runSeries } from './series.mjs';
 
 const root = fileURLToPath(new URL('..', import.meta.url));
+const cli = {};
+for (let index = 2; index < process.argv.length; index += 1) {
+  const value = process.argv[index];
+  if (!value.startsWith('--')) continue;
+  const [key, inline] = value.slice(2).split('=');
+  if (inline !== undefined) cli[key] = inline;
+  else if (process.argv[index + 1] && !process.argv[index + 1].startsWith('--')) cli[key] = process.argv[++index];
+  else cli[key] = true;
+}
+const rootOverride = cli.root ? resolve(String(cli.root)) : null;
 
 const WIDTHS = [1920, 1440, 1280, 1080, 1024, 768, 414, 390, 360, 320];
 const THEMES = ['light', 'dark'];
@@ -279,10 +290,28 @@ const MEASURE = (options = {}) => {
         (flex && layout.flexDirection.startsWith('column')) ||
         (grid && /^\d+(?:\.\d+)?px$/.test(layout.gridTemplateColumns));
       const available = parent.clientWidth - Number.parseFloat(layout.paddingLeft) - Number.parseFloat(layout.paddingRight);
-      if (style.maxInlineSize !== 'none' && style.maxInlineSize !== '100%') {
-        issues.push(`${selectorOf(paragraph)} width limit ${style.maxInlineSize}`);
-      }
-      if (singleColumn && style.position === 'static' && available > 0 && Math.abs(bounds.width - available) > 1) {
+      const capped = style.maxInlineSize !== 'none' && style.maxInlineSize !== '100%';
+      if (capped) {
+        // A deliberate reading column is valid. Check that its actual measure
+        // is readable and that the text stays inside the container.
+        const size = Number.parseFloat(style.fontSize);
+        const probe = document.createElement('span');
+        probe.textContent = '0';
+        probe.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;font:inherit';
+        paragraph.append(probe);
+        const ch = probe.getBoundingClientRect().width || size * 0.5;
+        probe.remove();
+        const chars = ch > 0 ? bounds.width / ch : 0;
+        if (bounds.width > available + 1) {
+          issues.push(`${selectorOf(paragraph)} reading column exceeds its parent`);
+        }
+        if (bounds.width < available - 1 && chars > 0 && chars < 40) {
+          issues.push(`${selectorOf(paragraph)} reading column ${Math.round(chars)}ch is too narrow`);
+        }
+        if (chars > 80) {
+          issues.push(`${selectorOf(paragraph)} reading column ${Math.round(chars)}ch is too wide`);
+        }
+      } else if (singleColumn && style.position === 'static' && available > 0 && Math.abs(bounds.width - available) > 1) {
         issues.push(`${selectorOf(paragraph)} width ${Math.round(bounds.width)}/${Math.round(available)}`);
       }
       const text = document.createRange();
@@ -294,7 +323,60 @@ const MEASURE = (options = {}) => {
     return issues;
   };
 
-  const textMetrics = { wideText: measureWideLists(), paragraphIssues: measureParagraphs() };
+  // Group real line fragments and convert each line to characters. This is a
+  // readability check, not a container check; a short final line is normal.
+  const measureProseLines = () => {
+    const measured = [];
+    const issues = [];
+    for (const el of document.querySelectorAll('.theory p, .goal p, .challenge-prompt, .feedback > span')) {
+      if (!visible(el)) continue;
+      const text = el.textContent.replace(/\s+/g, ' ').trim();
+      if (text.length < 200) continue;
+      const size = Number.parseFloat(getComputedStyle(el).fontSize);
+      if (!Number.isFinite(size) || size <= 0) continue;
+      const probe = document.createElement('span');
+      probe.textContent = '0';
+      probe.style.cssText = 'position:absolute;visibility:hidden;white-space:pre;font:inherit';
+      el.append(probe);
+      const ch = probe.getBoundingClientRect().width || size * 0.5;
+      probe.remove();
+      const range = document.createRange();
+      range.selectNodeContents(el);
+      const lines = [];
+      for (const rect of range.getClientRects()) {
+        if (rect.width <= 1 || rect.height <= 1) continue;
+        const line = lines.find((item) => Math.abs(item.top - rect.top) < 2);
+        if (line) {
+          line.left = Math.min(line.left, rect.left);
+          line.right = Math.max(line.right, rect.right);
+        } else {
+          lines.push({ top: rect.top, left: rect.left, right: rect.right });
+        }
+      }
+      const widths = lines.map((line) => (line.right - line.left) / ch);
+      if (widths.length < 3) continue;
+      const longLines = widths.filter((width) => width > 76).length;
+      const record = {
+        sel: selectorOf(el),
+        lines: widths.length,
+        maxChars: Math.round(Math.max(...widths)),
+        longLines
+      };
+      measured.push(record);
+      if (longLines >= 2) {
+        issues.push(`${record.sel} ${record.maxChars}ch on ${longLines} lines`);
+      }
+    }
+    return { issues, measured };
+  };
+
+  const proseLines = measureProseLines();
+  const textMetrics = {
+    wideText: measureWideLists(),
+    paragraphIssues: measureParagraphs(),
+    longProse: proseLines.issues,
+    proseMeasured: proseLines.measured
+  };
   if (options.textOnly) return textMetrics;
 
   const duplicateIds = measureDuplicateIds();
@@ -332,8 +414,35 @@ const MEASURE = (options = {}) => {
 };
 
 const report = [];
-const server = await startServer({ port: 0 });
+const server = await startServer({ port: 0, root: rootOverride || undefined });
 const browser = await chromium.launch();
+const browserVersion = browser.version();
+
+// Negative and positive fixtures for the prose detector. A passing audit that
+// cannot catch overlong or clipped text is not evidence.
+const proseFixtures = [];
+{
+  const fixturePage = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+  const prose = 'A quiet lesson explains one idea, then asks the learner to write it. '.repeat(40);
+  await fixturePage.setContent(
+    `<style>body{margin:0}.theory{display:grid}p{font:16px/1.6 sans-serif;inline-size:100%}</style><div class="theory"><p>${prose}</p></div>`
+  );
+  const overlong = await fixturePage.evaluate(MEASURE);
+  proseFixtures.push({ name: 'overlong prose is flagged', pass: overlong.longProse.length > 0, detail: overlong.longProse });
+
+  await fixturePage.setContent(
+    `<style>body{margin:0}.theory{display:grid}p{font:16px/1.6 sans-serif;inline-size:100%;max-inline-size:68ch}</style><div class="theory"><p>${prose}</p></div>`
+  );
+  const constrained = await fixturePage.evaluate(MEASURE);
+  proseFixtures.push({ name: 'constrained prose passes', pass: constrained.longProse.length === 0 && constrained.paragraphIssues.length === 0, detail: constrained.longProse });
+
+  await fixturePage.setContent(
+    `<style>body{margin:0}.clip{inline-size:300px;overflow:hidden}p{font:16px/1.6 sans-serif;white-space:nowrap;margin:0}</style><div class="clip"><p>${prose}</p></div>`
+  );
+  const clipped = await fixturePage.evaluate(MEASURE);
+  proseFixtures.push({ name: 'clipped text is flagged', pass: clipped.paragraphIssues.some((issue) => issue.includes('text overflow')), detail: clipped.paragraphIssues });
+  await fixturePage.close();
+}
 
 async function auditViewport(theme, { width, height = 900, short = false }) {
   const context = await browser.newContext({
@@ -442,6 +551,34 @@ await runSeries([390, 320], async (width) => {
   await context.close();
 });
 
+// Forced-colors users get system palette decisions, so this pass checks
+// structure and overflow rather than authored contrast.
+const forcedReport = [];
+{
+  const context = await browser.newContext({
+    viewport: { width: 1280, height: 900 },
+    forcedColors: 'active',
+    reducedMotion: 'reduce',
+    serviceWorkers: 'block'
+  });
+  const page = await context.newPage();
+  await runSeries(
+    [
+      ['home', '/index.html'],
+      ['lesson', '/lesson.html?course=html&lesson=html-01'],
+      ['workspace', '/lesson.html?course=html&lesson=html-01#code'],
+      ['progress', '/progress.html']
+    ],
+    async ([name, url]) => {
+      await page.goto(`${server.url}${url}`, { waitUntil: 'load' });
+      await page.evaluate(() => document.fonts.ready);
+      const metrics = await page.evaluate(MEASURE);
+      forcedReport.push({ page: name, ...metrics });
+    }
+  );
+  await context.close();
+}
+
 const focusIssues = [];
 {
   const context = await browser.newContext({
@@ -514,16 +651,53 @@ const totals = {
   gridGaps: report.reduce((sum, entry) => sum + entry.gridGaps.length, 0),
   wideText: report.filter((entry) => entry.wideText.length > 0).length,
   paragraphIssues: [...report, ...staticWide].reduce((sum, entry) => sum + entry.paragraphIssues.length, 0),
+  longProse: [...report, ...staticWide].reduce((sum, entry) => sum + entry.longProse.length, 0),
+  proseParagraphs: [...report, ...staticWide].reduce((sum, entry) => sum + entry.proseMeasured.length, 0),
+  maxProseChars: Math.max(0, ...[...report, ...staticWide].flatMap((entry) => entry.proseMeasured.map((item) => item.maxChars))),
+  forcedOverflow: forcedReport.filter((entry) => entry.overflow.doc > 0 || entry.overflow.body > 0).length,
+  forcedOutside: forcedReport.filter((entry) => entry.outside.length > 0).length,
+  forcedDuplicateIds: forcedReport.filter((entry) => entry.duplicateIds.length > 0).length,
+  forcedH1NotOne: forcedReport.filter((entry) => entry.h1Count !== 1).length,
   staticPages: staticWide.length,
   staticWideText: staticWide.reduce((sum, entry) => sum + entry.wideText.length, 0),
   focusIssues: focusIssues.length,
-  reducedMotionTransition: reducedMotion
+  reducedMotionTransition: reducedMotion,
+  proseFixtureFailures: proseFixtures.filter((fixture) => !fixture.pass).length
 };
+
+const source = {
+  sha: (() => {
+    try {
+      return execFileSync('git', ['rev-parse', 'HEAD'], { encoding: 'utf8' }).trim();
+    } catch {
+      return null;
+    }
+  })(),
+  root: rootOverride || 'working tree',
+  node: process.version,
+  platform: process.platform,
+  engine: `chromium ${browserVersion}`
+};
+const auditReport = {
+  generatedAt: new Date().toISOString(),
+  source,
+  totals,
+  proseFixtures,
+  forcedColors: forcedReport.map(({ page, overflow, outside, duplicateIds, h1Count }) => ({ page, overflow, outside, duplicateIds, h1Count })),
+  cases: [...report, ...staticWide]
+};
+if (cli.out) {
+  const target = resolve(String(cli.out));
+  await mkdir(dirname(target), { recursive: true });
+  await writeFile(target, `${JSON.stringify(auditReport, null, 2)}\n`);
+  console.log(`Wrote ${target}`);
+}
 
 console.log(JSON.stringify(totals, null, 2));
 const required = [
   'overflow', 'outside', 'smallTouchTargets', 'desktopTargetsBelow24', 'emptyLinks', 'contrastFailures', 'duplicateIds',
-  'h1NotOne', 'asymmetricShells', 'gridGaps', 'wideText', 'paragraphIssues', 'staticWideText', 'focusIssues'
+  'h1NotOne', 'asymmetricShells', 'gridGaps', 'wideText', 'paragraphIssues', 'longProse', 'staticWideText',
+  'focusIssues', 'proseFixtureFailures', 'forcedOverflow', 'forcedOutside', 'forcedDuplicateIds', 'forcedH1NotOne'
 ];
 const violations = required.filter((key) => totals[key] > 0);
 if (Number.parseFloat(reducedMotion) > 0.001) violations.push('reducedMotionTransition');
@@ -533,7 +707,11 @@ if (violations.length) {
 }
 
 for (const entry of staticWide) {
-  const details = [...entry.wideText.map((item) => `${item.sel}:${item.chars}ch`), ...entry.paragraphIssues];
+  const details = [
+    ...entry.wideText.map((item) => `${item.sel}:${item.chars}ch`),
+    ...entry.longProse.map((item) => `${item.sel}:${item.lines} lines, ${item.longLines} over 76ch`),
+    ...entry.paragraphIssues
+  ];
   if (details.length) console.log(`light ${entry.width} ${entry.page}: ${details.join(', ')}`);
 }
 
@@ -549,6 +727,7 @@ for (const entry of report) {
     entry.symmetry.shellMismatches.length ? `asym:${entry.symmetry.shellMismatches.length}` : '',
     entry.gridGaps.length ? `grid:${gaps}` : '',
     entry.wideText.length ? `wide:${entry.wideText.length}` : '',
+    entry.longProse.length ? `long-prose:${entry.longProse.length}` : '',
     entry.paragraphIssues.join(', ')
   ].filter(Boolean);
   if (issues.length) {

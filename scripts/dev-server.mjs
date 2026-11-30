@@ -3,8 +3,13 @@ import { readFile, stat } from 'node:fs/promises';
 import { extname, join, normalize, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const rootPath = fileURLToPath(new URL('..', import.meta.url));
-const root = rootPath.endsWith(sep) ? rootPath.slice(0, -1) : rootPath;
+const defaultRootPath = fileURLToPath(new URL('..', import.meta.url));
+const defaultRoot = defaultRootPath.endsWith(sep) ? defaultRootPath.slice(0, -1) : defaultRootPath;
+
+function normalizeRoot(path) {
+  const resolved = resolve(path);
+  return resolved.endsWith(sep) ? resolved.slice(0, -1) : resolved;
+}
 
 const TYPES = {
   '.html': 'text/html; charset=utf-8',
@@ -55,9 +60,9 @@ function parseHeaderRules(source) {
   return rules;
 }
 
-export async function loadHeaderRules() {
+export async function loadHeaderRules(rootPath = defaultRoot) {
   try {
-    return parseHeaderRules(await readFile(join(root, '_headers'), 'utf8'));
+    return parseHeaderRules(await readFile(join(rootPath, '_headers'), 'utf8'));
   } catch (error) {
     console.warn('Kodingu dev: _headers could not be read.', error.message);
     return [];
@@ -91,37 +96,15 @@ export function collectHeaders(rules, pathname) {
   );
 }
 
-function insideRoot(pathname) {
-  const target = normalize(join(root, decodeURIComponent(pathname)));
-  if (target !== root && !target.startsWith(root + sep)) return null;
-  return target;
-}
-
 async function isFile(path) {
   return stat(path).then((info) => info.isFile()).catch(() => false);
-}
-
-async function resolveFile(pathname) {
-  if (pathname.endsWith('/')) {
-    const index = join(insideRoot(pathname) || root, 'index.html');
-    return (await isFile(index)) ? index : null;
-  }
-  const direct = insideRoot(pathname);
-  if (!direct) return null;
-  if (await isFile(direct)) return direct;
-  // Cloudflare Pages serves /lesson for lesson.html.
-  if (!extname(direct)) {
-    const html = `${direct}.html`;
-    if (await isFile(html)) return html;
-  }
-  return null;
 }
 
 // Build the redirect from the file that resolveFile found, never from the raw
 // request path, so a crafted //host URL cannot become an off-site Location.
 // Query keys and values are allowlisted to the route parameters the site uses.
-function canonicalRedirect(file, searchParams) {
-  const relativePath = relative(root, file).split(sep).join('/');
+function canonicalRedirect(file, searchParams, rootPath) {
+  const relativePath = relative(rootPath, file).split(sep).join('/');
   const pathname = relativePath === 'index.html'
     ? '/'
     : `/${relativePath.replace(/\.html$/, '')}`;
@@ -155,8 +138,31 @@ function sendVideoRange(request, response, headers, body) {
   return true;
 }
 
-export async function startServer({ port = 4173, host = '127.0.0.1', canonicalRedirects = false } = {}) {
-  const rules = await loadHeaderRules();
+export async function startServer({ port = 4173, host = '127.0.0.1', canonicalRedirects = false, root: rootOption } = {}) {
+  const root = normalizeRoot(rootOption || defaultRoot);
+  const rules = await loadHeaderRules(root);
+
+  const insideRoot = (pathname) => {
+    const target = normalize(join(root, decodeURIComponent(pathname)));
+    if (target !== root && !target.startsWith(root + sep)) return null;
+    return target;
+  };
+
+  const resolveFile = async (pathname) => {
+    if (pathname.endsWith('/')) {
+      const index = join(insideRoot(pathname) || root, 'index.html');
+      return (await isFile(index)) ? index : null;
+    }
+    const direct = insideRoot(pathname);
+    if (!direct) return null;
+    if (await isFile(direct)) return direct;
+    // Cloudflare Pages serves /lesson for lesson.html.
+    if (!extname(direct)) {
+      const html = `${direct}.html`;
+      if (await isFile(html)) return html;
+    }
+    return null;
+  };
 
   const server = createServer(async (request, response) => {
     const url = new URL(request.url || '/', `http://${request.headers.host || 'localhost'}`);
@@ -173,7 +179,7 @@ export async function startServer({ port = 4173, host = '127.0.0.1', canonicalRe
     }
 
     if (canonicalRedirects && url.pathname.endsWith('.html')) {
-      response.writeHead(308, { Location: canonicalRedirect(file, url.searchParams) });
+      response.writeHead(308, { Location: canonicalRedirect(file, url.searchParams, root) });
       response.end();
       return;
     }

@@ -41,7 +41,7 @@ No large monospace headings. No uppercase labels with wide tracking. Labels are 
 ## Layout
 
 - Public pages use the 1200-class shell. Desktop uses a 12-column grid with an asymmetric hero: 6 columns of copy, 6 columns of product demo.
-- The lesson shell can reach 1560px. Paragraphs and the coding workspace fill the lesson column. Code examples scroll locally. Static lessons use their article column.
+- The lesson shell can reach 1560px. Stage controls and the coding workspace use that width. Reading prose sits in a left-aligned column capped at `68ch` (about 65 characters in Public Sans here), so a long explanation does not run the full shell. Code examples and wide tables keep the full column and scroll locally. Static lessons keep their 780px article column with the same prose cap.
 - A lesson moves through four stages: Learn, Quiz, Code, and Complete. The stage control is available from the top of the lesson, and Code opens the workspace in one action.
 - The desktop outline is a 256px sticky column grouped by module, with global lesson numbers and per-module completion. Below 1080px it becomes a disclosure above the lesson.
 - From 901px, individually named editor and preview regions share the row with an adjustable split, and the checks sit beneath them. At 900px and below, Code, Preview, and Checks use a tab list. The action bar goes into normal flow when the textarea has focus.
@@ -90,7 +90,7 @@ Examples:
 - **Public Sans for body:** it keeps instructions plain and legible at small sizes.
 - **Asymmetric hero:** the copy and the working lesson demo are different jobs, so they get different widths.
 - **One content shadow:** the demo is the only content surface that needs to sit above the page. The mobile menu is an overlay and may lift while open.
-- **Radius follows role:** controls and chips use 2px, framed surfaces use 4px, compact overlay menus use 6px, and the printable certificate stays square because it stands in for paper.
+- **Radius follows role:** controls and chips use 4px, working and framed surfaces use 6px, overlay menus and dialogs use 10px, and the printable certificate stays square because it stands in for paper.
 - **Stages instead of a long scroll:** Learn, Quiz, Code, and Complete keep one activity in focus without adding a mandatory reading gate. Quiz and Code can be opened immediately.
 - **Mobile switches panels:** one active workspace panel with Code, Preview, and Checks tabs is better than stacking a full editor above a full preview and a check list.
 - **Autosave tells the truth:** the save label changes only after a real write, and a failed write tells the learner to copy or download the code. A timer finishing is not a save.
@@ -109,9 +109,11 @@ Examples:
 - **Project checks are manual:** a finished page has copy, layout, and behavior that a selector test cannot judge, so the learner opens the preview and checks each requirement.
 - **Extra challenges stay outside the courses:** optional practice should add XP without inflating course completion or certificate eligibility.
 - **One workspace, three languages:** projects and challenges reuse the lesson editor, checks, and draft behavior, so the site has one interaction model to learn and maintain.
+- **Reading measure inside a wide shell:** the editor, preview, and code examples need width, while prose needs a short line. Keeping the shell wide and capping only prose at `68ch` preserves both, and left-aligning that column keeps it with the lesson heading.
 - **Homepage outcomes before method:** a learner should see what they will build, the order, and real project examples before a repeated explanation of how the site works. The hero demo stays short enough to read in one glance.
 - **Catalog is a path, not a card grid:** three courses are a sequence. Real totals, learner state, and one resume action carry more meaning than repeated “Open” links.
 - **Course modules are disclosures:** all lessons stay directly reachable, but only the active module opens. This preserves the whole syllabus without a 4,000px wall of rows.
 - **Project proof is written, not staged:** the public data has no canonical solution screenshots, so the library states one real outcome in text instead of inventing a browser mockup or using stock art.
 - **Progress starts with the next action:** Resume, per-course continue links, and certificate remainders come before XP and streak totals. History is available without dominating the page.
-- **Destructive data actions use a dialog:** backup, restore, and delete each state their scope. The dialog starts on Cancel, offers a backup before deletion, and restores focus after Escape or cancel.
+- **Course pages have one resume action:** the course rail owns Start/Continue/Review; the global header CTA is suppressed on course-specific pages so it cannot contradict the course action.
+- **Destructive data actions use a dialog:** backup, restore, and delete each state their scope. The dialog is centered, starts on Cancel, offers a backup before deletion, keeps the destructive action last on phones, and restores focus after Escape or cancel.
