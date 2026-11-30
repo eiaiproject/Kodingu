@@ -14,9 +14,11 @@ import {
   setSocialMeta,
   toggleProjectRequirement,
   toast,
+  outlineToggleMarkup,
+  wireOutlineToggle,
   wireSidebar
 } from '../core/app.js';
-import { mountWorkspace } from '../editor/workspace.js';
+import { mountWorkspace, workspaceMarkup } from '../editor/workspace.js';
 
 const project = getProject(new URLSearchParams(window.location.search).get('project'));
 const main = document.querySelector('#project-main');
@@ -127,13 +129,16 @@ function projectHeaderMarkup(project, completed) {
   return `
     <header class="lesson-head">
       <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="catalog.html">Catalog</a>
+        <a href="catalog.html">Learn</a>
         <span class="sep" aria-hidden="true">/</span>
         <a href="projects.html">Projects</a>
         <span class="sep" aria-hidden="true">/</span>
         <span>${escapeHtml(project.title)}</span>
       </nav>
-      <h1>${escapeHtml(project.title)}</h1>
+      <div class="lesson-head-row">
+        <h1>${escapeHtml(project.title)}</h1>
+        ${outlineToggleMarkup('project-sidebar')}
+      </div>
       <div class="lesson-meta-row">
         <span>${icon('Layers', { size: 16 })} ${escapeHtml(project.language)}</span>
         <span>${icon('Clock', { size: 16 })} ${project.minutes} min</span>
@@ -186,31 +191,25 @@ function projectWorkspaceMarkup(project, draft) {
         <h2 id="workspace-heading">Workspace</h2>
         <span class="exercise-kicker">Single file</span>
       </div>
-      <p class="challenge-prompt">Edit one complete HTML file. The preview runs an inline script once, so use the self-check list for anything that needs a click.</p>
+      <p class="challenge-prompt">Edit one complete HTML file. To try buttons and other interactions, choose Download and open the saved HTML file in your browser. The in-page preview is a snapshot. The downloaded file runs its scripts outside Kodingu’s sandbox.</p>
 
-      <div class="editor">
-        <div class="editor-bar">
-          <span class="editor-file">project.html</span>
-          <div class="editor-actions">
-            <button class="button button-secondary button-small" id="run-project" type="button" title="Run the preview (Ctrl+Enter)">
-              ${icon('Play', { size: 15 })} Run
-            </button>
-            <button class="button button-secondary button-small" id="download-project" type="button">
-              ${icon('Save', { size: 15 })} Download
-            </button>
-            <button class="button button-quiet button-small" id="reset-project" type="button">Reset</button>
-          </div>
-        </div>
-        <div class="editor-grid">
-          <label class="sr-only" for="project-editor">Your project HTML</label>
-          <textarea class="editor-code" id="project-editor" spellcheck="false" autocomplete="off">${escapeHtml(draft)}</textarea>
-          <div class="editor-preview">
-            <p class="preview-label">Preview</p>
-            <iframe id="project-frame" title="Preview of your project" sandbox="" tabindex="-1"></iframe>
-          </div>
-        </div>
-        <output class="editor-error" id="project-error" hidden></output>
-      </div>
+      ${workspaceMarkup({
+        file: 'project.html',
+        editorLabel: 'Your project HTML',
+        editorId: 'project-editor',
+        frameId: 'project-frame',
+        errorId: 'project-error',
+        runId: 'run-project',
+        resetId: 'reset-project',
+        value: draft,
+        tests: [],
+        showChecks: false,
+        showCheck: false,
+        frameTitle: 'Snapshot preview of your project',
+        previewNote: 'Snapshot of the page after any script runs. Download the file to test real interactions in your browser.',
+        downloadMarkup: `<button class="button button-secondary" id="download-project" type="button">${icon('Save', { size: 15 })} Download</button>`,
+        actionNote: 'Ctrl+Enter runs the snapshot again.'
+      })}
     </section>
   `;
 }
@@ -222,7 +221,7 @@ function projectChecklistMarkup(project, checks, completed) {
         <h2 id="checklist-heading">Self-check</h2>
         <span class="exercise-kicker">Manual</span>
       </div>
-      <p class="challenge-prompt">Kodingu cannot inspect a project you download. Open the preview, try the page, and check each item yourself. A project is finished when every box is checked.</p>
+      <p class="challenge-prompt">Test each requirement in your downloaded page, then check it here. Check every item to finish the project.</p>
       <fieldset class="checklist"${completed ? ' disabled' : ''}>
         <legend class="sr-only">Project requirements</legend>
         ${project.requirements
@@ -257,7 +256,8 @@ function renderMain() {
   const progress = getProgress();
   const completed = Boolean(progress.completedProjects[project.id]);
   const checks = new Set(getProjectChecks(project));
-  const draft = readDraft() ?? project.starter;
+  const savedDraft = readDraft();
+  const draft = savedDraft ?? project.starter;
   const next = nextProject();
   const related = project.related
     .map(
@@ -275,10 +275,11 @@ function renderMain() {
     ${projectNavMarkup(next)}
   `;
 
-  wireWorkspace();
+  wireOutlineToggle();
+  wireWorkspace(savedDraft);
 }
 
-function wireWorkspace() {
+function wireWorkspace(savedDraft) {
   const checklist = document.querySelector('.checklist');
   const finishButton = document.querySelector('#finish-project');
   const finishChecks = document.querySelector('#finish-checks');
@@ -311,8 +312,11 @@ function wireWorkspace() {
       errorMount.hidden = !result.error;
       errorMount.textContent = result.error ? `Script error: ${result.error.message}` : '';
     },
-    resetMessage: 'Workspace reset to the starter. The checklist is clear.',
+    resetMessage: 'Project code reset to the starter.',
+    resetDetails: () => !getProgress().completedProjects[project.id] && getProjectChecks(project).length
+      ? 'This also clears your self-checks.' : '',
     onReset: () => {
+      if (getProgress().completedProjects[project.id]) return;
       document.querySelectorAll('.checklist input').forEach((input) => {
         input.checked = false;
         toggleProjectRequirement(project, project.requirements[Number(input.dataset.check)], false);
@@ -321,7 +325,10 @@ function wireWorkspace() {
     }
   });
 
-  void workspace.runPreview();
+  // Restored project scripts are never executed until the learner asks for it.
+  if (savedDraft === null) {
+    void workspace.runPreview();
+  }
   updateChecklistState();
 
   document.querySelector('#download-project')?.addEventListener('click', () => {
@@ -362,8 +369,10 @@ function wireWorkspace() {
     }
     toast(`Project complete. +${result.xpEarned} XP.`);
     renderSidebar();
-    renderMain();
-    const heading = document.querySelector('#project-main h1');
+    if (checklist) checklist.disabled = true;
+    const panel = main.querySelector('#finish-panel');
+    if (panel) panel.outerHTML = completedPanelMarkup(result.progress);
+    const heading = main.querySelector('#finish-heading');
     heading?.setAttribute('tabindex', '-1');
     heading?.focus();
   });

@@ -11,7 +11,7 @@ const paths = [
 ];
 
 for (const course of courses) {
-  paths.push(`/course?course=${encodeURIComponent(course.id)}`);
+  paths.push(`/course-${encodeURIComponent(course.id)}`);
   for (const lesson of getAllLessons(course)) {
     paths.push(`/lessons/${encodeURIComponent(lesson.id)}`);
   }

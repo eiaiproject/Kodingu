@@ -12,6 +12,7 @@
     "verify": "node scripts/verify.mjs",
     "lint": "eslint .",
     "audit:ui": "node scripts/audit-ui.mjs",
+    "smoke:browsers": "node scripts/smoke-browsers.mjs",
     "audit:deps": "npm audit --omit=dev",
     "fonts": "node scripts/fetch-fonts.mjs",
     "icons": "node scripts/fetch-icons.mjs",

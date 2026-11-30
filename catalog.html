@@ -4,23 +4,23 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Catalog · Kodingu</title>
-  <meta name="description" content="Browse the Kodingu courses. HTML, CSS, and JavaScript are open now.">
+  <title>Learn · Kodingu</title>
+  <meta name="description" content="Learn HTML, CSS, and JavaScript in one recommended sequence. See the actual lessons, duration, and your progress.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://kodingu.pages.dev/catalog">
   <meta property="og:site_name" content="Kodingu">
   <meta property="og:locale" content="en">
   <meta property="og:type" content="website">
   <meta property="og:url" content="https://kodingu.pages.dev/catalog">
-  <meta property="og:title" content="Catalog · Kodingu">
-  <meta property="og:description" content="Browse the Kodingu courses. HTML, CSS, and JavaScript are open now.">
+  <meta property="og:title" content="Learn · Kodingu">
+  <meta property="og:description" content="Learn HTML, CSS, and JavaScript in one recommended sequence. See the actual lessons, duration, and your progress.">
   <meta property="og:image" content="https://kodingu.pages.dev/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Kodingu, a quiet place to learn HTML, CSS, and JavaScript.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Catalog · Kodingu">
-  <meta name="twitter:description" content="Browse the Kodingu courses. HTML, CSS, and JavaScript are open now.">
+  <meta name="twitter:title" content="Learn · Kodingu">
+  <meta name="twitter:description" content="Learn HTML, CSS, and JavaScript in one recommended sequence. See the actual lessons, duration, and your progress.">
   <meta name="twitter:image" content="https://kodingu.pages.dev/assets/og-image.png">
   <script type="application/ld+json">
   {
@@ -35,7 +35,7 @@
           "@type": "Course",
           "name": "HTML",
           "description": "The structure of the web",
-          "url": "https://kodingu.pages.dev/course?course=html",
+          "url": "https://kodingu.pages.dev/course-html",
           "provider": { "@type": "Organization", "name": "Kodingu" }
         }
       },
@@ -46,7 +46,7 @@
           "@type": "Course",
           "name": "CSS",
           "description": "The style of the web",
-          "url": "https://kodingu.pages.dev/course?course=css",
+          "url": "https://kodingu.pages.dev/course-css",
           "provider": { "@type": "Organization", "name": "Kodingu" }
         }
       },
@@ -57,7 +57,7 @@
           "@type": "Course",
           "name": "JavaScript",
           "description": "The behavior of the web",
-          "url": "https://kodingu.pages.dev/course?course=js",
+          "url": "https://kodingu.pages.dev/course-js",
           "provider": { "@type": "Organization", "name": "Kodingu" }
         }
       }
@@ -76,33 +76,33 @@
   <script type="module" src="assets/js/pages/catalog.js"></script>
 </head>
 <body>
-  <noscript><p class="noscript">Kodingu needs JavaScript for the catalog and lessons. Please turn it on.</p></noscript>
+  <noscript>
+    <nav class="noscript" aria-label="Read lessons without JavaScript">
+      Start reading <a href="/lessons/html-01">HTML</a>, <a href="/lessons/css-01">CSS</a>, or <a href="/lessons/js-01">JavaScript</a>.
+      Enable JavaScript to use the editor and save progress.
+    </nav>
+  </noscript>
   <div id="site-header"></div>
 
   <main id="main" tabindex="-1">
-    <div class="shell page-head">
-      <p class="section-label">Catalog</p>
-      <h1>Courses</h1>
-      <p class="lede">Three languages, taught in the order a page is built. Start with HTML, then CSS, then JavaScript.</p>
+    <div class="shell page-head catalog-head">
+      <p class="section-label">Learning path</p>
+      <h1>One language at a time.</h1>
+      <p class="lede">The page is built in order: HTML gives it structure, CSS gives it shape, and JavaScript gives it behavior. Each course lists its actual lessons, duration, and your next step.</p>
+      <p class="catalog-sequence-note">HTML, then CSS, then JavaScript. All three are open, so you can start where you need to.</p>
     </div>
 
     <div class="shell">
       <div class="catalog-list" id="catalog-list"></div>
 
       <section class="planned-block" aria-labelledby="beyond-heading">
-        <p class="section-label">Beyond the lessons</p>
-        <h2 id="beyond-heading">Practice with a blank page.</h2>
-        <p>Projects are longer builds with a single-file workspace and a self-check list. Extra challenges are shorter problems with checks that run in the browser. Neither changes course progress.</p>
+        <p class="section-label">Beyond the courses</p>
+        <h2 id="beyond-heading">Practice with a whole page.</h2>
+        <p>Projects are longer builds with a single-file workspace and a self-check list. Extra challenges are shorter problems with checks that run in the browser. Neither changes course progress or certificate eligibility.</p>
         <div class="hero-actions">
-          <a class="button button-secondary" href="projects.html">Projects</a>
-          <a class="button button-secondary" href="practice.html">Extra challenges</a>
+          <a class="button button-secondary" href="projects.html">Open the projects</a>
+          <a class="button button-secondary" href="practice.html">Try an extra challenge</a>
         </div>
-      </section>
-
-      <section class="planned-block" aria-labelledby="how-heading">
-        <p class="section-label">How courses work</p>
-        <h2 id="how-heading">One language at a time.</h2>
-        <p>Each course is a set of short lessons. A lesson has a goal, a short explanation, a quiz, and a challenge that runs in your browser. There is no deadline and no paywall.</p>
       </section>
     </div>
   </main>

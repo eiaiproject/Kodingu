@@ -22,6 +22,10 @@ export const lesson = {
   "title": "Characters, paths, and URLs",
   "minutes": 8,
   "xp": 25,
+  "previewAssets": [
+    "images/seal.svg",
+    "notes/field-notes.html"
+  ],
   "objective": "Build a page with an escaped ampersand, a relative link, an email link, and a relative image path.",
   "theory": [
     {

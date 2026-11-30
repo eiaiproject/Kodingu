@@ -69,7 +69,7 @@ function renderLocked(stats) {
         ${next
           ? html`<a class="button button-primary" href="lesson.html?course=${encodeURIComponent(course.id)}&amp;lesson=${encodeURIComponent(next.id)}">Continue with ${next.title}</a>`
           : ''}
-        <a class="button button-secondary" href="course.html?course=${encodeURIComponent(course.id)}">Course overview</a>
+        <a class="button button-secondary" href="/course-${encodeURIComponent(course.id)}">Course overview</a>
       </div>
     </section>
   `;

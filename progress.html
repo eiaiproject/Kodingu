@@ -45,26 +45,57 @@
     </div>
 
     <div class="shell">
-      <div class="stats-strip" id="stats"></div>
+      <div id="resume"></div>
+      <div class="stats-strip" id="stats" aria-label="Learning totals"></div>
       <section class="progress-section" id="courses" aria-labelledby="courses-heading"></section>
       <section class="progress-section" id="certificates" aria-labelledby="certificates-heading"></section>
       <section class="progress-section" id="history-section" aria-labelledby="history-heading"></section>
 
-      <div class="data-note" id="data-note">
-        <p>Progress is saved as <code>kodingu.progress.v1</code> in this browser. Clearing site data removes it. Reset progress also clears saved code drafts and the certificate name. Keep a JSON export if you want a copy.</p>
+      <section class="data-management" id="data-note" aria-labelledby="data-heading">
+        <div class="data-management-head">
+          <div>
+            <p class="section-label">Data management</p>
+            <h2 id="data-heading">Back up or clear this browser.</h2>
+          </div>
+          <p>Backups are JSON files. They are only as private as the place you save them.</p>
+        </div>
+        <p id="storage-warning" hidden>This browser could not save new data. Back up your progress before leaving this page.</p>
+        <div class="data-scope">
+          <div>
+            <h3>Included in a backup</h3>
+            <p>Progress, XP, streak, finished lessons, quiz answers, project checklists, certificate name, history, and activity.</p>
+          </div>
+          <div>
+            <h3>Not included</h3>
+            <p>Lesson, challenge, and project code drafts. Copy or download any code you want to keep before deleting learning data.</p>
+          </div>
+        </div>
         <div class="data-actions">
-          <button class="button button-secondary button-small" id="export-progress" type="button">Export JSON</button>
-          <button class="button button-secondary button-small" id="import-progress" type="button">Import JSON</button>
-          <label class="sr-only" for="import-file">Import progress JSON</label>
+          <button class="button button-secondary button-small" id="export-progress" type="button">Back up progress</button>
+          <button class="button button-secondary button-small" id="import-progress" type="button">Restore backup</button>
+          <label class="sr-only" for="import-file">Choose a Kodingu backup JSON file</label>
           <input id="import-file" type="file" accept="application/json,.json" hidden>
-          <button class="button button-secondary button-small" id="reset-progress" type="button">Reset progress</button>
+          <button class="button button-danger button-small" id="reset-progress" type="button">Delete learning data</button>
         </div>
         <output class="data-status" id="data-status" aria-live="polite"></output>
-      </div>
+      </section>
     </div>
   </main>
 
   <div id="site-footer"></div>
   <output class="toast" id="toast" aria-live="polite"></output>
+
+  <dialog class="confirm-dialog" id="confirm-dialog" aria-labelledby="confirm-title">
+    <form method="dialog" class="confirm-form">
+      <p class="section-label">Please confirm</p>
+      <h2 id="confirm-title">Delete learning data?</h2>
+      <div class="confirm-body" id="confirm-body"></div>
+      <div class="confirm-actions">
+        <button class="button button-secondary" id="confirm-cancel" type="submit" value="cancel">Cancel</button>
+        <button class="button button-secondary" id="confirm-backup" type="button" hidden>Back up first</button>
+        <button class="button button-primary" id="confirm-action" type="submit" value="confirm">Delete learning data</button>
+      </div>
+    </form>
+  </dialog>
 </body>
 </html>

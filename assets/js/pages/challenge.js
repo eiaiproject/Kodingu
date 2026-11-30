@@ -11,9 +11,11 @@ import {
   setPageTitle,
   setSocialMeta,
   toast,
+  outlineToggleMarkup,
+  wireOutlineToggle,
   wireSidebar
 } from '../core/app.js';
-import { mountWorkspace, wireCopyCode, wireToggle } from '../editor/workspace.js';
+import { mountWorkspace, wireCopyCode, wireToggle, workspaceMarkup } from '../editor/workspace.js';
 
 const params = new URLSearchParams(window.location.search);
 const challenge = getChallenge(params.get('challenge'));
@@ -123,31 +125,20 @@ function completedPanelMarkup(progress) {
   `;
 }
 
-function checkItemsMarkup(tests) {
-  return tests
-    .map(
-      (test, index) => `
-        <li class="check-item" data-check="${index}">
-          <span class="check-icon"><span class="check-pending"></span></span>
-          <span>${escapeHtml(test.label)}</span>
-          <span class="check-state">Not run</span>
-        </li>
-      `
-    )
-    .join('');
-}
-
 function challengeHeaderMarkup(challenge, meta, completed) {
   return `
     <header class="lesson-head">
       <nav class="breadcrumb" aria-label="Breadcrumb">
-        <a href="catalog.html">Catalog</a>
+        <a href="catalog.html">Learn</a>
         <span class="sep" aria-hidden="true">/</span>
         <a href="practice.html">Practice</a>
         <span class="sep" aria-hidden="true">/</span>
         <span>${escapeHtml(challenge.title)}</span>
       </nav>
-      <h1>${escapeHtml(challenge.title)}</h1>
+      <div class="lesson-head-row">
+        <h1>${escapeHtml(challenge.title)}</h1>
+        ${outlineToggleMarkup('challenge-sidebar')}
+      </div>
       <div class="lesson-meta-row">
         <span>${icon('Layers', { size: 16 })} ${meta.frame}</span>
         <span>${icon('Clock', { size: 16 })} ${challenge.minutes} min</span>
@@ -178,7 +169,7 @@ function challengeBriefMarkup(challenge) {
   `;
 }
 
-function challengeWorkspaceMarkup(challenge, meta, draft, checks) {
+function challengeWorkspaceMarkup(challenge, meta, draft) {
   return `
     <section class="exercise" aria-labelledby="workspace-heading">
       <div class="exercise-head">
@@ -186,43 +177,35 @@ function challengeWorkspaceMarkup(challenge, meta, draft, checks) {
         <span class="exercise-kicker">Workspace</span>
       </div>
 
-      <div class="editor">
-        <div class="editor-bar">
-          <span class="editor-file">${meta.file}</span>
-          <div class="editor-actions">
-            <button class="button button-secondary button-small" id="run-challenge" type="button" title="Run the preview (Ctrl+Enter)">
-              ${icon('Play', { size: 15 })} Run
-            </button>
-            <button class="button button-primary button-small" id="check-challenge" type="button" title="Run the checks (Ctrl+Shift+Enter)">
-              ${icon('Check', { size: 15 })} Check
-            </button>
-            <button class="button button-quiet button-small" id="reset-challenge" type="button">Reset</button>
-          </div>
-        </div>
-        <div class="editor-grid">
-          <label class="sr-only" for="challenge-editor">${meta.label}</label>
-          <textarea class="editor-code" id="challenge-editor" spellcheck="false" autocomplete="off">${escapeHtml(draft)}</textarea>
-          <div class="editor-preview">
-            <p class="preview-label">Preview</p>
-            <iframe id="challenge-frame" title="Preview of your ${meta.frame}" sandbox="" tabindex="-1"></iframe>
-          </div>
-        </div>
-        <output class="editor-error" id="challenge-error" hidden></output>
-      </div>
+      ${workspaceMarkup({
+        file: meta.file,
+        editorLabel: meta.label,
+        editorId: 'challenge-editor',
+        frameId: 'challenge-frame',
+        errorId: 'challenge-error',
+        runId: 'run-challenge',
+        checkId: 'check-challenge',
+        resetId: 'reset-challenge',
+        value: draft,
+        tests: challenge.tests,
+        frameTitle: `Preview of your ${meta.frame}`,
+        previewNote:
+          challenge.language === 'js'
+            ? 'Snapshot after your script runs. Run again to refresh.'
+            : 'Run after an edit to refresh the page.',
+        actionNote: 'Ctrl+Enter runs. Ctrl+Shift+Enter checks.'
+      })}
 
-      <div class="checks">
-        <div class="checks-head"><span>Checks</span><span id="checks-summary" aria-live="polite">Not run</span></div>
-        <ul id="test-list">${checks}</ul>
-      </div>
-
-      <div class="quiz-actions">
-        <button class="button button-quiet button-small" id="hint-toggle" type="button" aria-expanded="false" aria-controls="hint">Show hint</button>
-        <button class="button button-quiet button-small" id="solution-toggle" type="button" aria-expanded="false" aria-controls="solution">Show solution</button>
-      </div>
-      <div class="hint" id="hint" hidden>${escapeHtml(challenge.hint)}</div>
-      <div class="solution" id="solution" hidden>
-        <p class="solution-note">One way to do it. Your page may differ and still pass.</p>
-        ${codeBlock(challenge.solution, challenge.language)}
+      <div class="stage-tools">
+        <div class="quiz-actions">
+          <button class="button button-quiet button-small" id="hint-toggle" type="button" aria-expanded="false" aria-controls="hint">Show hint</button>
+          <button class="button button-quiet button-small" id="solution-toggle" type="button" aria-expanded="false" aria-controls="solution">Show solution</button>
+        </div>
+        <div class="hint" id="hint" hidden>${escapeHtml(challenge.hint)}</div>
+        <div class="solution" id="solution" hidden>
+          <p class="solution-note">One way to do it. Your page may differ and still pass.</p>
+          ${codeBlock(challenge.solution, challenge.language)}
+        </div>
       </div>
     </section>
   `;
@@ -247,11 +230,11 @@ function renderMain() {
   if (!main || !challenge) return;
   const progress = getProgress();
   const completed = Boolean(progress.completedChallenges[challenge.id]);
-  const draft = readDraft() ?? challenge.starter;
+  const savedDraft = readDraft();
+  const draft = savedDraft ?? challenge.starter;
   const meta = languageMeta[challenge.language] || languageMeta.html;
   const previous = challengeAt(-1);
   const next = challengeAt(1);
-  const checks = checkItemsMarkup(challenge.tests);
   const finishMarkup = completed
     ? completedPanelMarkup(progress)
     : `
@@ -270,15 +253,16 @@ function renderMain() {
   main.innerHTML = `
     ${challengeHeaderMarkup(challenge, meta, completed)}
     ${challengeBriefMarkup(challenge)}
-    ${challengeWorkspaceMarkup(challenge, meta, draft, checks)}
+    ${challengeWorkspaceMarkup(challenge, meta, draft)}
     ${finishMarkup}
     ${challengeNavMarkup(previous, next)}
   `;
 
-  wireChallenge();
+  wireOutlineToggle();
+  wireChallenge(savedDraft);
 }
 
-function wireChallenge() {
+function wireChallenge(savedDraft) {
   const finishButton = document.querySelector('#finish-challenge');
   let workspace;
 
@@ -314,7 +298,10 @@ function wireChallenge() {
     onReset: updateFinishState
   });
 
-  void workspace.runPreview();
+  // Restored JavaScript is never executed until the learner asks for it.
+  if (!(challenge.language === 'js' && savedDraft !== null)) {
+    void workspace.runPreview();
+  }
   updateFinishState();
 
   wireToggle('#hint-toggle', '#hint', 'Show hint', 'Hide hint');
@@ -329,8 +316,9 @@ function wireChallenge() {
     }
     toast(`Challenge complete. +${result.xpEarned} XP.`);
     renderSidebar();
-    renderMain();
-    const heading = document.querySelector('#challenge-main h1');
+    const panel = main.querySelector('#finish-panel');
+    if (panel) panel.outerHTML = completedPanelMarkup(result.progress);
+    const heading = main.querySelector('#finish-heading');
     heading?.setAttribute('tabindex', '-1');
     heading?.focus();
   });

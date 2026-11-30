@@ -1,6 +1,6 @@
 import { createServer } from 'node:http';
 import { readFile, stat } from 'node:fs/promises';
-import { extname, join, normalize, resolve, sep } from 'node:path';
+import { extname, join, normalize, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const rootPath = fileURLToPath(new URL('..', import.meta.url));
@@ -16,6 +16,9 @@ const TYPES = {
   '.png': 'image/png',
   '.jpg': 'image/jpeg',
   '.webp': 'image/webp',
+  '.mp4': 'video/mp4',
+  '.vtt': 'text/vtt; charset=utf-8',
+  '.woff2': 'font/woff2',
   '.ico': 'image/x-icon',
   '.txt': 'text/plain; charset=utf-8',
   '.webmanifest': 'application/manifest+json'
@@ -114,7 +117,45 @@ async function resolveFile(pathname) {
   return null;
 }
 
-export async function startServer({ port = 4173, host = '127.0.0.1' } = {}) {
+// Build the redirect from the file that resolveFile found, never from the raw
+// request path, so a crafted //host URL cannot become an off-site Location.
+// Query keys and values are allowlisted to the route parameters the site uses.
+function canonicalRedirect(file, searchParams) {
+  const relativePath = relative(root, file).split(sep).join('/');
+  const pathname = relativePath === 'index.html'
+    ? '/'
+    : `/${relativePath.replace(/\.html$/, '')}`;
+  const query = new URLSearchParams();
+  for (const key of ['course', 'lesson', 'challenge', 'project']) {
+    const value = searchParams.get(key);
+    if (value && /^[a-z0-9-]+$/.test(value)) query.set(key, value);
+  }
+  const search = query.toString();
+  return search ? `${pathname}?${search}` : pathname;
+}
+
+function sendVideoRange(request, response, headers, body) {
+  headers['Accept-Ranges'] = 'bytes';
+  const range = /^bytes=(\d+)-(\d*)$/.exec(request.headers.range || '');
+  if (!range) return false;
+
+  const start = Number(range[1]);
+  const end = Math.min(range[2] ? Number(range[2]) : body.length - 1, body.length - 1);
+  if (start > end) {
+    response.writeHead(416, { ...headers, 'Content-Range': `bytes */${body.length}` });
+    response.end();
+    return true;
+  }
+
+  response.writeHead(206, {
+    ...headers, 'Content-Type': 'video/mp4', 'Content-Length': end - start + 1,
+    'Content-Range': `bytes ${start}-${end}/${body.length}`
+  });
+  response.end(request.method === 'HEAD' ? undefined : body.subarray(start, end + 1));
+  return true;
+}
+
+export async function startServer({ port = 4173, host = '127.0.0.1', canonicalRedirects = false } = {}) {
   const rules = await loadHeaderRules();
 
   const server = createServer(async (request, response) => {
@@ -131,10 +172,18 @@ export async function startServer({ port = 4173, host = '127.0.0.1' } = {}) {
       return;
     }
 
+    if (canonicalRedirects && url.pathname.endsWith('.html')) {
+      response.writeHead(308, { Location: canonicalRedirect(file, url.searchParams) });
+      response.end();
+      return;
+    }
+
     try {
       const body = await readFile(file);
+      if (extname(file) === '.mp4' && sendVideoRange(request, response, headers, body)) return;
       response.writeHead(200, {
         'Content-Type': TYPES[extname(file).toLowerCase()] || 'application/octet-stream',
+        'Content-Length': body.length,
         ...headers
       });
       response.end(request.method === 'HEAD' ? undefined : body);
