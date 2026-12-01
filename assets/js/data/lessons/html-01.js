@@ -22,7 +22,7 @@ export const lesson = {
   "title": "A page is a tree",
   "minutes": 8,
   "xp": 25,
-  "objective": "Write a complete HTML document with a language, an encoding, a title, and a heading.",
+  "objective": "Write a complete HTML document with a language, an encoding, viewport metadata, a title, and a heading.",
   "theory": [
     {
       "type": "p",
@@ -45,11 +45,11 @@ export const lesson = {
     {
       "type": "code",
       "lang": "html",
-      "code": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Reading plan</title>\n  </head>\n  <body>\n    <h1>Notes for the week</h1>\n  </body>\n</html>"
+      "code": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <title>Reading plan</title>\n  </head>\n  <body>\n    <h1>Notes for the week</h1>\n  </body>\n</html>"
     },
     {
       "type": "p",
-      "text": "Nested elements are children of the element that contains them. In the example, head and body are children of html, and h1 is a child of body. The head holds information about the page, like its title and character set. The body holds what people see."
+      "text": "Nested elements are children of the element that contains them. In the example, head and body are children of html, and h1 is a child of body. The head holds information about the page, like its title and character set. The viewport tag tells mobile browsers to use the device width as the page width and start at normal zoom. The body holds what people see."
     },
     {
       "type": "note",

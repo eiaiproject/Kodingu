@@ -59,7 +59,7 @@ export const lesson = {
     "explanation": "Reading a property of null throws. Guard the result or use optional chaining when the element may be absent."
   },
   "challenge": {
-    "prompt": "Change the page title to \"Field notes\". Number the two notes \"Note 1\" and \"Note 2\", and give each one the class is-set.",
+    "prompt": "Change the page title to \"Field notes\". Number the two notes \"Note 1\" and \"Note 2\", and give each one the class is-set. Predict which notes would change if you used querySelector alone.",
     "requirements": [
       "Set #page-title to \"Field notes\".",
       "Select every .note with querySelectorAll.",

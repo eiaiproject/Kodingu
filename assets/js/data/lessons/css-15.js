@@ -24,7 +24,7 @@ export const lesson = {
   "xp": 25,
   "language": "css",
   "preview": "<article class=\"card\">\n  <h2>Field notes</h2>\n  <p>Short notes about the web.</p>\n</article>",
-  "objective": "Add a short hover transition and remove it for people who ask for less motion.",
+  "objective": "Ease a 2px hover lift over 150ms and disable both the transition and the lift for reduced motion.",
   "theory": [
     {
       "type": "p",
@@ -33,11 +33,11 @@ export const lesson = {
     {
       "type": "code",
       "lang": "css",
-      "code": ".card {\n  transition: transform 150ms ease;\n}\n\n.card:hover {\n  transform: translateY(-2px);\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .card {\n    transition: none;\n  }\n}"
+      "code": ".card {\n  transition: transform 150ms ease;\n}\n\n.card:hover {\n  transform: translateY(-2px);\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .card {\n    transition: none;\n  }\n  .card:hover {\n    transform: none;\n  }\n}"
     },
     {
       "type": "p",
-      "text": "The hover rule only applies while the pointer is over the card, so a touch reader may never see it. The media query applies when the operating system reports that the reader prefers less motion. Removing only the transition leaves the jump; the reduced-motion rule should also remove the movement."
+      "text": "The hover rule only applies while the pointer is over the card, so a touch reader may never see it. The media query applies when the operating system reports that the reader prefers less motion. Removing only the transition leaves the jump; the reduced-motion rule should also remove the movement. The media query decides when the rule applies. It leaves specificity unchanged, so use .card:hover again to tie the original selector and win by coming later."
     },
     {
       "type": "note",
@@ -60,17 +60,18 @@ export const lesson = {
       "Give .card a transition on transform of 150ms.",
       "Lift .card:hover with translateY(-2px).",
       "Inside a prefers-reduced-motion: reduce query, set .card transition to none.",
-      "In the same query, set .card transform to none so it does not move."
+      "In the same query, set .card:hover transform to none so it does not move."
     ],
     "starter": ".card {\n  padding: 1rem;\n  border: 1px solid #d6cfc2;\n}\n\n.card:hover {\n  transform: none;\n}",
-    "solution": ".card {\n  padding: 1rem;\n  border: 1px solid #d6cfc2;\n  transition: transform 150ms ease;\n}\n\n.card:hover {\n  transform: translateY(-2px);\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .card {\n    transition: none;\n    transform: none;\n  }\n}",
-    "hint": "The transition belongs on the base rule. The media query wraps a second .card rule that removes both the transition and the transform.",
+    "solution": ".card {\n  padding: 1rem;\n  border: 1px solid #d6cfc2;\n  transition: transform 150ms ease;\n}\n\n.card:hover {\n  transform: translateY(-2px);\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .card {\n    transition: none;\n  }\n  .card:hover {\n    transform: none;\n  }\n}",
+    "hint": "The transition belongs on the base rule. Inside the query, match the selector that introduced each effect. Which selector actually lifts the card?",
     "tests": [
       {
         "label": "The card transitions transform over 150ms.",
         "run": ({ css }) =>
               cssHas(css, '.card', 'transition-property', 'transform') &&
-              cssHas(css, '.card', 'transition-duration', '150ms')
+              (cssHas(css, '.card', 'transition-duration', '150ms') ||
+                cssHas(css, '.card', 'transition-duration', '0.15s'))
       },
       {
         "label": "The hover state lifts the card by 2px.",
@@ -82,7 +83,7 @@ export const lesson = {
       },
       {
         "label": "Reduced motion removes the movement as well.",
-        "run": (({ css: source }) => cssHas(source, ".card", "transform", "none", "prefers-reduced-motion: reduce"))
+        "run": (({ css: source }) => cssHas(source, ".card:hover", "transform", "none", "prefers-reduced-motion: reduce"))
       }
     ]
   }

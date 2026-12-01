@@ -96,7 +96,7 @@ field-notes/
   script.js
 ```
 
-The guide covers file structure, relative paths, running the page locally, copying an exercise out of the single-document editor, browser developer tools, keyboard checks, and common failures. The example is also linked from the Progress page.
+The guide covers file structure, relative paths, running the page locally, rebuilding the supplied HTML fixture for a CSS or JavaScript lesson, browser developer tools, keyboard checks, and common failures. The guide is linked from Progress. `npm run verify` extracts the displayed examples into three temporary files and checks them in Chromium over local HTTP and from disk.
 
 ## Accessibility and trust
 

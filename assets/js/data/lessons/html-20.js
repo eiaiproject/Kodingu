@@ -67,9 +67,9 @@ export const lesson = {
       "The list has two items: Structure and Style.",
       "Use one footer with the text \"Kodingu\"."
     ],
-    "starter": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Field notes</title>\n  </head>\n  <body>\n\n  </body>\n</html>",
+    "starter": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Field notes</title>\n  </head>\n  <body>\n    <!-- Seal image source: data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='100'%3E%3Crect width='160' height='100' fill='%23B23A2F'/%3E%3C/svg%3E -->\n  </body>\n</html>",
     "solution": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Field notes</title>\n  </head>\n  <body>\n    <header>\n      <h1>Field notes</h1>\n      <nav><a href=\"#notes\">Notes</a></nav>\n    </header>\n    <main id=\"notes\">\n      <article>\n        <h2>A page is a tree</h2>\n        <p>Structure comes before style.</p>\n        <figure>\n          <img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='100'%3E%3Crect width='160' height='100' fill='%23B23A2F'/%3E%3C/svg%3E\" alt=\"A vermilion square\">\n          <figcaption>The Kodingu seal</figcaption>\n        </figure>\n        <ul>\n          <li>Structure</li>\n          <li>Style</li>\n        </ul>\n      </article>\n    </main>\n    <footer>\n      <p>Kodingu</p>\n    </footer>\n  </body>\n</html>",
-    "hint": "Start with the regions: header, main with id=\"notes\", footer. Then the nav link, then the article. The seal source is the same data URI from the image lesson; copy it from the reference card in that lesson if you need it again.",
+    "hint": "Start with the regions: header, main with id=\"notes\", footer. Then the nav link, then the article. Copy the seal image source from the starter comment into src.",
     "tests": [
       {
         "label": "The title is \"Field notes\".",

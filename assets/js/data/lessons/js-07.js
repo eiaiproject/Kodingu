@@ -73,7 +73,7 @@ export const lesson = {
     "explanation": "Pass the function value, with no parentheses. The other two call the handler during registration."
   },
   "challenge": {
-    "prompt": "Start the count at 0. Each click on the Add one button should increase the number in #count by one.",
+    "prompt": "Start the count at 0. Each click on the Add one button should increase the number in #count by one. Before checking, predict what would happen on the second click if count were initialized inside the listener. Try that variation in a separate copy and compare the checks.",
     "requirements": [
       "Declare a count that starts at 0.",
       "Select #count and #add.",

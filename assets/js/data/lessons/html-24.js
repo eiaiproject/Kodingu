@@ -48,7 +48,7 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "The three field-notes files are supplied at the site root, so the preview can load them without a network request. Open the image in a new tab to see its real dimensions."
+      "text": "The supplied image paths refer to files on the same site. The browser can request them or reuse a cached response. In offline preview, Kodingu can embed the supplied files as data URLs from its cache. This is a markup-only example. The slot estimate shows what you would use with a matching layout, which would give the image the full viewport width on small screens and half on larger ones."
     },
     {
       "type": "note",
@@ -70,10 +70,10 @@ export const lesson = {
     "requirements": [
       "Use an img element with src=\"field-notes.jpg\".",
       "Offer both field-notes-480.jpg 480w and field-notes-960.jpg 960w in srcset.",
-      "Include a sizes rule with max-width: 600px.",
+      "Set sizes to 100vw through 600px, then 50vw.",
       "Set alt to \"Open field notes on a desk\".",
       "Set width=\"960\" and height=\"640\".",
-      "Leave the rendered size to the HTML attributes; do not add a style or a CSS width."
+      "Use the supplied slot estimate as markup practice. The exercise does not implement that CSS layout."
     ],
     "starter": "<body>\n    <h1>Field notes</h1>\n    <img src=\"field-notes.jpg\" alt=\"\">\n  </body>",
     "solution": "<body>\n    <h1>Field notes</h1>\n    <img\n      src=\"field-notes.jpg\"\n      srcset=\"field-notes-480.jpg 480w, field-notes-960.jpg 960w\"\n      sizes=\"(max-width: 600px) 100vw, 50vw\"\n      alt=\"Open field notes on a desk\"\n      width=\"960\"\n      height=\"640\">\n  </body>",
@@ -96,8 +96,11 @@ export const lesson = {
             }
       },
       {
-        "label": "sizes includes a narrow-screen rule at 600px.",
-        "run": (({ doc }) => (doc.querySelector("img")?.getAttribute("sizes") || '').includes("max-width: 600px"))
+        "label": "sizes estimates 100vw through 600px and 50vw otherwise.",
+        "run": ({ doc }) =>
+              /^\s*\(\s*max-width\s*:\s*600px\s*\)\s+100vw\s*,\s*50vw\s*$/i.test(
+                doc.querySelector('img')?.getAttribute('sizes') || ''
+              )
       },
       {
         "label": "The image reserves its space with width and height.",

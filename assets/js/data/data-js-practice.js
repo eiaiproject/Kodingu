@@ -139,7 +139,7 @@ document.querySelector('#copy').textContent =
   <button type="submit">Save</button>
 </form>`
           ),
-          p('Object.fromEntries turns the pairs into a plain object. Call event.preventDefault() in a submit listener to read the data without reloading the page. The submitter is the button that triggered the submit; it is included only for the button that was used.'),
+          p('Object.fromEntries turns the pairs into a plain object. Call event.preventDefault() in a submit listener to read the data without reloading the page. The submitter is the button that triggered submission. new FormData(form) leaves submit buttons out. In a submit listener, new FormData(form, event.submitter) can include the valid named button that was used.'),
           code(
             'js',
             `const form = document.querySelector('#signup');
@@ -150,7 +150,7 @@ form.addEventListener('submit', (event) => {
   console.log(data.name);
 });`
           ),
-          note('A checkbox appears in FormData only when it is checked. A repeated name keeps every value, so use getAll to collect them; Object.fromEntries keeps only the last one. A submit button is included only when that button submitted the form.')
+          note('A checkbox appears in FormData only when it is checked. A repeated name keeps every value, so use getAll to collect them; Object.fromEntries keeps only the last one. To include a named submit button, pass it as the second argument when collecting the data.')
         ],
         quiz(
           'An unchecked checkbox has a name and a value. What does FormData contain for it?',

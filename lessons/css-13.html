@@ -92,7 +92,7 @@ body {
 }</code></pre>
         </div>
           <p>Custom properties start with two dashes. The var() function reads one. The name is case sensitive, so --ink and --Ink are different properties. A local declaration of --ink on .note wins for that element and its children, while body keeps the inherited :root value.</p>
-          <p>A fallback is the second argument: var(--accent, #275da8). It is used when the property is missing, or when its value is not valid at the point of substitution. A fallback does not repair a typo in the property name.</p>
+          <p>A fallback is the second argument: var(--accent, #275da8). It is used when the property is missing, or when it has no usable custom-property value, such as when a reference cycle makes it invalid. If --accent is 12px, var(--accent, blue) supplies 12px even to color, which cannot use it. Check the token name and the value separately.</p>
           <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Use a fallback when a token is optional. Do not use it to hide a token that should always exist; a missing design token is usually a bug.</p></aside>
         </section>
 

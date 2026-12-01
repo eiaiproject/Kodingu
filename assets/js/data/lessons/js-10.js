@@ -41,7 +41,7 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "innerHTML parses its string as HTML. That is fine for markup you wrote yourself and dangerous for text a visitor supplied, because a script tag or an event attribute becomes live. This lesson uses textContent on purpose. join(\"\") is still useful for plain text, such as topics.join(\", \"), but not for turning user text into HTML."
+      "text": "innerHTML parses its string as HTML. That is fine for markup you wrote yourself and dangerous for text a visitor supplied, because parsing untrusted markup can create active event-handler attributes and other unsafe content. Setting innerHTML alone does not execute inserted script elements. This lesson uses textContent on purpose. join(\"\") is still useful for plain text, such as topics.join(\", \"), but not for turning user text into HTML."
     },
     {
       "type": "note",

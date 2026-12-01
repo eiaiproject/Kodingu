@@ -2,6 +2,7 @@ import { readFile, readdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { collectHeaders, startServer } from './dev-server.mjs';
 import { runSeries } from './series.mjs';
+import { curriculumCases, verifyCurriculum } from './verify-curriculum.mjs';
 import { verifyRegressions } from './verify-regressions.mjs';
 import { courses, getAllLessons } from '../assets/js/data/data.js';
 import { courses as indexCourses } from '../assets/js/data/course-index.js';
@@ -479,6 +480,15 @@ async function runLesson(page, base, course, lesson) {
   const presetWidth = await page.$eval('#editor-frame', (frame) => Math.round(frame.getBoundingClientRect().width));
   assert(presetWidth === 375, `${lesson.id}: a viewport preset uses a real 375px iframe`, `${presetWidth}px`);
   await page.selectOption('[data-preview-width]', 'full');
+
+  await runSeries(curriculumCases(lesson), async ([name, source, rejectedCheck]) => {
+    await setEditor(page, '#editor-code', source);
+    await page.click('#check-code');
+    const summary = await page.evaluate(waitForSummary);
+    const rejected = rejectedCheck && await page.locator('.check-item.is-fail').filter({ hasText: rejectedCheck }).count();
+    const passed = summary === `All ${lesson.challenge.tests.length} passed`;
+    assert(rejectedCheck ? !passed && rejected === 1 : passed, `${lesson.id}: Check UI / ${name}`, summary);
+  });
 
   await setEditor(page, '#editor-code', lesson.challenge.solution);
   if (lesson.id === 'js-01') {
@@ -2169,6 +2179,15 @@ async function checkOffline(base) {
   await browser.close();
 }
 
+async function runBrowserRegressions(browser, base) {
+  if (wants('regressions')) {
+    console.log('Learning, storage, navigation, and offline regressions');
+    await verifyRegressions(browser, base, assert);
+  }
+
+  if (wants('curriculum')) await verifyCurriculum(browser, base, lessons, assert);
+}
+
 async function main() {
   if (wants('data')) await checkData();
 
@@ -2205,10 +2224,7 @@ async function main() {
     });
   });
 
-  if (wants('regressions')) {
-    console.log('Learning, storage, navigation, and offline regressions');
-    await verifyRegressions(browser, server.url, assert);
-  }
+  await runBrowserRegressions(browser, server.url);
 
   if (wants('unit')) {
     console.log('\nStreak and project-check units');

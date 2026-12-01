@@ -28,7 +28,7 @@ export const lesson = {
   "theory": [
     {
       "type": "p",
-      "text": "A CSS rule points at an element and says how it should look. The selector comes first, then a block of declarations in braces. Each declaration is a property, a colon, a value, and a semicolon."
+      "text": "A CSS rule points at an element and says how it should look. The selector comes first, then a block of declarations in braces. Each declaration is a property, a colon and a value. Semicolons separate declarations."
     },
     {
       "type": "p",
@@ -41,7 +41,7 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "This rule selects every h1 on the page and sets its text color. The selector is h1. The declaration is color: #b23a2f. The semicolon ends the declaration. Drop the colon or the semicolon and the browser discards that declaration, often without telling you."
+      "text": "This rule selects every h1 on the page and sets its text color. The selector is h1. The declaration is color: #b23a2f. A missing colon makes a declaration invalid. A missing semicolon between declarations can make the browser read them as one invalid declaration. The final semicolon before the closing brace is optional."
     },
     {
       "type": "note",
@@ -68,7 +68,7 @@ export const lesson = {
     ],
     "starter": "/* Repair the declaration and finish the rule. */\np.note {\n  color #275da8\n}\n",
     "solution": "p.note {\n  color: #275da8;\n}",
-    "hint": "A declaration needs a colon after the property name. The semicolon closes it before the brace.",
+    "hint": "A declaration needs a colon after the property name. End it with a semicolon for this drill so another declaration can follow later.",
     "tests": [
       {
         "label": "There is a rule for p.note.",

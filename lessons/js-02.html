@@ -86,10 +86,10 @@ const lesson = 2;
 
 document.querySelector(&#39;#greeting&#39;).textContent = `${course} lesson ${lesson}`;
 document.querySelector(&#39;#path&#39;).textContent =
-  `/course/${course.toLowerCase()}/lesson-0${lesson}`;</code></pre>
+  `/course/${course.toLowerCase()}/lesson-${lesson}`;</code></pre>
         </div>
           <p>Strings have methods. toLowerCase returns a lowercase copy, and it does not change the original variable. Join a path with slashes and keep each part in the right case. A string is immutable: methods return a new string instead of editing the old one.</p>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Use a template literal when a sentence mixes values. Use a plain string when nothing is inserted. Do not pad a number by hand with a leading zero; use a two-digit value or teach padStart when the format is the point.</p></aside>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Use a template literal when a sentence mixes values. Use a plain string when nothing is inserted. This example uses unpadded lesson numbers, such as lesson-2 and lesson-12.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">

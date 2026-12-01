@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>JSON and async · JavaScript · Kodingu</title>
-  <meta name="description" content="Parse a JSON payload inside an async function and show loading, success, and failure states. 9 min · JavaScript lesson from Kodingu.">
+  <meta name="description" content="Await a local promise, parse fulfilled JSON, and handle both rejection and invalid JSON. 9 min · JavaScript lesson from Kodingu.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://kodingu.pages.dev/lessons/js-15">
   <meta property="og:site_name" content="Kodingu">
@@ -13,14 +13,14 @@
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://kodingu.pages.dev/lessons/js-15">
   <meta property="og:title" content="JSON and async · JavaScript · Kodingu">
-  <meta property="og:description" content="Parse a JSON payload inside an async function and show loading, success, and failure states. 9 min · JavaScript lesson from Kodingu.">
+  <meta property="og:description" content="Await a local promise, parse fulfilled JSON, and handle both rejection and invalid JSON. 9 min · JavaScript lesson from Kodingu.">
   <meta property="og:image" content="https://kodingu.pages.dev/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Kodingu, a quiet place to learn HTML, CSS, and JavaScript.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="JSON and async · JavaScript · Kodingu">
-  <meta name="twitter:description" content="Parse a JSON payload inside an async function and show loading, success, and failure states. 9 min · JavaScript lesson from Kodingu.">
+  <meta name="twitter:description" content="Await a local promise, parse fulfilled JSON, and handle both rejection and invalid JSON. 9 min · JavaScript lesson from Kodingu.">
   <meta name="twitter:image" content="https://kodingu.pages.dev/assets/og-image.png">
   <meta name="theme-color" content="#F8F7F4" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#181918" media="(prefers-color-scheme: dark)">
@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="../assets/css/base.css">
   <link rel="stylesheet" href="../assets/css/app.css">
   <link rel="stylesheet" href="../assets/css/static.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"JSON and async","description":"Parse a JSON payload inside an async function and show loading, success, and failure states. 9 min · JavaScript lesson from Kodingu.","url":"https://kodingu.pages.dev/lessons/js-15","learningResourceType":"Lesson","educationalLevel":"Beginner","teaches":"Parse a JSON payload inside an async function and show loading, success, and failure states.","timeRequired":"PT9M","inLanguage":"en","isPartOf":{"@type":"Course","name":"JavaScript","url":"https://kodingu.pages.dev/course-js"},"provider":{"@type":"Organization","name":"Kodingu","url":"https://kodingu.pages.dev/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"JSON and async","description":"Await a local promise, parse fulfilled JSON, and handle both rejection and invalid JSON. 9 min · JavaScript lesson from Kodingu.","url":"https://kodingu.pages.dev/lessons/js-15","learningResourceType":"Lesson","educationalLevel":"Beginner","teaches":"Await a local promise, parse fulfilled JSON, and handle both rejection and invalid JSON.","timeRequired":"PT9M","inLanguage":"en","isPartOf":{"@type":"Course","name":"JavaScript","url":"https://kodingu.pages.dev/course-js"},"provider":{"@type":"Organization","name":"Kodingu","url":"https://kodingu.pages.dev/"}}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -73,35 +73,33 @@
           </div>
           <div class="goal">
             <span class="goal-label">Goal</span>
-            <p>Parse a JSON payload inside an async function and show loading, success, and failure states.</p>
+            <p>Await a local promise, parse fulfilled JSON, and handle both rejection and invalid JSON.</p>
           </div>
         </header>
 
         <section class="theory" aria-label="Lesson notes">
-          <p>JSON is a text format for data. JSON.parse turns text into a JavaScript value. JSON.stringify goes the other way. A network request returns a promise, an object that represents a value that will arrive later.</p>
+          <p>JSON.parse reads text synchronously. It either returns a value immediately or throws an error on that line. In Promise.resolve(JSON.parse(payload)), the parse happens before Promise.resolve is called. Wrapping the result does not make parsing asynchronous.</p>
           <div class="code-block">
           <div class="code-head"><span class="code-lang">js</span></div>
-          <pre><code>const payload = &#39;{&quot;name&quot;:&quot;Reading list&quot;,&quot;total&quot;:2}&#39;;
-
-async function show() {
-  const status = document.querySelector(&#39;#status&#39;);
-  status.textContent = &#39;Loading...&#39;;
-
+          <pre><code>async function showLabel(output, response) {
+  output.textContent = &#39;Loading...&#39;;
   try {
-    const data = await Promise.resolve(JSON.parse(payload));
-    document.querySelector(&#39;#title&#39;).textContent = data.name;
-    document.querySelector(&#39;#summary&#39;).textContent = `${data.total} items`;
-    status.textContent = &#39;Loaded.&#39;;
-  } catch (error) {
-    status.textContent = &#39;Could not load the reading list.&#39;;
+    const payload = await response;
+    const data = JSON.parse(payload);
+    output.textContent = data.label;
+  } catch {
+    output.textContent = &#39;Label unavailable.&#39;;
   }
 }
 
-show();</code></pre>
+// Example calls for an existing paragraph with id=&quot;label&quot;.
+const label = document.querySelector(&#39;#label&#39;);
+showLabel(label, Promise.resolve(&#39;{&quot;label&quot;:&quot;Reading list&quot;}&#39;));
+// In a separate run, try Promise.reject(new Error(&#39;Unavailable&#39;)).</code></pre>
         </div>
-          <p>A promise starts pending. It settles as fulfilled with a value or rejected with a reason. Await pauses only the async function until the promise settles; the rest of the page can continue. The async function itself always returns a promise, even when its body has no return statement.</p>
-          <p>A rejection is an error you must handle. try and catch around await catches both a rejected promise and a parse error. The status line makes the state visible: loading before the wait, loaded after success, a failure message in the catch.</p>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Promise.resolve settles immediately, so this page teaches the shape of async code, not network timing. A real request can take seconds and can fail for reasons outside the JSON. Use the same try, catch, and status pattern, and test the failure path on purpose.</p></aside>
+          <p>A promise can be pending, fulfilled with a value, or rejected with a reason. It may already be settled when you receive it. Await suspends the continuation of the async function while the rest of the page can keep working. If the promise rejects, await throws the rejection reason inside the function. Await also accepts an ordinary value without a Promise.resolve wrapper.</p>
+          <p>The exercise supplies loadPayload(scenario). Its argument chooses a local outcome: ready fulfills with valid JSON, offline rejects, and invalid fulfills with malformed JSON. The call passes a CSS selector too, so each attempt can write to its own status line. A single try block can protect both the await and the later synchronous parse.</p>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>The preview captures the final output from these local promises. Loading... is an intermediate value. The snapshot does not show how long any operation took.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -109,18 +107,16 @@ show();</code></pre>
             <h2 id="practice-heading">Your turn</h2>
             <span class="exercise-kicker">Challenge</span>
           </div>
-          <p class="challenge-prompt">Parse the payload JSON inside an async function. Set #status to &quot;Loading...&quot;, await Promise.resolve with the parsed value inside a try, write the title and &quot;3 notes&quot;, then set the status to &quot;Loaded.&quot; A catch should write &quot;Could not load the notes.&quot;</p>
+          <p class="challenge-prompt">Complete showNotes and keep the three provided calls. Predict which failure happens on the await line and which happens on the parse line.</p>
           <ul class="requirements">
-            <li>Keep the payload string as valid JSON.</li>
-            <li>Use JSON.parse to read the payload.</li>
-            <li>Write an async function that sets the loading status before the await.</li>
-            <li>Await Promise.resolve inside a try block.</li>
-            <li>Set #title to the parsed title and #summary to the count followed by &quot; notes&quot;.</li>
-            <li>Set #status to &quot;Loaded.&quot; after success, and handle a failure in catch.</li>
+            <li>Write Loading... to the status selected by statusSelector before awaiting.</li>
+            <li>Inside try, await loadPayload(scenario), then parse the returned text with JSON.parse.</li>
+            <li>On success, show the parsed title in #title and the parsed count followed by &quot; notes&quot; in #summary. Set the selected status to &quot;Loaded.&quot;.</li>
+            <li>In catch, set the selected status to &quot;Could not load the notes.&quot; for either failure. Leave title and summary updates in the success path.</li>
           </ul>
           <details class="static-hint">
             <summary>Hint</summary>
-            <p>The starter awaits a plain object, which is not a promise, and it has no catch. Wrap the parse and the writes in try, await the resolved value, and set the status in both paths.</p>
+            <p>Use the scenario argument when calling loadPayload. Which two lines can throw, and where must they sit to reach the same catch?</p>
           </details>
         <div class="static-practice">
           <div>

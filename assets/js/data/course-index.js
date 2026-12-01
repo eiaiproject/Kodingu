@@ -411,7 +411,7 @@ export const courses = [
         "description": "Three lessons on custom properties, positioning, and motion that respects the reader.",
         "review": {
           "prompt": "Without scrolling back: where does a custom property inherit from, and what two things should a reduced-motion rule remove?",
-          "answer": "Custom properties inherit through the tree and follow the cascade, so a local declaration overrides the inherited one. A reduced-motion rule removes the transition and the movement itself."
+          "answer": "Custom properties inherit through the tree and follow the cascade, so a local declaration overrides the inherited one. A reduced-motion rule removes the transition and the movement itself. Match the hover selector’s specificity so it can override the lift."
         },
         "lessons": [
           {
@@ -602,7 +602,7 @@ export const courses = [
         "description": "Four lessons on types, closures, classes, and data that arrives asynchronously.",
         "review": {
           "prompt": "Without scrolling back: why do two counters not share a count, and what does await pause?",
-          "answer": "Each makeCounter call creates a new scope, so each closure keeps its own count. Await pauses only the async function until the promise settles, not the page."
+          "answer": "Each makeCounter call creates a new scope, so each closure keeps its own count. Await suspends the async function’s continuation. The rest of the page can keep working."
         },
         "lessons": [
           {

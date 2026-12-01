@@ -57,7 +57,7 @@ export const lesson = {
     "explanation": "Type button removes the submit behavior, so the listener is the only action. Type submit would submit the form as well."
   },
   "challenge": {
-    "prompt": "Build a form with a labelled topic menu and a submit button. The menu should offer HTML and CSS.",
+    "prompt": "Build a form with a labelled topic menu and a submit button. The menu should offer HTML and CSS. Before checking, predict the visible label and the submitted value when a reader selects CSS. For extra practice in a separate copy, change the visible label to Stylesheets and keep its submitted value css.",
     "requirements": [
       "Use one form.",
       "Use a label with for=\"topic\" and the text \"Topic\".",

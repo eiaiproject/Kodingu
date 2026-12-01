@@ -31,8 +31,24 @@ const classPreview = `<main>
 const jsonPreview = `<main>
   <h1 id="title">Draft</h1>
   <p id="summary">No summary.</p>
-  <p id="status">No status.</p>
+  <p id="status">Waiting.</p>
+  <p id="offline">Waiting.</p>
+  <p id="invalid">Waiting.</p>
 </main>`;
+
+const payloadFixture = `function loadPayload(scenario) {
+  if (scenario === 'offline') {
+    return Promise.reject(new Error('Payload unavailable'));
+  }
+  if (scenario === 'invalid') {
+    return Promise.resolve('{');
+  }
+  return Promise.resolve('{"title":"Field notes","count":3}');
+}`;
+
+const showScenarios = `showNotes('#status', 'ready');
+showNotes('#offline', 'offline');
+showNotes('#invalid', 'invalid');`;
 
 export const jsModern = [
   lessonModule(
@@ -260,88 +276,79 @@ document.querySelector('#second').textContent = second.title;`,
         'js-15',
         'JSON and async',
         9,
-        'Parse a JSON payload inside an async function and show loading, success, and failure states.',
+        'Await a local promise, parse fulfilled JSON, and handle both rejection and invalid JSON.',
         [
-          p('JSON is a text format for data. JSON.parse turns text into a JavaScript value. JSON.stringify goes the other way. A network request returns a promise, an object that represents a value that will arrive later.'),
+          p('JSON.parse reads text synchronously. It either returns a value immediately or throws an error on that line. In Promise.resolve(JSON.parse(payload)), the parse happens before Promise.resolve is called. Wrapping the result does not make parsing asynchronous.'),
           code(
             'js',
-            `const payload = '{"name":"Reading list","total":2}';
-
-async function show() {
-  const status = document.querySelector('#status');
-  status.textContent = 'Loading...';
-
+            `async function showLabel(output, response) {
+  output.textContent = 'Loading...';
   try {
-    const data = await Promise.resolve(JSON.parse(payload));
-    document.querySelector('#title').textContent = data.name;
-    document.querySelector('#summary').textContent = \`\${data.total} items\`;
-    status.textContent = 'Loaded.';
-  } catch (error) {
-    status.textContent = 'Could not load the reading list.';
+    const payload = await response;
+    const data = JSON.parse(payload);
+    output.textContent = data.label;
+  } catch {
+    output.textContent = 'Label unavailable.';
   }
 }
 
-show();`
+// Example calls for an existing paragraph with id="label".
+const label = document.querySelector('#label');
+showLabel(label, Promise.resolve('{"label":"Reading list"}'));
+// In a separate run, try Promise.reject(new Error('Unavailable')).`
           ),
-          p('A promise starts pending. It settles as fulfilled with a value or rejected with a reason. Await pauses only the async function until the promise settles; the rest of the page can continue. The async function itself always returns a promise, even when its body has no return statement.'),
-          p('A rejection is an error you must handle. try and catch around await catches both a rejected promise and a parse error. The status line makes the state visible: loading before the wait, loaded after success, a failure message in the catch.'),
-          note('Promise.resolve settles immediately, so this page teaches the shape of async code, not network timing. A real request can take seconds and can fail for reasons outside the JSON. Use the same try, catch, and status pattern, and test the failure path on purpose.')
+          p('A promise can be pending, fulfilled with a value, or rejected with a reason. It may already be settled when you receive it. Await suspends the continuation of the async function while the rest of the page can keep working. If the promise rejects, await throws the rejection reason inside the function. Await also accepts an ordinary value without a Promise.resolve wrapper.'),
+          p('The exercise supplies loadPayload(scenario). Its argument chooses a local outcome: ready fulfills with valid JSON, offline rejects, and invalid fulfills with malformed JSON. The call passes a CSS selector too, so each attempt can write to its own status line. A single try block can protect both the await and the later synchronous parse.'),
+          note('The preview captures the final output from these local promises. Loading... is an intermediate value. The snapshot does not show how long any operation took.')
         ],
         quiz(
           'What does await do inside an async function?',
           ['It stops the whole page.', 'It pauses that function until the promise settles.', 'It converts text to JSON.'],
           1,
-          'Await pauses the async function, not the page. Other work can continue while the promise is pending.'
+          'Await suspends that function’s continuation. Other work can continue while the promise is pending.'
         ),
         challenge(
-          'Parse the payload JSON inside an async function. Set #status to "Loading...", await Promise.resolve with the parsed value inside a try, write the title and "3 notes", then set the status to "Loaded." A catch should write "Could not load the notes."',
+          'Complete showNotes and keep the three provided calls. Predict which failure happens on the await line and which happens on the parse line.',
           [
-            'Keep the payload string as valid JSON.',
-            'Use JSON.parse to read the payload.',
-            'Write an async function that sets the loading status before the await.',
-            'Await Promise.resolve inside a try block.',
-            'Set #title to the parsed title and #summary to the count followed by " notes".',
-            'Set #status to "Loaded." after success, and handle a failure in catch.'
+            'Write Loading... to the status selected by statusSelector before awaiting.',
+            'Inside try, await loadPayload(scenario), then parse the returned text with JSON.parse.',
+            'On success, show the parsed title in #title and the parsed count followed by " notes" in #summary. Set the selected status to "Loaded.".',
+            'In catch, set the selected status to "Could not load the notes." for either failure. Leave title and summary updates in the success path.'
           ],
-          `const payload = '{"title":"Field notes","count":3}';
+          `${payloadFixture}
 
-async function show() {
-  const status = document.querySelector('#status');
+async function showNotes(statusSelector, scenario) {
+  const status = document.querySelector(statusSelector);
   status.textContent = 'Loading...';
-
-  const data = await JSON.parse(payload);
-  document.querySelector('#title').textContent = data.title;
-  document.querySelector('#summary').textContent = \`\${data.count} notes\`;
+  // Await, parse, and update the output here.
 }
 
-show();`,
-          `const payload = '{"title":"Field notes","count":3}';
+${showScenarios}`,
+          `${payloadFixture}
 
-async function show() {
-  const status = document.querySelector('#status');
+async function showNotes(statusSelector, scenario) {
+  const status = document.querySelector(statusSelector);
   status.textContent = 'Loading...';
 
   try {
-    const data = await Promise.resolve(JSON.parse(payload));
+    const payload = await loadPayload(scenario);
+    const data = JSON.parse(payload);
     document.querySelector('#title').textContent = data.title;
     document.querySelector('#summary').textContent = \`\${data.count} notes\`;
     status.textContent = 'Loaded.';
-  } catch (error) {
+  } catch {
     status.textContent = 'Could not load the notes.';
   }
 }
 
-show();`,
-          'The starter awaits a plain object, which is not a promise, and it has no catch. Wrap the parse and the writes in try, await the resolved value, and set the status in both paths.',
+${showScenarios}`,
+          'Use the scenario argument when calling loadPayload. Which two lines can throw, and where must they sit to reach the same catch?',
           [
             text('The page shows the parsed title.', '#title', 'Field notes'),
             text('The page shows the parsed count.', '#summary', '3 notes'),
-            text('The status ends as loaded.', '#status', 'Loaded.'),
-            check('The source parses JSON.', ({ raw }) => raw.includes('JSON.parse')),
-            check(
-              'The source uses an async function, await, and try/catch.',
-              ({ raw }) => raw.includes('async') && raw.includes('await') && raw.includes('catch')
-            )
+            text('A fulfilled valid payload ends as loaded.', '#status', 'Loaded.'),
+            text('A rejected promise shows the failure message.', '#offline', 'Could not load the notes.'),
+            text('A fulfilled invalid payload shows the failure message.', '#invalid', 'Could not load the notes.')
           ]
         ),
         { language: 'js', preview: jsonPreview }
@@ -350,7 +357,7 @@ show();`,
     {
       review: {
         prompt: 'Without scrolling back: why do two counters not share a count, and what does await pause?',
-        answer: 'Each makeCounter call creates a new scope, so each closure keeps its own count. Await pauses only the async function until the promise settles, not the page.'
+        answer: 'Each makeCounter call creates a new scope, so each closure keeps its own count. Await suspends the async function’s continuation. The rest of the page can keep working.'
       }
     }
   )

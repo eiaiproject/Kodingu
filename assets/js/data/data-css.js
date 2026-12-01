@@ -46,7 +46,7 @@ export const cssFoundations = [
             theory: [
               {
                 type: 'p',
-                text: 'A CSS rule points at an element and says how it should look. The selector comes first, then a block of declarations in braces. Each declaration is a property, a colon, a value, and a semicolon.'
+                text: 'A CSS rule points at an element and says how it should look. The selector comes first, then a block of declarations in braces. Each declaration is a property, a colon and a value. Semicolons separate declarations.'
               },
               {
                 type: 'p',
@@ -61,7 +61,7 @@ export const cssFoundations = [
           },
           {
             type: 'p',
-            text: 'This rule selects every h1 on the page and sets its text color. The selector is h1. The declaration is color: #b23a2f. The semicolon ends the declaration. Drop the colon or the semicolon and the browser discards that declaration, often without telling you.'
+            text: 'This rule selects every h1 on the page and sets its text color. The selector is h1. The declaration is color: #b23a2f. A missing colon makes a declaration invalid. A missing semicolon between declarations can make the browser read them as one invalid declaration. The final semicolon before the closing brace is optional.'
           },
           {
             type: 'note',
@@ -94,7 +94,7 @@ p.note {
           solution: `p.note {
   color: #275da8;
 }`,
-          hint: 'A declaration needs a colon after the property name. The semicolon closes it before the brace.',
+          hint: 'A declaration needs a colon after the property name. End it with a semicolon for this drill so another declaration can follow later.',
           tests: [
             {
               label: 'There is a rule for p.note.',
@@ -216,22 +216,22 @@ p.note {
         xp: 25,
         language: 'css',
         preview: notesPreview,
-        objective: 'Use specificity and order to decide which color wins.',
+        objective: 'Predict when specificity wins over a later rule and when source order breaks a tie.',
         theory: [
           {
             type: 'p',
-            text: 'When two rules set the same property on the same element, the browser has to choose. The cascade compares origin and importance first: a browser default loses to an author rule, and an author rule loses to an author !important rule. Cascade layers come next. Only then does specificity matter: an id beats a class, and a class beats an element. If specificity ties, the later rule wins.'
+            text: 'When two rules set the same property on the same element, the browser has to choose. For both experiments, use matching normal, unlayered author rules. Layered rules can take precedence at a different step of the cascade. Once those conditions are equal, specificity decides. Compare ID, class, and element counts in that order. If specificity ties, the later rule wins.'
           },
           {
             type: 'code',
             lang: 'css',
             code: `/* Specificity: p.badge beats .badge */
-.badge {
-  color: #2f5d50;
-}
-
 p.badge {
   color: #8a3b2f;
+}
+
+.badge {
+  color: #2f5d50;
 }
 
 /* Equal specificity: the later rule wins */
@@ -253,7 +253,7 @@ p.badge {
           }
         ],
         quiz: {
-          question: 'Two author rules have equal specificity and set the same property. Which one wins?',
+          question: 'Two matching normal author rules in the same layer have equal specificity and set the same property. Which one wins?',
           options: [
             'The rule with more declarations.',
             'The later rule in the stylesheet.',
@@ -264,22 +264,22 @@ p.badge {
         },
         challenge: {
           prompt:
-            'Run two experiments. First set .note to #275da8 and p.note to #b23a2f, so the more specific selector wins. Then set .tag to #1f1d1a and later to #275da8, so the later rule wins at equal specificity.',
+            'Write two pairs of normal rules outside any layer. Put the blue .note rule after the vermilion p.note rule. Then write two .tag rules, dark first and blue second. Predict both rendered colors before selecting Run.',
           requirements: [
             'Set .note color to #275da8.',
             'Set p.note color to #b23a2f.',
-            'Put the .note rule before the p.note rule.',
-            'Write two .tag rules with different colors, the later one #275da8.'
+            'Put p.note before .note.',
+            'Write two .tag rules with colors #1f1d1a then #275da8.'
           ],
           starter: `/* Run the specificity experiment, then the order experiment. */
 
 `,
-          solution: `.note {
-  color: #275da8;
+          solution: `p.note {
+  color: #b23a2f;
 }
 
-p.note {
-  color: #b23a2f;
+.note {
+  color: #275da8;
 }
 
 .tag {
@@ -289,10 +289,10 @@ p.note {
 .tag {
   color: #275da8;
 }`,
-          hint: 'The more specific selector is p.note. For the second experiment, keep both selectors identical and change only the color in the later rule.',
+          hint: 'Count the classes in each note selector. If they tie, count the element names. For the second experiment, keep both selectors identical and change only the color in the later rule.',
           tests: [
             {
-              label: 'The note class starts at #275da8.',
+              label: 'The later .note rule sets color to #275da8.',
               run: ({ css }) => cssHas(css, '.note', 'color', '#275da8')
             },
             {
@@ -300,8 +300,15 @@ p.note {
               run: ({ css }) => cssHas(css, 'p.note', 'color', '#b23a2f')
             },
             {
-              label: 'The .note rule comes before p.note.',
-              run: ({ css }) => cssOrder(css, ['.note', 'p.note'])
+              label: 'The p.note rule comes before .note, with neither color marked important.',
+              run: ({ css }) => {
+                const selectors = ['p.note', '.note'];
+                const usesImportant = parseCss(css).some((rule) =>
+                  rule.selectorText.split(',').some((part) => selectors.includes(part.trim())) &&
+                  rule.style.getPropertyPriority('color') === 'important'
+                );
+                return cssOrder(css, selectors) && !usesImportant;
+              }
             },
             {
               label: 'The rendered note is vermilion, so specificity won.',
@@ -312,14 +319,18 @@ p.note {
               run: ({ computed }) => computed('.tag').getPropertyValue('color') === 'rgb(39, 93, 168)'
             },
             {
-              label: 'Two .tag rules declare different colors.',
+              label: 'The two .tag rules set dark ink first and blue second.',
               run: ({ css }) => {
                 const rules = parseCss(css).filter((rule) =>
                   rule.selectorText.split(',').some((part) => part.trim() === '.tag')
                 );
-                if (rules.length < 2) return false;
-                const colors = rules.map((rule) => rule.style.getPropertyValue('color').trim());
-                return colors[0] !== colors.at(-1);
+                const reference = document.createElement('span').style;
+                reference.color = '#1f1d1a';
+                const darkInk = reference.color;
+                reference.color = '#275da8';
+                return rules.length === 2 && rules[0].style.color === darkInk &&
+                  rules[1].style.color === reference.color &&
+                  rules.every((rule) => !rule.style.getPropertyPriority('color'));
               }
             }
           ]
@@ -429,7 +440,7 @@ a {
           },
           {
             type: 'p',
-            text: 'A px is a CSS pixel, not a physical pixel on every screen. A rem is the root font size, usually 16px unless the reader changes it. An em is the parent font size, so it changes with context. Relative units let the page follow the reader instead of freezing one size.'
+            text: 'A px is a CSS pixel, not a physical pixel on every screen. A rem is the root font size, usually 16px unless the reader changes it. On font-size, em uses the inherited font size. With a 16px parent, a child with font-size: 1.25em computes to 20px. On most other properties, em uses the element’s own font size, so padding: 1em on that child is 20px. Relative units let the page follow the reader instead of freezing one size.'
           },
           {
             type: 'code',
@@ -461,7 +472,7 @@ article p {
           question: 'With a root font size of 16px, what does 2rem compute to?',
           options: ['32px', '2px', 'Two percent of the parent element.'],
           answer: 0,
-          explanation: 'Rem is relative to the root font size, so 2 times 16px is 32px. Em would follow the parent instead.'
+          explanation: 'Rem is relative to the root font size, so 2 times 16px is 32px. On font-size, em would use the inherited size. On padding, em would use the element’s own computed size.'
         },
         challenge: {
           prompt:

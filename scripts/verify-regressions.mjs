@@ -339,6 +339,74 @@ async function checkProjectsAndResume(page, base, assert) {
     'resume: revisiting an unfinished lesson updates the destination even on the same day');
 }
 
+async function checkCurriculumUpgrade(browser, base, assert) {
+  const context = await browser.newContext();
+  try {
+    const page = await context.newPage();
+    const lesson = lessonById.get('js-15');
+    const draft = "document.querySelector('#status').textContent = 'My saved draft ran';";
+    const at = '2026-11-30T12:00:00.000Z';
+    const progress = {
+      version: 2,
+      xp: lesson.xp,
+      completed: { 'js-15': { at, xp: lesson.xp, title: lesson.title } },
+      quizzes: { 'js-15': { at, correct: true } }
+    };
+    await page.goto(base + '/robots.txt');
+    await page.evaluate(async ({ draft, progress, at }) => {
+      const old = await caches.open('kodingu-v52');
+      await old.addAll(['/lessons/js-15.html', '/assets/js/data/lessons/js-15.js']);
+      localStorage.setItem('kodingu.progress.v1', JSON.stringify(progress));
+      localStorage.setItem('kodingu.draft.js-15', draft);
+      localStorage.setItem('kodingu.ui.lastLesson', JSON.stringify({ course: 'js', lesson: 'js-15', at }));
+    }, { draft, progress, at });
+    await page.goto(base + '/');
+    await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+    assert(await page.evaluate(async () => {
+      const keys = await caches.keys();
+      return keys.includes('kodingu-v53') && !keys.includes('kodingu-v52') &&
+        Boolean(await caches.match('/assets/js/data/lessons/js-15.js'));
+    }), 'curriculum upgrade: v52 visited JS-15 is migrated to the new cache');
+    await openLesson(page, base, 'js-15');
+    const state = await page.evaluate(() => ({
+      completed: JSON.parse(localStorage.getItem('kodingu.progress.v1')),
+      preview: document.querySelector('[data-preview-status]').dataset.state
+    }));
+    assert(await page.locator('#editor-code').inputValue() === draft && state.preview === 'idle' &&
+      state.completed.xp === lesson.xp && state.completed.completed['js-15'].at === at &&
+      state.completed.quizzes['js-15'].correct && state.completed.quizzes['js-15'].at === at,
+    'curriculum upgrade: JS-15 completion, XP, quiz and draft survive without running the draft');
+
+    const assets = lessonById.get('html-24').previewAssets;
+    const dimensions = await page.evaluate(async (paths) => Promise.all(paths.map(async (path) => {
+      const response = await fetch('/' + path);
+      const image = await createImageBitmap(await response.blob());
+      const width = image.width;
+      image.close();
+      return width;
+    })), assets);
+    assert(dimensions.every((width, index) => width === [720, 480, 960][index]),
+      'html-24: all supplied URLs decode at their expected intrinsic widths', JSON.stringify(dimensions));
+    await previewSolution(page, base, 'html-24');
+    await context.setOffline(true);
+    const frame = await previewSolution(page, base, 'html-24');
+    const image = await frame.locator('img').evaluate(async (node) => {
+      await node.decode();
+      return { source: node.currentSrc.startsWith('data:'), width: node.naturalWidth,
+        embedded: node.srcset.match(/data:image/g)?.length };
+    });
+    assert(image.source && image.width > 0 && image.embedded === 2,
+      'html-24: warmed offline preview decodes an embedded image and includes both embedded candidates');
+    await runSeries(['/guides/your-own-website', '/guides/your-own-website.html'], async (route) => {
+      const response = await page.goto(base + route);
+      assert(response?.ok() && await page.locator('code[data-example-file]').count() === 3,
+        `guide: ${route} is available from the shell cache offline`);
+    });
+  } finally {
+    await context.close();
+  }
+}
+
 async function checkRedirectedOffline(browser, assert) {
   const server = await startServer({ port: 0, canonicalRedirects: true });
   const requests = [];
@@ -1016,4 +1084,5 @@ export async function verifyRegressions(browser, base, assert) {
   });
   await checkNavigation(browser, base, assert);
   await checkRedirectedOffline(browser, assert);
+  await checkCurriculumUpgrade(browser, base, assert);
 }

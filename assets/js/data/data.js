@@ -47,7 +47,7 @@ export const courses = [
             title: 'A page is a tree',
             minutes: 8,
             xp: 25,
-            objective: 'Write a complete HTML document with a language, an encoding, a title, and a heading.',
+            objective: 'Write a complete HTML document with a language, an encoding, viewport metadata, a title, and a heading.',
             theory: [
               {
                 type: 'p',
@@ -74,6 +74,7 @@ export const courses = [
 <html lang="en">
   <head>
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Reading plan</title>
   </head>
   <body>
@@ -83,7 +84,7 @@ export const courses = [
               },
               {
                 type: 'p',
-                text: 'Nested elements are children of the element that contains them. In the example, head and body are children of html, and h1 is a child of body. The head holds information about the page, like its title and character set. The body holds what people see.'
+                text: 'Nested elements are children of the element that contains them. In the example, head and body are children of html, and h1 is a child of body. The head holds information about the page, like its title and character set. The viewport tag tells mobile browsers to use the device width as the page width and start at normal zoom. The body holds what people see.'
               },
               {
                 type: 'note',
