@@ -1,3 +1,4 @@
+/* global course, count, lesson, showLesson, showTotals, withTax */
 import { textOf, textsOf } from './data-helpers.js';
 
 const variablesPreview = `<main>
@@ -145,8 +146,9 @@ document.querySelector('#summary').textContent = \`\${count} notes\`;`,
               run: ({ raw }) => /\blet\s+count\b/.test(raw)
             },
             {
-              label: 'The source reassigns count.',
-              run: ({ raw }) => /\bcount\s*(\+=\s*1|=\s*count\s*\+\s*1|=\s*4)\b/.test(raw)
+              label: 'The count starts at 3 and ends at 4.',
+              run: ({ raw }) => typeof count === 'number' && count === 4 &&
+                /\blet\s+count\s*=\s*3\b/.test(raw)
             }
           ]
         }
@@ -180,7 +182,7 @@ document.querySelector('#path').textContent =
           },
           {
             type: 'note',
-            text: 'Use a template literal when a sentence mixes values. Use a plain string when nothing is inserted. This example uses unpadded lesson numbers, such as lesson-2 and lesson-12.'
+            text: 'In the starter, showLesson groups the display lines. Its parameters are the values between parentheses. Keep the provided call and write your template literals inside the braces. Use a template literal when a sentence mixes values. Use a plain string when nothing is inserted. This example uses unpadded lesson numbers, such as lesson-2 and lesson-12.'
           }
         ],
         quiz: {
@@ -191,26 +193,38 @@ document.querySelector('#path').textContent =
         },
         challenge: {
           prompt:
-            'Create course as "HTML" and lesson as 12. Set the greeting to "HTML lesson 12" and the path to "/course/html/lesson-12".',
+            'Keep the supplied course and lesson values. Complete showLesson so it can display those values and a different pair during Check. Set the greeting to "HTML lesson 12" and the path to "/course/html/lesson-12".',
           requirements: [
-            'Declare const course as "HTML".',
-            'Declare const lesson as 12.',
+            'Keep const course as "HTML" and pass it to showLesson.',
+            'Keep const lesson as 12 and pass it to showLesson.',
             'Set #greeting with a template literal.',
             'Set #path with a lowercase course name.',
             'Use toLowerCase for the course part of the path.'
           ],
-          starter: `// Build the greeting and the path.\n\n`,
+          starter: `const course = 'HTML';
+const lesson = 12;
+
+function showLesson(courseName, lessonNumber) {
+  // Write the greeting and path using the two inputs.
+}
+
+showLesson(course, lesson);`,
           solution: `const course = 'HTML';
 const lesson = 12;
 
-document.querySelector('#greeting').textContent = \`\${course} lesson \${lesson}\`;
-document.querySelector('#path').textContent =
-  \`/course/\${course.toLowerCase()}/lesson-\${lesson}\`;`,
+function showLesson(courseName, lessonNumber) {
+  document.querySelector('#greeting').textContent = \`\${courseName} lesson \${lessonNumber}\`;
+  document.querySelector('#path').textContent =
+    \`/course/\${courseName.toLowerCase()}/lesson-\${lessonNumber}\`;
+}
+
+showLesson(course, lesson);`,
           hint: 'The greeting needs the course, a space, the word lesson, and the number. The path needs slashes and a lowercase course name.',
           tests: [
             {
-              label: 'The script runs without errors.',
-              run: ({ error }) => !error
+              label: 'The supplied course and lesson values are available.',
+              run: () => typeof course === 'string' && course === 'HTML' &&
+                typeof lesson === 'number' && lesson === 12
             },
             {
               label: 'The greeting says "HTML lesson 12".',
@@ -225,8 +239,14 @@ document.querySelector('#path').textContent =
               run: ({ raw }) => raw.includes('`')
             },
             {
-              label: 'The path lowercases the course name.',
-              run: ({ raw }) => raw.includes('toLowerCase')
+              label: 'Another course and lesson number update both lines correctly.',
+              preflight: "if (typeof showLesson === 'function') showLesson('JavaScript', 7);",
+              run: ({ doc }) => {
+                if (typeof showLesson !== 'function') return false;
+                showLesson('JavaScript', 7);
+                return textOf(doc, '#greeting') === 'JavaScript lesson 7' &&
+                  textOf(doc, '#path') === '/course/javascript/lesson-7';
+              }
             }
           ]
         }
@@ -384,7 +404,7 @@ for (const step of steps) {
           question: 'What is the index of the second value in an array?',
           options: ['1', '2', '0'],
           answer: 0,
-          explanation: 'Arrays count from 0, so the second value sits at index 1. The length is 2, which is a different number.'
+          explanation: 'Arrays count from 0, so the second value sits at index 1. The length counts every item in the array.'
         },
         challenge: {
           prompt:
@@ -482,6 +502,10 @@ document.querySelector('#price').textContent = \`Total: $\${price.toFixed(2)}\`;
             text: 'A parameter exists only inside the function. A variable declared inside a function is not visible outside it. A variable declared outside is visible inside, unless a local declaration shadows it.'
           },
           {
+            type: 'p',
+            text: 'The exercise provides showTotals(first, second, calculate). It receives two prices and the function to call for each price. The starter already passes withTax as calculate. Check can pass different prices and a test calculator to see whether the displayed totals come from its return values.'
+          },
+          {
             type: 'note',
             text: 'A function that returns a value does not write to the page by itself. The caller decides what to do with the result.'
           }
@@ -498,26 +522,39 @@ document.querySelector('#price').textContent = \`Total: $\${price.toFixed(2)}\`;
         },
         challenge: {
           prompt:
-            'Write withTax(amount) that returns the amount with 20 percent tax. Call it for 25 and for 40, and show each total. For 25, also show the tax.',
+            'Write withTax(amount) and finish the provided showTotals function. Call calculate for each supplied price, then display the totals and the tax on the first price.',
           requirements: [
             'Declare a function named withTax with one parameter.',
-            'Return amount * 1.2.',
-            'Call withTax(25) and withTax(40).',
+            'Return the amount including 20 percent tax as a number.',
+            'In showTotals, call the supplied calculate function for both prices. Keep the provided showTotals(25, 40, withTax) call.',
             'Set #price to "Total: $30.00".',
             'Set #tax to "Tax: $5.00".',
             'Set #second to "Total: $48.00".'
           ],
-          starter: `// Write the function, then use it twice.\n\n`,
+          starter: `function withTax(amount) {
+  // Return the total including tax.
+}
+
+function showTotals(first, second, calculate) {
+  // Use calculate to get both totals, then update the page.
+}
+
+showTotals(25, 40, withTax);`,
           solution: `function withTax(amount) {
   return amount * 1.2;
 }
 
-const price = withTax(25);
+function showTotals(first, second, calculate) {
+  const price = calculate(first);
+  const nextPrice = calculate(second);
 
-document.querySelector('#price').textContent = \`Total: $\${price.toFixed(2)}\`;
-document.querySelector('#tax').textContent = \`Tax: $\${(price - 25).toFixed(2)}\`;
-document.querySelector('#second').textContent = \`Total: $\${withTax(40).toFixed(2)}\`;`,
-          hint: 'The function returns a number. Format each call with toFixed(2) when you write it into the page, and call the same function with a different argument for the second total.',
+  document.querySelector('#price').textContent = \`Total: $\${price.toFixed(2)}\`;
+  document.querySelector('#tax').textContent = \`Tax: $\${(price - first).toFixed(2)}\`;
+  document.querySelector('#second').textContent = \`Total: $\${nextPrice.toFixed(2)}\`;
+}
+
+showTotals(25, 40, withTax);`,
+          hint: 'Inside showTotals, calculate(first) gives you the total after tax. Subtract the first price to find its tax. Use toFixed(2) to format each number you display.',
           tests: [
             {
               label: 'The script runs without errors.',
@@ -536,12 +573,29 @@ document.querySelector('#second').textContent = \`Total: $\${withTax(40).toFixed
               run: ({ doc }) => textOf(doc, '#second') === 'Total: $48.00'
             },
             {
-              label: 'The source declares withTax.',
-              run: ({ raw }) => /\bfunction\s+withTax\s*\(/.test(raw)
+              label: 'The totals and tax use the supplied calculator results.',
+              preflight: "if (typeof showTotals === 'function') showTotals(12.5, 50, (amount) => amount + 7);",
+              run: ({ doc }) => {
+                if (typeof showTotals !== 'function') return false;
+                const calls = [];
+                showTotals(12.5, 50, (amount) => {
+                  calls.push(amount);
+                  return amount + 7;
+                });
+                return calls.includes(12.5) && calls.includes(50) &&
+                  textOf(doc, '#price') === 'Total: $19.50' &&
+                  textOf(doc, '#tax') === 'Tax: $7.00' &&
+                  textOf(doc, '#second') === 'Total: $57.00';
+              }
             },
             {
-              label: 'The function returns a value.',
-              run: ({ raw }) => /\breturn\b/.test(raw)
+              label: 'withTax returns the correct numeric result for several amounts.',
+              preflight: "if (typeof withTax === 'function') [0, 12.5, 25, 40, 50].forEach((value) => withTax(value));",
+              run: () => typeof withTax === 'function' && withTax.length === 1 &&
+                [0, 12.5, 25, 40, 50].every((amount) => {
+                  const total = withTax(amount);
+                  return Number.isFinite(total) && Math.abs(total - amount * 1.2) < 1e-8;
+                })
             }
           ]
         }
@@ -738,12 +792,14 @@ button.addEventListener('click', () => {
               }
             },
             {
-              label: 'Two clicks set the count to 2.',
+              label: 'The counter increases by one on each of four clicks.',
               run: ({ doc }) => {
                 const button = doc.querySelector('#add');
-                button.click();
-                button.click();
-                return textOf(doc, '#count') === '2';
+                if (!button) return false;
+                return [1, 2, 3, 4].every((count) => {
+                  button.click();
+                  return textOf(doc, '#count') === String(count);
+                });
               }
             }
           ]

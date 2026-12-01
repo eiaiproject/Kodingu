@@ -45,14 +45,14 @@ export const lesson = {
     }
   ],
   "quiz": {
-    "question": "An absolutely positioned badge has no positioned ancestor. What is its containing block?",
+    "question": "An absolutely positioned badge has no ancestor that establishes its containing block. Which block does it use?",
     "options": [
       "The initial containing block, usually the viewport.",
       "The nearest article element, whatever its position.",
       "The body element, but only if it has a class."
     ],
     "answer": 0,
-    "explanation": "Without a positioned ancestor, the badge uses the initial containing block. The nearest positioned ancestor is the usual case, not a rule that always applies."
+    "explanation": "The badge uses the initial containing block when no ancestor establishes one. Positioning or a transform on an ancestor can establish one."
   },
   "challenge": {
     "prompt": "Make .wrap the positioning reference, then place .badge in its top right corner with absolute positioning.",
@@ -68,19 +68,19 @@ export const lesson = {
     "tests": [
       {
         "label": ".wrap is a positioning reference.",
-        "run": (({ css: source }) => cssHas(source, ".wrap", "position", "relative"))
+        "run": ({ computed }) => computed('.wrap').position === 'relative'
       },
       {
         "label": ".badge is absolutely positioned.",
-        "run": (({ css: source }) => cssHas(source, ".badge", "position", "absolute"))
+        "run": ({ computed }) => computed('.badge').position === 'absolute'
       },
       {
         "label": "The badge sits at the top edge.",
-        "run": (({ css: source }) => cssHas(source, ".badge", "top", "0"))
+        "run": ({ computed }) => computed('.badge').top === '0px'
       },
       {
         "label": "The badge sits at the right edge.",
-        "run": (({ css: source }) => cssHas(source, ".badge", "right", "0"))
+        "run": ({ computed }) => computed('.badge').right === '0px'
       }
     ]
   }

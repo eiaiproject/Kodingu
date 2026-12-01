@@ -5,6 +5,8 @@
   let targetOrigin = '';
   let finished = false;
   let testResults = [];
+  let testSources = [];
+  const resultEvent = new Event('kodingu-checks-ready');
 
   const finish = () => {
     if (finished) return;
@@ -17,7 +19,7 @@
         id: requestId,
         html: '<!DOCTYPE html>' + document.documentElement.outerHTML,
         error: state.error,
-        results: testResults
+        results: state.error ? testSources.map(({ id }) => ({ id, passed: false })) : testResults
       },
       targetOrigin
     );
@@ -32,6 +34,12 @@
     };
   });
 
+  window.addEventListener('unhandledrejection', (event) => {
+    event.preventDefault();
+    if (state.error) return;
+    state.error = { name: 'Error', message: 'The script rejected a promise without handling it.' };
+  });
+
   let payload;
   try {
     payload = JSON.parse(payloadNode?.textContent || '{}');
@@ -42,7 +50,7 @@
   }
 
   const source = String(payload.source || '');
-  const testSources = Array.isArray(payload.tests) ? payload.tests : [];
+  testSources = Array.isArray(payload.tests) ? payload.tests : [];
   targetOrigin = String(payload.targetOrigin || '');
 
   const execute = (code, onDone) => {
@@ -67,7 +75,9 @@
       finish();
       return;
     }
-    const serializedTests = testSources.map((test) => `(${test})`).join(',');
+    const serializedTests = testSources.map((test) =>
+      `{ id: ${test.id}, async: ${test.async}, run: (${test.run}) }`
+    ).join(',');
     const serializedSource = JSON.stringify(source);
     const helpers = String.raw`
       (() => {
@@ -77,20 +87,28 @@
         const tests = [${serializedTests}];
         const raw = ${serializedSource};
         const error = ${JSON.stringify(state.error)};
-        window.__kodinguTestResults = tests.map((test) => {
-          try {
-            return Boolean(test({ doc: document, raw, css: '', error }));
-          } catch (error) {
-            return false;
-          }
-        });
+        const check = async ({ id, async, run }) => {
+          const result = run({ doc: document, raw, css: '', error });
+          const passed = async ? await result : result;
+          if (typeof passed !== 'boolean') throw new TypeError('Invalid assessment result');
+          return { id, passed };
+        };
+        Promise.all(tests.map(check)).then(
+          (results) => { window.__kodinguTestResults = { results }; },
+          () => { window.__kodinguTestResults = { interrupted: true }; }
+        ).then(() => document.dispatchEvent(new Event('kodingu-checks-ready')));
       })();
     `;
-    execute(helpers, () => {
-      testResults = Array.isArray(window.__kodinguTestResults)
-        ? window.__kodinguTestResults.map(Boolean)
-        : testSources.map(() => false);
+    document.addEventListener(resultEvent.type, () => {
+      const outcome = window.__kodinguTestResults;
+      if (outcome?.interrupted) {
+        state.error ||= { name: 'AssessmentError', message: 'An assessment check could not finish.' };
+      }
+      testResults = outcome?.results ?? [];
       finish();
+    }, { once: true });
+    execute(helpers, () => {
+      if (state.error) finish();
     });
   };
 
@@ -140,7 +158,7 @@
       name: 'TimeoutError',
       message: 'The script did not finish within 4 seconds.'
     };
-    testResults = testSources.map(() => false);
+    testResults = [];
     finish();
   }, 4000);
 })();

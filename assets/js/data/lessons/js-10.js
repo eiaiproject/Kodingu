@@ -73,6 +73,15 @@ export const lesson = {
     "tests": [
       {
         "label": "The list shows all three topics in order.",
+        "evidence": {
+          "kind": "texts",
+          "selector": "#list li",
+          "expected": [
+            "metadata",
+            "<em>media</em>",
+            "landmarks"
+          ]
+        },
         "run": (({ doc }) => textsOf(doc, "#list li").join('|') === "metadata|<em>media</em>|landmarks")
       },
       {
@@ -81,6 +90,11 @@ export const lesson = {
       },
       {
         "label": "The count reads \"3 items\".",
+        "evidence": {
+          "kind": "text",
+          "selector": "#count",
+          "expected": "3 items"
+        },
         "run": (({ doc }) => textOf(doc, "#count") === "3 items")
       },
       {

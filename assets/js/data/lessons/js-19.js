@@ -73,6 +73,11 @@ export const lesson = {
     "tests": [
       {
         "label": "The result uses the converted lesson count.",
+        "evidence": {
+          "kind": "text",
+          "selector": "#result",
+          "expected": "Ada finished 3 lessons"
+        },
         "run": (({ doc }) => textOf(doc, "#result") === "Ada finished 3 lessons")
       },
       {

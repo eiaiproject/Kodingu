@@ -59,7 +59,7 @@ export const lesson = {
   "challenge": {
     "prompt": "Build the page skeleton: a skip link to #main, a header with a navigation labelled \"Main\", a main region with id=\"main\" and an h1, and a footer.",
     "requirements": [
-      "The first link is a skip link to #main with the text \"Skip to content\".",
+      "Make the skip link to #main the first keyboard-reachable link or control. Its text is \"Skip to content\".",
       "Include a header element.",
       "Include a nav element with aria-label=\"Main\" and at least one link.",
       "Include a main element with id=\"main\" and an h1 inside it.",
@@ -70,17 +70,27 @@ export const lesson = {
     "hint": "The skip link goes first in the body. The main element keeps its id and holds the h1.",
     "tests": [
       {
-        "label": "The first link is a skip link to #main.",
+        "label": "The skip link is available before the other links and controls.",
         "run": ({ doc }) => {
-              const first = doc.querySelector('a');
-              return (
-                first?.getAttribute('href') === '#main' &&
-                (first.textContent || '').trim() === 'Skip to content'
+              const first = doc.querySelector('a[href]');
+              if (first?.getAttribute('href') !== '#main' || first.textContent.trim() !== 'Skip to content') return false;
+              const candidates = [...doc.body.querySelectorAll('a[href], button, input, select, textarea, summary, iframe, [tabindex], [contenteditable="true"]')];
+              const reachable = candidates.filter((element) => {
+                const style = doc.defaultView.getComputedStyle(element);
+                return element.tabIndex >= 0 && !element.matches(':disabled, input[type="hidden"]') &&
+                  !element.closest('[inert]') && style.visibility === 'visible' && element.getClientRects().length > 0;
+              });
+              return reachable[0] === first && !reachable.slice(1).some((element) =>
+                element.tabIndex > 0 && (first.tabIndex === 0 || element.tabIndex < first.tabIndex)
               );
             }
       },
       {
         "label": "The page has a header.",
+        "evidence": {
+          "kind": "exists",
+          "selector": "header"
+        },
         "run": (({ doc }) => Boolean(doc.querySelector("header")))
       },
       {
@@ -88,15 +98,24 @@ export const lesson = {
         "run": ({ doc }) => Boolean(doc.querySelector('nav[aria-label="Main"] a'))
       },
       {
-        "label": "The main region has id=\"main\".",
-        "run": (({ doc }) => Boolean(doc.querySelector("main#main")))
+        "label": "The main region has the unique id \"main\".",
+        "run": ({ doc }) =>
+              doc.querySelectorAll('#main').length === 1 && Boolean(doc.querySelector('main#main'))
       },
       {
         "label": "The h1 lives inside the main region.",
+        "evidence": {
+          "kind": "exists",
+          "selector": "main#main h1"
+        },
         "run": (({ doc }) => Boolean(doc.querySelector("main#main h1")))
       },
       {
         "label": "The page has a footer.",
+        "evidence": {
+          "kind": "exists",
+          "selector": "footer"
+        },
         "run": (({ doc }) => Boolean(doc.querySelector("footer")))
       }
     ]

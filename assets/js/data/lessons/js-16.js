@@ -75,23 +75,43 @@ export const lesson = {
     "tests": [
       {
         "label": "The heading shows the destructured title.",
+        "evidence": {
+          "kind": "text",
+          "selector": "#title",
+          "expected": "Destructuring"
+        },
         "run": (({ doc }) => textOf(doc, "#title") === "Destructuring")
       },
       {
         "label": "The meta line shows the destructured minutes.",
+        "evidence": {
+          "kind": "text",
+          "selector": "#meta",
+          "expected": "8 minutes"
+        },
         "run": (({ doc }) => textOf(doc, "#meta") === "8 minutes")
       },
       {
         "label": "The topics line keeps the first topic and the rest.",
+        "evidence": {
+          "kind": "text",
+          "selector": "#topics",
+          "expected": "html then css, js"
+        },
         "run": (({ doc }) => textOf(doc, "#topics") === "html then css, js")
       },
       {
         "label": "The copy overrides minutes without changing the original.",
+        "evidence": {
+          "kind": "text",
+          "selector": "#copy",
+          "expected": "copy 9 min, original 8 min"
+        },
         "run": (({ doc }) => textOf(doc, "#copy") === "copy 9 min, original 8 min")
       },
       {
         "label": "The script destructures the lesson object.",
-        "run": (({ raw: source }) => /const\s*\{[^}]*title[^}]*minutes[^}]*\}\s*=\s*lesson/.test(source))
+        "run": (({ raw: source }) => /\b(?:const|let)\s*\{(?=[^}]*\btitle\b)(?=[^}]*\bminutes\b)[^}]*\}\s*=\s*lesson\b/.test(source))
       },
       {
         "label": "The script collects the rest of the topics.",

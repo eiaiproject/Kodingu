@@ -75,7 +75,12 @@ export const lesson = {
       },
       {
         "label": "The label points to email and says \"Email\".",
-        "run": ({ doc }) => textOf(doc, 'label[for="email"]') === 'Email'
+        "run": ({ doc }) => {
+                const input = doc.querySelector('input#email');
+                const label = doc.querySelector('label[for="email"]');
+                return Boolean(input && label?.control === input && input.form === doc.querySelector('form') &&
+                  doc.querySelectorAll('#email').length === 1 && textOf(doc, 'label[for="email"]') === 'Email');
+              }
       },
       {
         "label": "The input has id=\"email\" and name=\"email\".",
@@ -88,7 +93,7 @@ export const lesson = {
       },
       {
         "label": "The input is required.",
-        "run": ({ doc }) => doc.querySelector('input#email')?.hasAttribute('required')
+        "run": ({ doc }) => doc.querySelector('input#email')?.required === true
       },
       {
         "label": "Autocomplete is set to email.",
@@ -100,15 +105,29 @@ export const lesson = {
         "run": ({ doc }) => Boolean(doc.querySelector('form button[type="submit"]'))
       },
       {
-        "label": "The empty form is invalid.",
-        "run": ({ doc }) => !doc.querySelector('form').checkValidity()
+        "label": "An empty or malformed email address is invalid.",
+        "run": ({ doc }) => {
+                const input = doc.querySelector('input#email');
+                if (!input) return false;
+                const original = input.value;
+                input.value = '';
+                const empty = input.validity.valueMissing;
+                input.value = 'invalid';
+                const malformed = input.validity.typeMismatch;
+                input.value = original;
+                return empty && malformed;
+              }
       },
       {
         "label": "A filled email address makes the form valid.",
         "run": ({ doc }) => {
-                const input = doc.querySelector('#email');
+                const input = doc.querySelector('input#email');
+                if (!input?.form) return false;
+                const original = input.value;
                 input.value = 'ada@example.com';
-                return doc.querySelector('form').checkValidity();
+                const valid = input.form.checkValidity();
+                input.value = original;
+                return valid;
               }
       }
     ]

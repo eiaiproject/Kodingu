@@ -49,7 +49,7 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "Captions are not the same as subtitles. Subtitles translate dialogue for viewers who can hear it; captions also describe meaningful sounds. The crossorigin attribute is only needed here because the preview loads the track from the same site but the frame has an opaque origin."
+      "text": "Captions are not the same as subtitles. Subtitles transcribe or translate dialogue. Captions also describe meaningful sounds. The crossorigin attribute is only needed here because the preview loads the track from the same site but the frame has an opaque origin."
     },
     {
       "type": "note",
@@ -64,7 +64,7 @@ export const lesson = {
       "kind=\"captions\""
     ],
     "answer": 2,
-    "explanation": "Captions include dialogue and meaningful sounds. Subtitles translate dialogue, and descriptions are spoken audio describing the visuals."
+    "explanation": "Captions include dialogue and meaningful sounds. Subtitles transcribe or translate dialogue. Description tracks provide timed text about visual content for nonvisual presentation."
   },
   "challenge": {
     "prompt": "Embed a video with controls and a poster, an MP4 source, an English captions track, and a download link below the player.",
@@ -81,6 +81,10 @@ export const lesson = {
     "tests": [
       {
         "label": "The video has player controls.",
+        "evidence": {
+          "kind": "exists",
+          "selector": "video[controls]"
+        },
         "run": (({ doc }) => Boolean(doc.querySelector("video[controls]")))
       },
       {

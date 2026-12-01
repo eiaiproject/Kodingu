@@ -1,4 +1,6 @@
 import { courses, getAllLessons } from '../data/course-index.js';
+import { extraChallenges } from '../data/data-challenges.js';
+import { projects } from '../data/data-projects.js';
 
 const STORAGE_KEY = 'kodingu.progress.v1';
 export const LAST_LESSON_KEY = 'kodingu.ui.lastLesson';
@@ -116,9 +118,9 @@ function projectCheckMap(value) {
 function quizMap(value) {
   const source = objectOrEmpty(value);
   return Object.fromEntries(
-    Object.entries(source).filter(([id, entry]) =>
-      LESSON_BY_ID.has(id) && entry && typeof entry === 'object' && !Array.isArray(entry)
-    )
+    Object.entries(source)
+      .filter(([id, entry]) => LESSON_BY_ID.has(id) && objectOrEmpty(entry).correct === true)
+      .map(([id, entry]) => [id, { correct: true, at: validTimestamp(entry.at) }])
   );
 }
 
@@ -423,9 +425,10 @@ export function currentStreak(progress = getProgress()) {
   return getStreakState(progress).streak;
 }
 
-export function completeLesson(lesson) {
+export function completeLesson(candidate) {
   const progress = getProgress();
-  if (progress.completed[lesson.id]) {
+  const lesson = LESSON_BY_ID.get(candidate?.id);
+  if (!lesson || progress.completed[lesson.id]) {
     return { completed: false, progress };
   }
 
@@ -460,9 +463,10 @@ export function completeLesson(lesson) {
   return { completed: true, progress, xpEarned: lesson.xp };
 }
 
-export function completeChallenge(challenge) {
+export function completeChallenge(candidate) {
   const progress = getProgress();
-  if (progress.completedChallenges[challenge.id]) {
+  const challenge = extraChallenges.find((entry) => entry.id === candidate?.id);
+  if (!challenge || progress.completedChallenges[challenge.id]) {
     return { completed: false, progress };
   }
 
@@ -518,9 +522,10 @@ export function toggleProjectRequirement(project, requirement, checked) {
   return progress.projectChecks[project.id];
 }
 
-export function completeProject(project) {
+export function completeProject(candidate) {
   const progress = getProgress();
-  if (progress.completedProjects[project.id]) {
+  const project = projects.find((entry) => entry.id === candidate?.id);
+  if (!project || progress.completedProjects[project.id]) {
     return { completed: false, progress };
   }
   const checks = new Set(getProjectChecks(project));
@@ -551,8 +556,9 @@ export function completeProject(project) {
 }
 
 export function recordQuiz(lessonId, correct) {
-  if (!correct) return;
+  if (correct !== true || !LESSON_BY_ID.has(lessonId)) return;
   const progress = getProgress();
+  if (progress.quizzes[lessonId]?.correct === true) return;
   progress.quizzes[lessonId] = { at: new Date().toISOString(), correct: true };
   saveProgress(progress);
 }

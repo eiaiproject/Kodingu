@@ -72,18 +72,38 @@ export const lesson = {
     "tests": [
       {
         "label": "The page contains an SVG drawing.",
+        "evidence": {
+          "kind": "exists",
+          "selector": "svg"
+        },
         "run": (({ doc }) => Boolean(doc.querySelector("svg")))
       },
       {
         "label": "The SVG defines a coordinate system.",
+        "evidence": {
+          "kind": "attr",
+          "selector": "svg",
+          "name": "viewBox",
+          "expected": "0 0 120 60"
+        },
         "run": (({ doc }) => doc.querySelector("svg")?.getAttribute("viewBox") === "0 0 120 60")
       },
       {
         "label": "The SVG title names the drawing.",
+        "evidence": {
+          "kind": "text",
+          "selector": "svg title",
+          "expected": "A vermilion bar"
+        },
         "run": (({ doc }) => textOf(doc, "svg title") === "A vermilion bar")
       },
       {
         "label": "The SVG description explains the drawing.",
+        "evidence": {
+          "kind": "text",
+          "selector": "svg desc",
+          "expected": "A red rectangle on a paper background."
+        },
         "run": (({ doc }) => textOf(doc, "svg desc") === "A red rectangle on a paper background.")
       },
       {

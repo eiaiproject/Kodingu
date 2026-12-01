@@ -37,7 +37,7 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "The try block holds the code that might fail. The catch block runs only when it does, and receives the error object. error.name is SyntaxError here and error.message describes the problem. An uncaught throw stops the current script path, so every line after it in that path never runs."
+      "text": "The try block holds the code that might fail. The catch block runs only when it does, and receives the thrown value. Here JSON.parse throws a SyntaxError object, so error.name is SyntaxError and error.message describes the problem. An uncaught throw stops the current script path, so every line after it in that path never runs."
     },
     {
       "type": "p",
@@ -53,7 +53,7 @@ export const lesson = {
     "options": [
       "The line number only.",
       "Nothing; the parameter is always empty.",
-      "The thrown error object."
+      "The value that was thrown."
     ],
     "answer": 2,
     "explanation": "Catch receives the thrown value, usually an Error with a name and a message. Reading it is what makes the fallback specific."
@@ -72,10 +72,20 @@ export const lesson = {
     "tests": [
       {
         "label": "The good payload shows its title and count.",
+        "evidence": {
+          "kind": "text",
+          "selector": "#result",
+          "expected": "Field notes: 3 notes"
+        },
         "run": (({ doc }) => textOf(doc, "#result") === "Field notes: 3 notes")
       },
       {
         "label": "The failure shows the error name.",
+        "evidence": {
+          "kind": "text",
+          "selector": "#fallback",
+          "expected": "Fallback used: SyntaxError"
+        },
         "run": (({ doc }) => textOf(doc, "#fallback") === "Fallback used: SyntaxError")
       },
       {

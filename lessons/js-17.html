@@ -113,7 +113,7 @@ form.addEventListener(&#39;submit&#39;, (event) =&gt; {
             <li>Read the name and email properties from the result.</li>
             <li>Write &quot;Ada (ada@example.com)&quot; into #result.</li>
             <li>Use getAll(&quot;topics&quot;) to collect the checked boxes and join them with &quot; + &quot;.</li>
-            <li>Listen for submit, call event.preventDefault(), then read the form again.</li>
+            <li>On each submit, prevent the default and show the current fields and checked topics. An empty selection shows no topics.</li>
           </ul>
           <details class="static-hint">
             <summary>Hint</summary>

@@ -75,7 +75,12 @@ export const lesson = {
       },
       {
         "label": "The label points to topic and says \"Topic\".",
-        "run": ({ doc }) => textOf(doc, 'label[for="topic"]') === 'Topic'
+        "run": ({ doc }) => {
+                const select = doc.querySelector('select#topic');
+                const label = doc.querySelector('label[for="topic"]');
+                return Boolean(select && label?.control === select && select.form === doc.querySelector('form') &&
+                  doc.querySelectorAll('#topic').length === 1 && textOf(doc, 'label[for="topic"]') === 'Topic');
+              }
       },
       {
         "label": "The select has id and name set to topic.",
@@ -105,7 +110,9 @@ export const lesson = {
       {
         "label": "The button is a submit button that says \"Send\".",
         "run": ({ doc }) =>
-                doc.querySelector('button[type="submit"]')?.textContent.trim() === 'Send'
+                [...doc.querySelectorAll('button[type="submit"]')].some((button) =>
+                  button.form === doc.querySelector('form') && button.textContent.trim() === 'Send'
+                )
       }
     ]
   }

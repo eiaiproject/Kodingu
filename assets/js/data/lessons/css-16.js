@@ -72,18 +72,42 @@ export const lesson = {
     "tests": [
       {
         "label": "The card has a thin border.",
+        "evidence": {
+          "kind": "css",
+          "selector": ".card",
+          "property": "border",
+          "expected": "1px solid #d6cfc2"
+        },
         "run": (({ css: source }) => cssHas(source, ".card", "border", "1px solid #d6cfc2"))
       },
       {
         "label": "The corners are rounded.",
+        "evidence": {
+          "kind": "css",
+          "selector": ".card",
+          "property": "border-radius",
+          "expected": "0.75rem"
+        },
         "run": (({ css: source }) => cssHas(source, ".card", "border-radius", "0.75rem"))
       },
       {
         "label": "The card has a white surface.",
+        "evidence": {
+          "kind": "css",
+          "selector": ".card",
+          "property": "background",
+          "expected": "#ffffff"
+        },
         "run": (({ css: source }) => cssHas(source, ".card", "background", "#ffffff"))
       },
       {
         "label": "The card has one quiet shadow.",
+        "evidence": {
+          "kind": "css",
+          "selector": ".card",
+          "property": "box-shadow",
+          "expected": "0 2px 8px rgba(31, 29, 26, 0.12)"
+        },
         "run": (({ css: source }) => cssHas(source, ".card", "box-shadow", "0 2px 8px rgba(31, 29, 26, 0.12)"))
       }
     ]

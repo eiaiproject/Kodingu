@@ -72,19 +72,37 @@ export const lesson = {
     "tests": [
       {
         "label": "The link changes color on hover.",
+        "evidence": {
+          "kind": "css",
+          "selector": ".link:hover",
+          "property": "color",
+          "expected": "#b23a2f"
+        },
         "run": (({ css: source }) => cssHas(source, ".link:hover", "color", "#b23a2f"))
       },
       {
         "label": "The keyboard focus ring is visible.",
+        "evidence": {
+          "kind": "css",
+          "selector": ".link:focus-visible",
+          "property": "outline",
+          "expected": "2px solid #b23a2f"
+        },
         "run": (({ css: source }) => cssHas(source, ".link:focus-visible", "outline", "2px solid #b23a2f"))
       },
       {
         "label": "The focus ring sits away from the text.",
+        "evidence": {
+          "kind": "css",
+          "selector": ".link:focus-visible",
+          "property": "outline-offset",
+          "expected": "2px"
+        },
         "run": (({ css: source }) => cssHas(source, ".link:focus-visible", "outline-offset", "2px"))
       },
       {
         "label": "The note has a generated New label.",
-        "run": (({ css: source }) => cssHas(source, ".note::before", "content", "\"New\""))
+        "run": ({ computed }) => computed('.note', '::before').content === '"New"'
       }
     ]
   }

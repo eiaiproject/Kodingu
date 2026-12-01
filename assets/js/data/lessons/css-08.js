@@ -75,23 +75,23 @@ export const lesson = {
     "tests": [
       {
         "label": "The board is a flex container.",
-        "run": ({ css }) => cssHas(css, '.board', 'display', 'flex')
+        "run": ({ computed }) => computed('.board').display === 'flex'
       },
       {
         "label": "The board runs top to bottom.",
-        "run": ({ css }) => cssHas(css, '.board', 'flex-direction', 'column')
+        "run": ({ computed }) => computed('.board').flexDirection === 'column'
       },
       {
         "label": "The board is at least 12rem tall.",
-        "run": ({ css }) => cssHas(css, '.board', 'min-height', '12rem')
+        "run": ({ computed }) => computed('.board').minHeight === '192px'
       },
       {
         "label": "Items are centered on the main axis.",
-        "run": ({ css }) => cssHas(css, '.board', 'justify-content', 'center')
+        "run": ({ computed }) => computed('.board').justifyContent === 'center'
       },
       {
         "label": "Items are centered on the cross axis.",
-        "run": ({ css }) => cssHas(css, '.board', 'align-items', 'center')
+        "run": ({ computed }) => computed('.board').alignItems === 'center'
       }
     ]
   }

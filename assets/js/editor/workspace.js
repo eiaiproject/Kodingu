@@ -1,12 +1,12 @@
 import { buildPreviewDocument, escapeHtml, icon, toast } from '../core/app.js';
-import { textContrast } from '../data/data-helpers.js';
+import { cssValue, textContrast, textOf } from '../data/data-helpers.js';
 import { wireEditorHistory } from './editor-history.js';
 import { preflightError, runJavaScriptLesson } from './js-runner.js';
 
 export function renderScriptError(mount, error) {
   if (!mount) return;
   mount.hidden = !error;
-  mount.textContent = error ? `Script error: ${error.message}` : '';
+  mount.textContent = error ? `${error.name === 'AssessmentError' ? 'Check interrupted' : 'Script error'}: ${error.message}` : '';
 }
 
 function setCheckGuidance(text) {
@@ -14,7 +14,7 @@ function setCheckGuidance(text) {
   if (guidance) guidance.textContent = text;
 }
 
-export function renderChecks(results, error) {
+export function renderChecks(results, error, details = []) {
   const items = document.querySelectorAll('.check-item');
   results.forEach((pass, index) => {
     const item = items[index];
@@ -27,11 +27,15 @@ export function renderChecks(results, error) {
     const resultLabel = pass ? 'Pass' : 'Needs work';
     if (iconMount) iconMount.innerHTML = error ? '<span class="check-pending"></span>' : resultIcon;
     if (stateMount) stateMount.textContent = error ? 'Interrupted' : resultLabel;
+    const observation = item.querySelector('[data-check-observation]');
+    if (observation) observation.textContent = !error && !pass && details[index] ? ' ' + details[index] : '';
   });
   const summary = document.querySelector('#checks-summary');
   if (summary && error) {
     summary.textContent = 'Check interrupted. Try again after reviewing the error.';
-    setCheckGuidance('Fix the error, then choose Check code again.');
+    setCheckGuidance(error.name === 'AssessmentError'
+      ? 'Choose Check code to retry. If the interruption repeats, save your draft before reloading.'
+      : 'Fix the error, then choose Check code again.');
   } else if (summary) {
     const passed = results.filter(Boolean).length;
     const allPassed = passed === results.length;
@@ -51,6 +55,8 @@ export function resetChecks(stale = false) {
     const stateMount = item.querySelector('.check-state');
     if (iconMount) iconMount.innerHTML = '<span class="check-pending"></span>';
     if (stateMount) stateMount.textContent = stale ? 'Stale' : 'Not run';
+    const observation = item.querySelector('[data-check-observation]');
+    if (observation) observation.textContent = '';
   });
   const summary = document.querySelector('#checks-summary');
   if (summary) summary.textContent = stale ? 'Code changed. Check again.' : 'Not run';
@@ -59,7 +65,7 @@ export function resetChecks(stale = false) {
     : 'Choose Check code to test this draft.');
 }
 
-async function loadHtmlDocument(html) {
+async function loadHtmlDocument(html, width = 1024) {
   const frame = document.createElement('iframe');
   // Off-screen instead of hidden: a display:none frame has no layout boxes,
   // which would make the layout() check report a zero width.
@@ -68,63 +74,146 @@ async function loadHtmlDocument(html) {
   frame.style.position = 'fixed';
   frame.style.left = '-10000px';
   frame.style.top = '0';
-  frame.style.width = '1024px';
+  frame.style.border = '0';
+  frame.style.width = `${width}px`;
   frame.style.height = '768px';
   // Same-origin access is needed to query the document; scripts stay disabled.
   frame.sandbox = 'allow-same-origin';
-  const loaded = new Promise((resolve) => frame.addEventListener('load', resolve, { once: true }));
+  const loaded = new Promise((resolve, reject) => {
+    const timer = window.setTimeout(() => reject(assessmentError('The assessment document could not load.')), 4000);
+    frame.addEventListener('load', () => {
+      window.clearTimeout(timer);
+      resolve();
+    }, { once: true });
+  });
   frame.srcdoc = String(html ?? '');
   document.body.append(frame);
-  await loaded;
-  return frame;
+  try {
+    await loaded;
+    return frame;
+  } catch (error) {
+    frame.remove();
+    throw error;
+  }
+}
+
+function assessmentError(message) {
+  const error = new Error(message);
+  error.name = 'AssessmentError';
+  return error;
+}
+
+function evidenceDetail(test, context) {
+  const evidence = test.evidence;
+  if (!evidence) return '';
+  try {
+    if (evidence.kind === 'css') {
+      const actual = cssValue(context.css, evidence.selector, evidence.property, evidence.media) || 'missing';
+      return `Declared ${evidence.property}: ${actual}; expected ${evidence.expected}.`;
+    }
+    if (evidence.kind === 'cssIncludes') {
+      const actual = cssValue(context.css, evidence.selector, evidence.property, evidence.media) || 'missing';
+      return `Declared ${evidence.property}: ${actual}; expected it to include ${evidence.expected}.`;
+    }
+    if (evidence.kind === 'text') {
+      return `Found ${JSON.stringify(textOf(context.doc, evidence.selector))}; expected ${JSON.stringify(evidence.expected)}.`;
+    }
+    if (evidence.kind === 'texts') {
+      const actual = Array.from(context.doc.querySelectorAll(evidence.selector)).map((node) => node.textContent.trim());
+      return `Found ${JSON.stringify(actual)}; expected ${JSON.stringify(evidence.expected)}.`;
+    }
+    if (evidence.kind === 'count') {
+      return `Found ${context.doc.querySelectorAll(evidence.selector).length}; expected ${evidence.expected}.`;
+    }
+    if (evidence.kind === 'exists') {
+      return `No element matches ${evidence.selector}.`;
+    }
+    if (evidence.kind === 'attr' || evidence.kind === 'attrIncludes' || evidence.kind === 'attrStarts') {
+      const actual = context.doc.querySelector(evidence.selector)?.getAttribute(evidence.name);
+      const expected = evidence.kind === 'attr' ? evidence.expected : `${evidence.kind === 'attrIncludes' ? 'to include ' : 'to start with '}${evidence.expected}`;
+      return `Found ${JSON.stringify(actual ?? null)}; expected ${expected}.`;
+    }
+  } catch {
+    return '';
+  }
+  return '';
+}
+
+function inspection(frame) {
+  const doc = frame.contentDocument;
+  const renderedElement = (selector) => doc.querySelector(selector);
+  return {
+    doc,
+    computed: (selector, pseudo) => {
+      const element = renderedElement(selector);
+      if (!element) return null;
+      return frame.contentWindow.getComputedStyle(element, pseudo);
+    },
+    contrast: (selector) => textContrast(renderedElement(selector)),
+    layout: (selector) => {
+      const box = renderedElement(selector)?.getBoundingClientRect();
+      return box ? { width: box.width, height: box.height, x: box.x, y: box.y } : null;
+    }
+  };
+}
+
+async function runDomChecks(language, preview, tests, raw) {
+  const frames = new Map();
+  const widths = new Set([1024, ...(language === 'css' ? tests.flatMap((test) => test.widths || []) : [])]);
+  const css = language === 'css' ? raw : '';
+  try {
+    const ready = await Promise.allSettled([...widths].map(async (width) => {
+      const frame = await loadHtmlDocument(language === 'css' ? '<!doctype html>' + preview : raw, width);
+      frames.set(width, frame);
+      if (!frame.contentDocument) throw assessmentError('The assessment document is unavailable.');
+      if (language === 'css') {
+        const style = frame.contentDocument.createElement('style');
+        style.textContent = css;
+        frame.contentDocument.head.append(style);
+      }
+    }));
+    const failedFrame = ready.find((result) => result.status === 'rejected');
+    if (failedFrame) throw failedFrame.reason;
+    const at = (width) => inspection(frames.get(width));
+    const context = { ...at(1024), raw, css, at };
+    const details = [];
+    const results = tests.map((test, index) => {
+      const result = test.run(context);
+      if (typeof result !== 'boolean') {
+        throw assessmentError('An assessment check returned an invalid result.');
+      }
+      if (!result) {
+        const detail = test.observe ? test.observe(context) : evidenceDetail(test, context);
+        if (typeof detail !== 'string') throw assessmentError('An assessment observation was invalid.');
+        details[index] = detail.trim().slice(0, 240);
+      }
+      return result;
+    });
+    return { error: null, results, details };
+  } finally {
+    frames.forEach((frame) => frame.remove());
+  }
 }
 
 export async function runChecks({ language, preview, tests, raw }) {
+  const interrupted = (error) => ({ error, results: tests.map(() => false) });
+  if (!tests.length) return interrupted(assessmentError('There are no checks available for this exercise.'));
   if (language === 'js') {
-    const error = await preflightError(String(raw || ''));
-    if (error) {
-      return { error, results: tests.map(() => false) };
-    }
+    const probes = tests.flatMap((test) => typeof test.preflight === 'string' ? [test.preflight] : []);
+    const preflightSource = [String(raw || ''), ...probes].join('\n;\n');
+    const error = await preflightError(preflightSource);
+    if (error) return interrupted(error);
     const runs = await Promise.all(
       tests.map((test) => runJavaScriptLesson(raw, preview, [test], { preflight: false }))
     );
     const failedRun = runs.find((run) => run.error);
-    return {
-      error: failedRun?.error || null,
-      results: runs.map((run) => !run.error && Boolean(run.results[0]))
-    };
+    if (failedRun) return interrupted(failedRun.error);
+    return { error: null, results: runs.map((run) => run.results[0] === true) };
   }
-
-  const docFrame = await loadHtmlDocument(language === 'css' ? preview : raw);
-  const doc = docFrame.contentDocument;
-  const css = language === 'css' ? raw : '';
-  const styleFrame = language === 'css' ? await loadHtmlDocument(preview) : docFrame;
-  if (language === 'css') {
-    const style = styleFrame.contentDocument.createElement('style');
-    style.textContent = css;
-    styleFrame.contentDocument.head.append(style);
-  }
-  const renderedElement = (selector) => styleFrame.contentDocument.querySelector(selector);
   try {
-    const results = tests.map((test) => {
-      try {
-        return Boolean(test.run({
-          doc, raw, css,
-          computed: (selector) => getComputedStyle(renderedElement(selector)),
-          contrast: (selector) => textContrast(renderedElement(selector)),
-          layout: (selector) => {
-            const box = renderedElement(selector)?.getBoundingClientRect();
-            return box ? { width: box.width, height: box.height } : null;
-          }
-        }));
-      } catch {
-        return false;
-      }
-    });
-    return { error: null, results };
-  } finally {
-    docFrame.remove();
-    if (styleFrame !== docFrame) styleFrame.remove();
+    return await runDomChecks(language, preview, tests, raw);
+  } catch (error) {
+    return interrupted(error?.name === 'AssessmentError' ? error : assessmentError('An assessment check could not finish.'));
   }
 }
 
@@ -134,7 +223,7 @@ function checkItemsMarkup(tests) {
       (test, index) => `
         <li class="check-item" data-check="${index}">
           <span class="check-icon"><span class="check-pending"></span></span>
-          <span>${escapeHtml(test.label)}</span>
+          <span>${escapeHtml(test.label)}<span data-check-observation></span></span>
           <span class="check-state">Not run</span>
         </li>
       `
@@ -488,14 +577,15 @@ function createCheckRunner({
     state.testsPassed = false;
     onCheck?.();
     try {
-      const { error, results } = await runChecks({ language, preview, tests, raw: value });
+      const { error, results, details } = await runChecks({ language, preview, tests, raw: value });
       // A result is stale if the editor changed or a newer check started.
       if (request !== checkSequence || editedDuringCheck || editor.value !== value) return results;
       renderScriptError(errorMount, error);
       renderScriptError(checkError, error);
       lastCheckedValue = value;
-      state.testsPassed = !error && results.length > 0 && results.every(Boolean);
-      renderChecks(results, error);
+      checking = false;
+      state.testsPassed = !error && results.length > 0 && results.every((result) => result === true);
+      renderChecks(results, error, details);
       setRetryVisible(Boolean(error));
       if (!error) void runPreview();
       onCheck?.(results);
@@ -503,7 +593,7 @@ function createCheckRunner({
       return results;
     } catch {
       if (request === checkSequence && !editedDuringCheck) {
-        const error = new Error('Checks are unavailable. Try Check code again.');
+        const error = assessmentError('Checks are unavailable. Try Check code again.');
         state.testsPassed = false;
         renderScriptError(checkError, error);
         renderChecks(tests.map(() => false), error);
@@ -543,7 +633,9 @@ function createCheckRunner({
     setRetryVisible(false);
   };
 
-  return { checkCode, noteEdit, resetState };
+  const canFinish = () => state.testsPassed === true && !checking && lastCheckedValue === editor?.value;
+
+  return { checkCode, noteEdit, resetState, canFinish };
 }
 
 function updateCheckPending({ checkButton, runButton, pending }) {
@@ -1111,7 +1203,7 @@ export function mountWorkspace(options) {
     onSaveStatus: (status) => shell?.setSaveState(status)
   });
   const setCheckPending = (pending) => updateCheckPending({ checkButton, runButton, pending });
-  const { checkCode, noteEdit, resetState } = createCheckRunner({
+  const { checkCode, noteEdit, resetState, canFinish } = createCheckRunner({
     editor,
     language,
     preview,
@@ -1197,6 +1289,7 @@ export function mountWorkspace(options) {
       return runPreview();
     },
     checkCode: () => shell.check(),
+    canFinish,
     reset: () => shell.reset(),
     saveDraft,
     setPanel: shell.setPanel,

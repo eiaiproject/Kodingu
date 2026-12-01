@@ -14,7 +14,8 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf
+  textsOf,
+  uniqueMetadata
 } = dataHelpers;
 
 export const lesson = {
@@ -67,11 +68,12 @@ export const lesson = {
   "challenge": {
     "prompt": "Complete the document. Give the html element the language \"en\", set the title to \"Kodingu field notes\", add the description \"Short notes about the web.\", point the canonical link at https://example.com/notes, and allow indexing. The page is public, so indexing is allowed.",
     "requirements": [
+      "Start with <!DOCTYPE html>.",
       "Set lang=\"en\" on the html element.",
       "Set the title to \"Kodingu field notes\".",
-      "Add a description meta tag with the text \"Short notes about the web.\".",
-      "Add a canonical link to https://example.com/notes.",
-      "Add a robots meta tag that allows indexing."
+      "Add one description meta tag with the text \"Short notes about the web.\".",
+      "Add one canonical link to https://example.com/notes.",
+      "In head, use a robots meta tag with index, optionally followed by follow. Use the same allowed directives if you add another robots tag."
     ],
     "starter": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Untitled</title>\n  </head>\n  <body>\n    <h1>Field notes</h1>\n  </body>\n</html>",
     "solution": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Kodingu field notes</title>\n    <meta name=\"description\" content=\"Short notes about the web.\">\n    <link rel=\"canonical\" href=\"https://example.com/notes\">\n    <meta name=\"robots\" content=\"index, follow\">\n  </head>\n  <body>\n    <h1>Field notes</h1>\n  </body>\n</html>",
@@ -83,23 +85,43 @@ export const lesson = {
       },
       {
         "label": "The html element declares lang=\"en\".",
+        "evidence": {
+          "kind": "attr",
+          "selector": "html",
+          "name": "lang",
+          "expected": "en"
+        },
         "run": (({ doc }) => doc.querySelector("html")?.getAttribute("lang") === "en")
       },
       {
         "label": "The title is \"Kodingu field notes\".",
-        "run": (({ doc }) => textOf(doc, "title") === "Kodingu field notes")
+        "evidence": {
+          "kind": "text",
+          "selector": "head > title",
+          "expected": "Kodingu field notes"
+        },
+        "run": (({ doc }) => textOf(doc, "head > title") === "Kodingu field notes")
       },
       {
-        "label": "The description meta tag carries the expected sentence.",
-        "run": (({ doc }) => doc.querySelector("meta[name=\"description\"]")?.getAttribute("content") === "Short notes about the web.")
+        "label": "The head has one description with the expected sentence.",
+        "run": ({ doc }) =>
+              uniqueMetadata(doc, 'meta[name="description" i]')?.content === 'Short notes about the web.'
       },
       {
-        "label": "The canonical link points at https://example.com/notes.",
-        "run": (({ doc }) => doc.querySelector("link[rel=\"canonical\"]")?.getAttribute("href") === "https://example.com/notes")
+        "label": "The head has one canonical link to https://example.com/notes.",
+        "run": ({ doc }) =>
+              uniqueMetadata(doc, 'link[rel~="canonical" i]')?.getAttribute('href') === 'https://example.com/notes'
       },
       {
-        "label": "The robots meta tag allows indexing.",
-        "run": (({ doc }) => (doc.querySelector("meta[name=\"robots\"]")?.getAttribute("content") || '').includes("index"))
+        "label": "Head robots metadata explicitly allows indexing and contains no conflicting directive.",
+        "run": ({ doc }) => {
+              const tags = [...doc.querySelectorAll('meta[name="robots" i]')];
+              const directives = tags.flatMap((tag) =>
+                (tag.getAttribute('content') || '').toLowerCase().split(',').map((token) => token.trim())
+              );
+              return tags.length > 0 && tags.every((tag) => tag.parentElement === doc.head) &&
+                directives.includes('index') && directives.every((token) => token === 'index' || token === 'follow');
+            }
       }
     ]
   }

@@ -14,7 +14,8 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf
+  textsOf,
+  validViewport
 } = dataHelpers;
 
 export const lesson = {
@@ -90,11 +91,12 @@ export const lesson = {
       },
       {
         "label": "The title is \"My first page\".",
-        "run": ({ doc }) => textOf(doc, 'title') === 'My first page'
+        "run": ({ doc }) => textOf(doc, 'head > title') === 'My first page'
       },
       {
-        "label": "There is a body element.",
-        "run": ({ doc }) => Boolean(doc.body)
+        "label": "The head declares UTF-8.",
+        "run": ({ doc }) => doc.querySelectorAll('meta[charset]').length === 1 &&
+                    doc.head.querySelector('meta[charset]')?.getAttribute('charset').toUpperCase() === 'UTF-8'
       },
       {
         "label": "The document declares English.",
@@ -103,7 +105,7 @@ export const lesson = {
       {
         "label": "The page declares a viewport width.",
         "run": ({ doc }) =>
-                    Boolean(doc.querySelector('meta[name="viewport"][content*="width=device-width"]'))
+                    validViewport(doc)
       },
       {
         "label": "The body contains an h1 that says \"Hello, Kodingu\".",

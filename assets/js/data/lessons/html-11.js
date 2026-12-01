@@ -87,7 +87,7 @@ export const lesson = {
       },
       {
         "label": "The input has name=\"name\".",
-        "run": ({ doc }) => doc.querySelector('input[name="name"]') !== null
+        "run": ({ doc }) => doc.querySelector('input#name')?.name === 'name'
       },
       {
         "label": "The input type is text.",
@@ -98,7 +98,8 @@ export const lesson = {
         "run": ({ doc }) => {
                 const label = doc.querySelector('label[for="name"]');
                 const input = doc.querySelector('input#name');
-                return Boolean(label && input && label.control === input);
+                return Boolean(label && input && label.control === input && input.form === doc.querySelector('form') &&
+                  doc.querySelectorAll('#name').length === 1);
               }
       }
     ]

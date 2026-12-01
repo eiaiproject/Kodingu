@@ -220,13 +220,13 @@ try {
   fallback.textContent = \`Fallback used: \${error.name}\`;
 }`
           ),
-          p('The try block holds the code that might fail. The catch block runs only when it does, and receives the error object. error.name is SyntaxError here and error.message describes the problem. An uncaught throw stops the current script path, so every line after it in that path never runs.'),
+          p('The try block holds the code that might fail. The catch block runs only when it does, and receives the thrown value. Here JSON.parse throws a SyntaxError object, so error.name is SyntaxError and error.message describes the problem. An uncaught throw stops the current script path, so every line after it in that path never runs.'),
           p('This page runs both paths in one script. The first parse succeeds and writes the name and total. The second fails and writes the fallback. A real page usually has one path per load; showing both here is how you can inspect the failure without breaking the page.'),
           note('Catch what you can explain. An empty catch hides a real problem and leaves the reader with a page that silently does nothing. If the failure has no useful recovery, say so in the UI and log the error.')
         ],
         quiz(
           'What does the catch block receive?',
-          ['The line number only.', 'Nothing; the parameter is always empty.', 'The thrown error object.'],
+          ['The line number only.', 'Nothing; the parameter is always empty.', 'The value that was thrown.'],
           2,
           'Catch receives the thrown value, usually an Error with a name and a message. Reading it is what makes the fallback specific.'
         ),

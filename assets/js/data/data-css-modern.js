@@ -9,7 +9,7 @@ import {
   p,
   quiz
 } from './lesson-builder.js';
-import { cssHas } from './data-helpers.js';
+import { cssHas, cssValue } from './data-helpers.js';
 
 const notesPreview = `<main>
   <h1 id="title">Field notes</h1>
@@ -103,9 +103,14 @@ body {
             css(':root declares --ink as #1f1d1a.', ':root', '--ink', '#1f1d1a'),
             css(':root declares --paper as #f3efe6.', ':root', '--paper', '#f3efe6'),
             css('The body color reads var(--ink).', 'body', 'color', 'var(--ink)'),
-            css('The body background reads var(--paper).', 'body', 'background', 'var(--paper)'),
+            check('The body background reads var(--paper).', ({ css: source }) =>
+              cssHas(source, 'body', 'background', 'var(--paper)') ||
+              cssHas(source, 'body', 'background-color', 'var(--paper)')
+            ),
             css('The note overrides --ink.', '.note', '--ink', '#b23a2f'),
-            css('The tag has a fallback color.', '.tag', 'color', 'var(--accent, #275da8)'),
+            check('The tag has a fallback color.', ({ css: source }) =>
+              /^var\(\s*--accent\s*,/.test(cssValue(source, '.tag', 'color'))
+            ),
             check('The rendered note uses the local override.', ({ computed }) =>
               computed('.note').getPropertyValue('color') === 'rgb(178, 58, 47)'
             ),
@@ -139,14 +144,14 @@ body {
           note('Absolute positioning removes the element from flow, so reserve space for it another way. A corner badge can overlap text at a narrow width, so check it with a long label and a small screen.')
         ],
         quiz(
-          'An absolutely positioned badge has no positioned ancestor. What is its containing block?',
+          'An absolutely positioned badge has no ancestor that establishes its containing block. Which block does it use?',
           [
             'The initial containing block, usually the viewport.',
             'The nearest article element, whatever its position.',
             'The body element, but only if it has a class.'
           ],
           0,
-          'Without a positioned ancestor, the badge uses the initial containing block. The nearest positioned ancestor is the usual case, not a rule that always applies.'
+          'The badge uses the initial containing block when no ancestor establishes one. Positioning or a transform on an ancestor can establish one.'
         ),
         challenge(
           'Make .wrap the positioning reference, then place .badge in its top right corner with absolute positioning.',
@@ -178,10 +183,10 @@ body {
 }`,
           'The container needs relative and the badge needs absolute, then top and right place it in the corner.',
           [
-            css('.wrap is a positioning reference.', '.wrap', 'position', 'relative'),
-            css('.badge is absolutely positioned.', '.badge', 'position', 'absolute'),
-            css('The badge sits at the top edge.', '.badge', 'top', '0'),
-            css('The badge sits at the right edge.', '.badge', 'right', '0')
+            check('.wrap is a positioning reference.', ({ computed }) => computed('.wrap').position === 'relative'),
+            check('.badge is absolutely positioned.', ({ computed }) => computed('.badge').position === 'absolute'),
+            check('The badge sits at the top edge.', ({ computed }) => computed('.badge').top === '0px'),
+            check('The badge sits at the right edge.', ({ computed }) => computed('.badge').right === '0px')
           ]
         ),
         { language: 'css', preview: badgePreview }

@@ -1,3 +1,4 @@
+import { distractorHint } from '../data/quiz-feedback.js';
 import { getCourse, getAllLessons } from '../data/course-index.js';
 import { renderDiagram } from '../core/diagram.js';
 import {
@@ -517,7 +518,7 @@ function setupStages(onChange) {
   return { apply, show, get: () => current };
 }
 
-function wireQuiz(lesson, state, updateFinishState) {
+function wireQuiz(lesson, updateFinishState) {
   const quizCheck = document.querySelector('#quiz-check');
   const feedback = document.querySelector('#quiz-feedback');
 
@@ -547,7 +548,6 @@ function wireQuiz(lesson, state, updateFinishState) {
     });
 
     if (value === lesson.quiz.answer) {
-      state.quizCorrect = true;
       selected.closest('.quiz-option')?.classList.add('is-correct');
       document.querySelectorAll('input[name="quiz"]').forEach((input) => {
         input.disabled = true;
@@ -566,7 +566,7 @@ function wireQuiz(lesson, state, updateFinishState) {
       if (feedback) {
         feedback.className = 'feedback is-fail';
         feedback.hidden = false;
-        feedback.innerHTML = `${icon('CircleX', { size: 16 })}<span>That choice is incorrect. Try again.</span>`;
+        feedback.innerHTML = `${icon('CircleX', { size: 16 })}<span>That choice is incorrect. Try again. ${escapeHtml(distractorHint(lesson.id, value, lesson.quiz.answer))}</span>`;
         feedback.focus();
       }
     }
@@ -617,17 +617,18 @@ function updateFinishTabs(lessonId, quizCorrect, testsPassed) {
   completeTab?.setAttribute('aria-label', label);
 }
 
-function wireLesson(lesson, quizDone, savedDraft) {
+function wireLesson(lesson, savedDraft) {
   const language = lesson.language || found.course.language || 'html';
   const finishButton = document.querySelector('#finish-lesson');
-  const state = { quizCorrect: quizDone };
   let workspace;
   let stages;
 
+  const quizEarned = () => getProgress().quizzes[lesson.id]?.correct === true;
   const updateFinishState = () => {
-    const testsPassed = workspace?.state.testsPassed === true;
-    updateFinishRequirements(finishButton, state.quizCorrect, testsPassed);
-    updateFinishTabs(lesson.id, state.quizCorrect, testsPassed);
+    const quizCorrect = quizEarned();
+    const testsPassed = workspace?.canFinish() === true;
+    updateFinishRequirements(finishButton, quizCorrect, testsPassed);
+    updateFinishTabs(lesson.id, quizCorrect, testsPassed);
   };
 
   workspace = mountWorkspace({
@@ -657,7 +658,7 @@ function wireLesson(lesson, quizDone, savedDraft) {
     void workspace.runPreview();
   }
   updateFinishState();
-  wireQuiz(lesson, state, updateFinishState);
+  wireQuiz(lesson, updateFinishState);
 
   wireToggle('#hint-toggle', '#hint', 'Get a hint', 'Hide hint');
   wireToggle('#solution-toggle', '#solution', 'Show solution', 'Hide solution');
@@ -669,6 +670,10 @@ function wireLesson(lesson, quizDone, savedDraft) {
   });
 
   finishButton?.addEventListener('click', () => {
+    if (!quizEarned() || !workspace.canFinish()) {
+      updateFinishState();
+      return;
+    }
     workspace.saveDraft();
     const result = completeLesson(lesson);
     if (!result.completed) {
@@ -697,7 +702,7 @@ function renderMain() {
   const index = lessons.findIndex((item) => item.id === lesson.id);
   const previous = getPreviousLesson(course, lesson.id);
   const next = getNextLesson(course, lesson.id);
-  const quizDone = Boolean(progress.quizzes[lesson.id]?.correct);
+  const quizDone = progress.quizzes[lesson.id]?.correct === true;
   const savedDraft = readDraft(lesson.id);
   const draft = savedDraft ?? lesson.challenge.starter;
   const language = lesson.language || course.language || 'html';
@@ -718,7 +723,7 @@ function renderMain() {
   `;
 
   markLoaded('#lesson-main');
-  wireLesson(lesson, quizDone, savedDraft);
+  wireLesson(lesson, savedDraft);
 }
 
 async function hydrateCacheStatus() {

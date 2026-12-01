@@ -98,7 +98,7 @@ showLabel(label, Promise.resolve(&#39;{&quot;label&quot;:&quot;Reading list&quot
 // In a separate run, try Promise.reject(new Error(&#39;Unavailable&#39;)).</code></pre>
         </div>
           <p>A promise can be pending, fulfilled with a value, or rejected with a reason. It may already be settled when you receive it. Await suspends the continuation of the async function while the rest of the page can keep working. If the promise rejects, await throws the rejection reason inside the function. Await also accepts an ordinary value without a Promise.resolve wrapper.</p>
-          <p>The exercise supplies loadPayload(scenario). Its argument chooses a local outcome: ready fulfills with valid JSON, offline rejects, and invalid fulfills with malformed JSON. The call passes a CSS selector too, so each attempt can write to its own status line. A single try block can protect both the await and the later synchronous parse.</p>
+          <p>The exercise supplies loadPayload(scenario). Its argument chooses a local outcome: ready fulfills with valid JSON, offline rejects, and invalid fulfills with malformed JSON. The call passes a CSS selector too, so each attempt can write to its own status line. The optional third parameter load defaults to loadPayload. Check passes in a different local loader to test your function with new responses. A single try block can protect both the await and the later synchronous parse.</p>
           <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>The preview captures the final output from these local promises. Loading... is an intermediate value. The snapshot does not show how long any operation took.</p></aside>
         </section>
 
@@ -110,13 +110,13 @@ showLabel(label, Promise.resolve(&#39;{&quot;label&quot;:&quot;Reading list&quot
           <p class="challenge-prompt">Complete showNotes and keep the three provided calls. Predict which failure happens on the await line and which happens on the parse line.</p>
           <ul class="requirements">
             <li>Write Loading... to the status selected by statusSelector before awaiting.</li>
-            <li>Inside try, await loadPayload(scenario), then parse the returned text with JSON.parse.</li>
+            <li>Inside try, await load(scenario), then parse the returned text with JSON.parse.</li>
             <li>On success, show the parsed title in #title and the parsed count followed by &quot; notes&quot; in #summary. Set the selected status to &quot;Loaded.&quot;.</li>
             <li>In catch, set the selected status to &quot;Could not load the notes.&quot; for either failure. Leave title and summary updates in the success path.</li>
           </ul>
           <details class="static-hint">
             <summary>Hint</summary>
-            <p>Use the scenario argument when calling loadPayload. Which two lines can throw, and where must they sit to reach the same catch?</p>
+            <p>Pass the scenario argument to the supplied load function. Which two lines can throw, and where must they sit to reach the same catch?</p>
           </details>
         <div class="static-practice">
           <div>

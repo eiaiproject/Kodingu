@@ -14,7 +14,8 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf
+  textsOf,
+  isSuppliedSeal
 } = dataHelpers;
 
 export const lesson = {
@@ -85,11 +86,11 @@ export const lesson = {
         "label": "There is one main with id=\"notes\".",
         "run": ({ doc }) =>
                 doc.querySelectorAll('main').length === 1 &&
-                doc.querySelector('main#notes') !== null
+                doc.querySelector('main#notes') !== null && doc.querySelectorAll('#notes').length === 1
       },
       {
         "label": "The article is inside main.",
-        "run": ({ doc }) => Boolean(doc.querySelector('main#notes > article'))
+        "run": ({ doc }) => doc.querySelectorAll('main#notes > article').length === 1 && doc.querySelectorAll('article').length === 1
       },
       {
         "label": "The article starts with the h2 \"A page is a tree\" and a paragraph.",
@@ -100,13 +101,9 @@ export const lesson = {
       {
         "label": "The figure has the supplied seal image with alt text.",
         "run": ({ doc }) => {
-                const image = doc.querySelector('main article figure img');
-                const src = image?.getAttribute('src') || '';
-                if (image?.getAttribute('alt') !== 'A vermilion square' || !src.startsWith('data:image/svg+xml')) {
-                  return false;
-                }
-                const markup = decodeURIComponent(src).toLowerCase();
-                return markup.includes('<rect') && markup.includes('#b23a2f');
+                const image = doc.querySelector('main article figure > img');
+                return isSuppliedSeal(image) && image.getAttribute('alt') === 'A vermilion square' &&
+                  doc.querySelectorAll('main article figure img').length === 1;
               }
       },
       {

@@ -1,4 +1,4 @@
-import { textOf, textsOf } from './data-helpers.js';
+import { isSuppliedSeal, textOf, textsOf, validViewport } from './data-helpers.js';
 
 const seal =
   "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='100'%3E%3Crect width='160' height='100' fill='%23B23A2F'/%3E%3C/svg%3E";
@@ -81,16 +81,13 @@ export const htmlModulesContent = [
           hint: 'The alt attribute goes inside the img tag, next to src. There is no closing img tag. Copy the whole value from the comment; do not retype it by hand.',
           tests: [
             {
-              label: 'There is exactly one image.',
-              run: ({ doc }) => doc.querySelectorAll('img').length === 1
+              label: 'There is exactly one image, inside the body.',
+              run: ({ doc }) => doc.querySelectorAll('img').length === 1 && Boolean(doc.body.querySelector('img'))
             },
             {
               label: 'The image uses the supplied vermilion seal.',
               run: ({ doc }) => {
-                const src = doc.querySelector('img')?.getAttribute('src') || '';
-                if (!src.startsWith('data:image/svg+xml')) return false;
-                const markup = decodeURIComponent(src).toLowerCase();
-                return markup.includes('<rect') && markup.includes('#b23a2f');
+                return isSuppliedSeal(doc.querySelector('img'));
               }
             },
             {
@@ -186,7 +183,7 @@ export const htmlModulesContent = [
             },
             {
               label: 'The blockquote holds only the quotation.',
-              run: ({ doc }) => !textOf(doc, 'blockquote').includes('Kodingu field notes')
+              run: ({ doc }) => textOf(doc, 'blockquote') === 'Structure comes before style.'
             }
           ]
         }
@@ -330,11 +327,12 @@ export const htmlModulesContent = [
             {
               label: 'The image is inside the figure with alt text.',
               run: ({ doc }) =>
-                doc.querySelector('figure img')?.getAttribute('alt') === 'A vermilion square'
+                doc.querySelectorAll('figure img').length === 1 &&
+                doc.querySelector('figure > img')?.getAttribute('alt') === 'A vermilion square'
             },
             {
               label: 'The caption is inside the figure.',
-              run: ({ doc }) => Boolean(doc.querySelector('figure figcaption'))
+              run: ({ doc }) => doc.querySelectorAll('figure > figcaption').length === 1
             },
             {
               label: 'The caption text is "The Kodingu seal".',
@@ -343,10 +341,7 @@ export const htmlModulesContent = [
             {
               label: 'The image uses the supplied vermilion seal.',
               run: ({ doc }) => {
-                const src = doc.querySelector('figure img')?.getAttribute('src') || '';
-                if (!src.startsWith('data:image/svg+xml')) return false;
-                const markup = decodeURIComponent(src).toLowerCase();
-                return markup.includes('<rect') && markup.includes('#b23a2f');
+                return isSuppliedSeal(doc.querySelector('figure img'));
               }
             }
           ]
@@ -541,7 +536,7 @@ export const htmlModulesContent = [
             },
             {
               label: 'The input has name="name".',
-              run: ({ doc }) => doc.querySelector('input[name="name"]') !== null
+              run: ({ doc }) => doc.querySelector('input#name')?.name === 'name'
             },
             {
               label: 'The input type is text.',
@@ -552,7 +547,8 @@ export const htmlModulesContent = [
               run: ({ doc }) => {
                 const label = doc.querySelector('label[for="name"]');
                 const input = doc.querySelector('input#name');
-                return Boolean(label && input && label.control === input);
+                return Boolean(label && input && label.control === input && input.form === doc.querySelector('form') &&
+                  doc.querySelectorAll('#name').length === 1);
               }
             }
           ]
@@ -625,7 +621,12 @@ export const htmlModulesContent = [
             },
             {
               label: 'The label points to email and says "Email".',
-              run: ({ doc }) => textOf(doc, 'label[for="email"]') === 'Email'
+              run: ({ doc }) => {
+                const input = doc.querySelector('input#email');
+                const label = doc.querySelector('label[for="email"]');
+                return Boolean(input && label?.control === input && input.form === doc.querySelector('form') &&
+                  doc.querySelectorAll('#email').length === 1 && textOf(doc, 'label[for="email"]') === 'Email');
+              }
             },
             {
               label: 'The input has id="email" and name="email".',
@@ -638,7 +639,7 @@ export const htmlModulesContent = [
             },
             {
               label: 'The input is required.',
-              run: ({ doc }) => doc.querySelector('input#email')?.hasAttribute('required')
+              run: ({ doc }) => doc.querySelector('input#email')?.required === true
             },
             {
               label: 'Autocomplete is set to email.',
@@ -650,15 +651,29 @@ export const htmlModulesContent = [
               run: ({ doc }) => Boolean(doc.querySelector('form button[type="submit"]'))
             },
             {
-              label: 'The empty form is invalid.',
-              run: ({ doc }) => !doc.querySelector('form').checkValidity()
+              label: 'An empty or malformed email address is invalid.',
+              run: ({ doc }) => {
+                const input = doc.querySelector('input#email');
+                if (!input) return false;
+                const original = input.value;
+                input.value = '';
+                const empty = input.validity.valueMissing;
+                input.value = 'invalid';
+                const malformed = input.validity.typeMismatch;
+                input.value = original;
+                return empty && malformed;
+              }
             },
             {
               label: 'A filled email address makes the form valid.',
               run: ({ doc }) => {
-                const input = doc.querySelector('#email');
+                const input = doc.querySelector('input#email');
+                if (!input?.form) return false;
+                const original = input.value;
                 input.value = 'ada@example.com';
-                return doc.querySelector('form').checkValidity();
+                const valid = input.form.checkValidity();
+                input.value = original;
+                return valid;
               }
             }
           ]
@@ -740,7 +755,12 @@ export const htmlModulesContent = [
             },
             {
               label: 'The label points to topic and says "Topic".',
-              run: ({ doc }) => textOf(doc, 'label[for="topic"]') === 'Topic'
+              run: ({ doc }) => {
+                const select = doc.querySelector('select#topic');
+                const label = doc.querySelector('label[for="topic"]');
+                return Boolean(select && label?.control === select && select.form === doc.querySelector('form') &&
+                  doc.querySelectorAll('#topic').length === 1 && textOf(doc, 'label[for="topic"]') === 'Topic');
+              }
             },
             {
               label: 'The select has id and name set to topic.',
@@ -770,7 +790,9 @@ export const htmlModulesContent = [
             {
               label: 'The button is a submit button that says "Send".',
               run: ({ doc }) =>
-                doc.querySelector('button[type="submit"]')?.textContent.trim() === 'Send'
+                [...doc.querySelectorAll('button[type="submit"]')].some((button) =>
+                  button.form === doc.querySelector('form') && button.textContent.trim() === 'Send'
+                )
             }
           ]
         }
@@ -853,7 +875,9 @@ export const htmlModulesContent = [
             {
               label: 'The header row has two column headers.',
               run: ({ doc }) =>
-                doc.querySelectorAll('table thead th[scope="col"]').length === 2
+                doc.querySelectorAll('table > thead > tr').length === 1 &&
+                doc.querySelectorAll('table > thead > tr > *').length === 2 &&
+                doc.querySelectorAll('table > thead > tr > th[scope="col" i]').length === 2
             },
             {
               label: 'The headers are Day and Minutes.',
@@ -865,8 +889,9 @@ export const htmlModulesContent = [
             {
               label: 'The body has one row with two data cells.',
               run: ({ doc }) =>
-                doc.querySelectorAll('table tbody tr').length === 1 &&
-                doc.querySelectorAll('table tbody tr td').length === 2
+                doc.querySelectorAll('table > tbody > tr').length === 1 &&
+                doc.querySelectorAll('table > tbody > tr > *').length === 2 &&
+                doc.querySelectorAll('table > tbody > tr > td').length === 2
             },
             {
               label: 'The row says Tuesday and 40.',
@@ -950,13 +975,14 @@ export const htmlModulesContent = [
           tests: [
             {
               label: 'The caption says "Temperature log".',
-              run: ({ doc }) => textOf(doc, 'table caption') === 'Temperature log'
+              run: ({ doc }) => doc.querySelectorAll('table').length === 1 && textOf(doc, 'table > caption') === 'Temperature log'
             },
             {
               label: 'The column headers are Time and Celsius.',
               run: ({ doc }) => {
-                const headers = textsOf(doc, 'table thead th[scope="col"]');
-                return headers.length === 2 && headers[0] === 'Time' && headers[1] === 'Celsius';
+                const headers = textsOf(doc, 'table > thead > tr > th[scope="col" i]');
+                return doc.querySelectorAll('table > thead > tr').length === 1 &&
+                  doc.querySelectorAll('table > thead > tr > *').length === 2 && headers.length === 2 && headers[0] === 'Time' && headers[1] === 'Celsius';
               }
             },
             {
@@ -968,7 +994,7 @@ export const htmlModulesContent = [
               run: ({ doc }) =>
                 doc.querySelectorAll('table tbody tr').length === 2 &&
                 Array.from(doc.querySelectorAll('table tbody tr')).every(
-                  (row) => row.firstElementChild?.tagName === 'TH' &&
+                  (row) => row.cells.length === 2 && row.cells[1].tagName === 'TD' && row.firstElementChild?.tagName === 'TH' &&
                     row.firstElementChild.getAttribute('scope') === 'row'
                 )
             },
@@ -998,7 +1024,7 @@ export const htmlModulesContent = [
                     'Five lessons on metadata, ids and classes, grouping, clean markup, and a page that uses all of it.',
     review: {
       prompt: 'Without scrolling back: what does charset declare, what does lang declare, and why does a duplicate id break a fragment link?',
-      answer: 'charset declares the text encoding. lang declares the language of the text. A duplicate id makes the jump target ambiguous, so the browser picks one and the other is unreachable.'
+      answer: 'charset declares the text encoding. lang declares the language of the text. Duplicate IDs are invalid. A fragment link targets the first matching ID in document order.'
     },
     lessons: [
       {
@@ -1047,7 +1073,7 @@ export const htmlModulesContent = [
           requirements: [
             'Start with <!DOCTYPE html>.',
             'Set lang="en" on the html element.',
-            'Include meta charset="UTF-8" and the viewport meta tag.',
+            'Include meta charset="UTF-8" and a viewport with width=device-width and initial-scale=1.',
             'Set the title to "Field notes".',
             'Add a description that says "Notes on building pages."',
             'Put an h1 in the body that says "Field notes".'
@@ -1078,22 +1104,22 @@ export const htmlModulesContent = [
             {
               label: 'The charset is UTF-8.',
               run: ({ doc }) =>
-                (doc.querySelector('meta[charset]')?.getAttribute('charset') || '').toUpperCase() ===
+                (doc.querySelector('head > meta[charset]')?.getAttribute('charset') || '').toUpperCase() ===
                 'UTF-8'
             },
             {
               label: 'The viewport meta tag is present.',
               run: ({ doc }) =>
-                Boolean(doc.querySelector('meta[name="viewport"][content*="width=device-width"]'))
+                validViewport(doc)
             },
             {
               label: 'The title is "Field notes".',
-              run: ({ doc }) => textOf(doc, 'title') === 'Field notes'
+              run: ({ doc }) => textOf(doc, 'head > title') === 'Field notes'
             },
             {
               label: 'The description is "Notes on building pages."',
               run: ({ doc }) =>
-                doc.querySelector('meta[name="description"]')?.getAttribute('content') ===
+                doc.querySelector('head > meta[name="description" i]')?.getAttribute('content') ===
                 'Notes on building pages.'
             },
             {
@@ -1128,7 +1154,7 @@ export const htmlModulesContent = [
           },
           {
             type: 'p',
-            text: 'A label also points at an id with its for attribute. That is why duplicate ids cause more than one problem: two labels can point at the same control, and a fragment link has no single target. HTML does not let the page repair this for you.'
+            text: 'A label also points at an id with its for attribute. That is why duplicate ids cause more than one problem: two labels can point at the same control, and a fragment link can reach the wrong element. The fragment algorithm targets the first matching ID in document order.'
           },
           {
             type: 'note',
@@ -1143,7 +1169,7 @@ export const htmlModulesContent = [
             'The second id is ignored by every browser, so the first always wins.'
           ],
           answer: 0,
-          explanation: 'An id must be unique. With a duplicate, the document is invalid and the jump target depends on the browser, not on your intention.'
+          explanation: 'An id must be unique. With a duplicate, the document is invalid and the fragment targets the first matching ID in document order.'
         },
         challenge: {
           prompt:
@@ -1275,7 +1301,9 @@ export const htmlModulesContent = [
             },
             {
               label: 'The span is inside a paragraph.',
-              run: ({ doc }) => Boolean(doc.querySelector('p span.term'))
+              run: ({ doc }) => [...doc.querySelectorAll('p span.term')].some((term) =>
+                !term.closest('div.notes') && term.textContent.trim() === 'field notes'
+              )
             }
           ]
         }
@@ -1499,11 +1527,11 @@ export const htmlModulesContent = [
               label: 'There is one main with id="notes".',
               run: ({ doc }) =>
                 doc.querySelectorAll('main').length === 1 &&
-                doc.querySelector('main#notes') !== null
+                doc.querySelector('main#notes') !== null && doc.querySelectorAll('#notes').length === 1
             },
             {
               label: 'The article is inside main.',
-              run: ({ doc }) => Boolean(doc.querySelector('main#notes > article'))
+              run: ({ doc }) => doc.querySelectorAll('main#notes > article').length === 1 && doc.querySelectorAll('article').length === 1
             },
             {
               label: 'The article starts with the h2 "A page is a tree" and a paragraph.',
@@ -1514,13 +1542,9 @@ export const htmlModulesContent = [
             {
               label: 'The figure has the supplied seal image with alt text.',
               run: ({ doc }) => {
-                const image = doc.querySelector('main article figure img');
-                const src = image?.getAttribute('src') || '';
-                if (image?.getAttribute('alt') !== 'A vermilion square' || !src.startsWith('data:image/svg+xml')) {
-                  return false;
-                }
-                const markup = decodeURIComponent(src).toLowerCase();
-                return markup.includes('<rect') && markup.includes('#b23a2f');
+                const image = doc.querySelector('main article figure > img');
+                return isSuppliedSeal(image) && image.getAttribute('alt') === 'A vermilion square' &&
+                  doc.querySelectorAll('main article figure img').length === 1;
               }
             },
             {

@@ -71,14 +71,29 @@ export const lesson = {
     "tests": [
       {
         "label": "The heading shows the note title.",
+        "evidence": {
+          "kind": "text",
+          "selector": "#title",
+          "expected": "Classes"
+        },
         "run": (({ doc }) => textOf(doc, "#title") === "Classes")
       },
       {
         "label": "The label combines the title and minutes.",
+        "evidence": {
+          "kind": "text",
+          "selector": "#label",
+          "expected": "Classes (9 min)"
+        },
         "run": (({ doc }) => textOf(doc, "#label") === "Classes (9 min)")
       },
       {
         "label": "A second instance keeps its own title.",
+        "evidence": {
+          "kind": "text",
+          "selector": "#second",
+          "expected": "Objects"
+        },
         "run": (({ doc }) => textOf(doc, "#second") === "Objects")
       },
       {
@@ -86,8 +101,15 @@ export const lesson = {
         "run": ({ raw }) => /\bclass\s+Note\b/.test(raw)
       },
       {
-        "label": "The source creates two instances with new.",
-        "run": ({ raw }) => (raw.match(/\bnew\s+Note\s*\(/g) || []).length >= 2
+        "label": "New notes use their own title and duration in the label.",
+        "preflight": "if (typeof Note === 'function' && typeof Note.prototype.label === 'function') {\n                new Note('Flexbox', 14).label();\n                new Note('Forms', 5).label();\n              }",
+        "run": () => {
+                if (typeof Note !== 'function' || typeof Note.prototype.label !== 'function') return false;
+                const first = new Note('Flexbox', 14);
+                const second = new Note('Forms', 5);
+                return first.title === 'Flexbox' && first.minutes === 14 && first.label() === 'Flexbox (14 min)' &&
+                  second.title === 'Forms' && second.minutes === 5 && second.label() === 'Forms (5 min)';
+              }
       }
     ]
   }

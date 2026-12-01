@@ -85,7 +85,9 @@ export const lesson = {
       },
       {
         "label": "The span is inside a paragraph.",
-        "run": ({ doc }) => Boolean(doc.querySelector('p span.term'))
+        "run": ({ doc }) => [...doc.querySelectorAll('p span.term')].some((term) =>
+                !term.closest('div.notes') && term.textContent.trim() === 'field notes'
+              )
       }
     ]
   }

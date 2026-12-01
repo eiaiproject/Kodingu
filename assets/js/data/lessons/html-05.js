@@ -76,7 +76,7 @@ export const lesson = {
         "label": "The supplies are \"Flour\", \"Salt\", and \"Water\".",
         "run": ({ doc }) => {
                     const items = textsOf(doc, 'ul > li');
-                    return items.length === 3 && items[0] === 'Flour' && items[1] === 'Salt' && items[2] === 'Water';
+                    return items.length === 3 && ['Flour', 'Salt', 'Water'].every((item) => items.includes(item));
                   }
       },
       {

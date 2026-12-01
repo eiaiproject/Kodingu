@@ -80,6 +80,11 @@ export const lesson = {
       },
       {
         "label": "The paragraph reads \"Tom & Jerry\".",
+        "evidence": {
+          "kind": "text",
+          "selector": "p",
+          "expected": "Tom & Jerry"
+        },
         "run": (({ doc }) => textOf(doc, "p") === "Tom & Jerry")
       },
       {
@@ -91,6 +96,10 @@ export const lesson = {
       },
       {
         "label": "The email link uses mailto.",
+        "evidence": {
+          "kind": "exists",
+          "selector": "a[href=\"mailto:hello@example.com\"]"
+        },
         "run": (({ doc }) => Boolean(doc.querySelector("a[href=\"mailto:hello@example.com\"]")))
       },
       {

@@ -14,7 +14,8 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf
+  textsOf,
+  uniqueMetadata
 } = dataHelpers;
 
 export const lesson = {
@@ -57,7 +58,7 @@ export const lesson = {
     "explanation": "og:url is the Open Graph address of the page. The canonical link is for search engines, and twitter:card chooses a card style."
   },
   "challenge": {
-    "prompt": "Add a preview card to the page head: an Open Graph title \"Field notes from Kodingu\", the description \"Short notes about the web.\", the type \"article\", the page address https://example.com/notes, an absolute image URL, and a large Twitter card.",
+    "prompt": "Add a preview card to the page head. Use one tag for each property: an Open Graph title \"Field notes from Kodingu\", the description \"Short notes about the web.\", the type \"article\", the page address https://example.com/notes, an absolute image URL, and a large Twitter card.",
     "requirements": [
       "Add og:title with the value \"Field notes from Kodingu\".",
       "Add og:description with the value \"Short notes about the web.\".",
@@ -72,27 +73,35 @@ export const lesson = {
     "tests": [
       {
         "label": "The Open Graph title is \"Field notes from Kodingu\".",
-        "run": (({ doc }) => doc.querySelector("meta[property=\"og:title\"]")?.getAttribute("content") === "Field notes from Kodingu")
+        "run": ({ doc }) => uniqueMetadata(doc, 'meta[property="og:title"]')?.content === 'Field notes from Kodingu'
       },
       {
         "label": "The Open Graph description matches the page description.",
-        "run": (({ doc }) => doc.querySelector("meta[property=\"og:description\"]")?.getAttribute("content") === "Short notes about the web.")
+        "run": ({ doc }) => uniqueMetadata(doc, 'meta[property="og:description"]')?.content === 'Short notes about the web.'
       },
       {
         "label": "The Open Graph type is \"article\".",
-        "run": (({ doc }) => doc.querySelector("meta[property=\"og:type\"]")?.getAttribute("content") === "article")
+        "run": ({ doc }) => uniqueMetadata(doc, 'meta[property="og:type"]')?.content === 'article'
       },
       {
         "label": "The Open Graph URL is the page address.",
-        "run": (({ doc }) => doc.querySelector("meta[property=\"og:url\"]")?.getAttribute("content") === "https://example.com/notes")
+        "run": ({ doc }) => uniqueMetadata(doc, 'meta[property="og:url"]')?.content === 'https://example.com/notes'
       },
       {
-        "label": "The Open Graph image is an absolute https URL.",
-        "run": (({ doc }) => (doc.querySelector("meta[property=\"og:image\"]")?.getAttribute("content") || '').startsWith("https://"))
+        "label": "The Open Graph image is an absolute HTTPS URL.",
+        "run": ({ doc }) => {
+              const node = uniqueMetadata(doc, 'meta[property="og:image"]');
+              try {
+                const url = new URL(node?.content ?? '');
+                return url.protocol === 'https:' && Boolean(url.hostname);
+              } catch {
+                return false;
+              }
+            }
       },
       {
         "label": "The Twitter card is a large image card.",
-        "run": (({ doc }) => doc.querySelector("meta[name=\"twitter:card\"]")?.getAttribute("content") === "summary_large_image")
+        "run": ({ doc }) => uniqueMetadata(doc, 'meta[name="twitter:card"]')?.content === 'summary_large_image'
       }
     ]
   }

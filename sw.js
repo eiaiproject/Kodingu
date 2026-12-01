@@ -1,4 +1,4 @@
-const CACHE = 'kodingu-v53';
+const CACHE = 'kodingu-v55';
 
 const SHELL = [
   'index.html',
@@ -40,6 +40,7 @@ const SHELL = [
   'assets/js/pages/challenge.js',
   'assets/js/pages/course.js',
   'assets/js/data/course-index.js',
+  'assets/js/data/quiz-feedback.js',
   'assets/js/data/data-challenges.js',
   'assets/js/data/data-helpers.js',
   'assets/js/data/data-projects.js',

@@ -96,7 +96,7 @@ export const lesson = {
                     const headings = Array.from(doc.querySelectorAll('h1, h2, h3'));
                     const nest = headings.find((node) => node.tagName === 'H3');
                     const css = headings.find((node) => node.textContent.trim() === 'CSS');
-                    if (!nest || !css) return false;
+                    if (!nest || !css || doc.querySelectorAll('h3').length !== 1) return false;
                     return nest.textContent.trim() === 'Nesting' &&
                       Boolean(css.compareDocumentPosition(nest) & Node.DOCUMENT_POSITION_FOLLOWING);
                   }

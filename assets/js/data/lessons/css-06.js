@@ -76,7 +76,7 @@ export const lesson = {
     "tests": [
       {
         "label": "The card uses border-box sizing.",
-        "run": ({ css }) => cssHas(css, '.card', 'box-sizing', 'border-box')
+        "run": ({ computed }) => computed('.card').boxSizing === 'border-box'
       },
       {
         "label": "The declared width is 240px.",
@@ -84,15 +84,20 @@ export const lesson = {
       },
       {
         "label": "The card has 1rem of padding.",
-        "run": ({ css }) => cssHas(css, '.card', 'padding', '1rem')
+        "run": ({ computed }) => ['Top', 'Right', 'Bottom', 'Left'].every((side) => computed('.card')['padding' + side] === '16px')
       },
       {
         "label": "The card has a 1px solid ink border.",
-        "run": ({ css }) => cssHas(css, '.card', 'border', '1px solid #1f1d1a')
+        "run": ({ computed }) => ['Top', 'Right', 'Bottom', 'Left'].every((side) => {
+                const style = computed('.card');
+                return style['border' + side + 'Width'] === '1px' &&
+                  style['border' + side + 'Style'] === 'solid' &&
+                  style['border' + side + 'Color'] === 'rgb(31, 29, 26)';
+              })
       },
       {
         "label": "The card has 1rem vertical margin.",
-        "run": ({ css }) => cssHas(css, '.card', 'margin', '1rem 0')
+        "run": ({ computed }) => computed('.card').marginTop === '16px' && computed('.card').marginBottom === '16px'
       },
       {
         "label": "The card measures 240px across in the browser.",

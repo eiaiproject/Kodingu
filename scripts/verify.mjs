@@ -3,6 +3,8 @@ import { chromium } from 'playwright';
 import { collectHeaders, startServer } from './dev-server.mjs';
 import { runSeries } from './series.mjs';
 import { curriculumCases, verifyCurriculum } from './verify-curriculum.mjs';
+import { verifyAssessment } from './verify-assessment.mjs';
+import { criticalFixtures } from './assessment/fixtures.mjs';
 import { verifyRegressions } from './verify-regressions.mjs';
 import { courses, getAllLessons } from '../assets/js/data/data.js';
 import { courses as indexCourses } from '../assets/js/data/course-index.js';
@@ -455,6 +457,19 @@ async function openEditorMenu(page) {
   }
 }
 
+const criticalExercises = new Set(['html-21', 'css-12', 'css-18', 'js-02', 'js-05', 'js-15', 'js-17', 'extra-css-01']);
+
+async function checkCriticalExercise(page, entry, editor, button) {
+  if (!criticalExercises.has(entry.id)) return;
+  await runSeries(criticalFixtures(entry).filter((fixture) => ['wrong', 'alternative', 'edge'].includes(fixture.kind)), async (fixture) => {
+    await setEditor(page, editor, fixture.source);
+    await page.click(button);
+    const summary = await page.evaluate(waitForSummary);
+    const accepted = summary === `All ${(entry.challenge || entry).tests.length} passed`;
+    assert(accepted === (fixture.expected === 'pass'), `assessment: ${fixture.id} via Check UI`, summary);
+  });
+}
+
 async function runLesson(page, base, course, lesson) {
   await openPage(page, base, `/lesson.html?course=${course.id}&lesson=${lesson.id}`);
   await openStage(page, 'code');
@@ -490,6 +505,7 @@ async function runLesson(page, base, course, lesson) {
     assert(rejectedCheck ? !passed && rejected === 1 : passed, `${lesson.id}: Check UI / ${name}`, summary);
   });
 
+  await checkCriticalExercise(page, lesson, '#editor-code', '#check-code');
   await setEditor(page, '#editor-code', lesson.challenge.solution);
   if (lesson.id === 'js-01') {
     await page.evaluate(() => {
@@ -554,22 +570,25 @@ async function runLesson(page, base, course, lesson) {
   }
 
   await openStage(page, 'quiz');
-  const wrongAnswer = (lesson.quiz.answer + 1) % lesson.quiz.options.length;
-  await page.check(`input[name="quiz"][value="${wrongAnswer}"]`);
-  await page.click('#quiz-check');
-  await page.waitForSelector('.feedback.is-fail', { timeout: 5000 });
-  const wrongFeedback = await page.$eval('.feedback.is-fail', (node) => ({
-    text: node.textContent.replace(/\s+/g, ' ').trim(),
-    role: node.getAttribute('role')
-  }));
-  const explanation = lesson.quiz.explanation.replace(/\s+/g, ' ').trim();
-  assert(
-    wrongFeedback.text.includes('Try again') &&
-      !wrongFeedback.text.includes(explanation) &&
-      wrongFeedback.role === 'status',
-    `${lesson.id}: a wrong quiz answer asks for a retry without revealing the explanation`,
-    JSON.stringify(wrongFeedback)
-  );
+  const distractors = lesson.quiz.options.map((_, index) => index).filter((index) => index !== lesson.quiz.answer);
+  await runSeries(distractors, async (wrongAnswer) => {
+    await page.check(`input[name="quiz"][value="${wrongAnswer}"]`);
+    await page.click('#quiz-check');
+    await page.waitForSelector('.feedback.is-fail', { timeout: 5000 });
+    const wrongFeedback = await page.$eval('.feedback.is-fail', (node) => ({
+      text: node.textContent.replace(/\s+/g, ' ').trim(),
+      role: node.getAttribute('role')
+    }));
+    const explanation = lesson.quiz.explanation.replace(/\s+/g, ' ').trim();
+    assert(
+      wrongFeedback.text.includes('Try again') &&
+        !wrongFeedback.text.includes(explanation) &&
+        wrongFeedback.role === 'status' &&
+        wrongFeedback.text.length > 'That choice is incorrect. Try again.'.length,
+      `${lesson.id}: wrong option ${wrongAnswer} asks for a retry without revealing the explanation`,
+      JSON.stringify(wrongFeedback)
+    );
+  });
 
   await page.check(`input[name="quiz"][value="${lesson.quiz.answer}"]`);
   await page.click('#quiz-check');
@@ -618,6 +637,7 @@ async function runLesson(page, base, course, lesson) {
 async function runChallenge(page, base, challenge) {
   await openPage(page, base, `/challenge.html?challenge=${challenge.id}`);
   await page.waitForSelector('#challenge-editor', { timeout: 15000 });
+  await checkCriticalExercise(page, challenge, '#challenge-editor', '#check-challenge');
   await setEditor(page, '#challenge-editor', challenge.solution);
   await page.click('#check-challenge');
   const summary = await page.evaluate(waitForSummary);
@@ -2186,6 +2206,7 @@ async function runBrowserRegressions(browser, base) {
   }
 
   if (wants('curriculum')) await verifyCurriculum(browser, base, lessons, assert);
+  if (wants('assessment')) await verifyAssessment(browser, base, assert);
 }
 
 async function main() {

@@ -1,4 +1,4 @@
-import { cssHas, cssOrder, cssRule } from './data-helpers.js';
+import { cssHas, cssRule } from './data-helpers.js';
 
 const flexRowPreview = `<main>
   <div class="row">
@@ -132,23 +132,23 @@ export const cssLayout = [
             },
             {
               label: 'The row is a flex container.',
-              run: ({ css }) => cssHas(css, '.row', 'display', 'flex')
+              run: ({ computed }) => computed('.row').display === 'flex'
             },
             {
               label: 'The gap is 0.75rem.',
-              run: ({ css }) => cssHas(css, '.row', 'gap', '0.75rem')
+              run: ({ computed }) => computed('.row').rowGap === '12px' && computed('.row').columnGap === '12px'
             },
             {
               label: 'The items can wrap.',
-              run: ({ css }) => cssHas(css, '.row', 'flex-wrap', 'wrap')
+              run: ({ computed }) => computed('.row').flexWrap === 'wrap'
             },
             {
               label: 'The chips can grow.',
-              run: ({ css }) => cssHas(css, '.chip', 'flex-grow', '1')
+              run: ({ computed }) => computed('.chip').flexGrow === '1'
             },
             {
               label: 'The chips start at 6rem.',
-              run: ({ css }) => cssHas(css, '.chip', 'flex-basis', '6rem')
+              run: ({ computed }) => computed('.chip').flexBasis === '96px'
             }
           ]
         }
@@ -223,23 +223,23 @@ export const cssLayout = [
           tests: [
             {
               label: 'The board is a flex container.',
-              run: ({ css }) => cssHas(css, '.board', 'display', 'flex')
+              run: ({ computed }) => computed('.board').display === 'flex'
             },
             {
               label: 'The board runs top to bottom.',
-              run: ({ css }) => cssHas(css, '.board', 'flex-direction', 'column')
+              run: ({ computed }) => computed('.board').flexDirection === 'column'
             },
             {
               label: 'The board is at least 12rem tall.',
-              run: ({ css }) => cssHas(css, '.board', 'min-height', '12rem')
+              run: ({ computed }) => computed('.board').minHeight === '192px'
             },
             {
               label: 'Items are centered on the main axis.',
-              run: ({ css }) => cssHas(css, '.board', 'justify-content', 'center')
+              run: ({ computed }) => computed('.board').justifyContent === 'center'
             },
             {
               label: 'Items are centered on the cross axis.',
-              run: ({ css }) => cssHas(css, '.board', 'align-items', 'center')
+              run: ({ computed }) => computed('.board').alignItems === 'center'
             }
           ]
         }
@@ -295,7 +295,7 @@ export const cssLayout = [
           requirements: [
             'Target the .grid container.',
             'Set display to grid.',
-            'Set grid-template-columns to repeat(2, minmax(0, 1fr)).',
+            'Use two equal, shrinkable tracks with minmax(0, 1fr), written separately or using repeat(2, …).',
             'Set gap to 1rem.'
           ],
           starter: `/* Two equal columns that can shrink. */\n\n`,
@@ -308,16 +308,17 @@ export const cssLayout = [
           tests: [
             {
               label: 'The grid is a grid container.',
-              run: ({ css }) => cssHas(css, '.grid', 'display', 'grid')
+              run: ({ computed }) => computed('.grid').display === 'grid'
             },
             {
               label: 'There are two shrinkable equal columns.',
               run: ({ css }) =>
-                cssHas(css, '.grid', 'grid-template-columns', 'repeat(2, minmax(0, 1fr))')
+                cssHas(css, '.grid', 'grid-template-columns', 'repeat(2, minmax(0, 1fr))') ||
+                cssHas(css, '.grid', 'grid-template-columns', 'minmax(0, 1fr) minmax(0, 1fr)')
             },
             {
               label: 'The gap is 1rem.',
-              run: ({ css }) => cssHas(css, '.grid', 'gap', '1rem')
+              run: ({ computed }) => computed('.grid').rowGap === '16px' && computed('.grid').columnGap === '16px'
             }
           ]
         }
@@ -391,7 +392,7 @@ export const cssLayout = [
           tests: [
             {
               label: 'The grid is a grid container.',
-              run: ({ css }) => cssHas(css, '.grid', 'display', 'grid')
+              run: ({ computed }) => computed('.grid').display === 'grid'
             },
             {
               label: 'The columns are 1fr and 2fr.',
@@ -399,11 +400,15 @@ export const cssLayout = [
             },
             {
               label: 'The gap is 1rem.',
-              run: ({ css }) => cssHas(css, '.grid', 'gap', '1rem')
+              run: ({ computed }) => computed('.grid').rowGap === '16px' && computed('.grid').columnGap === '16px'
             },
             {
               label: 'The wide item spans every column.',
-              run: ({ css }) => cssHas(css, '.wide', 'grid-column', '1 / -1')
+              run: ({ computed, layout }) => {
+                const style = computed('.wide');
+                return style.gridColumnStart === '1' && style.gridColumnEnd === '-1' &&
+                  Math.abs(layout('.wide').width - layout('.grid').width) < 1;
+              }
             }
           ]
         }
@@ -485,19 +490,30 @@ export const cssLayout = [
           tests: [
             {
               label: 'The layout is a grid container.',
-              run: ({ css }) => cssHas(css, '.layout', 'display', 'grid')
+              widths: [320, 639, 640, 641],
+              run: ({ at }) => [320, 639, 640, 641, 1024].every(
+                (width) => at(width).computed('.layout').display === 'grid'
+              )
             },
             {
               label: 'The small screen uses one column.',
-              run: ({ css }) => cssHas(css, '.layout', 'grid-template-columns', '1fr')
+              run: ({ at }) => [320, 639].every(
+                (width) => at(width).computed('.layout').gridTemplateColumns.split(' ').length === 1
+              )
             },
             {
               label: 'The gap is 1.5rem.',
-              run: ({ css }) => cssHas(css, '.layout', 'gap', '1.5rem')
+              run: ({ at }) => [320, 639, 640, 641, 1024].every((width) => {
+                const style = at(width).computed('.layout');
+                return style.rowGap === '24px' && style.columnGap === '24px';
+              })
             },
             {
               label: 'The wider screen gets two columns.',
-              run: ({ css }) => cssHas(css, '.layout', 'grid-template-columns', '2fr 1fr', 'min-width: 640px')
+              run: ({ at }) => [640, 641, 1024].every((width) => {
+                const tracks = at(width).computed('.layout').gridTemplateColumns.split(' ').map(Number.parseFloat);
+                return tracks.length === 2 && Math.abs(tracks[0] - 2 * tracks[1]) < 1;
+              })
             },
             {
               label: 'There is a min-width 640px media query.',
@@ -559,7 +575,7 @@ export const cssLayout = [
           prompt:
             'Complete the milestone page. The shell is provided; add the wrapping header, the one-column body that becomes two columns at 720px, and the one-column card grid that becomes two columns at the same breakpoint.',
           requirements: [
-            'Set .page max-width to 60rem, margin to 0 auto, and padding to 1.5rem.',
+            'Cap .page at 60rem, center it with auto side margins, and add 1.5rem padding.',
             'Set .top display to flex, flex-wrap to wrap, gap to 1rem, align-items to center, and justify-content to space-between.',
             'Set .layout display to grid, grid-template-columns to 1fr, and gap to 1.5rem.',
             'Set .cards display to grid, grid-template-columns to 1fr, and gap to 1rem.',
@@ -612,41 +628,86 @@ export const cssLayout = [
           tests: [
             {
               label: 'The page is capped at 60rem.',
-              run: ({ css }) => cssHas(css, '.page', 'max-width', '60rem')
+              run: ({ computed }) => computed('.page').maxWidth === '960px'
             },
             {
               label: 'The page is centered with auto side margins.',
-              run: ({ css }) => cssHas(css, '.page', 'margin', '0 auto')
+              widths: [1280],
+              run: ({ at }) => {
+                const { computed, layout, doc } = at(1280);
+                const style = computed('.page');
+                const box = layout('.page');
+                return Math.abs(Number.parseFloat(style.marginLeft) - Number.parseFloat(style.marginRight)) < 1 &&
+                  Math.abs(box.x + box.width / 2 - doc.documentElement.clientWidth / 2) < 1;
+              }
+            },
+            {
+              label: 'The page has 1.5rem of padding on every side.',
+              run: ({ computed }) => ['Top', 'Right', 'Bottom', 'Left'].every(
+                (side) => computed('.page')['padding' + side] === '24px'
+              )
             },
             {
               label: 'The header is a wrapping flex row.',
-              run: ({ css }) =>
-                cssHas(css, '.top', 'display', 'flex') &&
-                cssHas(css, '.top', 'flex-wrap', 'wrap')
+              run: ({ computed }) => {
+                const style = computed('.top');
+                return style.display === 'flex' && style.flexDirection === 'row' && style.flexWrap === 'wrap';
+              }
             },
             {
-              label: 'The header spreads its items apart.',
-              run: ({ css }) => cssHas(css, '.top', 'justify-content', 'space-between')
+              label: 'The header has a 1rem gap, aligns to center, and spreads items apart.',
+              observe: ({ computed }) => {
+                const style = computed('.top');
+                return `Observed row gap ${style.rowGap}, column gap ${style.columnGap}, align-items ${style.alignItems}, justify-content ${style.justifyContent}.`;
+              },
+              run: ({ computed }) => {
+                const style = computed('.top');
+                return style.rowGap === '16px' && style.columnGap === '16px' &&
+                  style.alignItems === 'center' && style.justifyContent === 'space-between';
+              }
             },
             {
-              label: 'The page body starts with one column.',
-              run: ({ css }) => cssHas(css, '.layout', 'grid-template-columns', '1fr')
+              label: 'The body uses grid with a 1.5rem gap at every assessed width.',
+              widths: [320, 375, 719, 720, 721],
+              run: ({ at }) => [320, 375, 719, 720, 721, 1024].every((width) => {
+                const style = at(width).computed('.layout');
+                return style.display === 'grid' && style.rowGap === '24px' && style.columnGap === '24px';
+              })
             },
             {
-              label: 'The cards start with one column.',
-              run: ({ css }) => cssHas(css, '.cards', 'grid-template-columns', '1fr')
+              label: 'The cards use grid with a 1rem gap at every assessed width.',
+              run: ({ at }) => [320, 375, 719, 720, 721, 1024].every((width) => {
+                const style = at(width).computed('.cards');
+                return style.display === 'grid' && style.rowGap === '16px' && style.columnGap === '16px';
+              })
             },
             {
-              label: 'At 720px the page body gets two columns.',
-              run: ({ css }) => cssHas(css, '.layout', 'grid-template-columns', '2fr 1fr', 'min-width: 720px')
+              label: 'Below 720px both grids stack without horizontal overflow.',
+              run: ({ at }) => [320, 375, 719].every((width) => {
+                const { doc, layout } = at(width);
+                const cards = layout('.cards');
+                const index = layout('.side');
+                const first = layout('.card:first-child');
+                const second = layout('.card:last-child');
+                return Math.abs(cards.x - index.x) < 1 && index.y > cards.y &&
+                  Math.abs(first.x - second.x) < 1 && second.y > first.y &&
+                  doc.documentElement.scrollWidth <= width;
+              })
             },
             {
-              label: 'At 720px the cards get two equal columns.',
-              run: ({ css }) => cssHas(css, '.cards', 'grid-template-columns', 'repeat(2, 1fr)', 'min-width: 720px')
-            },
-            {
-              label: 'The base layout is written before the media query.',
-              run: ({ css }) => cssOrder(css, ['.layout', '.cards'])
+              label: 'From 720px, the body uses a 2:1 split and the cards have equal columns.',
+              run: ({ at }) => [720, 721, 1024].every((width) => {
+                const { computed, layout, doc } = at(width);
+                const cards = layout('.cards');
+                const index = layout('.side');
+                const first = layout('.card:first-child');
+                const second = layout('.card:last-child');
+                return computed('.layout').gridTemplateColumns.split(' ').length === 2 &&
+                  computed('.cards').gridTemplateColumns.split(' ').length === 2 &&
+                  Math.abs(cards.width - 2 * index.width) < 1 && index.x > cards.x &&
+                  Math.abs(first.width - second.width) < 1 && second.x > first.x &&
+                  doc.documentElement.scrollWidth <= width;
+              })
             }
           ]
         }

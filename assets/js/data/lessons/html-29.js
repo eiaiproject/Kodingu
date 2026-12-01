@@ -71,20 +71,40 @@ export const lesson = {
     "hint": "The srcdoc value is a complete little HTML fragment. Escape the angle brackets so they stay inside the attribute. The empty sandbox is deliberate: this preview needs no scripts or forms.",
     "tests": [
       {
-        "label": "The page contains an iframe.",
-        "run": (({ doc }) => Boolean(doc.querySelector("iframe")))
+        "label": "The page contains one iframe.",
+        "evidence": {
+          "kind": "count",
+          "selector": "iframe",
+          "expected": 1
+        },
+        "run": (({ doc }) => doc.querySelectorAll("iframe").length === 1)
       },
       {
         "label": "The iframe has a descriptive title.",
+        "evidence": {
+          "kind": "attr",
+          "selector": "iframe",
+          "name": "title",
+          "expected": "Field notes preview"
+        },
         "run": (({ doc }) => doc.querySelector("iframe")?.getAttribute("title") === "Field notes preview")
       },
       {
         "label": "The frame embeds the field notes paragraph.",
-        "run": ({ doc }) =>
-              (doc.querySelector('iframe')?.getAttribute('srcdoc') || '').includes('Field notes')
+        "run": ({ doc }) => {
+              const source = doc.querySelector('iframe')?.getAttribute('srcdoc') || '';
+              const embedded = new DOMParser().parseFromString(source, 'text/html');
+              return embedded.body.querySelector('p')?.textContent.trim() === 'Field notes';
+            }
       },
       {
         "label": "The iframe waits until it is needed.",
+        "evidence": {
+          "kind": "attr",
+          "selector": "iframe",
+          "name": "loading",
+          "expected": "lazy"
+        },
         "run": (({ doc }) => doc.querySelector("iframe")?.getAttribute("loading") === "lazy")
       },
       {

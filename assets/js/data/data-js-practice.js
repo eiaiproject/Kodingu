@@ -9,6 +9,7 @@ import {
   raw,
   text
 } from './lesson-builder.js';
+import { textOf } from './data-helpers.js';
 
 const destructurePreview = `<main>
   <h1 id="title">Draft</h1>
@@ -118,7 +119,7 @@ document.querySelector('#copy').textContent =
             text('The meta line shows the destructured minutes.', '#meta', '8 minutes'),
             text('The topics line keeps the first topic and the rest.', '#topics', 'html then css, js'),
             text('The copy overrides minutes without changing the original.', '#copy', 'copy 9 min, original 8 min'),
-            raw('The script destructures the lesson object.', /const\s*\{[^}]*title[^}]*minutes[^}]*\}\s*=\s*lesson/),
+            raw('The script destructures the lesson object.', /\b(?:const|let)\s*\{(?=[^}]*\btitle\b)(?=[^}]*\bminutes\b)[^}]*\}\s*=\s*lesson\b/),
             raw('The script collects the rest of the topics.', /\.\.\.rest/)
           ]
         ),
@@ -170,7 +171,7 @@ form.addEventListener('submit', (event) => {
             'Read the name and email properties from the result.',
             'Write "Ada (ada@example.com)" into #result.',
             'Use getAll("topics") to collect the checked boxes and join them with " + ".',
-            'Listen for submit, call event.preventDefault(), then read the form again.'
+            'On each submit, prevent the default and show the current fields and checked topics. An empty selection shows no topics.'
           ],
           `const form = document.querySelector('#signup');
 const result = document.querySelector('#result');
@@ -202,8 +203,36 @@ showData();`,
             raw('The script reads the form with FormData.', /new FormData\(/),
             raw('The script turns the entries into an object.', /Object\.fromEntries\(/),
             raw('The script collects repeated values with getAll.', /getAll\(/),
-            raw('The script prevents the default submit.', /preventDefault\(/),
-            raw('The script listens for submit.', /addEventListener\(\s*['"]submit['"]/)
+            {
+              label: 'Submitting changed data prevents navigation and shows the latest values.',
+              run: ({ doc }) => {
+                const form = doc.querySelector('#signup');
+                form.elements.name.value = 'Grace';
+                form.elements.email.value = 'grace@example.com';
+                const boxes = form.querySelectorAll('input[name="topics"]');
+                boxes[0].checked = false;
+                boxes[2].checked = true;
+                const submit = new Event('submit', { bubbles: true, cancelable: true });
+                return !form.dispatchEvent(submit) &&
+                  textOf(doc, '#result') === 'Grace (grace@example.com)' &&
+                  textOf(doc, '#topics') === 'css + js';
+              }
+            },
+            {
+              label: 'Resubmission updates one selected topic and then clears an empty selection.',
+              run: ({ doc }) => {
+                const form = doc.querySelector('#signup');
+                const boxes = form.querySelectorAll('input[name="topics"]');
+                const submit = () => !form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+                boxes[0].checked = false;
+                if (!submit() || textOf(doc, '#topics') !== 'css') return false;
+                boxes[1].checked = false;
+                form.elements.name.value = 'Lin';
+                form.elements.email.value = 'lin@example.com';
+                return submit() && textOf(doc, '#topics') === '' &&
+                  textOf(doc, '#result') === 'Lin (lin@example.com)';
+              }
+            }
           ]
         ),
         { language: 'js', preview: formPreview }
@@ -269,7 +298,19 @@ document.querySelector('#count').textContent = \`\${saved.lessons} lessons\`;`,
             text('The name comes from the saved object.', '#name', 'Ada'),
             text('The lesson count comes from the saved object.', '#count', '3 lessons'),
             text('The missing key is handled before it is used.', '#draft', 'No draft saved.'),
-            raw('The script saves JSON under the expected key.', /localStorage\.setItem\(\s*['"]kodingu\.profile['"]\s*,\s*JSON\.stringify\(/),
+            {
+              label: 'The expected key contains the profile as JSON.',
+              run: () => {
+                const value = localStorage.getItem('kodingu.profile');
+                if (value === null) return false;
+                try {
+                  const profile = JSON.parse(value);
+                  return profile?.name === 'Ada' && profile?.lessons === 3;
+                } catch {
+                  return false;
+                }
+              }
+            },
             raw('The script reads the saved value with JSON.parse.', /JSON\.parse\(localStorage\.getItem\(/)
           ]
         ),

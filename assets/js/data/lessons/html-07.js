@@ -89,7 +89,7 @@ export const lesson = {
       },
       {
         "label": "The blockquote holds only the quotation.",
-        "run": ({ doc }) => !textOf(doc, 'blockquote').includes('Kodingu field notes')
+        "run": ({ doc }) => textOf(doc, 'blockquote') === 'Structure comes before style.'
       }
     ]
   }

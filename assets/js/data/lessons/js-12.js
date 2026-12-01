@@ -74,19 +74,36 @@ export const lesson = {
     "tests": [
       {
         "label": "The page reports the type as number.",
+        "evidence": {
+          "kind": "text",
+          "selector": "#type",
+          "expected": "number"
+        },
         "run": (({ doc }) => textOf(doc, "#type") === "number")
       },
       {
         "label": "The values compare as the same number.",
+        "evidence": {
+          "kind": "text",
+          "selector": "#value",
+          "expected": "same number"
+        },
         "run": (({ doc }) => textOf(doc, "#value") === "same number")
       },
       {
         "label": "The failed conversion is reported as not a number.",
+        "evidence": {
+          "kind": "text",
+          "selector": "#check",
+          "expected": "not a number"
+        },
         "run": (({ doc }) => textOf(doc, "#check") === "not a number")
       },
       {
-        "label": "The source reads the type with typeof.",
-        "run": ({ raw }) => raw.includes('typeof')
+        "label": "The script keeps the given number and string and reads the type with typeof.",
+        "run": ({ raw }) =>
+              typeof count === 'number' && count === 3 && typeof label === 'string' && label === '3' &&
+              /\btypeof\s+count\b/.test(raw)
       },
       {
         "label": "The source uses strict equality and an explicit conversion.",

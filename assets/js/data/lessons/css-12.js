@@ -61,7 +61,7 @@ export const lesson = {
   "challenge": {
     "prompt": "Complete the milestone page. The shell is provided; add the wrapping header, the one-column body that becomes two columns at 720px, and the one-column card grid that becomes two columns at the same breakpoint.",
     "requirements": [
-      "Set .page max-width to 60rem, margin to 0 auto, and padding to 1.5rem.",
+      "Cap .page at 60rem, center it with auto side margins, and add 1.5rem padding.",
       "Set .top display to flex, flex-wrap to wrap, gap to 1rem, align-items to center, and justify-content to space-between.",
       "Set .layout display to grid, grid-template-columns to 1fr, and gap to 1.5rem.",
       "Set .cards display to grid, grid-template-columns to 1fr, and gap to 1rem.",
@@ -73,41 +73,94 @@ export const lesson = {
     "tests": [
       {
         "label": "The page is capped at 60rem.",
-        "run": ({ css }) => cssHas(css, '.page', 'max-width', '60rem')
+        "run": ({ computed }) => computed('.page').maxWidth === '960px'
       },
       {
         "label": "The page is centered with auto side margins.",
-        "run": ({ css }) => cssHas(css, '.page', 'margin', '0 auto')
+        "widths": [
+          1280
+        ],
+        "run": ({ at }) => {
+                const { computed, layout, doc } = at(1280);
+                const style = computed('.page');
+                const box = layout('.page');
+                return Math.abs(Number.parseFloat(style.marginLeft) - Number.parseFloat(style.marginRight)) < 1 &&
+                  Math.abs(box.x + box.width / 2 - doc.documentElement.clientWidth / 2) < 1;
+              }
+      },
+      {
+        "label": "The page has 1.5rem of padding on every side.",
+        "run": ({ computed }) => ['Top', 'Right', 'Bottom', 'Left'].every(
+                (side) => computed('.page')['padding' + side] === '24px'
+              )
       },
       {
         "label": "The header is a wrapping flex row.",
-        "run": ({ css }) =>
-                cssHas(css, '.top', 'display', 'flex') &&
-                cssHas(css, '.top', 'flex-wrap', 'wrap')
+        "run": ({ computed }) => {
+                const style = computed('.top');
+                return style.display === 'flex' && style.flexDirection === 'row' && style.flexWrap === 'wrap';
+              }
       },
       {
-        "label": "The header spreads its items apart.",
-        "run": ({ css }) => cssHas(css, '.top', 'justify-content', 'space-between')
+        "label": "The header has a 1rem gap, aligns to center, and spreads items apart.",
+        "observe": ({ computed }) => {
+                const style = computed('.top');
+                return `Observed row gap ${style.rowGap}, column gap ${style.columnGap}, align-items ${style.alignItems}, justify-content ${style.justifyContent}.`;
+              },
+        "run": ({ computed }) => {
+                const style = computed('.top');
+                return style.rowGap === '16px' && style.columnGap === '16px' &&
+                  style.alignItems === 'center' && style.justifyContent === 'space-between';
+              }
       },
       {
-        "label": "The page body starts with one column.",
-        "run": ({ css }) => cssHas(css, '.layout', 'grid-template-columns', '1fr')
+        "label": "The body uses grid with a 1.5rem gap at every assessed width.",
+        "widths": [
+          320,
+          375,
+          719,
+          720,
+          721
+        ],
+        "run": ({ at }) => [320, 375, 719, 720, 721, 1024].every((width) => {
+                const style = at(width).computed('.layout');
+                return style.display === 'grid' && style.rowGap === '24px' && style.columnGap === '24px';
+              })
       },
       {
-        "label": "The cards start with one column.",
-        "run": ({ css }) => cssHas(css, '.cards', 'grid-template-columns', '1fr')
+        "label": "The cards use grid with a 1rem gap at every assessed width.",
+        "run": ({ at }) => [320, 375, 719, 720, 721, 1024].every((width) => {
+                const style = at(width).computed('.cards');
+                return style.display === 'grid' && style.rowGap === '16px' && style.columnGap === '16px';
+              })
       },
       {
-        "label": "At 720px the page body gets two columns.",
-        "run": ({ css }) => cssHas(css, '.layout', 'grid-template-columns', '2fr 1fr', 'min-width: 720px')
+        "label": "Below 720px both grids stack without horizontal overflow.",
+        "run": ({ at }) => [320, 375, 719].every((width) => {
+                const { doc, layout } = at(width);
+                const cards = layout('.cards');
+                const index = layout('.side');
+                const first = layout('.card:first-child');
+                const second = layout('.card:last-child');
+                return Math.abs(cards.x - index.x) < 1 && index.y > cards.y &&
+                  Math.abs(first.x - second.x) < 1 && second.y > first.y &&
+                  doc.documentElement.scrollWidth <= width;
+              })
       },
       {
-        "label": "At 720px the cards get two equal columns.",
-        "run": ({ css }) => cssHas(css, '.cards', 'grid-template-columns', 'repeat(2, 1fr)', 'min-width: 720px')
-      },
-      {
-        "label": "The base layout is written before the media query.",
-        "run": ({ css }) => cssOrder(css, ['.layout', '.cards'])
+        "label": "From 720px, the body uses a 2:1 split and the cards have equal columns.",
+        "run": ({ at }) => [720, 721, 1024].every((width) => {
+                const { computed, layout, doc } = at(width);
+                const cards = layout('.cards');
+                const index = layout('.side');
+                const first = layout('.card:first-child');
+                const second = layout('.card:last-child');
+                return computed('.layout').gridTemplateColumns.split(' ').length === 2 &&
+                  computed('.cards').gridTemplateColumns.split(' ').length === 2 &&
+                  Math.abs(cards.width - 2 * index.width) < 1 && index.x > cards.x &&
+                  Math.abs(first.width - second.width) < 1 && second.x > first.x &&
+                  doc.documentElement.scrollWidth <= width;
+              })
       }
     ]
   }

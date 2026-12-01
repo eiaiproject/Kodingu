@@ -75,6 +75,10 @@ export const lesson = {
     "tests": [
       {
         "label": "A JSON-LD script element exists.",
+        "evidence": {
+          "kind": "exists",
+          "selector": "script[type=\"application/ld+json\"]"
+        },
         "run": (({ doc }) => Boolean(doc.querySelector("script[type=\"application/ld+json\"]")))
       },
       {
@@ -85,7 +89,7 @@ export const lesson = {
         "label": "The type is Course and the context is schema.org.",
         "run": ({ doc }) => {
               const data = parseJsonLd(doc) || {};
-              return data['@type'] === 'Course' && String(data['@context']).includes('schema.org');
+              return data['@type'] === 'Course' && ['https://schema.org', 'https://schema.org/'].includes(data['@context']);
             }
       },
       {
@@ -100,7 +104,11 @@ export const lesson = {
       },
       {
         "label": "The provider is named Kodingu.",
-        "run": ({ doc }) => parseJsonLd(doc)?.provider?.name === 'Kodingu'
+        "run": ({ doc }) => {
+                const provider = parseJsonLd(doc)?.provider;
+                return Boolean(provider && typeof provider === 'object' && !Array.isArray(provider) &&
+                  provider.name === 'Kodingu');
+              }
       }
     ]
   }

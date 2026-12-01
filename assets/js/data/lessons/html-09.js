@@ -14,7 +14,8 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf
+  textsOf,
+  isSuppliedSeal
 } = dataHelpers;
 
 export const lesson = {
@@ -71,11 +72,12 @@ export const lesson = {
       {
         "label": "The image is inside the figure with alt text.",
         "run": ({ doc }) =>
-                doc.querySelector('figure img')?.getAttribute('alt') === 'A vermilion square'
+                doc.querySelectorAll('figure img').length === 1 &&
+                doc.querySelector('figure > img')?.getAttribute('alt') === 'A vermilion square'
       },
       {
         "label": "The caption is inside the figure.",
-        "run": ({ doc }) => Boolean(doc.querySelector('figure figcaption'))
+        "run": ({ doc }) => doc.querySelectorAll('figure > figcaption').length === 1
       },
       {
         "label": "The caption text is \"The Kodingu seal\".",
@@ -84,10 +86,7 @@ export const lesson = {
       {
         "label": "The image uses the supplied vermilion seal.",
         "run": ({ doc }) => {
-                const src = doc.querySelector('figure img')?.getAttribute('src') || '';
-                if (!src.startsWith('data:image/svg+xml')) return false;
-                const markup = decodeURIComponent(src).toLowerCase();
-                return markup.includes('<rect') && markup.includes('#b23a2f');
+                return isSuppliedSeal(doc.querySelector('figure img'));
               }
       }
     ]

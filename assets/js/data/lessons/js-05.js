@@ -48,6 +48,10 @@ export const lesson = {
       "text": "A parameter exists only inside the function. A variable declared inside a function is not visible outside it. A variable declared outside is visible inside, unless a local declaration shadows it."
     },
     {
+      "type": "p",
+      "text": "The exercise provides showTotals(first, second, calculate). It receives two prices and the function to call for each price. The starter already passes withTax as calculate. Check can pass different prices and a test calculator to see whether the displayed totals come from its return values."
+    },
+    {
       "type": "note",
       "text": "A function that returns a value does not write to the page by itself. The caller decides what to do with the result."
     }
@@ -63,18 +67,18 @@ export const lesson = {
     "explanation": "Return leaves the function and gives its value to the call site. Printing is a side effect the caller performs."
   },
   "challenge": {
-    "prompt": "Write withTax(amount) that returns the amount with 20 percent tax. Call it for 25 and for 40, and show each total. For 25, also show the tax.",
+    "prompt": "Write withTax(amount) and finish the provided showTotals function. Call calculate for each supplied price, then display the totals and the tax on the first price.",
     "requirements": [
       "Declare a function named withTax with one parameter.",
-      "Return amount * 1.2.",
-      "Call withTax(25) and withTax(40).",
+      "Return the amount including 20 percent tax as a number.",
+      "In showTotals, call the supplied calculate function for both prices. Keep the provided showTotals(25, 40, withTax) call.",
       "Set #price to \"Total: $30.00\".",
       "Set #tax to \"Tax: $5.00\".",
       "Set #second to \"Total: $48.00\"."
     ],
-    "starter": "// Write the function, then use it twice.\n\n",
-    "solution": "function withTax(amount) {\n  return amount * 1.2;\n}\n\nconst price = withTax(25);\n\ndocument.querySelector('#price').textContent = `Total: $${price.toFixed(2)}`;\ndocument.querySelector('#tax').textContent = `Tax: $${(price - 25).toFixed(2)}`;\ndocument.querySelector('#second').textContent = `Total: $${withTax(40).toFixed(2)}`;",
-    "hint": "The function returns a number. Format each call with toFixed(2) when you write it into the page, and call the same function with a different argument for the second total.",
+    "starter": "function withTax(amount) {\n  // Return the total including tax.\n}\n\nfunction showTotals(first, second, calculate) {\n  // Use calculate to get both totals, then update the page.\n}\n\nshowTotals(25, 40, withTax);",
+    "solution": "function withTax(amount) {\n  return amount * 1.2;\n}\n\nfunction showTotals(first, second, calculate) {\n  const price = calculate(first);\n  const nextPrice = calculate(second);\n\n  document.querySelector('#price').textContent = `Total: $${price.toFixed(2)}`;\n  document.querySelector('#tax').textContent = `Tax: $${(price - first).toFixed(2)}`;\n  document.querySelector('#second').textContent = `Total: $${nextPrice.toFixed(2)}`;\n}\n\nshowTotals(25, 40, withTax);",
+    "hint": "Inside showTotals, calculate(first) gives you the total after tax. Subtract the first price to find its tax. Use toFixed(2) to format each number you display.",
     "tests": [
       {
         "label": "The script runs without errors.",
@@ -93,12 +97,29 @@ export const lesson = {
         "run": ({ doc }) => textOf(doc, '#second') === 'Total: $48.00'
       },
       {
-        "label": "The source declares withTax.",
-        "run": ({ raw }) => /\bfunction\s+withTax\s*\(/.test(raw)
+        "label": "The totals and tax use the supplied calculator results.",
+        "preflight": "if (typeof showTotals === 'function') showTotals(12.5, 50, (amount) => amount + 7);",
+        "run": ({ doc }) => {
+                if (typeof showTotals !== 'function') return false;
+                const calls = [];
+                showTotals(12.5, 50, (amount) => {
+                  calls.push(amount);
+                  return amount + 7;
+                });
+                return calls.includes(12.5) && calls.includes(50) &&
+                  textOf(doc, '#price') === 'Total: $19.50' &&
+                  textOf(doc, '#tax') === 'Tax: $7.00' &&
+                  textOf(doc, '#second') === 'Total: $57.00';
+              }
       },
       {
-        "label": "The function returns a value.",
-        "run": ({ raw }) => /\breturn\b/.test(raw)
+        "label": "withTax returns the correct numeric result for several amounts.",
+        "preflight": "if (typeof withTax === 'function') [0, 12.5, 25, 40, 50].forEach((value) => withTax(value));",
+        "run": () => typeof withTax === 'function' && withTax.length === 1 &&
+                [0, 12.5, 25, 40, 50].every((amount) => {
+                  const total = withTax(amount);
+                  return Number.isFinite(total) && Math.abs(total - amount * 1.2) < 1e-8;
+                })
       }
     ]
   }

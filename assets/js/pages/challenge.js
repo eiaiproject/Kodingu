@@ -269,7 +269,7 @@ function wireChallenge(savedDraft) {
 
   const updateFinishState = () => {
     if (!finishButton) return;
-    const testsPassed = workspace?.state.testsPassed === true;
+    const testsPassed = workspace?.canFinish() === true;
     const checks = document.querySelector('#finish-checks');
     const hint = document.querySelector('#finish-hint');
     finishButton.disabled = !testsPassed;
@@ -309,6 +309,10 @@ function wireChallenge(savedDraft) {
   wireToggle('#solution-toggle', '#solution', 'Show solution', 'Hide solution');
 
   finishButton?.addEventListener('click', () => {
+    if (!workspace.canFinish()) {
+      updateFinishState();
+      return;
+    }
     workspace.saveDraft();
     const result = completeChallenge(challenge);
     if (!result.completed) {

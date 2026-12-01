@@ -69,7 +69,7 @@ export const lesson = {
     "tests": [
       {
         "label": "The grid is a grid container.",
-        "run": ({ css }) => cssHas(css, '.grid', 'display', 'grid')
+        "run": ({ computed }) => computed('.grid').display === 'grid'
       },
       {
         "label": "The columns are 1fr and 2fr.",
@@ -77,11 +77,15 @@ export const lesson = {
       },
       {
         "label": "The gap is 1rem.",
-        "run": ({ css }) => cssHas(css, '.grid', 'gap', '1rem')
+        "run": ({ computed }) => computed('.grid').rowGap === '16px' && computed('.grid').columnGap === '16px'
       },
       {
         "label": "The wide item spans every column.",
-        "run": ({ css }) => cssHas(css, '.wide', 'grid-column', '1 / -1')
+        "run": ({ computed, layout }) => {
+                const style = computed('.wide');
+                return style.gridColumnStart === '1' && style.gridColumnEnd === '-1' &&
+                  Math.abs(layout('.wide').width - layout('.grid').width) < 1;
+              }
       }
     ]
   }

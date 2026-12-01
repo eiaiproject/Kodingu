@@ -41,7 +41,7 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "The exercise supplies loadPayload(scenario). Its argument chooses a local outcome: ready fulfills with valid JSON, offline rejects, and invalid fulfills with malformed JSON. The call passes a CSS selector too, so each attempt can write to its own status line. A single try block can protect both the await and the later synchronous parse."
+      "text": "The exercise supplies loadPayload(scenario). Its argument chooses a local outcome: ready fulfills with valid JSON, offline rejects, and invalid fulfills with malformed JSON. The call passes a CSS selector too, so each attempt can write to its own status line. The optional third parameter load defaults to loadPayload. Check passes in a different local loader to test your function with new responses. A single try block can protect both the await and the later synchronous parse."
     },
     {
       "type": "note",
@@ -62,33 +62,90 @@ export const lesson = {
     "prompt": "Complete showNotes and keep the three provided calls. Predict which failure happens on the await line and which happens on the parse line.",
     "requirements": [
       "Write Loading... to the status selected by statusSelector before awaiting.",
-      "Inside try, await loadPayload(scenario), then parse the returned text with JSON.parse.",
+      "Inside try, await load(scenario), then parse the returned text with JSON.parse.",
       "On success, show the parsed title in #title and the parsed count followed by \" notes\" in #summary. Set the selected status to \"Loaded.\".",
       "In catch, set the selected status to \"Could not load the notes.\" for either failure. Leave title and summary updates in the success path."
     ],
-    "starter": "function loadPayload(scenario) {\n  if (scenario === 'offline') {\n    return Promise.reject(new Error('Payload unavailable'));\n  }\n  if (scenario === 'invalid') {\n    return Promise.resolve('{');\n  }\n  return Promise.resolve('{\"title\":\"Field notes\",\"count\":3}');\n}\n\nasync function showNotes(statusSelector, scenario) {\n  const status = document.querySelector(statusSelector);\n  status.textContent = 'Loading...';\n  // Await, parse, and update the output here.\n}\n\nshowNotes('#status', 'ready');\nshowNotes('#offline', 'offline');\nshowNotes('#invalid', 'invalid');",
-    "solution": "function loadPayload(scenario) {\n  if (scenario === 'offline') {\n    return Promise.reject(new Error('Payload unavailable'));\n  }\n  if (scenario === 'invalid') {\n    return Promise.resolve('{');\n  }\n  return Promise.resolve('{\"title\":\"Field notes\",\"count\":3}');\n}\n\nasync function showNotes(statusSelector, scenario) {\n  const status = document.querySelector(statusSelector);\n  status.textContent = 'Loading...';\n\n  try {\n    const payload = await loadPayload(scenario);\n    const data = JSON.parse(payload);\n    document.querySelector('#title').textContent = data.title;\n    document.querySelector('#summary').textContent = `${data.count} notes`;\n    status.textContent = 'Loaded.';\n  } catch {\n    status.textContent = 'Could not load the notes.';\n  }\n}\n\nshowNotes('#status', 'ready');\nshowNotes('#offline', 'offline');\nshowNotes('#invalid', 'invalid');",
-    "hint": "Use the scenario argument when calling loadPayload. Which two lines can throw, and where must they sit to reach the same catch?",
+    "starter": "function loadPayload(scenario) {\n  if (scenario === 'offline') {\n    return Promise.reject(new Error('Payload unavailable'));\n  }\n  if (scenario === 'invalid') {\n    return Promise.resolve('{');\n  }\n  return Promise.resolve('{\"title\":\"Field notes\",\"count\":3}');\n}\n\nasync function showNotes(statusSelector, scenario, load = loadPayload) {\n  const status = document.querySelector(statusSelector);\n  status.textContent = 'Loading...';\n  // Await, parse, and update the output here.\n}\n\nshowNotes('#status', 'ready');\nshowNotes('#offline', 'offline');\nshowNotes('#invalid', 'invalid');",
+    "solution": "function loadPayload(scenario) {\n  if (scenario === 'offline') {\n    return Promise.reject(new Error('Payload unavailable'));\n  }\n  if (scenario === 'invalid') {\n    return Promise.resolve('{');\n  }\n  return Promise.resolve('{\"title\":\"Field notes\",\"count\":3}');\n}\n\nasync function showNotes(statusSelector, scenario, load = loadPayload) {\n  const status = document.querySelector(statusSelector);\n  status.textContent = 'Loading...';\n\n  try {\n    const payload = await load(scenario);\n    const data = JSON.parse(payload);\n    document.querySelector('#title').textContent = data.title;\n    document.querySelector('#summary').textContent = `${data.count} notes`;\n    status.textContent = 'Loaded.';\n  } catch {\n    status.textContent = 'Could not load the notes.';\n  }\n}\n\nshowNotes('#status', 'ready');\nshowNotes('#offline', 'offline');\nshowNotes('#invalid', 'invalid');",
+    "hint": "Pass the scenario argument to the supplied load function. Which two lines can throw, and where must they sit to reach the same catch?",
     "tests": [
       {
         "label": "The page shows the parsed title.",
+        "evidence": {
+          "kind": "text",
+          "selector": "#title",
+          "expected": "Field notes"
+        },
         "run": (({ doc }) => textOf(doc, "#title") === "Field notes")
       },
       {
         "label": "The page shows the parsed count.",
+        "evidence": {
+          "kind": "text",
+          "selector": "#summary",
+          "expected": "3 notes"
+        },
         "run": (({ doc }) => textOf(doc, "#summary") === "3 notes")
       },
       {
         "label": "A fulfilled valid payload ends as loaded.",
+        "evidence": {
+          "kind": "text",
+          "selector": "#status",
+          "expected": "Loaded."
+        },
         "run": (({ doc }) => textOf(doc, "#status") === "Loaded.")
       },
       {
         "label": "A rejected promise shows the failure message.",
-        "run": (({ doc }) => textOf(doc, "#offline") === "Could not load the notes.")
+        "async": true,
+        "run": async ({ doc }) => {
+                if (typeof showNotes !== 'function') return false;
+                const title = textOf(doc, '#title');
+                const count = textOf(doc, '#summary');
+                const unaffected = textOf(doc, '#status');
+                doc.querySelector('#offline').textContent = 'Waiting.';
+                let settle;
+                const pending = new Promise((_resolve, reject) => { settle = reject; });
+                void pending.catch(() => {});
+                let requested = false;
+                const task = showNotes('#offline', 'offline', (scenario) => {
+                  requested = scenario === 'offline';
+                  return pending;
+                });
+                const loading = textOf(doc, '#offline') === 'Loading...';
+                settle(new Error('Local scenario failed.'));
+                await task;
+                return requested && loading && textOf(doc, '#offline') === 'Could not load the notes.' &&
+                  textOf(doc, '#title') === title && textOf(doc, '#summary') === count &&
+                  textOf(doc, '#status') === unaffected;
+              }
       },
       {
         "label": "A fulfilled invalid payload shows the failure message.",
-        "run": (({ doc }) => textOf(doc, "#invalid") === "Could not load the notes.")
+        "async": true,
+        "run": async ({ doc }) => {
+                if (typeof showNotes !== 'function') return false;
+                const invalid = textOf(doc, '#invalid');
+                if (invalid !== 'Could not load the notes.') return false;
+                let settle;
+                const pending = new Promise((resolve) => { settle = resolve; });
+                let requested = false;
+                const task = showNotes('#status', 'ready', (scenario) => {
+                  requested = scenario === 'ready';
+                  return pending;
+                });
+                const loading = textOf(doc, '#status') === 'Loading...';
+                settle('{"title":"Weekend log","count":7}');
+                await task;
+                if (!requested || !loading || textOf(doc, '#status') !== 'Loaded.' ||
+                    textOf(doc, '#title') !== 'Weekend log' || textOf(doc, '#summary') !== '7 notes') return false;
+                doc.querySelector('#invalid').textContent = 'Waiting.';
+                await showNotes('#invalid', 'invalid', () => Promise.resolve('{'));
+                return textOf(doc, '#invalid') === invalid && textOf(doc, '#status') === 'Loaded.' &&
+                  textOf(doc, '#title') === 'Weekend log' && textOf(doc, '#summary') === '7 notes';
+              }
       }
     ]
   }

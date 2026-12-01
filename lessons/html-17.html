@@ -87,7 +87,7 @@
 &lt;p&gt;&lt;a href=&quot;#summary&quot;&gt;Jump to summary&lt;/a&gt;&lt;/p&gt;</code></pre>
         </div>
           <p>The hash link jumps to the element with that id. A class does not create a jump target, but it can mark a group for styling or for a script. Under the usual standards-mode rules, class and id values in selectors are case-sensitive, so keep them lowercase and consistent.</p>
-          <p>A label also points at an id with its for attribute. That is why duplicate ids cause more than one problem: two labels can point at the same control, and a fragment link has no single target. HTML does not let the page repair this for you.</p>
+          <p>A label also points at an id with its for attribute. That is why duplicate ids cause more than one problem: two labels can point at the same control, and a fragment link can reach the wrong element. The fragment algorithm targets the first matching ID in document order.</p>
           <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Do not repeat an id. Count the ids when a jump link or a label behaves strangely; the duplicate is often the cause.</p></aside>
         </section>
 

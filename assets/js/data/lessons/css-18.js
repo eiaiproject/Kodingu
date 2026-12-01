@@ -69,24 +69,70 @@ export const lesson = {
     "hint": "Border-box belongs on the frame that has padding. Object-fit belongs on the image that has both a width and a height. Max-width keeps the frame inside a narrow screen.",
     "tests": [
       {
-        "label": "The frame includes its padding in its width.",
-        "run": (({ css: source }) => cssHas(source, ".frame", "box-sizing", "border-box"))
+        "label": "The frame includes 1rem of padding on every side in its border-box width.",
+        "run": ({ computed }) => {
+                const frame = computed('.frame');
+                return frame.boxSizing === 'border-box' &&
+                  ['Top', 'Right', 'Bottom', 'Left'].every((side) => frame['padding' + side] === '16px');
+              }
       },
       {
         "label": "The frame never exceeds its container.",
-        "run": (({ css: source }) => cssHas(source, ".frame", "max-width", "100%"))
+        "widths": [
+          280,
+          335,
+          336,
+          337
+        ],
+        "run": ({ at, computed, layout }) =>
+                computed('.frame').maxWidth === '100%' && layout('.frame').width === 320 &&
+                [280, 335, 336, 337].every((width) => {
+                  const view = at(width);
+                  const available = view.doc.body.clientWidth;
+                  return Math.abs(view.layout('.frame').width - Math.min(320, available)) < 1;
+                })
       },
       {
         "label": "The frame scrolls only when it needs to.",
-        "run": (({ css: source }) => cssHas(source, ".frame", "overflow", "auto"))
+        "run": ({ computed, doc }) => {
+                const style = computed('.frame');
+                const frame = doc.querySelector('.frame');
+                const content = doc.createElement('div');
+                content.style.width = '640px';
+                frame.append(content);
+                try {
+                  frame.scrollLeft = 40;
+                  return style.overflowX === 'auto' && style.overflowY === 'auto' &&
+                    frame.scrollWidth > frame.clientWidth && Math.abs(frame.scrollLeft) > 0;
+                } finally {
+                  content.remove();
+                  frame.scrollLeft = 0;
+                }
+              }
       },
       {
-        "label": "The image fills the width of the frame.",
-        "run": (({ css: source }) => cssHas(source, ".cover", "width", "100%"))
+        "label": "The image fills the content width and stands 8rem tall.",
+        "observe": ({ layout, doc }) => {
+                const image = layout('.cover');
+                const contentWidth = doc.querySelector('.frame').clientWidth - 32;
+                return `At 1024px, the image measures ${Math.round(image.width)}px wide and ${Math.round(image.height)}px tall. The space inside the required padding is ${contentWidth}px wide.`;
+              },
+        "run": ({ at }) => [280, 1024].every((width) => {
+                const view = at(width);
+                const frame = view.doc.querySelector('.frame');
+                const image = view.layout('.cover');
+                return Math.abs(image.width - (frame.clientWidth - 32)) < 1 && image.height === 128;
+              })
       },
       {
-        "label": "The image crops instead of stretching.",
-        "run": (({ css: source }) => cssHas(source, ".cover", "object-fit", "cover"))
+        "label": "The supplied image uses object-fit cover.",
+        "run": ({ computed, doc }) => {
+                const image = doc.querySelector('.cover');
+                if (image.naturalWidth !== 160 || image.naturalHeight !== 100) {
+                  throw new Error('The supplied image is unavailable.');
+                }
+                return computed('.cover').objectFit === 'cover';
+              }
       }
     ]
   }

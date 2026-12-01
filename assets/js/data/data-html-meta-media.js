@@ -1,7 +1,5 @@
 import {
   attr,
-  attrIncludes,
-  attrStarts,
   challenge,
   check,
   code,
@@ -14,6 +12,7 @@ import {
   raw,
   text
 } from './lesson-builder.js';
+import { uniqueMetadata } from './data-helpers.js';
 import { parseJsonLd } from './data-helpers.js';
 
 const documentSkeleton = `<!DOCTYPE html>
@@ -71,11 +70,12 @@ export const htmlModulesMetaMedia = [
         challenge(
           'Complete the document. Give the html element the language "en", set the title to "Kodingu field notes", add the description "Short notes about the web.", point the canonical link at https://example.com/notes, and allow indexing. The page is public, so indexing is allowed.',
           [
+            'Start with <!DOCTYPE html>.',
             'Set lang="en" on the html element.',
             'Set the title to "Kodingu field notes".',
-            'Add a description meta tag with the text "Short notes about the web.".',
-            'Add a canonical link to https://example.com/notes.',
-            'Add a robots meta tag that allows indexing.'
+            'Add one description meta tag with the text "Short notes about the web.".',
+            'Add one canonical link to https://example.com/notes.',
+            'In head, use a robots meta tag with index, optionally followed by follow. Use the same allowed directives if you add another robots tag.'
           ],
           documentSkeleton,
           `<!DOCTYPE html>
@@ -95,20 +95,21 @@ export const htmlModulesMetaMedia = [
           [
             raw('The document starts with <!DOCTYPE html>.', /^\s*<!doctype html>/i),
             attr('The html element declares lang="en".', 'html', 'lang', 'en'),
-            text('The title is "Kodingu field notes".', 'title', 'Kodingu field notes'),
-            attr(
-              'The description meta tag carries the expected sentence.',
-              'meta[name="description"]',
-              'content',
-              'Short notes about the web.'
+            text('The title is "Kodingu field notes".', 'head > title', 'Kodingu field notes'),
+            check('The head has one description with the expected sentence.', ({ doc }) =>
+              uniqueMetadata(doc, 'meta[name="description" i]')?.content === 'Short notes about the web.'
             ),
-            attr(
-              'The canonical link points at https://example.com/notes.',
-              'link[rel="canonical"]',
-              'href',
-              'https://example.com/notes'
+            check('The head has one canonical link to https://example.com/notes.', ({ doc }) =>
+              uniqueMetadata(doc, 'link[rel~="canonical" i]')?.getAttribute('href') === 'https://example.com/notes'
             ),
-            attrIncludes('The robots meta tag allows indexing.', 'meta[name="robots"]', 'content', 'index')
+            check('Head robots metadata explicitly allows indexing and contains no conflicting directive.', ({ doc }) => {
+              const tags = [...doc.querySelectorAll('meta[name="robots" i]')];
+              const directives = tags.flatMap((tag) =>
+                (tag.getAttribute('content') || '').toLowerCase().split(',').map((token) => token.trim())
+              );
+              return tags.length > 0 && tags.every((tag) => tag.parentElement === doc.head) &&
+                directives.includes('index') && directives.every((token) => token === 'index' || token === 'follow');
+            })
           ]
         )
       ),
@@ -139,7 +140,7 @@ export const htmlModulesMetaMedia = [
           'og:url is the Open Graph address of the page. The canonical link is for search engines, and twitter:card chooses a card style.'
         ),
         challenge(
-          'Add a preview card to the page head: an Open Graph title "Field notes from Kodingu", the description "Short notes about the web.", the type "article", the page address https://example.com/notes, an absolute image URL, and a large Twitter card.',
+          'Add a preview card to the page head. Use one tag for each property: an Open Graph title "Field notes from Kodingu", the description "Short notes about the web.", the type "article", the page address https://example.com/notes, an absolute image URL, and a large Twitter card.',
           [
             'Add og:title with the value "Field notes from Kodingu".',
             'Add og:description with the value "Short notes about the web.".',
@@ -166,37 +167,20 @@ export const htmlModulesMetaMedia = [
   </head>`,
           'Write og:title and the other Open Graph tags with property, then add one Twitter tag with name. The og:url value is the page address, not the image address.',
           [
-            attr(
-              'The Open Graph title is "Field notes from Kodingu".',
-              'meta[property="og:title"]',
-              'content',
-              'Field notes from Kodingu'
-            ),
-            attr(
-              'The Open Graph description matches the page description.',
-              'meta[property="og:description"]',
-              'content',
-              'Short notes about the web.'
-            ),
-            attr('The Open Graph type is "article".', 'meta[property="og:type"]', 'content', 'article'),
-            attr(
-              'The Open Graph URL is the page address.',
-              'meta[property="og:url"]',
-              'content',
-              'https://example.com/notes'
-            ),
-            attrStarts(
-              'The Open Graph image is an absolute https URL.',
-              'meta[property="og:image"]',
-              'content',
-              'https://'
-            ),
-            attr(
-              'The Twitter card is a large image card.',
-              'meta[name="twitter:card"]',
-              'content',
-              'summary_large_image'
-            )
+            check('The Open Graph title is "Field notes from Kodingu".', ({ doc }) => uniqueMetadata(doc, 'meta[property="og:title"]')?.content === 'Field notes from Kodingu'),
+            check('The Open Graph description matches the page description.', ({ doc }) => uniqueMetadata(doc, 'meta[property="og:description"]')?.content === 'Short notes about the web.'),
+            check('The Open Graph type is "article".', ({ doc }) => uniqueMetadata(doc, 'meta[property="og:type"]')?.content === 'article'),
+            check('The Open Graph URL is the page address.', ({ doc }) => uniqueMetadata(doc, 'meta[property="og:url"]')?.content === 'https://example.com/notes'),
+            check('The Open Graph image is an absolute HTTPS URL.', ({ doc }) => {
+              const node = uniqueMetadata(doc, 'meta[property="og:image"]');
+              try {
+                const url = new URL(node?.content ?? '');
+                return url.protocol === 'https:' && Boolean(url.hostname);
+              } catch {
+                return false;
+              }
+            }),
+            check('The Twitter card is a large image card.', ({ doc }) => uniqueMetadata(doc, 'meta[name="twitter:card"]')?.content === 'summary_large_image')
           ]
         )
       ),
@@ -269,7 +253,7 @@ export const htmlModulesMetaMedia = [
             check('The block is valid JSON.', ({ doc }) => parseJsonLd(doc) !== null),
             check('The type is Course and the context is schema.org.', ({ doc }) => {
               const data = parseJsonLd(doc) || {};
-              return data['@type'] === 'Course' && String(data['@context']).includes('schema.org');
+              return data['@type'] === 'Course' && ['https://schema.org', 'https://schema.org/'].includes(data['@context']);
             }),
             check('The name and description match the course.', ({ doc }) => {
               const data = parseJsonLd(doc) || {};
@@ -280,7 +264,11 @@ export const htmlModulesMetaMedia = [
             }),
             check(
               'The provider is named Kodingu.',
-              ({ doc }) => parseJsonLd(doc)?.provider?.name === 'Kodingu'
+              ({ doc }) => {
+                const provider = parseJsonLd(doc)?.provider;
+                return Boolean(provider && typeof provider === 'object' && !Array.isArray(provider) &&
+                  provider.name === 'Kodingu');
+              }
             )
           ]
         )
@@ -357,19 +345,19 @@ export const htmlModulesMetaMedia = [
           'Both candidates go in one srcset attribute, separated by a comma. The sizes value starts with the narrow-screen rule.',
           [
             exists('The image uses the field notes file.', 'img[src="field-notes.jpg"]'),
-            attr('The image has descriptive alt text.', 'img', 'alt', 'Open field notes on a desk'),
+            attr('The image has descriptive alt text.', 'img[src="field-notes.jpg"]', 'alt', 'Open field notes on a desk'),
             check('srcset offers both the 480w and 960w candidates.', ({ doc }) => {
-              const srcset = doc.querySelector('img')?.getAttribute('srcset') || '';
+              const srcset = doc.querySelector('img[src="field-notes.jpg"]')?.getAttribute('srcset') || '';
               const candidates = new Set(srcset.split(',').map((item) => item.trim().replace(/\s+/g, ' ')));
-              return candidates.has('field-notes-480.jpg 480w') && candidates.has('field-notes-960.jpg 960w');
+              return candidates.size === 2 && srcset.split(',').length === 2 && candidates.has('field-notes-480.jpg 480w') && candidates.has('field-notes-960.jpg 960w');
             }),
             check('sizes estimates 100vw through 600px and 50vw otherwise.', ({ doc }) =>
               /^\s*\(\s*max-width\s*:\s*600px\s*\)\s+100vw\s*,\s*50vw\s*$/i.test(
-                doc.querySelector('img')?.getAttribute('sizes') || ''
+                doc.querySelector('img[src="field-notes.jpg"]')?.getAttribute('sizes') || ''
               )
             ),
             check('The image reserves its space with width and height.', ({ doc }) => {
-              const image = doc.querySelector('img');
+              const image = doc.querySelector('img[src="field-notes.jpg"]');
               return (
                 image?.getAttribute('width') === '960' &&
                 image?.getAttribute('height') === '640'
@@ -396,14 +384,14 @@ export const htmlModulesMetaMedia = [
 <p><a href="tour.mp4" download>Download the video</a>.</p>`
           ),
           p('The source element names the file and its type. A track with kind="captions" carries the words and the relevant sounds, such as a door closing, for people who cannot hear the audio. The srclang names the language, and the label is what the viewer sees in the captions menu.'),
-          p('Captions are not the same as subtitles. Subtitles translate dialogue for viewers who can hear it; captions also describe meaningful sounds. The crossorigin attribute is only needed here because the preview loads the track from the same site but the frame has an opaque origin.'),
+          p('Captions are not the same as subtitles. Subtitles transcribe or translate dialogue. Captions also describe meaningful sounds. The crossorigin attribute is only needed here because the preview loads the track from the same site but the frame has an opaque origin.'),
           note('A browser that cannot play the video shows a fallback only if it can use one. Put a download link below the player so readers can reach the file when playback fails.')
         ],
         quiz(
           'Which track kind carries spoken words and relevant sounds for a viewer who cannot hear the audio?',
           ['kind="subtitles"', 'kind="descriptions"', 'kind="captions"'],
           2,
-          'Captions include dialogue and meaningful sounds. Subtitles translate dialogue, and descriptions are spoken audio describing the visuals.'
+          'Captions include dialogue and meaningful sounds. Subtitles transcribe or translate dialogue. Description tracks provide timed text about visual content for nonvisual presentation.'
         ),
         challenge(
           'Embed a video with controls and a poster, an MP4 source, an English captions track, and a download link below the player.',
@@ -496,7 +484,7 @@ export const htmlModulesMetaMedia = [
         challenge(
           'Build the page skeleton: a skip link to #main, a header with a navigation labelled "Main", a main region with id="main" and an h1, and a footer.',
           [
-            'The first link is a skip link to #main with the text "Skip to content".',
+            'Make the skip link to #main the first keyboard-reachable link or control. Its text is "Skip to content".',
             'Include a header element.',
             'Include a nav element with aria-label="Main" and at least one link.',
             'Include a main element with id="main" and an h1 inside it.',
@@ -524,11 +512,17 @@ export const htmlModulesMetaMedia = [
 </body>`,
           'The skip link goes first in the body. The main element keeps its id and holds the h1.',
           [
-            check('The first link is a skip link to #main.', ({ doc }) => {
-              const first = doc.querySelector('a');
-              return (
-                first?.getAttribute('href') === '#main' &&
-                (first.textContent || '').trim() === 'Skip to content'
+            check('The skip link is available before the other links and controls.', ({ doc }) => {
+              const first = doc.querySelector('a[href]');
+              if (first?.getAttribute('href') !== '#main' || first.textContent.trim() !== 'Skip to content') return false;
+              const candidates = [...doc.body.querySelectorAll('a[href], button, input, select, textarea, summary, iframe, [tabindex], [contenteditable="true"]')];
+              const reachable = candidates.filter((element) => {
+                const style = doc.defaultView.getComputedStyle(element);
+                return element.tabIndex >= 0 && !element.matches(':disabled, input[type="hidden"]') &&
+                  !element.closest('[inert]') && style.visibility === 'visible' && element.getClientRects().length > 0;
+              });
+              return reachable[0] === first && !reachable.slice(1).some((element) =>
+                element.tabIndex > 0 && (first.tabIndex === 0 || element.tabIndex < first.tabIndex)
               );
             }),
             exists('The page has a header.', 'header'),
@@ -536,7 +530,9 @@ export const htmlModulesMetaMedia = [
               'The navigation is labelled and contains a link.',
               ({ doc }) => Boolean(doc.querySelector('nav[aria-label="Main"] a'))
             ),
-            exists('The main region has id="main".', 'main#main'),
+            check('The main region has the unique id "main".', ({ doc }) =>
+              doc.querySelectorAll('#main').length === 1 && Boolean(doc.querySelector('main#main'))
+            ),
             exists('The h1 lives inside the main region.', 'main#main h1'),
             exists('The page has a footer.', 'footer')
           ]

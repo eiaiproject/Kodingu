@@ -56,7 +56,7 @@ export const lesson = {
       "0"
     ],
     "answer": 0,
-    "explanation": "Arrays count from 0, so the second value sits at index 1. The length is 2, which is a different number."
+    "explanation": "Arrays count from 0, so the second value sits at index 1. The length counts every item in the array."
   },
   "challenge": {
     "prompt": "Create an array with the steps Plan and Write. Add one li to #list for each step, in order, without repeating the element code by hand.",

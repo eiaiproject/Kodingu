@@ -5,11 +5,17 @@ export const textOf = (doc, selector) => normalize(doc.querySelector(selector)?.
 export const textsOf = (doc, selector) =>
   Array.from(doc.querySelectorAll(selector)).map((node) => normalize(node.textContent));
 
+export function uniqueMetadata(doc, selector) {
+  const entries = doc.querySelectorAll(selector);
+  return entries.length === 1 && entries[0].parentElement === doc.head ? entries[0] : null;
+}
+
 export function parseJsonLd(doc) {
-  const node = doc.querySelector('script[type="application/ld+json"]');
+  const node = uniqueMetadata(doc, 'script[type="application/ld+json" i]');
   if (!node) return null;
   try {
-    return JSON.parse(node.textContent);
+    const value = JSON.parse(node.textContent);
+    return value && typeof value === 'object' && !Array.isArray(value) ? value : null;
   } catch {
     return null;
   }
@@ -31,14 +37,52 @@ export function parseCss(css, media = null) {
     .filter((rule) => rule instanceof CSSStyleRule);
 }
 
-const hasSelector = (rule, selector) =>
-  rule.selectorText.split(',').some((part) => part.trim() === selector);
+function selectorEnd(source, start) {
+  let quote = '';
+  let depth = 0;
+  for (let index = start; index < source.length; index += 1) {
+    const character = source[index];
+    if (character === '\\') {
+      index += 1;
+    } else if (quote) {
+      if (character === quote) quote = '';
+    } else if (character === '"' || character === "'") {
+      quote = character;
+    } else if (character === '(' || character === '[') {
+      depth += 1;
+    } else if (character === ')' || character === ']') {
+      depth -= 1;
+    } else if (depth === 0 && character === ',') {
+      return index;
+    }
+  }
+  return source.length;
+}
+
+export function hasSelector(rule, selector) {
+  const source = rule.selectorText;
+  let start = 0;
+  while (start < source.length) {
+    const end = selectorEnd(source, start);
+    if (source.slice(start, end).trim() === selector) return true;
+    start = end + 1;
+  }
+  return false;
+}
 
 export function cssRule(css, selector, media = null) {
   const rules = parseCss(css, media).filter((rule) => hasSelector(rule, selector));
   if (!rules.length) return null;
   const declarations = document.createElement('span').style;
   declarations.cssText = rules.map((rule) => rule.style.cssText).join(' ');
+  for (const { style } of rules) {
+    for (const property of style) {
+      const value = style.getPropertyValue(property);
+      if (value && style.getPropertyPriority(property) === 'important') {
+        declarations.setProperty(property, value, 'important');
+      }
+    }
+  }
   return { declarations };
 }
 
@@ -122,4 +166,38 @@ export function textContrast(element) {
   const paper = backgrounds.reduceRight((below, above) => blend(above, below), { r: 255, g: 255, b: 255 });
   const ink = parseColor(view.getComputedStyle(element).color);
   return ink ? colorContrast(blend(ink, paper), paper) : 0;
+}
+
+
+export function validViewport(doc) {
+  const tags = doc.querySelectorAll('meta[name="viewport" i]');
+  if (tags.length !== 1 || tags[0].parentElement !== doc.head) return false;
+  const settings = new Map();
+  for (const part of tags[0].content.toLowerCase().split(',')) {
+    const [key, value, extra] = part.split('=').map((token) => token.trim());
+    if (!key || !value || extra !== undefined || settings.has(key)) return false;
+    settings.set(key, value);
+  }
+  const scale = settings.get('initial-scale') || '';
+  return settings.get('width') === 'device-width' && /^0*1(?:\.0+)?$/.test(scale);
+}
+
+
+export function isSuppliedSeal(image) {
+  const source = image?.getAttribute('src') || '';
+  const data = /^data:image\/svg\+xml(;base64)?,(.+)$/i.exec(source);
+  if (!data || data[2].length > 2048) return false;
+  try {
+    const encoded = decodeURIComponent(data[2]);
+    const svg = new DOMParser().parseFromString(data[1] ? atob(encoded) : encoded, 'image/svg+xml').documentElement;
+    const rect = svg.firstElementChild;
+    return svg.localName === 'svg' && svg.namespaceURI === 'http://www.w3.org/2000/svg' &&
+      svg.getAttribute('width') === '160' && svg.getAttribute('height') === '100' &&
+      svg.attributes.length === 3 && svg.children.length === 1 &&
+      rect.localName === 'rect' && rect.attributes.length === 3 && rect.children.length === 0 &&
+      rect.getAttribute('width') === '160' && rect.getAttribute('height') === '100' &&
+      rect.getAttribute('fill')?.toLowerCase() === '#b23a2f';
+  } catch {
+    return false;
+  }
 }
