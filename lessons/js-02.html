@@ -89,7 +89,7 @@ document.querySelector(&#39;#path&#39;).textContent =
   `/course/${course.toLowerCase()}/lesson-${lesson}`;</code></pre>
         </div>
           <p>Strings have methods. toLowerCase returns a lowercase copy, and it does not change the original variable. Join a path with slashes and keep each part in the right case. A string is immutable: methods return a new string instead of editing the old one.</p>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Use a template literal when a sentence mixes values. Use a plain string when nothing is inserted. This example uses unpadded lesson numbers, such as lesson-2 and lesson-12.</p></aside>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>In the starter, showLesson groups the display lines. Its parameters are the values between parentheses. Keep the provided call and write your template literals inside the braces. Use a template literal when a sentence mixes values. Use a plain string when nothing is inserted. This example uses unpadded lesson numbers, such as lesson-2 and lesson-12.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -97,10 +97,10 @@ document.querySelector(&#39;#path&#39;).textContent =
             <h2 id="practice-heading">Your turn</h2>
             <span class="exercise-kicker">Challenge</span>
           </div>
-          <p class="challenge-prompt">Create course as &quot;HTML&quot; and lesson as 12. Set the greeting to &quot;HTML lesson 12&quot; and the path to &quot;/course/html/lesson-12&quot;.</p>
+          <p class="challenge-prompt">Keep the supplied course and lesson values. Complete showLesson so it can display those values and a different pair during Check. Set the greeting to &quot;HTML lesson 12&quot; and the path to &quot;/course/html/lesson-12&quot;.</p>
           <ul class="requirements">
-            <li>Declare const course as &quot;HTML&quot;.</li>
-            <li>Declare const lesson as 12.</li>
+            <li>Keep const course as &quot;HTML&quot; and pass it to showLesson.</li>
+            <li>Keep const lesson as 12 and pass it to showLesson.</li>
             <li>Set #greeting with a template literal.</li>
             <li>Set #path with a lowercase course name.</li>
             <li>Use toLowerCase for the course part of the path.</li>

@@ -41,7 +41,7 @@ export const lesson = {
     },
     {
       "type": "note",
-      "text": "Use a template literal when a sentence mixes values. Use a plain string when nothing is inserted. This example uses unpadded lesson numbers, such as lesson-2 and lesson-12."
+      "text": "In the starter, showLesson groups the display lines. Its parameters are the values between parentheses. Keep the provided call and write your template literals inside the braces. Use a template literal when a sentence mixes values. Use a plain string when nothing is inserted. This example uses unpadded lesson numbers, such as lesson-2 and lesson-12."
     }
   ],
   "quiz": {
@@ -55,21 +55,22 @@ export const lesson = {
     "explanation": "The braces hold an expression, so the addition runs before the value is inserted. Without braces, the text would stay literal."
   },
   "challenge": {
-    "prompt": "Create course as \"HTML\" and lesson as 12. Set the greeting to \"HTML lesson 12\" and the path to \"/course/html/lesson-12\".",
+    "prompt": "Keep the supplied course and lesson values. Complete showLesson so it can display those values and a different pair during Check. Set the greeting to \"HTML lesson 12\" and the path to \"/course/html/lesson-12\".",
     "requirements": [
-      "Declare const course as \"HTML\".",
-      "Declare const lesson as 12.",
+      "Keep const course as \"HTML\" and pass it to showLesson.",
+      "Keep const lesson as 12 and pass it to showLesson.",
       "Set #greeting with a template literal.",
       "Set #path with a lowercase course name.",
       "Use toLowerCase for the course part of the path."
     ],
-    "starter": "// Build the greeting and the path.\n\n",
-    "solution": "const course = 'HTML';\nconst lesson = 12;\n\ndocument.querySelector('#greeting').textContent = `${course} lesson ${lesson}`;\ndocument.querySelector('#path').textContent =\n  `/course/${course.toLowerCase()}/lesson-${lesson}`;",
+    "starter": "const course = 'HTML';\nconst lesson = 12;\n\nfunction showLesson(courseName, lessonNumber) {\n  // Write the greeting and path using the two inputs.\n}\n\nshowLesson(course, lesson);",
+    "solution": "const course = 'HTML';\nconst lesson = 12;\n\nfunction showLesson(courseName, lessonNumber) {\n  document.querySelector('#greeting').textContent = `${courseName} lesson ${lessonNumber}`;\n  document.querySelector('#path').textContent =\n    `/course/${courseName.toLowerCase()}/lesson-${lessonNumber}`;\n}\n\nshowLesson(course, lesson);",
     "hint": "The greeting needs the course, a space, the word lesson, and the number. The path needs slashes and a lowercase course name.",
     "tests": [
       {
-        "label": "The script runs without errors.",
-        "run": ({ error }) => !error
+        "label": "The supplied course and lesson values are available.",
+        "run": () => typeof course === 'string' && course === 'HTML' &&
+                typeof lesson === 'number' && lesson === 12
       },
       {
         "label": "The greeting says \"HTML lesson 12\".",
@@ -84,8 +85,14 @@ export const lesson = {
         "run": ({ raw }) => raw.includes('`')
       },
       {
-        "label": "The path lowercases the course name.",
-        "run": ({ raw }) => raw.includes('toLowerCase')
+        "label": "Another course and lesson number update both lines correctly.",
+        "preflight": "if (typeof showLesson === 'function') showLesson('JavaScript', 7);",
+        "run": ({ doc }) => {
+                if (typeof showLesson !== 'function') return false;
+                showLesson('JavaScript', 7);
+                return textOf(doc, '#greeting') === 'JavaScript lesson 7' &&
+                  textOf(doc, '#path') === '/course/javascript/lesson-7';
+              }
       }
     ]
   }

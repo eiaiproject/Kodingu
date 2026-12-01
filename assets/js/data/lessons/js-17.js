@@ -67,7 +67,7 @@ export const lesson = {
       "Read the name and email properties from the result.",
       "Write \"Ada (ada@example.com)\" into #result.",
       "Use getAll(\"topics\") to collect the checked boxes and join them with \" + \".",
-      "Listen for submit, call event.preventDefault(), then read the form again."
+      "On each submit, prevent the default and show the current fields and checked topics. An empty selection shows no topics."
     ],
     "starter": "const form = document.querySelector('#signup');\nconst result = document.querySelector('#result');\nconst topics = document.querySelector('#topics');\n\nresult.textContent = 'No result.';\ntopics.textContent = 'No topics.';",
     "solution": "const form = document.querySelector('#signup');\nconst result = document.querySelector('#result');\nconst topics = document.querySelector('#topics');\n\nfunction showData() {\n  const data = Object.fromEntries(new FormData(form));\n  const checked = new FormData(form).getAll('topics');\n  result.textContent = `${data.name} (${data.email})`;\n  topics.textContent = checked.join(' + ');\n}\n\nform.addEventListener('submit', (event) => {\n  event.preventDefault();\n  showData();\n});\n\nshowData();",
@@ -75,31 +75,83 @@ export const lesson = {
     "tests": [
       {
         "label": "The result shows the named fields.",
-        "run": (({ doc }) => textOf(doc, "#result") === "Ada (ada@example.com)")
+        "evidence": {
+          "kind": "text",
+          "selector": "#result",
+          "expected": "Ada (ada@example.com)"
+        },
+        "probe": {
+          "kind": "text",
+          "selector": "#result",
+          "expected": "Ada (ada@example.com)"
+        }
       },
       {
         "label": "The checked topics are collected, not overwritten.",
-        "run": (({ doc }) => textOf(doc, "#topics") === "html + css")
+        "evidence": {
+          "kind": "text",
+          "selector": "#topics",
+          "expected": "html + css"
+        },
+        "probe": {
+          "kind": "text",
+          "selector": "#topics",
+          "expected": "html + css"
+        }
       },
       {
         "label": "The script reads the form with FormData.",
-        "run": (({ raw: source }) => /new FormData\(/.test(source))
+        "probe": {
+          "kind": "raw",
+          "pattern": String.raw`new FormData\(`,
+          "flags": ""
+        }
       },
       {
         "label": "The script turns the entries into an object.",
-        "run": (({ raw: source }) => /Object\.fromEntries\(/.test(source))
+        "probe": {
+          "kind": "raw",
+          "pattern": String.raw`Object\.fromEntries\(`,
+          "flags": ""
+        }
       },
       {
         "label": "The script collects repeated values with getAll.",
-        "run": (({ raw: source }) => /getAll\(/.test(source))
+        "probe": {
+          "kind": "raw",
+          "pattern": String.raw`getAll\(`,
+          "flags": ""
+        }
       },
       {
-        "label": "The script prevents the default submit.",
-        "run": (({ raw: source }) => /preventDefault\(/.test(source))
+        "label": "Submitting changed data prevents navigation and shows the latest values.",
+        "run": ({ doc }) => {
+                const form = doc.querySelector('#signup');
+                form.elements.name.value = 'Grace';
+                form.elements.email.value = 'grace@example.com';
+                const boxes = form.querySelectorAll('input[name="topics"]');
+                boxes[0].checked = false;
+                boxes[2].checked = true;
+                const submit = new Event('submit', { bubbles: true, cancelable: true });
+                return !form.dispatchEvent(submit) &&
+                  textOf(doc, '#result') === 'Grace (grace@example.com)' &&
+                  textOf(doc, '#topics') === 'css + js';
+              }
       },
       {
-        "label": "The script listens for submit.",
-        "run": (({ raw: source }) => /addEventListener\(\s*['"]submit['"]/.test(source))
+        "label": "Resubmission updates one selected topic and then clears an empty selection.",
+        "run": ({ doc }) => {
+                const form = doc.querySelector('#signup');
+                const boxes = form.querySelectorAll('input[name="topics"]');
+                const submit = () => !form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+                boxes[0].checked = false;
+                if (!submit() || textOf(doc, '#topics') !== 'css') return false;
+                boxes[1].checked = false;
+                form.elements.name.value = 'Lin';
+                form.elements.email.value = 'lin@example.com';
+                return submit() && textOf(doc, '#topics') === '' &&
+                  textOf(doc, '#result') === 'Lin (lin@example.com)';
+              }
       }
     ]
   }

@@ -77,23 +77,23 @@ export const lesson = {
       },
       {
         "label": "The row is a flex container.",
-        "run": ({ css }) => cssHas(css, '.row', 'display', 'flex')
+        "run": ({ computed }) => computed('.row').display === 'flex'
       },
       {
         "label": "The gap is 0.75rem.",
-        "run": ({ css }) => cssHas(css, '.row', 'gap', '0.75rem')
+        "run": ({ computed }) => computed('.row').rowGap === '12px' && computed('.row').columnGap === '12px'
       },
       {
         "label": "The items can wrap.",
-        "run": ({ css }) => cssHas(css, '.row', 'flex-wrap', 'wrap')
+        "run": ({ computed }) => computed('.row').flexWrap === 'wrap'
       },
       {
         "label": "The chips can grow.",
-        "run": ({ css }) => cssHas(css, '.chip', 'flex-grow', '1')
+        "run": ({ computed }) => computed('.chip').flexGrow === '1'
       },
       {
         "label": "The chips start at 6rem.",
-        "run": ({ css }) => cssHas(css, '.chip', 'flex-basis', '6rem')
+        "run": ({ computed }) => computed('.chip').flexBasis === '96px'
       }
     ]
   }

@@ -80,7 +80,7 @@ export const lesson = {
       },
       {
         "label": "The declaration has a colon and a closing semicolon.",
-        "run": ({ raw }) => /color:\s*#275da8\s*;/i.test(raw)
+        "run": ({ raw }) => /color:\s*(?:#275da8|rgb\(\s*39\s*,\s*93\s*,\s*168\s*\))\s*;/i.test(raw)
       },
       {
         "label": "No malformed color declaration remains.",

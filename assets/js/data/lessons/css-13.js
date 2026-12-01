@@ -74,27 +74,74 @@ export const lesson = {
     "tests": [
       {
         "label": ":root declares --ink as #1f1d1a.",
-        "run": (({ css: source }) => cssHas(source, ":root", "--ink", "#1f1d1a"))
+        "evidence": {
+          "kind": "css",
+          "selector": ":root",
+          "property": "--ink",
+          "expected": "#1f1d1a"
+        },
+        "probe": {
+          "kind": "css",
+          "selector": ":root",
+          "property": "--ink",
+          "expected": "#1f1d1a"
+        }
       },
       {
         "label": ":root declares --paper as #f3efe6.",
-        "run": (({ css: source }) => cssHas(source, ":root", "--paper", "#f3efe6"))
+        "evidence": {
+          "kind": "css",
+          "selector": ":root",
+          "property": "--paper",
+          "expected": "#f3efe6"
+        },
+        "probe": {
+          "kind": "css",
+          "selector": ":root",
+          "property": "--paper",
+          "expected": "#f3efe6"
+        }
       },
       {
         "label": "The body color reads var(--ink).",
-        "run": (({ css: source }) => cssHas(source, "body", "color", "var(--ink)"))
+        "evidence": {
+          "kind": "css",
+          "selector": "body",
+          "property": "color",
+          "expected": "var(--ink)"
+        },
+        "probe": {
+          "kind": "css",
+          "selector": "body",
+          "property": "color",
+          "expected": "var(--ink)"
+        }
       },
       {
         "label": "The body background reads var(--paper).",
-        "run": (({ css: source }) => cssHas(source, "body", "background", "var(--paper)"))
+        "run": ({ css: source }) =>
+              cssHas(source, 'body', 'background', 'var(--paper)') ||
+              cssHas(source, 'body', 'background-color', 'var(--paper)')
       },
       {
         "label": "The note overrides --ink.",
-        "run": (({ css: source }) => cssHas(source, ".note", "--ink", "#b23a2f"))
+        "evidence": {
+          "kind": "css",
+          "selector": ".note",
+          "property": "--ink",
+          "expected": "#b23a2f"
+        },
+        "probe": {
+          "kind": "css",
+          "selector": ".note",
+          "property": "--ink",
+          "expected": "#b23a2f"
+        }
       },
       {
         "label": "The tag has a fallback color.",
-        "run": (({ css: source }) => cssHas(source, ".tag", "color", "var(--accent, #275da8)"))
+        "run": ({ css: source }) =>
+              /^var\(\s*--accent\s*,/.test(cssValue(source, '.tag', 'color'))
       },
       {
         "label": "The rendered note uses the local override.",

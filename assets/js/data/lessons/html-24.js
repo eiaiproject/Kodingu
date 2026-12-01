@@ -81,31 +81,49 @@ export const lesson = {
     "tests": [
       {
         "label": "The image uses the field notes file.",
-        "run": (({ doc }) => Boolean(doc.querySelector("img[src=\"field-notes.jpg\"]")))
+        "evidence": {
+          "kind": "exists",
+          "selector": "img[src=\"field-notes.jpg\"]"
+        },
+        "probe": {
+          "kind": "exists",
+          "selector": "img[src=\"field-notes.jpg\"]"
+        }
       },
       {
         "label": "The image has descriptive alt text.",
-        "run": (({ doc }) => doc.querySelector("img")?.getAttribute("alt") === "Open field notes on a desk")
+        "evidence": {
+          "kind": "attr",
+          "selector": "img[src=\"field-notes.jpg\"]",
+          "name": "alt",
+          "expected": "Open field notes on a desk"
+        },
+        "probe": {
+          "kind": "attr",
+          "selector": "img[src=\"field-notes.jpg\"]",
+          "name": "alt",
+          "expected": "Open field notes on a desk"
+        }
       },
       {
         "label": "srcset offers both the 480w and 960w candidates.",
         "run": ({ doc }) => {
-              const srcset = doc.querySelector('img')?.getAttribute('srcset') || '';
+              const srcset = doc.querySelector('img[src="field-notes.jpg"]')?.getAttribute('srcset') || '';
               const candidates = new Set(srcset.split(',').map((item) => item.trim().replace(/\s+/g, ' ')));
-              return candidates.has('field-notes-480.jpg 480w') && candidates.has('field-notes-960.jpg 960w');
+              return candidates.size === 2 && srcset.split(',').length === 2 && candidates.has('field-notes-480.jpg 480w') && candidates.has('field-notes-960.jpg 960w');
             }
       },
       {
         "label": "sizes estimates 100vw through 600px and 50vw otherwise.",
         "run": ({ doc }) =>
               /^\s*\(\s*max-width\s*:\s*600px\s*\)\s+100vw\s*,\s*50vw\s*$/i.test(
-                doc.querySelector('img')?.getAttribute('sizes') || ''
+                doc.querySelector('img[src="field-notes.jpg"]')?.getAttribute('sizes') || ''
               )
       },
       {
         "label": "The image reserves its space with width and height.",
         "run": ({ doc }) => {
-              const image = doc.querySelector('img');
+              const image = doc.querySelector('img[src="field-notes.jpg"]');
               return (
                 image?.getAttribute('width') === '960' &&
                 image?.getAttribute('height') === '640'

@@ -10,6 +10,8 @@
     "lesson-data": "node scripts/make-lesson-data.mjs",
     "pages": "node scripts/make-pages.mjs",
     "verify": "node scripts/verify.mjs",
+    "verify:assessment": "node scripts/assessment/corpus.mjs",
+    "assessment:evidence": "node scripts/assessment/evidence.mjs",
     "lint": "eslint .",
     "audit:ui": "node scripts/audit-ui.mjs",
     "smoke:browsers": "node scripts/smoke-browsers.mjs",

@@ -137,7 +137,7 @@ export const courses = [
         "description": "Five lessons on metadata, ids and classes, grouping, clean markup, and a page that uses all of it.",
         "review": {
           "prompt": "Without scrolling back: what does charset declare, what does lang declare, and why does a duplicate id break a fragment link?",
-          "answer": "charset declares the text encoding. lang declares the language of the text. A duplicate id makes the jump target ambiguous, so the browser picks one and the other is unreachable."
+          "answer": "charset declares the text encoding. lang declares the language of the text. Duplicate IDs are invalid. A fragment link targets the first matching ID in document order."
         },
         "lessons": [
           {

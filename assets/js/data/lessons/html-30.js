@@ -71,7 +71,14 @@ export const lesson = {
     "tests": [
       {
         "label": "The page has a canvas with id chart.",
-        "run": (({ doc }) => Boolean(doc.querySelector("canvas#chart")))
+        "evidence": {
+          "kind": "exists",
+          "selector": "canvas#chart"
+        },
+        "probe": {
+          "kind": "exists",
+          "selector": "canvas#chart"
+        }
       },
       {
         "label": "The canvas has a drawing size.",
@@ -82,11 +89,33 @@ export const lesson = {
       },
       {
         "label": "The canvas exposes an image role.",
-        "run": (({ doc }) => doc.querySelector("canvas")?.getAttribute("role") === "img")
+        "evidence": {
+          "kind": "attr",
+          "selector": "canvas",
+          "name": "role",
+          "expected": "img"
+        },
+        "probe": {
+          "kind": "attr",
+          "selector": "canvas",
+          "name": "role",
+          "expected": "img"
+        }
       },
       {
         "label": "The canvas has an accessible label.",
-        "run": (({ doc }) => doc.querySelector("canvas")?.getAttribute("aria-label") === "A simple bar chart")
+        "evidence": {
+          "kind": "attr",
+          "selector": "canvas",
+          "name": "aria-label",
+          "expected": "A simple bar chart"
+        },
+        "probe": {
+          "kind": "attr",
+          "selector": "canvas",
+          "name": "aria-label",
+          "expected": "A simple bar chart"
+        }
       },
       {
         "label": "The canvas contains fallback text.",

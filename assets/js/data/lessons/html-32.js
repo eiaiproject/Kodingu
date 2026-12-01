@@ -80,7 +80,16 @@ export const lesson = {
       },
       {
         "label": "The paragraph reads \"Tom & Jerry\".",
-        "run": (({ doc }) => textOf(doc, "p") === "Tom & Jerry")
+        "evidence": {
+          "kind": "text",
+          "selector": "p",
+          "expected": "Tom & Jerry"
+        },
+        "probe": {
+          "kind": "text",
+          "selector": "p",
+          "expected": "Tom & Jerry"
+        }
       },
       {
         "label": "The relative link points at the field notes page.",
@@ -91,7 +100,14 @@ export const lesson = {
       },
       {
         "label": "The email link uses mailto.",
-        "run": (({ doc }) => Boolean(doc.querySelector("a[href=\"mailto:hello@example.com\"]")))
+        "evidence": {
+          "kind": "exists",
+          "selector": "a[href=\"mailto:hello@example.com\"]"
+        },
+        "probe": {
+          "kind": "exists",
+          "selector": "a[href=\"mailto:hello@example.com\"]"
+        }
       },
       {
         "label": "The image has a relative source and useful alt text.",
@@ -105,7 +121,11 @@ export const lesson = {
       },
       {
         "label": "The source writes the ampersand as an entity.",
-        "run": (({ raw: source }) => /&amp;/.test(source))
+        "probe": {
+          "kind": "raw",
+          "pattern": "&amp;",
+          "flags": ""
+        }
       }
     ]
   }

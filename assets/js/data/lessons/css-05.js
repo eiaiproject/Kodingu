@@ -74,8 +74,7 @@ export const lesson = {
       {
         "label": "The body uses a Georgia stack with a serif fallback.",
         "run": ({ css }) =>
-                cssIncludes(css, 'body', 'font-family', 'georgia') &&
-                cssIncludes(css, 'body', 'font-family', 'serif')
+                /^['"]?georgia['"]?\s*,\s*serif$/i.test(cssRule(css, 'body')?.declarations.fontFamily || '')
       },
       {
         "label": "The body font size is 1rem.",
@@ -87,11 +86,11 @@ export const lesson = {
       },
       {
         "label": "The h1 font size is 2rem.",
-        "run": ({ css }) => cssHas(css, 'h1', 'font-size', '2rem')
+        "run": ({ computed }) => computed('h1').fontSize === '32px'
       },
       {
         "label": "Paragraphs have a 1rem bottom margin.",
-        "run": ({ css }) => cssHas(css, 'p', 'margin-bottom', '1rem')
+        "run": ({ computed }) => computed('p').marginBottom === '16px'
       }
     ]
   }

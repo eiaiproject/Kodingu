@@ -78,11 +78,29 @@ export const lesson = {
     "tests": [
       {
         "label": "The heading shows the object title.",
-        "run": (({ doc }) => textOf(doc, "#title") === "Objects")
+        "evidence": {
+          "kind": "text",
+          "selector": "#title",
+          "expected": "Objects"
+        },
+        "probe": {
+          "kind": "text",
+          "selector": "#title",
+          "expected": "Objects"
+        }
       },
       {
         "label": "The summary shows \"9 minutes\".",
-        "run": (({ doc }) => textOf(doc, "#summary") === "9 minutes")
+        "evidence": {
+          "kind": "text",
+          "selector": "#summary",
+          "expected": "9 minutes"
+        },
+        "probe": {
+          "kind": "text",
+          "selector": "#summary",
+          "expected": "9 minutes"
+        }
       },
       {
         "label": "The script reads a property with a dot.",

@@ -62,7 +62,7 @@ export const lesson = {
       "The external link points to https://example.com with the text \"Read the example page\".",
       "The relative link points to notes/field-notes.html with the text \"Field notes\".",
       "The jump link points to #details with the text \"Skip to details\".",
-      "An element with id=\"details\" exists.",
+      "Exactly one element has id=\"details\".",
       "Each link text names its destination."
     ],
     "starter": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Links</title>\n  </head>\n  <body>\n\n  </body>\n</html>",
@@ -97,8 +97,8 @@ export const lesson = {
                     )
       },
       {
-        "label": "An element with id=\"details\" exists.",
-        "run": ({ doc }) => Boolean(doc.querySelector('#details'))
+        "label": "Exactly one element has id=\"details\".",
+        "run": ({ doc }) => doc.querySelectorAll('#details').length === 1
       }
     ]
   }

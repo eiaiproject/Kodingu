@@ -1,4 +1,4 @@
-import { cssHas, cssIncludes, cssRule, textOf, textsOf } from './data-helpers.js';
+import { cssHas, textOf, textsOf } from './data-helpers.js';
 import { courses } from './course-index.js';
 
 function courseLessonCount(courseId) {
@@ -79,11 +79,11 @@ export const extraChallenges = [
       },
       {
         label: 'The time element has datetime="2026-11-14".',
-        run: ({ doc }) => Boolean(doc.querySelector('time[datetime="2026-11-14"]'))
+        run: ({ doc }) => textOf(doc, 'article time[datetime="2026-11-14"]') === 'November 14'
       },
       {
         label: 'The time element says "November 14".',
-        run: ({ doc }) => textOf(doc, 'time') === 'November 14'
+        run: ({ doc }) => textOf(doc, 'article time') === 'November 14'
       },
       {
         label: 'The card mentions Room 2.',
@@ -92,8 +92,7 @@ export const extraChallenges = [
       {
         label: 'The link points to #schedule and says "See the schedule".',
         run: ({ doc }) =>
-          Boolean(doc.querySelector('a[href="#schedule"]')) &&
-          textOf(doc, 'a[href="#schedule"]') === 'See the schedule'
+          textOf(doc, 'article a[href="#schedule"]') === 'See the schedule'
       }
     ]
   },
@@ -138,13 +137,15 @@ export const extraChallenges = [
       },
       {
         label: 'The caption says "Lessons by course".',
-        run: ({ doc }) => textOf(doc, 'caption') === 'Lessons by course'
+        run: ({ doc }) => textOf(doc, 'table > caption') === 'Lessons by course'
       },
       {
         label: 'The column headers are "Course" and "Lessons".',
         run: ({ doc }) => {
-          const headers = textsOf(doc, 'th[scope="col"]');
-          return headers.length === 2 && headers[0] === 'Course' && headers[1] === 'Lessons';
+          const headers = textsOf(doc, 'table > thead > tr > th[scope="col" i]');
+          return doc.querySelectorAll('table > thead > tr').length === 1 &&
+            doc.querySelectorAll('table > thead > tr > *').length === 2 &&
+            headers.length === 2 && headers[0] === 'Course' && headers[1] === 'Lessons';
         }
       },
       {
@@ -161,8 +162,15 @@ export const extraChallenges = [
       {
         label: `The lesson counts are ${htmlCount}, ${cssCount}, and ${jsCount}.`,
         run: ({ doc }) => {
-          const counts = textsOf(doc, 'tbody td');
-          return counts.join('|') === `${htmlCount}|${cssCount}|${jsCount}`;
+          const rows = [...doc.querySelectorAll('table > tbody > tr')];
+          const expected = [['HTML', htmlCount], ['CSS', cssCount], ['JavaScript', jsCount]];
+          return rows.length === expected.length && rows.every((row, index) => {
+            const [heading, count] = expected[index];
+            const [header, cell] = row.cells;
+            return row.cells.length === 2 && header.matches('th[scope="row" i]') &&
+              header.textContent.trim() === heading && cell.matches('td') &&
+              cell.textContent.trim() === String(count);
+          });
         }
       }
     ]
@@ -176,7 +184,7 @@ export const extraChallenges = [
     summary: 'Style a two-part ticket with a custom property, a strong edge, and a mobile stack.',
     objective: 'Use grid, a custom property, and one media query to build a ticket layout.',
     prompt:
-      'Style the ticket. Use a grid with the code on the right, set a custom property --ticket-ink to #1f1d1a, give the left edge a 4px solid #b23a2f border, and space the code with 0.2em letter spacing. Below 480px, stack the ticket into one column.',
+      'Style the ticket. Use a grid with the code on the right, set a custom property --ticket-ink to #1f1d1a, give the left edge a 4px solid #b23a2f border, and space the code with 0.2em letter spacing. At 480px and below, stack the ticket into one column.',
     preview: ticketPreview,
     requirements: [
       'Set --ticket-ink to #1f1d1a on .ticket.',
@@ -214,20 +222,40 @@ export const extraChallenges = [
         run: ({ css }) => cssHas(css, '.ticket', '--ticket-ink', '#1f1d1a')
       },
       {
-        label: 'The ticket is a grid.',
-        run: ({ css }) => cssHas(css, '.ticket', 'display', 'grid')
+        label: 'The ticket uses a two-column grid above 480px, with the code to the right.',
+        widths: [479, 480, 481],
+        run: ({ at }) => [481, 1024].every((width) => {
+          const { computed, layout } = at(width);
+          const style = computed('.ticket');
+          return style.display === 'grid' && style.gridTemplateColumns.split(' ').length === 2 &&
+            layout('.ticket-code').x > layout('.ticket > div').x;
+        })
       },
       {
-        label: 'The ticket has a 4px solid left border.',
-        run: ({ css }) => cssIncludes(css, '.ticket', 'border-left', '4px solid')
+        label: 'The ticket has a 4px solid vermilion left border.',
+        run: ({ computed }) => {
+          const style = computed('.ticket');
+          return style.borderLeftWidth === '4px' && style.borderLeftStyle === 'solid' &&
+            style.borderLeftColor === 'rgb(178, 58, 47)';
+        }
       },
       {
         label: 'The ticket code has 0.2em letter spacing.',
-        run: ({ css }) => cssHas(css, '.ticket-code', 'letter-spacing', '0.2em')
+        run: ({ computed }) => {
+          const style = computed('.ticket-code');
+          return Math.abs(Number.parseFloat(style.letterSpacing) - Number.parseFloat(style.fontSize) * 0.2) < 0.01;
+        }
       },
       {
-        label: 'Below 480px the ticket has one column.',
-        run: ({ css }) => cssHas(css, '.ticket', 'grid-template-columns', '1fr', '(max-width: 480px)')
+        label: 'At 480px and below, the ticket uses one grid column and the code follows the text.',
+        run: ({ at }) => [479, 480].every((width) => {
+          const { computed, layout } = at(width);
+          const style = computed('.ticket');
+          const code = layout('.ticket-code');
+          const text = layout('.ticket > div');
+          return style.display === 'grid' && style.gridTemplateColumns.split(' ').length === 1 &&
+            Math.abs(code.x - text.x) < 1 && code.y > text.y;
+        })
       }
     ]
   },
@@ -240,7 +268,7 @@ export const extraChallenges = [
     summary: 'Give a quotation a measured line, a quiet rule, and a smaller mobile step.',
     objective: 'Style a figure and its quote, then tune the spacing at a narrow width.',
     prompt:
-      'Center the quote at a maximum width of 34rem. Give it 1.5rem of padding and rules above and below. Remove the default blockquote margin, set the caption to #6b655b, and reduce the padding to 1rem below 640px.',
+      'Center the quote at a maximum width of 34rem. Give it 1.5rem of padding and rules above and below. Remove the default blockquote margin, set the caption to #6b655b, and reduce the padding to 1rem at 640px and below.',
     preview: quotePreview,
     requirements: [
       'Set .quote max-width to 34rem and margin-inline to auto.',
@@ -287,10 +315,13 @@ export const extraChallenges = [
         run: ({ css }) => cssHas(css, '.quote', 'margin-inline', 'auto')
       },
       {
-        label: 'The quote has top and bottom borders.',
-        run: ({ css }) =>
-          cssRule(css, '.quote')?.declarations['border-top'] &&
-          cssRule(css, '.quote')?.declarations['border-bottom']
+        label: 'The quote has visible top and bottom borders and 1.5rem padding above 640px.',
+        widths: [639, 640, 641],
+        run: ({ at }) => [641, 1024].every((width) => {
+          const style = at(width).computed('.quote');
+          return Number.parseFloat(style.borderTopWidth) > 0 && Number.parseFloat(style.borderBottomWidth) > 0 &&
+            ['Top', 'Right', 'Bottom', 'Left'].every((side) => style['padding' + side] === '24px');
+        })
       },
       {
         label: 'The blockquote margin is 0.',
@@ -301,8 +332,11 @@ export const extraChallenges = [
         run: ({ css }) => cssHas(css, '.quote figcaption', 'color', '#6b655b')
       },
       {
-        label: 'Below 640px the quote padding is 1rem.',
-        run: ({ css }) => cssHas(css, '.quote', 'padding', '1rem', '(max-width: 640px)')
+        label: 'At 640px and below, the quote has 1rem padding on every side.',
+        run: ({ at }) => [639, 640].every((width) => {
+          const style = at(width).computed('.quote');
+          return ['Top', 'Right', 'Bottom', 'Left'].every((side) => style['padding' + side] === '16px');
+        })
       }
     ]
   },

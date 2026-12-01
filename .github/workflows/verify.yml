@@ -27,6 +27,7 @@ jobs:
       - run: npm run lint
       - run: ./node_modules/.bin/playwright install --with-deps chromium
       - run: npm run verify
+      - run: npm run verify:assessment
       - run: npm run audit:ui
 
   smoke:
@@ -40,4 +41,6 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: ./node_modules/.bin/playwright install --with-deps firefox webkit
+      - run: node scripts/assessment/corpus.mjs /tmp/assessment-firefox.json firefox
+      - run: node scripts/assessment/corpus.mjs /tmp/assessment-webkit.json webkit
       - run: npm run smoke:browsers

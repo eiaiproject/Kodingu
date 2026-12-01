@@ -104,12 +104,14 @@ export const lesson = {
               }
       },
       {
-        "label": "Two clicks set the count to 2.",
+        "label": "The counter increases by one on each of four clicks.",
         "run": ({ doc }) => {
                 const button = doc.querySelector('#add');
-                button.click();
-                button.click();
-                return textOf(doc, '#count') === '2';
+                if (!button) return false;
+                return [1, 2, 3, 4].every((count) => {
+                  button.click();
+                  return textOf(doc, '#count') === String(count);
+                });
               }
       }
     ]

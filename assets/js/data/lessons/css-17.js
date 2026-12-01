@@ -72,19 +72,52 @@ export const lesson = {
     "tests": [
       {
         "label": "The link changes color on hover.",
-        "run": (({ css: source }) => cssHas(source, ".link:hover", "color", "#b23a2f"))
+        "evidence": {
+          "kind": "css",
+          "selector": ".link:hover",
+          "property": "color",
+          "expected": "#b23a2f"
+        },
+        "probe": {
+          "kind": "css",
+          "selector": ".link:hover",
+          "property": "color",
+          "expected": "#b23a2f"
+        }
       },
       {
         "label": "The keyboard focus ring is visible.",
-        "run": (({ css: source }) => cssHas(source, ".link:focus-visible", "outline", "2px solid #b23a2f"))
+        "evidence": {
+          "kind": "css",
+          "selector": ".link:focus-visible",
+          "property": "outline",
+          "expected": "2px solid #b23a2f"
+        },
+        "probe": {
+          "kind": "css",
+          "selector": ".link:focus-visible",
+          "property": "outline",
+          "expected": "2px solid #b23a2f"
+        }
       },
       {
         "label": "The focus ring sits away from the text.",
-        "run": (({ css: source }) => cssHas(source, ".link:focus-visible", "outline-offset", "2px"))
+        "evidence": {
+          "kind": "css",
+          "selector": ".link:focus-visible",
+          "property": "outline-offset",
+          "expected": "2px"
+        },
+        "probe": {
+          "kind": "css",
+          "selector": ".link:focus-visible",
+          "property": "outline-offset",
+          "expected": "2px"
+        }
       },
       {
         "label": "The note has a generated New label.",
-        "run": (({ css: source }) => cssHas(source, ".note::before", "content", "\"New\""))
+        "run": ({ computed }) => computed('.note', '::before').content === '"New"'
       }
     ]
   }

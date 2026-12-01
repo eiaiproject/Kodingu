@@ -73,7 +73,24 @@ export const lesson = {
     "tests": [
       {
         "label": "The list shows all three topics in order.",
-        "run": (({ doc }) => textsOf(doc, "#list li").join('|') === "metadata|<em>media</em>|landmarks")
+        "evidence": {
+          "kind": "texts",
+          "selector": "#list li",
+          "expected": [
+            "metadata",
+            "<em>media</em>",
+            "landmarks"
+          ]
+        },
+        "probe": {
+          "kind": "texts",
+          "selector": "#list li",
+          "expected": [
+            "metadata",
+            "<em>media</em>",
+            "landmarks"
+          ]
+        }
       },
       {
         "label": "The markup-like topic stays text instead of becoming an element.",
@@ -81,7 +98,16 @@ export const lesson = {
       },
       {
         "label": "The count reads \"3 items\".",
-        "run": (({ doc }) => textOf(doc, "#count") === "3 items")
+        "evidence": {
+          "kind": "text",
+          "selector": "#count",
+          "expected": "3 items"
+        },
+        "probe": {
+          "kind": "text",
+          "selector": "#count",
+          "expected": "3 items"
+        }
       },
       {
         "label": "The script maps the array and sets text with textContent.",

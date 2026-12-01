@@ -83,7 +83,7 @@ export const lesson = {
       },
       {
         "label": "All three rules use braces.",
-        "run": ({ css }) => cssRule(css, 'p') && cssRule(css, '.note') && cssRule(css, '#intro')
+        "run": ({ css }) => ['p', '.note', '#intro'].every((selector) => cssRule(css, selector) !== null)
       }
     ]
   }

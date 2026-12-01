@@ -72,19 +72,55 @@ export const lesson = {
     "tests": [
       {
         "label": "The page contains an SVG drawing.",
-        "run": (({ doc }) => Boolean(doc.querySelector("svg")))
+        "evidence": {
+          "kind": "exists",
+          "selector": "svg"
+        },
+        "probe": {
+          "kind": "exists",
+          "selector": "svg"
+        }
       },
       {
         "label": "The SVG defines a coordinate system.",
-        "run": (({ doc }) => doc.querySelector("svg")?.getAttribute("viewBox") === "0 0 120 60")
+        "evidence": {
+          "kind": "attr",
+          "selector": "svg",
+          "name": "viewBox",
+          "expected": "0 0 120 60"
+        },
+        "probe": {
+          "kind": "attr",
+          "selector": "svg",
+          "name": "viewBox",
+          "expected": "0 0 120 60"
+        }
       },
       {
         "label": "The SVG title names the drawing.",
-        "run": (({ doc }) => textOf(doc, "svg title") === "A vermilion bar")
+        "evidence": {
+          "kind": "text",
+          "selector": "svg title",
+          "expected": "A vermilion bar"
+        },
+        "probe": {
+          "kind": "text",
+          "selector": "svg title",
+          "expected": "A vermilion bar"
+        }
       },
       {
         "label": "The SVG description explains the drawing.",
-        "run": (({ doc }) => textOf(doc, "svg desc") === "A red rectangle on a paper background.")
+        "evidence": {
+          "kind": "text",
+          "selector": "svg desc",
+          "expected": "A red rectangle on a paper background."
+        },
+        "probe": {
+          "kind": "text",
+          "selector": "svg desc",
+          "expected": "A red rectangle on a paper background."
+        }
       },
       {
         "label": "The rectangle has the expected size and position.",

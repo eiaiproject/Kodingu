@@ -14,7 +14,8 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf
+  textsOf,
+  hasSelector
 } = dataHelpers;
 
 export const lesson = {
@@ -79,7 +80,7 @@ export const lesson = {
         "run": ({ css }) => {
                 const selectors = ['p.note', '.note'];
                 const usesImportant = parseCss(css).some((rule) =>
-                  rule.selectorText.split(',').some((part) => selectors.includes(part.trim())) &&
+                  selectors.some((selector) => hasSelector(rule, selector)) &&
                   rule.style.getPropertyPriority('color') === 'important'
                 );
                 return cssOrder(css, selectors) && !usesImportant;
@@ -97,7 +98,7 @@ export const lesson = {
         "label": "The two .tag rules set dark ink first and blue second.",
         "run": ({ css }) => {
                 const rules = parseCss(css).filter((rule) =>
-                  rule.selectorText.split(',').some((part) => part.trim() === '.tag')
+                  hasSelector(rule, '.tag')
                 );
                 const reference = document.createElement('span').style;
                 reference.color = '#1f1d1a';

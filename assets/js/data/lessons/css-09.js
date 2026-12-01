@@ -63,7 +63,7 @@ export const lesson = {
     "requirements": [
       "Target the .grid container.",
       "Set display to grid.",
-      "Set grid-template-columns to repeat(2, minmax(0, 1fr)).",
+      "Use two equal, shrinkable tracks with minmax(0, 1fr), written separately or using repeat(2, …).",
       "Set gap to 1rem."
     ],
     "starter": "/* Two equal columns that can shrink. */\n\n",
@@ -72,16 +72,17 @@ export const lesson = {
     "tests": [
       {
         "label": "The grid is a grid container.",
-        "run": ({ css }) => cssHas(css, '.grid', 'display', 'grid')
+        "run": ({ computed }) => computed('.grid').display === 'grid'
       },
       {
         "label": "There are two shrinkable equal columns.",
         "run": ({ css }) =>
-                cssHas(css, '.grid', 'grid-template-columns', 'repeat(2, minmax(0, 1fr))')
+                cssHas(css, '.grid', 'grid-template-columns', 'repeat(2, minmax(0, 1fr))') ||
+                cssHas(css, '.grid', 'grid-template-columns', 'minmax(0, 1fr) minmax(0, 1fr)')
       },
       {
         "label": "The gap is 1rem.",
-        "run": ({ css }) => cssHas(css, '.grid', 'gap', '1rem')
+        "run": ({ computed }) => computed('.grid').rowGap === '16px' && computed('.grid').columnGap === '16px'
       }
     ]
   }

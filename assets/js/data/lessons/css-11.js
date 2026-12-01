@@ -73,19 +73,35 @@ export const lesson = {
     "tests": [
       {
         "label": "The layout is a grid container.",
-        "run": ({ css }) => cssHas(css, '.layout', 'display', 'grid')
+        "widths": [
+          320,
+          639,
+          640,
+          641
+        ],
+        "run": ({ at }) => [320, 639, 640, 641, 1024].every(
+                (width) => at(width).computed('.layout').display === 'grid'
+              )
       },
       {
         "label": "The small screen uses one column.",
-        "run": ({ css }) => cssHas(css, '.layout', 'grid-template-columns', '1fr')
+        "run": ({ at }) => [320, 639].every(
+                (width) => at(width).computed('.layout').gridTemplateColumns.split(' ').length === 1
+              )
       },
       {
         "label": "The gap is 1.5rem.",
-        "run": ({ css }) => cssHas(css, '.layout', 'gap', '1.5rem')
+        "run": ({ at }) => [320, 639, 640, 641, 1024].every((width) => {
+                const style = at(width).computed('.layout');
+                return style.rowGap === '24px' && style.columnGap === '24px';
+              })
       },
       {
         "label": "The wider screen gets two columns.",
-        "run": ({ css }) => cssHas(css, '.layout', 'grid-template-columns', '2fr 1fr', 'min-width: 640px')
+        "run": ({ at }) => [640, 641, 1024].every((width) => {
+                const tracks = at(width).computed('.layout').gridTemplateColumns.split(' ').map(Number.parseFloat);
+                return tracks.length === 2 && Math.abs(tracks[0] - 2 * tracks[1]) < 1;
+              })
       },
       {
         "label": "There is a min-width 640px media query.",

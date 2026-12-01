@@ -75,15 +75,52 @@ export const lesson = {
       },
       {
         "label": "The hover state lifts the card by 2px.",
-        "run": (({ css: source }) => cssHas(source, ".card:hover", "transform", "translateY(-2px)"))
+        "evidence": {
+          "kind": "css",
+          "selector": ".card:hover",
+          "property": "transform",
+          "expected": "translateY(-2px)"
+        },
+        "probe": {
+          "kind": "css",
+          "selector": ".card:hover",
+          "property": "transform",
+          "expected": "translateY(-2px)"
+        }
       },
       {
         "label": "Reduced motion removes the transition.",
-        "run": (({ css: source }) => cssHas(source, ".card", "transition", "none", "prefers-reduced-motion: reduce"))
+        "evidence": {
+          "kind": "css",
+          "selector": ".card",
+          "property": "transition",
+          "expected": "none",
+          "media": "prefers-reduced-motion: reduce"
+        },
+        "probe": {
+          "kind": "css",
+          "selector": ".card",
+          "property": "transition",
+          "expected": "none",
+          "media": "prefers-reduced-motion: reduce"
+        }
       },
       {
         "label": "Reduced motion removes the movement as well.",
-        "run": (({ css: source }) => cssHas(source, ".card:hover", "transform", "none", "prefers-reduced-motion: reduce"))
+        "evidence": {
+          "kind": "css",
+          "selector": ".card:hover",
+          "property": "transform",
+          "expected": "none",
+          "media": "prefers-reduced-motion: reduce"
+        },
+        "probe": {
+          "kind": "css",
+          "selector": ".card:hover",
+          "property": "transform",
+          "expected": "none",
+          "media": "prefers-reduced-motion: reduce"
+        }
       }
     ]
   }

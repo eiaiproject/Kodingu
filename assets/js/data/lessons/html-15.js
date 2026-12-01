@@ -67,13 +67,14 @@ export const lesson = {
     "tests": [
       {
         "label": "The caption says \"Temperature log\".",
-        "run": ({ doc }) => textOf(doc, 'table caption') === 'Temperature log'
+        "run": ({ doc }) => doc.querySelectorAll('table').length === 1 && textOf(doc, 'table > caption') === 'Temperature log'
       },
       {
         "label": "The column headers are Time and Celsius.",
         "run": ({ doc }) => {
-                const headers = textsOf(doc, 'table thead th[scope="col"]');
-                return headers.length === 2 && headers[0] === 'Time' && headers[1] === 'Celsius';
+                const headers = textsOf(doc, 'table > thead > tr > th[scope="col" i]');
+                return doc.querySelectorAll('table > thead > tr').length === 1 &&
+                  doc.querySelectorAll('table > thead > tr > *').length === 2 && headers.length === 2 && headers[0] === 'Time' && headers[1] === 'Celsius';
               }
       },
       {
@@ -85,7 +86,7 @@ export const lesson = {
         "run": ({ doc }) =>
                 doc.querySelectorAll('table tbody tr').length === 2 &&
                 Array.from(doc.querySelectorAll('table tbody tr')).every(
-                  (row) => row.firstElementChild?.tagName === 'TH' &&
+                  (row) => row.cells.length === 2 && row.cells[1].tagName === 'TD' && row.firstElementChild?.tagName === 'TH' &&
                     row.firstElementChild.getAttribute('scope') === 'row'
                 )
       },

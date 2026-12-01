@@ -14,7 +14,8 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf
+  textsOf,
+  validViewport
 } = dataHelpers;
 
 export const lesson = {
@@ -57,7 +58,7 @@ export const lesson = {
     "requirements": [
       "Start with <!DOCTYPE html>.",
       "Set lang=\"en\" on the html element.",
-      "Include meta charset=\"UTF-8\" and the viewport meta tag.",
+      "Include meta charset=\"UTF-8\" and a viewport with width=device-width and initial-scale=1.",
       "Set the title to \"Field notes\".",
       "Add a description that says \"Notes on building pages.\"",
       "Put an h1 in the body that says \"Field notes\"."
@@ -77,22 +78,22 @@ export const lesson = {
       {
         "label": "The charset is UTF-8.",
         "run": ({ doc }) =>
-                (doc.querySelector('meta[charset]')?.getAttribute('charset') || '').toUpperCase() ===
+                (doc.querySelector('head > meta[charset]')?.getAttribute('charset') || '').toUpperCase() ===
                 'UTF-8'
       },
       {
         "label": "The viewport meta tag is present.",
         "run": ({ doc }) =>
-                Boolean(doc.querySelector('meta[name="viewport"][content*="width=device-width"]'))
+                validViewport(doc)
       },
       {
         "label": "The title is \"Field notes\".",
-        "run": ({ doc }) => textOf(doc, 'title') === 'Field notes'
+        "run": ({ doc }) => textOf(doc, 'head > title') === 'Field notes'
       },
       {
         "label": "The description is \"Notes on building pages.\"",
         "run": ({ doc }) =>
-                doc.querySelector('meta[name="description"]')?.getAttribute('content') ===
+                doc.querySelector('head > meta[name="description" i]')?.getAttribute('content') ===
                 'Notes on building pages.'
       },
       {

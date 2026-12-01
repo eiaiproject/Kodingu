@@ -354,7 +354,7 @@ async function checkCurriculumUpgrade(browser, base, assert) {
     };
     await page.goto(base + '/robots.txt');
     await page.evaluate(async ({ draft, progress, at }) => {
-      const old = await caches.open('kodingu-v52');
+      const old = await caches.open('kodingu-v53');
       await old.addAll(['/lessons/js-15.html', '/assets/js/data/lessons/js-15.js']);
       localStorage.setItem('kodingu.progress.v1', JSON.stringify(progress));
       localStorage.setItem('kodingu.draft.js-15', draft);
@@ -364,9 +364,9 @@ async function checkCurriculumUpgrade(browser, base, assert) {
     await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
     assert(await page.evaluate(async () => {
       const keys = await caches.keys();
-      return keys.includes('kodingu-v53') && !keys.includes('kodingu-v52') &&
+      return keys.includes('kodingu-v55') && !keys.includes('kodingu-v53') &&
         Boolean(await caches.match('/assets/js/data/lessons/js-15.js'));
-    }), 'curriculum upgrade: v52 visited JS-15 is migrated to the new cache');
+    }), 'curriculum upgrade: v53 visited JS-15 is migrated to the new cache');
     await openLesson(page, base, 'js-15');
     const state = await page.evaluate(() => ({
       completed: JSON.parse(localStorage.getItem('kodingu.progress.v1')),
@@ -587,7 +587,7 @@ async function checkResponsiveWorkspace(page, base, assert) {
   await openStage(page, 'quiz');
   await page.locator('input[name=quiz]').nth((lessonById.get('html-01').quiz.answer + 1) % 3).check();
   await page.locator('#quiz-check').click();
-  assert(await page.locator('#quiz-feedback').innerText() === 'That choice is incorrect. Try again.' &&
+  assert((await page.locator('#quiz-feedback').innerText()).startsWith('That choice is incorrect. Try again. ') &&
     await page.getByText(lessonById.get('html-01').quiz.explanation, { exact: true }).count() === 0,
     'quiz: incorrect feedback offers a retry without disclosing the explanation');
   await page.locator('input[name=quiz]').nth(lessonById.get('html-01').quiz.answer).check();

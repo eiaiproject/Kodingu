@@ -92,8 +92,9 @@ export const lesson = {
         "run": ({ raw }) => /\blet\s+count\b/.test(raw)
       },
       {
-        "label": "The source reassigns count.",
-        "run": ({ raw }) => /\bcount\s*(\+=\s*1|=\s*count\s*\+\s*1|=\s*4)\b/.test(raw)
+        "label": "The count starts at 3 and ends at 4.",
+        "run": ({ raw }) => typeof count === 'number' && count === 4 &&
+                /\blet\s+count\s*=\s*3\b/.test(raw)
       }
     ]
   }

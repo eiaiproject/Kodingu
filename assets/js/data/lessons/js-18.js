@@ -75,23 +75,63 @@ export const lesson = {
     "tests": [
       {
         "label": "The name comes from the saved object.",
-        "run": (({ doc }) => textOf(doc, "#name") === "Ada")
+        "evidence": {
+          "kind": "text",
+          "selector": "#name",
+          "expected": "Ada"
+        },
+        "probe": {
+          "kind": "text",
+          "selector": "#name",
+          "expected": "Ada"
+        }
       },
       {
         "label": "The lesson count comes from the saved object.",
-        "run": (({ doc }) => textOf(doc, "#count") === "3 lessons")
+        "evidence": {
+          "kind": "text",
+          "selector": "#count",
+          "expected": "3 lessons"
+        },
+        "probe": {
+          "kind": "text",
+          "selector": "#count",
+          "expected": "3 lessons"
+        }
       },
       {
         "label": "The missing key is handled before it is used.",
-        "run": (({ doc }) => textOf(doc, "#draft") === "No draft saved.")
+        "evidence": {
+          "kind": "text",
+          "selector": "#draft",
+          "expected": "No draft saved."
+        },
+        "probe": {
+          "kind": "text",
+          "selector": "#draft",
+          "expected": "No draft saved."
+        }
       },
       {
-        "label": "The script saves JSON under the expected key.",
-        "run": (({ raw: source }) => /localStorage\.setItem\(\s*['"]kodingu\.profile['"]\s*,\s*JSON\.stringify\(/.test(source))
+        "label": "The expected key contains the profile as JSON.",
+        "run": () => {
+                const value = localStorage.getItem('kodingu.profile');
+                if (value === null) return false;
+                try {
+                  const profile = JSON.parse(value);
+                  return profile?.name === 'Ada' && profile?.lessons === 3;
+                } catch {
+                  return false;
+                }
+              }
       },
       {
         "label": "The script reads the saved value with JSON.parse.",
-        "run": (({ raw: source }) => /JSON\.parse\(localStorage\.getItem\(/.test(source))
+        "probe": {
+          "kind": "raw",
+          "pattern": String.raw`JSON\.parse\(localStorage\.getItem\(`,
+          "flags": ""
+        }
       }
     ]
   }

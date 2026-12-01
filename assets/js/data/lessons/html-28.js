@@ -74,29 +74,36 @@ export const lesson = {
         "label": "The email field is a required email input.",
         "run": ({ doc }) => {
               const input = doc.querySelector('#email');
-              return input?.type === 'email' && input.required;
+              return input?.type === 'email' && input.name === 'email' && input.required;
             }
       },
       {
         "label": "The name field is required and at least two characters long.",
         "run": ({ doc }) => {
               const input = doc.querySelector('#name');
-              return input?.type === 'text' && input.required && input.minLength === 2;
+              return input?.type === 'text' && input.name === 'name' && input.required && input.minLength === 2;
             }
       },
       {
         "label": "Both fields have connected labels.",
         "run": ({ doc }) =>
-              Boolean(doc.querySelector('label[for="email"]')) &&
-              Boolean(doc.querySelector('label[for="name"]'))
+              ['email', 'name'].every((id) => {
+                const input = doc.getElementById(id);
+                return Boolean(input?.form && input.form === doc.querySelector('form') &&
+                  doc.querySelectorAll('#' + id).length === 1 &&
+                  doc.querySelector(`label[for="${id}"]`)?.control === input);
+              })
       },
       {
-        "label": "The form has a submit button.",
-        "run": (({ doc }) => Boolean(doc.querySelector("button[type=\"submit\"]")))
+        "label": "The form owns a submit button.",
+        "run": ({ doc }) =>
+              [...doc.querySelectorAll('button[type="submit"]')].some((button) =>
+                button.form !== null && button.form === doc.querySelector('form')
+              )
       },
       {
         "label": "The empty form is invalid.",
-        "run": ({ doc }) => !doc.querySelector('form').checkValidity()
+        "run": ({ doc }) => doc.querySelector('form')?.checkValidity() === false
       }
     ]
   }

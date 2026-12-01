@@ -70,19 +70,53 @@ export const lesson = {
     "tests": [
       {
         "label": "The first call returns 1.",
-        "run": (({ doc }) => textOf(doc, "#first") === "1")
+        "evidence": {
+          "kind": "text",
+          "selector": "#first",
+          "expected": "1"
+        },
+        "probe": {
+          "kind": "text",
+          "selector": "#first",
+          "expected": "1"
+        }
       },
       {
         "label": "The second call returns 2.",
-        "run": (({ doc }) => textOf(doc, "#second") === "2")
+        "evidence": {
+          "kind": "text",
+          "selector": "#second",
+          "expected": "2"
+        },
+        "probe": {
+          "kind": "text",
+          "selector": "#second",
+          "expected": "2"
+        }
       },
       {
         "label": "A separate counter starts again at 1.",
-        "run": (({ doc }) => textOf(doc, "#third") === "1")
+        "evidence": {
+          "kind": "text",
+          "selector": "#third",
+          "expected": "1"
+        },
+        "probe": {
+          "kind": "text",
+          "selector": "#third",
+          "expected": "1"
+        }
       },
       {
-        "label": "The returned function is an arrow function.",
-        "run": ({ raw }) => raw.includes('=>')
+        "label": "Fresh counters advance independently on alternating calls.",
+        "preflight": "if (typeof makeCounter === 'function') {\n                const first = makeCounter();\n                const second = makeCounter();\n                if (typeof first === 'function') { first(); first(); first(); }\n                if (typeof second === 'function') { second(); second(); }\n              }",
+        "run": () => {
+                if (typeof makeCounter !== 'function') return false;
+                const first = makeCounter();
+                const second = makeCounter();
+                return typeof first === 'function' && typeof second === 'function' &&
+                  first() === 1 && first() === 2 && second() === 1 && first() === 3 && second() === 2;
+              }
       },
       {
         "label": "The count is declared with let inside the factory.",

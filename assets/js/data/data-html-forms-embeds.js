@@ -90,17 +90,34 @@ export const htmlModulesFormsEmbeds = [
           ),
           'The fieldset surrounds the two labels and inputs. Both radios share the same name, which is what makes them one group. Put checked on the email input. The legend names the group, not either choice.',
           [
-            exists('The choices sit inside a fieldset.', 'form fieldset'),
-            text('The legend names the group.', 'legend', 'Contact preference'),
+            check('Both choices share the same form and fieldset.', ({ doc }) => {
+              const form = doc.querySelector('form');
+              const group = form?.querySelector('fieldset');
+              const choices = doc.querySelectorAll('input[type="radio"][name="contact"]');
+              return Boolean(group && choices.length === 2 &&
+                [...choices].every((choice) => choice.form === form && choice.closest('fieldset') === group));
+            }),
+            text('The legend names the group.', 'form fieldset > legend', 'Contact preference'),
             count('There are two contact choices.', 'input[type="radio"][name="contact"]', 2),
             check('Both labels point at their inputs.', ({ doc }) =>
-              Boolean(doc.querySelector('label[for="contact-email"]')) &&
-              Boolean(doc.querySelector('#contact-email')) &&
-              Boolean(doc.querySelector('label[for="contact-phone"]')) &&
-              Boolean(doc.querySelector('#contact-phone'))
+              ['email', 'phone'].every((value) => {
+                const id = 'contact-' + value;
+                const input = doc.getElementById(id);
+                const label = doc.querySelector(`label[for="${id}"]`);
+                return doc.querySelectorAll('#' + id).length === 1 && label?.control === input &&
+                  input?.value === value && input.type === 'radio';
+              })
             ),
-            exists('The email choice is checked.', '#contact-email[checked]'),
-            exists('The form has a submit button.', 'button[type="submit"]')
+            check('Only the email choice is checked by default.', ({ doc }) =>
+              doc.getElementById('contact-email')?.checked === true &&
+              doc.getElementById('contact-email')?.defaultChecked === true &&
+              doc.getElementById('contact-phone')?.defaultChecked === false
+            ),
+            check('The form owns a submit button.', ({ doc }) =>
+              [...doc.querySelectorAll('button[type="submit"]')].some((button) =>
+                button.form !== null && button.form === doc.querySelector('form')
+              )
+            )
           ]
         )
       ),
@@ -162,18 +179,26 @@ export const htmlModulesFormsEmbeds = [
           [
             check('The email field is a required email input.', ({ doc }) => {
               const input = doc.querySelector('#email');
-              return input?.type === 'email' && input.required;
+              return input?.type === 'email' && input.name === 'email' && input.required;
             }),
             check('The name field is required and at least two characters long.', ({ doc }) => {
               const input = doc.querySelector('#name');
-              return input?.type === 'text' && input.required && input.minLength === 2;
+              return input?.type === 'text' && input.name === 'name' && input.required && input.minLength === 2;
             }),
             check('Both fields have connected labels.', ({ doc }) =>
-              Boolean(doc.querySelector('label[for="email"]')) &&
-              Boolean(doc.querySelector('label[for="name"]'))
+              ['email', 'name'].every((id) => {
+                const input = doc.getElementById(id);
+                return Boolean(input?.form && input.form === doc.querySelector('form') &&
+                  doc.querySelectorAll('#' + id).length === 1 &&
+                  doc.querySelector(`label[for="${id}"]`)?.control === input);
+              })
             ),
-            exists('The form has a submit button.', 'button[type="submit"]'),
-            check('The empty form is invalid.', ({ doc }) => !doc.querySelector('form').checkValidity())
+            check('The form owns a submit button.', ({ doc }) =>
+              [...doc.querySelectorAll('button[type="submit"]')].some((button) =>
+                button.form !== null && button.form === doc.querySelector('form')
+              )
+            ),
+            check('The empty form is invalid.', ({ doc }) => doc.querySelector('form')?.checkValidity() === false)
           ]
         )
       )
@@ -240,11 +265,13 @@ export const htmlModulesFormsEmbeds = [
           ),
           'The srcdoc value is a complete little HTML fragment. Escape the angle brackets so they stay inside the attribute. The empty sandbox is deliberate: this preview needs no scripts or forms.',
           [
-            exists('The page contains an iframe.', 'iframe'),
+            count('The page contains one iframe.', 'iframe', 1),
             attr('The iframe has a descriptive title.', 'iframe', 'title', 'Field notes preview'),
-            check('The frame embeds the field notes paragraph.', ({ doc }) =>
-              (doc.querySelector('iframe')?.getAttribute('srcdoc') || '').includes('Field notes')
-            ),
+            check('The frame embeds the field notes paragraph.', ({ doc }) => {
+              const source = doc.querySelector('iframe')?.getAttribute('srcdoc') || '';
+              const embedded = new DOMParser().parseFromString(source, 'text/html');
+              return embedded.body.querySelector('p')?.textContent.trim() === 'Field notes';
+            }),
             attr('The iframe waits until it is needed.', 'iframe', 'loading', 'lazy'),
             check('The frame reserves its size.', ({ doc }) => {
               const frame = doc.querySelector('iframe');

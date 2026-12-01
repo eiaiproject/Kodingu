@@ -6,6 +6,22 @@ const USER_AGENT =
   'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36';
 const FONT_DIR = new URL('../assets/fonts/', import.meta.url);
 const CSS_FILE = new URL('../assets/css/fonts.css', import.meta.url);
+const FONT_HOST = 'fonts.gstatic.com';
+const MAX_FONT_BYTES = 2 * 1024 * 1024;
+
+const readFont = async (url, family, range) => {
+  const source = new URL(url);
+  if (source.protocol !== 'https:' || source.hostname !== FONT_HOST) {
+    throw new Error(`${family} ${range} returned a font from an unexpected host`);
+  }
+  const response = await fetch(source, { headers: { 'user-agent': USER_AGENT } });
+  if (!response.ok) throw new Error(`${family} ${range} returned ${response.status}`);
+  const data = Buffer.from(await response.arrayBuffer());
+  if (data.length > MAX_FONT_BYTES || data.subarray(0, 4).toString('latin1') !== 'wOF2') {
+    throw new Error(`${family} ${range} did not return a WOFF2 font`);
+  }
+  return data;
+};
 
 const response = await fetch(SOURCE, { headers: { 'user-agent': USER_AGENT } });
 if (!response.ok) throw new Error(`Google Fonts returned ${response.status}`);
@@ -46,9 +62,8 @@ const rules = await Promise.all(
       const range = weights.length > 1 ? `${weights[0]} ${weights.at(-1)}` : String(weights[0]);
       const name =
         weights.length > 1 ? `${slug(family)}.woff2` : `${slug(family)}-${weights[0]}.woff2`;
-      const font = await fetch(url, { headers: { 'user-agent': USER_AGENT } });
-      if (!font.ok) throw new Error(`${family} ${range} returned ${font.status}`);
-      await writeFile(new URL(name, FONT_DIR), Buffer.from(await font.arrayBuffer()));
+      const data = await readFont(url, family, range);
+      await writeFile(new URL(name, FONT_DIR), data);
       console.log(`${name}  ${family} ${range}`);
       return `@font-face {
   font-family: '${family}';

@@ -75,7 +75,9 @@ export const lesson = {
       {
         "label": "The header row has two column headers.",
         "run": ({ doc }) =>
-                doc.querySelectorAll('table thead th[scope="col"]').length === 2
+                doc.querySelectorAll('table > thead > tr').length === 1 &&
+                doc.querySelectorAll('table > thead > tr > *').length === 2 &&
+                doc.querySelectorAll('table > thead > tr > th[scope="col" i]').length === 2
       },
       {
         "label": "The headers are Day and Minutes.",
@@ -87,8 +89,9 @@ export const lesson = {
       {
         "label": "The body has one row with two data cells.",
         "run": ({ doc }) =>
-                doc.querySelectorAll('table tbody tr').length === 1 &&
-                doc.querySelectorAll('table tbody tr td').length === 2
+                doc.querySelectorAll('table > tbody > tr').length === 1 &&
+                doc.querySelectorAll('table > tbody > tr > *').length === 2 &&
+                doc.querySelectorAll('table > tbody > tr > td').length === 2
       },
       {
         "label": "The row says Tuesday and 40.",

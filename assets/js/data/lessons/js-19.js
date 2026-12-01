@@ -73,23 +73,48 @@ export const lesson = {
     "tests": [
       {
         "label": "The result uses the converted lesson count.",
-        "run": (({ doc }) => textOf(doc, "#result") === "Ada finished 3 lessons")
+        "evidence": {
+          "kind": "text",
+          "selector": "#result",
+          "expected": "Ada finished 3 lessons"
+        },
+        "probe": {
+          "kind": "text",
+          "selector": "#result",
+          "expected": "Ada finished 3 lessons"
+        }
       },
       {
         "label": "The script logs the profile.",
-        "run": (({ raw: source }) => /console\.log\(/.test(source))
+        "probe": {
+          "kind": "raw",
+          "pattern": String.raw`console\.log\(`,
+          "flags": ""
+        }
       },
       {
         "label": "The script warns about the type.",
-        "run": (({ raw: source }) => /console\.warn\(/.test(source))
+        "probe": {
+          "kind": "raw",
+          "pattern": String.raw`console\.warn\(`,
+          "flags": ""
+        }
       },
       {
         "label": "The script checks the type with typeof.",
-        "run": (({ raw: source }) => /typeof/.test(source))
+        "probe": {
+          "kind": "raw",
+          "pattern": "typeof",
+          "flags": ""
+        }
       },
       {
         "label": "The script converts the value with Number().",
-        "run": (({ raw: source }) => /Number\(/.test(source))
+        "probe": {
+          "kind": "raw",
+          "pattern": String.raw`Number\(`,
+          "flags": ""
+        }
       }
     ]
   }

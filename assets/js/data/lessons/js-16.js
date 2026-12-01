@@ -75,27 +75,71 @@ export const lesson = {
     "tests": [
       {
         "label": "The heading shows the destructured title.",
-        "run": (({ doc }) => textOf(doc, "#title") === "Destructuring")
+        "evidence": {
+          "kind": "text",
+          "selector": "#title",
+          "expected": "Destructuring"
+        },
+        "probe": {
+          "kind": "text",
+          "selector": "#title",
+          "expected": "Destructuring"
+        }
       },
       {
         "label": "The meta line shows the destructured minutes.",
-        "run": (({ doc }) => textOf(doc, "#meta") === "8 minutes")
+        "evidence": {
+          "kind": "text",
+          "selector": "#meta",
+          "expected": "8 minutes"
+        },
+        "probe": {
+          "kind": "text",
+          "selector": "#meta",
+          "expected": "8 minutes"
+        }
       },
       {
         "label": "The topics line keeps the first topic and the rest.",
-        "run": (({ doc }) => textOf(doc, "#topics") === "html then css, js")
+        "evidence": {
+          "kind": "text",
+          "selector": "#topics",
+          "expected": "html then css, js"
+        },
+        "probe": {
+          "kind": "text",
+          "selector": "#topics",
+          "expected": "html then css, js"
+        }
       },
       {
         "label": "The copy overrides minutes without changing the original.",
-        "run": (({ doc }) => textOf(doc, "#copy") === "copy 9 min, original 8 min")
+        "evidence": {
+          "kind": "text",
+          "selector": "#copy",
+          "expected": "copy 9 min, original 8 min"
+        },
+        "probe": {
+          "kind": "text",
+          "selector": "#copy",
+          "expected": "copy 9 min, original 8 min"
+        }
       },
       {
         "label": "The script destructures the lesson object.",
-        "run": (({ raw: source }) => /const\s*\{[^}]*title[^}]*minutes[^}]*\}\s*=\s*lesson/.test(source))
+        "probe": {
+          "kind": "raw",
+          "pattern": String.raw`\b(?:const|let)\s*\{(?=[^}]*\btitle\b)(?=[^}]*\bminutes\b)[^}]*\}\s*=\s*lesson\b`,
+          "flags": ""
+        }
       },
       {
         "label": "The script collects the rest of the topics.",
-        "run": (({ raw: source }) => /\.\.\.rest/.test(source))
+        "probe": {
+          "kind": "raw",
+          "pattern": String.raw`\.\.\.rest`,
+          "flags": ""
+        }
       }
     ]
   }

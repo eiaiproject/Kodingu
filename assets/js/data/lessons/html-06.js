@@ -14,7 +14,8 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf
+  textsOf,
+  isSuppliedSeal
 } = dataHelpers;
 
 export const lesson = {
@@ -65,16 +66,13 @@ export const lesson = {
     "hint": "The alt attribute goes inside the img tag, next to src. There is no closing img tag. Copy the whole value from the comment; do not retype it by hand.",
     "tests": [
       {
-        "label": "There is exactly one image.",
-        "run": ({ doc }) => doc.querySelectorAll('img').length === 1
+        "label": "There is exactly one image, inside the body.",
+        "run": ({ doc }) => doc.querySelectorAll('img').length === 1 && Boolean(doc.body.querySelector('img'))
       },
       {
         "label": "The image uses the supplied vermilion seal.",
         "run": ({ doc }) => {
-                const src = doc.querySelector('img')?.getAttribute('src') || '';
-                if (!src.startsWith('data:image/svg+xml')) return false;
-                const markup = decodeURIComponent(src).toLowerCase();
-                return markup.includes('<rect') && markup.includes('#b23a2f');
+                return isSuppliedSeal(doc.querySelector('img'));
               }
       },
       {

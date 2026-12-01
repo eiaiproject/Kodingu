@@ -71,32 +71,65 @@ export const lesson = {
     "hint": "The fieldset surrounds the two labels and inputs. Both radios share the same name, which is what makes them one group. Put checked on the email input. The legend names the group, not either choice.",
     "tests": [
       {
-        "label": "The choices sit inside a fieldset.",
-        "run": (({ doc }) => Boolean(doc.querySelector("form fieldset")))
+        "label": "Both choices share the same form and fieldset.",
+        "run": ({ doc }) => {
+              const form = doc.querySelector('form');
+              const group = form?.querySelector('fieldset');
+              const choices = doc.querySelectorAll('input[type="radio"][name="contact"]');
+              return Boolean(group && choices.length === 2 &&
+                [...choices].every((choice) => choice.form === form && choice.closest('fieldset') === group));
+            }
       },
       {
         "label": "The legend names the group.",
-        "run": (({ doc }) => textOf(doc, "legend") === "Contact preference")
+        "evidence": {
+          "kind": "text",
+          "selector": "form fieldset > legend",
+          "expected": "Contact preference"
+        },
+        "probe": {
+          "kind": "text",
+          "selector": "form fieldset > legend",
+          "expected": "Contact preference"
+        }
       },
       {
         "label": "There are two contact choices.",
-        "run": (({ doc }) => doc.querySelectorAll("input[type=\"radio\"][name=\"contact\"]").length === 2)
+        "evidence": {
+          "kind": "count",
+          "selector": "input[type=\"radio\"][name=\"contact\"]",
+          "expected": 2
+        },
+        "probe": {
+          "kind": "count",
+          "selector": "input[type=\"radio\"][name=\"contact\"]",
+          "expected": 2
+        }
       },
       {
         "label": "Both labels point at their inputs.",
         "run": ({ doc }) =>
-              Boolean(doc.querySelector('label[for="contact-email"]')) &&
-              Boolean(doc.querySelector('#contact-email')) &&
-              Boolean(doc.querySelector('label[for="contact-phone"]')) &&
-              Boolean(doc.querySelector('#contact-phone'))
+              ['email', 'phone'].every((value) => {
+                const id = 'contact-' + value;
+                const input = doc.getElementById(id);
+                const label = doc.querySelector(`label[for="${id}"]`);
+                return doc.querySelectorAll('#' + id).length === 1 && label?.control === input &&
+                  input?.value === value && input.type === 'radio';
+              })
       },
       {
-        "label": "The email choice is checked.",
-        "run": (({ doc }) => Boolean(doc.querySelector("#contact-email[checked]")))
+        "label": "Only the email choice is checked by default.",
+        "run": ({ doc }) =>
+              doc.getElementById('contact-email')?.checked === true &&
+              doc.getElementById('contact-email')?.defaultChecked === true &&
+              doc.getElementById('contact-phone')?.defaultChecked === false
       },
       {
-        "label": "The form has a submit button.",
-        "run": (({ doc }) => Boolean(doc.querySelector("button[type=\"submit\"]")))
+        "label": "The form owns a submit button.",
+        "run": ({ doc }) =>
+              [...doc.querySelectorAll('button[type="submit"]')].some((button) =>
+                button.form !== null && button.form === doc.querySelector('form')
+              )
       }
     ]
   }

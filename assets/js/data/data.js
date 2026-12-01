@@ -1,4 +1,4 @@
-import { textOf, textsOf } from './data-helpers.js';
+import { textOf, textsOf, validViewport } from './data-helpers.js';
 import { htmlModulesContent } from './data-html-content.js';
 import { htmlModulesMetaMedia } from './data-html-meta-media.js';
 import { htmlModulesFormsEmbeds } from './data-html-forms-embeds.js';
@@ -141,11 +141,12 @@ export const courses = [
                 },
                 {
                   label: 'The title is "My first page".',
-                  run: ({ doc }) => textOf(doc, 'title') === 'My first page'
+                  run: ({ doc }) => textOf(doc, 'head > title') === 'My first page'
                 },
                 {
-                  label: 'There is a body element.',
-                  run: ({ doc }) => Boolean(doc.body)
+                  label: 'The head declares UTF-8.',
+                  run: ({ doc }) => doc.querySelectorAll('meta[charset]').length === 1 &&
+                    doc.head.querySelector('meta[charset]')?.getAttribute('charset').toUpperCase() === 'UTF-8'
                 },
                 {
                   label: 'The document declares English.',
@@ -154,7 +155,7 @@ export const courses = [
                 {
                   label: 'The page declares a viewport width.',
                   run: ({ doc }) =>
-                    Boolean(doc.querySelector('meta[name="viewport"][content*="width=device-width"]'))
+                    validViewport(doc)
                 },
                 {
                   label: 'The body contains an h1 that says "Hello, Kodingu".',
@@ -256,7 +257,7 @@ export const courses = [
                     const headings = Array.from(doc.querySelectorAll('h1, h2, h3'));
                     const nest = headings.find((node) => node.tagName === 'H3');
                     const css = headings.find((node) => node.textContent.trim() === 'CSS');
-                    if (!nest || !css) return false;
+                    if (!nest || !css || doc.querySelectorAll('h3').length !== 1) return false;
                     return nest.textContent.trim() === 'Nesting' &&
                       Boolean(css.compareDocumentPosition(nest) & Node.DOCUMENT_POSITION_FOLLOWING);
                   }
@@ -392,7 +393,7 @@ export const courses = [
                 'The external link points to https://example.com with the text "Read the example page".',
                 'The relative link points to notes/field-notes.html with the text "Field notes".',
                 'The jump link points to #details with the text "Skip to details".',
-                'An element with id="details" exists.',
+                'Exactly one element has id="details".',
                 'Each link text names its destination.'
               ],
               starter: page('Links', ''),
@@ -434,8 +435,8 @@ export const courses = [
                     )
                 },
                 {
-                  label: 'An element with id="details" exists.',
-                  run: ({ doc }) => Boolean(doc.querySelector('#details'))
+                  label: 'Exactly one element has id="details".',
+                  run: ({ doc }) => doc.querySelectorAll('#details').length === 1
                 }
               ]
             }
@@ -525,7 +526,7 @@ export const courses = [
                   label: 'The supplies are "Flour", "Salt", and "Water".',
                   run: ({ doc }) => {
                     const items = textsOf(doc, 'ul > li');
-                    return items.length === 3 && items[0] === 'Flour' && items[1] === 'Salt' && items[2] === 'Water';
+                    return items.length === 3 && ['Flour', 'Salt', 'Water'].every((item) => items.includes(item));
                   }
                 },
                 {

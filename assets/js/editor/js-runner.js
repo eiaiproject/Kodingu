@@ -109,7 +109,12 @@ function runnerDocument(source, preview, requestId, tests) {
   const encodedPayload = JSON.stringify({
     source,
     targetOrigin: window.location.origin,
-    tests: tests.map((test) => test.source || (test.run || test).toString())
+    tests: tests.map((test, index) => ({
+      id: index,
+      run: test.probe ? null : (test.run || test).toString(),
+      probe: test.probe || null,
+      async: test.async === true
+    }))
   }).replaceAll('<', String.raw`\u003c`);
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"></head><body data-kodingu-runner-id="${requestId}">${preview}
 <script data-kodingu-runner type="application/json" id="kodingu-runner-source">${encodedPayload}</script>
@@ -117,18 +122,26 @@ function runnerDocument(source, preview, requestId, tests) {
 </body></html>`;
 }
 
+export function validateRunnerResult(payload, count) {
+  if (!payload || typeof payload.html !== 'string' ||
+      !Array.isArray(payload.results) || payload.results.length !== count) return false;
+  const validError = payload.error === null || (
+    payload.error && typeof payload.error.name === 'string' && typeof payload.error.message === 'string'
+  );
+  return Boolean(validError) && Array.from(payload.results).every((result, index) =>
+    result?.id === index && typeof result.passed === 'boolean'
+  );
+}
+
 function resultFromPayload(payload, source, preview, tests) {
-  const doc = payload?.html
-    ? new DOMParser().parseFromString(payload.html, 'text/html')
-    : blankDocument(preview);
+  const valid = validateRunnerResult(payload, tests.length);
+  const doc = valid ? new DOMParser().parseFromString(payload.html, 'text/html') : blankDocument(preview);
   let error = null;
-  if (payload?.error) {
-    error = new Error(payload.error.message);
-    error.name = payload.error.name || 'Error';
+  if (!valid || payload.error !== null) {
+    error = new Error(valid ? payload.error.message.slice(0, 240) : 'The assessment returned an incomplete or invalid result.');
+    error.name = valid ? payload.error.name.slice(0, 64) : 'AssessmentError';
   }
-  const results = Array.isArray(payload?.results)
-    ? payload.results.map(Boolean)
-    : tests.map(() => false);
+  const results = valid && !error ? payload.results.map(({ passed }) => passed) : tests.map(() => false);
   return { doc, raw: source, css: '', error, results };
 }
 
@@ -181,11 +194,12 @@ export async function runJavaScriptLesson(raw, preview = '', tests = [], options
     };
     const timer = window.setTimeout(() => {
       finish({
+        html: '',
         error: {
           name: 'TimeoutError',
           message: 'The script did not finish within 10 seconds.'
         },
-        results: tests.map(() => false)
+        results: tests.map((_, id) => ({ id, passed: false }))
       });
     }, TIMEOUT);
 

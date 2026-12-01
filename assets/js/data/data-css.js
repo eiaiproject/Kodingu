@@ -1,6 +1,6 @@
 import {
   cssHas,
-  cssIncludes,
+  hasSelector,
   cssOrder,
   cssRule,
   parseCss
@@ -106,7 +106,7 @@ p.note {
             },
             {
               label: 'The declaration has a colon and a closing semicolon.',
-              run: ({ raw }) => /color:\s*#275da8\s*;/i.test(raw)
+              run: ({ raw }) => /color:\s*(?:#275da8|rgb\(\s*39\s*,\s*93\s*,\s*168\s*\))\s*;/i.test(raw)
             },
             {
               label: 'No malformed color declaration remains.',
@@ -204,7 +204,7 @@ p.note {
             },
             {
               label: 'All three rules use braces.',
-              run: ({ css }) => cssRule(css, 'p') && cssRule(css, '.note') && cssRule(css, '#intro')
+              run: ({ css }) => ['p', '.note', '#intro'].every((selector) => cssRule(css, selector) !== null)
             }
           ]
         }
@@ -304,7 +304,7 @@ p.badge {
               run: ({ css }) => {
                 const selectors = ['p.note', '.note'];
                 const usesImportant = parseCss(css).some((rule) =>
-                  rule.selectorText.split(',').some((part) => selectors.includes(part.trim())) &&
+                  selectors.some((selector) => hasSelector(rule, selector)) &&
                   rule.style.getPropertyPriority('color') === 'important'
                 );
                 return cssOrder(css, selectors) && !usesImportant;
@@ -322,7 +322,7 @@ p.badge {
               label: 'The two .tag rules set dark ink first and blue second.',
               run: ({ css }) => {
                 const rules = parseCss(css).filter((rule) =>
-                  rule.selectorText.split(',').some((part) => part.trim() === '.tag')
+                  hasSelector(rule, '.tag')
                 );
                 const reference = document.createElement('span').style;
                 reference.color = '#1f1d1a';
@@ -505,8 +505,7 @@ p {
             {
               label: 'The body uses a Georgia stack with a serif fallback.',
               run: ({ css }) =>
-                cssIncludes(css, 'body', 'font-family', 'georgia') &&
-                cssIncludes(css, 'body', 'font-family', 'serif')
+                /^['"]?georgia['"]?\s*,\s*serif$/i.test(cssRule(css, 'body')?.declarations.fontFamily || '')
             },
             {
               label: 'The body font size is 1rem.',
@@ -518,11 +517,11 @@ p {
             },
             {
               label: 'The h1 font size is 2rem.',
-              run: ({ css }) => cssHas(css, 'h1', 'font-size', '2rem')
+              run: ({ computed }) => computed('h1').fontSize === '32px'
             },
             {
               label: 'Paragraphs have a 1rem bottom margin.',
-              run: ({ css }) => cssHas(css, 'p', 'margin-bottom', '1rem')
+              run: ({ computed }) => computed('p').marginBottom === '16px'
             }
           ]
         }
@@ -607,7 +606,7 @@ p {
           tests: [
             {
               label: 'The card uses border-box sizing.',
-              run: ({ css }) => cssHas(css, '.card', 'box-sizing', 'border-box')
+              run: ({ computed }) => computed('.card').boxSizing === 'border-box'
             },
             {
               label: 'The declared width is 240px.',
@@ -615,15 +614,20 @@ p {
             },
             {
               label: 'The card has 1rem of padding.',
-              run: ({ css }) => cssHas(css, '.card', 'padding', '1rem')
+              run: ({ computed }) => ['Top', 'Right', 'Bottom', 'Left'].every((side) => computed('.card')['padding' + side] === '16px')
             },
             {
               label: 'The card has a 1px solid ink border.',
-              run: ({ css }) => cssHas(css, '.card', 'border', '1px solid #1f1d1a')
+              run: ({ computed }) => ['Top', 'Right', 'Bottom', 'Left'].every((side) => {
+                const style = computed('.card');
+                return style['border' + side + 'Width'] === '1px' &&
+                  style['border' + side + 'Style'] === 'solid' &&
+                  style['border' + side + 'Color'] === 'rgb(31, 29, 26)';
+              })
             },
             {
               label: 'The card has 1rem vertical margin.',
-              run: ({ css }) => cssHas(css, '.card', 'margin', '1rem 0')
+              run: ({ computed }) => computed('.card').marginTop === '16px' && computed('.card').marginBottom === '16px'
             },
             {
               label: 'The card measures 240px across in the browser.',

@@ -1,3 +1,5 @@
+/* global count, label, makeCounter, Note, showNotes */
+import { textOf } from './data-helpers.js';
 import {
   challenge,
   check,
@@ -115,7 +117,10 @@ document.querySelector('#check').textContent =
             text('The page reports the type as number.', '#type', 'number'),
             text('The values compare as the same number.', '#value', 'same number'),
             text('The failed conversion is reported as not a number.', '#check', 'not a number'),
-            check('The source reads the type with typeof.', ({ raw }) => raw.includes('typeof')),
+            check('The script keeps the given number and string and reads the type with typeof.', ({ raw }) =>
+              typeof count === 'number' && count === 3 && typeof label === 'string' && label === '3' &&
+              /\btypeof\s+count\b/.test(raw)
+            ),
             check(
               'The source uses strict equality and an explicit conversion.',
               ({ raw }) => raw.includes('===') && raw.includes('Number(')
@@ -191,7 +196,22 @@ document.querySelector('#third').textContent = String(other());`,
             text('The first call returns 1.', '#first', '1'),
             text('The second call returns 2.', '#second', '2'),
             text('A separate counter starts again at 1.', '#third', '1'),
-            check('The returned function is an arrow function.', ({ raw }) => raw.includes('=>')),
+            {
+              label: 'Fresh counters advance independently on alternating calls.',
+              preflight: `if (typeof makeCounter === 'function') {
+                const first = makeCounter();
+                const second = makeCounter();
+                if (typeof first === 'function') { first(); first(); first(); }
+                if (typeof second === 'function') { second(); second(); }
+              }`,
+              run: () => {
+                if (typeof makeCounter !== 'function') return false;
+                const first = makeCounter();
+                const second = makeCounter();
+                return typeof first === 'function' && typeof second === 'function' &&
+                  first() === 1 && first() === 2 && second() === 1 && first() === 3 && second() === 2;
+              }
+            },
             check('The count is declared with let inside the factory.', ({ raw }) =>
               /function\s+makeCounter\s*\(\s*\)\s*\{[\s\S]*?\blet\s+count\b/.test(raw)
             )
@@ -267,7 +287,20 @@ document.querySelector('#second').textContent = second.title;`,
             text('The label combines the title and minutes.', '#label', 'Classes (9 min)'),
             text('A second instance keeps its own title.', '#second', 'Objects'),
             check('The source declares a Note class.', ({ raw }) => /\bclass\s+Note\b/.test(raw)),
-            check('The source creates two instances with new.', ({ raw }) => (raw.match(/\bnew\s+Note\s*\(/g) || []).length >= 2)
+            {
+              label: 'New notes use their own title and duration in the label.',
+              preflight: `if (typeof Note === 'function' && typeof Note.prototype.label === 'function') {
+                new Note('Flexbox', 14).label();
+                new Note('Forms', 5).label();
+              }`,
+              run: () => {
+                if (typeof Note !== 'function' || typeof Note.prototype.label !== 'function') return false;
+                const first = new Note('Flexbox', 14);
+                const second = new Note('Forms', 5);
+                return first.title === 'Flexbox' && first.minutes === 14 && first.label() === 'Flexbox (14 min)' &&
+                  second.title === 'Forms' && second.minutes === 5 && second.label() === 'Forms (5 min)';
+              }
+            }
           ]
         ),
         { language: 'js', preview: classPreview }
@@ -298,7 +331,7 @@ showLabel(label, Promise.resolve('{"label":"Reading list"}'));
 // In a separate run, try Promise.reject(new Error('Unavailable')).`
           ),
           p('A promise can be pending, fulfilled with a value, or rejected with a reason. It may already be settled when you receive it. Await suspends the continuation of the async function while the rest of the page can keep working. If the promise rejects, await throws the rejection reason inside the function. Await also accepts an ordinary value without a Promise.resolve wrapper.'),
-          p('The exercise supplies loadPayload(scenario). Its argument chooses a local outcome: ready fulfills with valid JSON, offline rejects, and invalid fulfills with malformed JSON. The call passes a CSS selector too, so each attempt can write to its own status line. A single try block can protect both the await and the later synchronous parse.'),
+          p('The exercise supplies loadPayload(scenario). Its argument chooses a local outcome: ready fulfills with valid JSON, offline rejects, and invalid fulfills with malformed JSON. The call passes a CSS selector too, so each attempt can write to its own status line. The optional third parameter load defaults to loadPayload. Check passes in a different local loader to test your function with new responses. A single try block can protect both the await and the later synchronous parse.'),
           note('The preview captures the final output from these local promises. Loading... is an intermediate value. The snapshot does not show how long any operation took.')
         ],
         quiz(
@@ -311,13 +344,13 @@ showLabel(label, Promise.resolve('{"label":"Reading list"}'));
           'Complete showNotes and keep the three provided calls. Predict which failure happens on the await line and which happens on the parse line.',
           [
             'Write Loading... to the status selected by statusSelector before awaiting.',
-            'Inside try, await loadPayload(scenario), then parse the returned text with JSON.parse.',
+            'Inside try, await load(scenario), then parse the returned text with JSON.parse.',
             'On success, show the parsed title in #title and the parsed count followed by " notes" in #summary. Set the selected status to "Loaded.".',
             'In catch, set the selected status to "Could not load the notes." for either failure. Leave title and summary updates in the success path.'
           ],
           `${payloadFixture}
 
-async function showNotes(statusSelector, scenario) {
+async function showNotes(statusSelector, scenario, load = loadPayload) {
   const status = document.querySelector(statusSelector);
   status.textContent = 'Loading...';
   // Await, parse, and update the output here.
@@ -326,12 +359,12 @@ async function showNotes(statusSelector, scenario) {
 ${showScenarios}`,
           `${payloadFixture}
 
-async function showNotes(statusSelector, scenario) {
+async function showNotes(statusSelector, scenario, load = loadPayload) {
   const status = document.querySelector(statusSelector);
   status.textContent = 'Loading...';
 
   try {
-    const payload = await loadPayload(scenario);
+    const payload = await load(scenario);
     const data = JSON.parse(payload);
     document.querySelector('#title').textContent = data.title;
     document.querySelector('#summary').textContent = \`\${data.count} notes\`;
@@ -342,13 +375,61 @@ async function showNotes(statusSelector, scenario) {
 }
 
 ${showScenarios}`,
-          'Use the scenario argument when calling loadPayload. Which two lines can throw, and where must they sit to reach the same catch?',
+          'Pass the scenario argument to the supplied load function. Which two lines can throw, and where must they sit to reach the same catch?',
           [
             text('The page shows the parsed title.', '#title', 'Field notes'),
             text('The page shows the parsed count.', '#summary', '3 notes'),
             text('A fulfilled valid payload ends as loaded.', '#status', 'Loaded.'),
-            text('A rejected promise shows the failure message.', '#offline', 'Could not load the notes.'),
-            text('A fulfilled invalid payload shows the failure message.', '#invalid', 'Could not load the notes.')
+            {
+              label: 'A rejected promise shows the failure message.',
+              async: true,
+              run: async ({ doc }) => {
+                if (typeof showNotes !== 'function') return false;
+                const title = textOf(doc, '#title');
+                const count = textOf(doc, '#summary');
+                const unaffected = textOf(doc, '#status');
+                doc.querySelector('#offline').textContent = 'Waiting.';
+                let settle;
+                const pending = new Promise((_resolve, reject) => { settle = reject; });
+                void pending.catch(() => {});
+                let requested = false;
+                const task = showNotes('#offline', 'offline', (scenario) => {
+                  requested = scenario === 'offline';
+                  return pending;
+                });
+                const loading = textOf(doc, '#offline') === 'Loading...';
+                settle(new Error('Local scenario failed.'));
+                await task;
+                return requested && loading && textOf(doc, '#offline') === 'Could not load the notes.' &&
+                  textOf(doc, '#title') === title && textOf(doc, '#summary') === count &&
+                  textOf(doc, '#status') === unaffected;
+              }
+            },
+            {
+              label: 'A fulfilled invalid payload shows the failure message.',
+              async: true,
+              run: async ({ doc }) => {
+                if (typeof showNotes !== 'function') return false;
+                const invalid = textOf(doc, '#invalid');
+                if (invalid !== 'Could not load the notes.') return false;
+                let settle;
+                const pending = new Promise((resolve) => { settle = resolve; });
+                let requested = false;
+                const task = showNotes('#status', 'ready', (scenario) => {
+                  requested = scenario === 'ready';
+                  return pending;
+                });
+                const loading = textOf(doc, '#status') === 'Loading...';
+                settle('{"title":"Weekend log","count":7}');
+                await task;
+                if (!requested || !loading || textOf(doc, '#status') !== 'Loaded.' ||
+                    textOf(doc, '#title') !== 'Weekend log' || textOf(doc, '#summary') !== '7 notes') return false;
+                doc.querySelector('#invalid').textContent = 'Waiting.';
+                await showNotes('#invalid', 'invalid', () => Promise.resolve('{'));
+                return textOf(doc, '#invalid') === invalid && textOf(doc, '#status') === 'Loaded.' &&
+                  textOf(doc, '#title') === 'Weekend log' && textOf(doc, '#summary') === '7 notes';
+              }
+            }
           ]
         ),
         { language: 'js', preview: jsonPreview }

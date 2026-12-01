@@ -39,7 +39,7 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "A label also points at an id with its for attribute. That is why duplicate ids cause more than one problem: two labels can point at the same control, and a fragment link has no single target. HTML does not let the page repair this for you."
+      "text": "A label also points at an id with its for attribute. That is why duplicate ids cause more than one problem: two labels can point at the same control, and a fragment link can reach the wrong element. The fragment algorithm targets the first matching ID in document order."
     },
     {
       "type": "note",
@@ -54,7 +54,7 @@ export const lesson = {
       "The second id is ignored by every browser, so the first always wins."
     ],
     "answer": 0,
-    "explanation": "An id must be unique. With a duplicate, the document is invalid and the jump target depends on the browser, not on your intention."
+    "explanation": "An id must be unique. With a duplicate, the document is invalid and the fragment targets the first matching ID in document order."
   },
   "challenge": {
     "prompt": "Create a summary heading with id \"summary\", two notes that share the class \"note\", and a link that jumps to the summary.",
