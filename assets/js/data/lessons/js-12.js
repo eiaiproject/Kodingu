@@ -23,8 +23,8 @@ export const lesson = {
   "minutes": 8,
   "xp": 25,
   "language": "js",
-  "preview": "<main>\n  <p id=\"type\">No type.</p>\n  <p id=\"value\">No value.</p>\n</main>",
-  "objective": "Display the type of a number and compare a number with a numeric string using strict equality.",
+  "preview": "<main>\n  <p id=\"type\">No type.</p>\n  <p id=\"value\">No value.</p>\n  <p id=\"check\">No check.</p>\n</main>",
+  "objective": "Display the type of a number, compare a numeric string with strict equality, and detect a failed conversion.",
   "theory": [
     {
       "type": "p",
@@ -33,15 +33,19 @@ export const lesson = {
     {
       "type": "code",
       "lang": "js",
-      "code": "const count = 3;\nconst label = '3';\n\ndocument.querySelector('#type').textContent = typeof count;\ndocument.querySelector('#value').textContent =\n  count === Number(label) ? 'same number' : 'different';"
+      "code": "const age = 5;\nconst typed = '5';\n\ndocument.querySelector('#type').textContent = typeof age;\ndocument.querySelector('#value').textContent =\n  age === Number(typed) ? 'same number' : 'different';\n\ndocument.querySelector('#check').textContent =\n  Number.isNaN(Number('abc')) ? 'not a number' : 'a number';"
     },
     {
       "type": "p",
-      "text": "The triple equals compares type and value. The double equals converts first, so 3 == \"3\" is true. Convert on purpose with Number() or String(), then compare the result."
+      "text": "The triple equals compares type and value. The double equals converts first, so 3 == \"3\" is true. Convert on purpose with Number() or String(), then compare the result. Number(\"abc\") gives NaN, and Number.isNaN is the reliable test for it."
+    },
+    {
+      "type": "p",
+      "text": "A condition treats some values as false even when they are not the boolean false: false, 0, an empty string, null, undefined, and NaN. An empty array and an empty object are truthy. That surprises people, so prefer an explicit length check when a collection might be empty."
     },
     {
       "type": "note",
-      "text": "NaN is a number by type, and null reports as object. Use Number.isNaN() and an explicit null check instead of guessing from typeof."
+      "text": "NaN is a number by type, and null reports as object. typeof cannot tell an array from an object either; Array.isArray does that job. Use the specific check for the value you have."
     }
   ],
   "quiz": {
@@ -55,17 +59,18 @@ export const lesson = {
     "explanation": "The number 0 is falsy. A nonempty string and an empty array are truthy."
   },
   "challenge": {
-    "prompt": "Create count as 3 and label as \"3\". Show the type of count in #type, then compare count with the converted label using strict equality and show \"same number\" in #value.",
+    "prompt": "Create count as 3 and label as \"3\". Show the type of count, compare count with the converted label using strict equality, and show the result of converting \"abc\" to a number.",
     "requirements": [
       "Declare const count as 3.",
       "Declare const label as \"3\".",
       "Write typeof count into #type.",
       "Convert label with Number().",
-      "Use === to compare the two numbers and write \"same number\" into #value."
+      "Use === to compare the two numbers and write \"same number\" into #value.",
+      "Use Number.isNaN to write \"not a number\" into #check."
     ],
-    "starter": "const count = 3;\nconst label = '3';\n\ndocument.querySelector('#type').textContent = 'No type.';\ndocument.querySelector('#value').textContent = 'No value.';",
-    "solution": "const count = 3;\nconst label = '3';\n\ndocument.querySelector('#type').textContent = typeof count;\ndocument.querySelector('#value').textContent =\n  count === Number(label) ? 'same number' : 'different';",
-    "hint": "Typeof count returns \"number\". Number(label) turns the string into a number before the strict comparison.",
+    "starter": "const count = 3;\nconst label = '3';\n\ndocument.querySelector('#type').textContent = 'No type.';\ndocument.querySelector('#value').textContent = 'No value.';\ndocument.querySelector('#check').textContent = 'No check.';",
+    "solution": "const count = 3;\nconst label = '3';\n\ndocument.querySelector('#type').textContent = typeof count;\ndocument.querySelector('#value').textContent =\n  count === Number(label) ? 'same number' : 'different';\n\ndocument.querySelector('#check').textContent =\n  Number.isNaN(Number('abc')) ? 'not a number' : 'a number';",
+    "hint": "typeof count returns \"number\". Number(label) turns the string into a number before the strict comparison. Number(\"abc\") is NaN, and Number.isNaN reports it.",
     "tests": [
       {
         "label": "The page reports the type as number.",
@@ -76,12 +81,20 @@ export const lesson = {
         "run": (({ doc }) => textOf(doc, "#value") === "same number")
       },
       {
+        "label": "The failed conversion is reported as not a number.",
+        "run": (({ doc }) => textOf(doc, "#check") === "not a number")
+      },
+      {
         "label": "The source reads the type with typeof.",
         "run": ({ raw }) => raw.includes('typeof')
       },
       {
         "label": "The source uses strict equality and an explicit conversion.",
         "run": ({ raw }) => raw.includes('===') && raw.includes('Number(')
+      },
+      {
+        "label": "The source tests the conversion with Number.isNaN.",
+        "run": ({ raw }) => raw.includes('Number.isNaN')
       }
     ]
   }

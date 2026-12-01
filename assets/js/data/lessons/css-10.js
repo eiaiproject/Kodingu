@@ -28,31 +28,31 @@ export const lesson = {
   "theory": [
     {
       "type": "p",
-      "text": "Grid items land in the next open cell, row by row. You can place one item by hand. Grid-column: 1 / -1 starts at the first column line and ends at the last one, so the item spans the full row."
+      "text": "Grid items land in the next open cell, row by row. You can place one item by hand. Grid-column: 1 / -1 starts at the first column line and ends at the last one, so the item spans the full explicit grid. Lines are not tracks: a two-column grid has three column lines."
     },
     {
       "type": "code",
       "lang": "css",
-      "code": ".grid {\n  display: grid;\n  grid-template-columns: 1fr 2fr;\n  gap: 1rem;\n}\n\n.wide {\n  grid-column: 1 / -1;\n}"
+      "code": ".panel {\n  display: grid;\n  grid-template-columns: 1fr 3fr;\n  gap: 0.5rem;\n}\n\n.banner {\n  grid-column: 1 / -1;\n}"
     },
     {
       "type": "p",
-      "text": "The first column takes one share and the second takes two. The header spans both, then the side and main sections fill the next row in that order."
+      "text": "The first column takes one share and the second takes three. The banner spans both, then the side and main sections fill the next row in that order. Items beyond the explicit rows land in implicit rows, which the grid creates as needed."
     },
     {
       "type": "note",
-      "text": "Line numbers start at 1. The last line is -1. Spanning 1 / -1 works even when the number of columns changes later."
+      "text": "Line numbers start at 1. The last line is -1. Spanning 1 / -1 works even when the number of columns changes later, but it only covers the explicit grid."
     }
   ],
   "quiz": {
-    "question": "What does grid-column: 1 / -1 do?",
+    "question": "What does grid-column: 1 / -1 do in a three-column explicit grid?",
     "options": [
-      "Places the item in the first cell only.",
-      "Spans the item from the first line to the last line.",
-      "Moves the item one column to the left."
+      "Spans from the first line to the last, covering all three columns.",
+      "Places the item in column 1 only.",
+      "Creates a new implicit column at the end."
     ],
-    "answer": 1,
-    "explanation": "Line 1 is the start, and -1 is the last line, so the item covers every column."
+    "answer": 0,
+    "explanation": "Line 1 is the start and -1 is the last explicit line, so the item covers every explicit column."
   },
   "challenge": {
     "prompt": "Build a two-column grid where the first column takes one share and the second takes two. Make the header span the full row.",

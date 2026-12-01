@@ -39,21 +39,25 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "A relative path starts from the current page. notes/field-notes.html looks inside a notes folder. A mailto link opens the mail app instead of a page."
+      "text": "A relative path starts from the current page. notes/field-notes.html looks inside a notes folder. A mailto link opens the mail app instead of a page, and a fragment link starts with a hash and stays on the same page."
+    },
+    {
+      "type": "p",
+      "text": "This lesson brings the course together: escaping, paths, URLs, and a real image. It is the end of the HTML course, not the end of practice. The guided project A recipe page uses the same skills on a new subject."
     },
     {
       "type": "note",
-      "text": "Save the file as UTF-8 and declare charset=\"UTF-8\" in the head. URLs with spaces use %20, not a literal space."
+      "text": "Save the file as UTF-8 and declare charset=\"UTF-8\" in the head. URLs with spaces use %20, not a literal space. Paths are case-sensitive on most servers, even when your laptop ignores the difference."
     }
   ],
   "quiz": {
     "question": "Which entity writes a literal ampersand in HTML text?",
     "options": [
-      "&amp;",
       "&lt;",
-      "&copy;"
+      "&copy;",
+      "&amp;"
     ],
-    "answer": 0,
+    "answer": 2,
     "explanation": "Amp writes an ampersand. Lt writes a less-than sign, and copy writes the copyright symbol."
   },
   "challenge": {

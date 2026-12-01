@@ -78,18 +78,19 @@
         </header>
 
         <section class="theory" aria-label="Lesson notes">
-          <p>When someone pastes a link into a chat, the app builds a preview card. It reads Open Graph tags before it reads the page. Without them the card is a bare URL.</p>
-          
-        <div class="code-block">
+          <p>When someone pastes a link into a chat, the app may build a preview card. It looks for Open Graph tags in the page head. Without them the card is often a bare URL.</p>
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">html</span></div>
           <pre><code>&lt;meta property=&quot;og:title&quot; content=&quot;Field notes from Kodingu&quot;&gt;
 &lt;meta property=&quot;og:description&quot; content=&quot;Short notes about the web.&quot;&gt;
 &lt;meta property=&quot;og:type&quot; content=&quot;article&quot;&gt;
+&lt;meta property=&quot;og:url&quot; content=&quot;https://example.com/notes&quot;&gt;
 &lt;meta property=&quot;og:image&quot; content=&quot;https://example.com/field-notes.png&quot;&gt;
 &lt;meta name=&quot;twitter:card&quot; content=&quot;summary_large_image&quot;&gt;</code></pre>
         </div>
-          <p>Open Graph uses property, not name. The image must be an absolute URL, because the app reading it has no idea which folder the page lives in.</p>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>The four tags here mirror the page: a title, a description, a type, and an image. Twitter reads its own card tag, and most apps fall back to the Open Graph tags when the Twitter ones are missing.</p></aside>
+          <p>Open Graph uses property, not name. og:url is the canonical address of the page, and the image must be an absolute URL, because the app reading it has no idea which folder the page lives in.</p>
+          <p>Apps choose what to show. Some fall back to the page title or to the first image, some ignore the tags, and some cache an old card for days. Open Graph improves the chance of a useful preview; it does not guarantee one.</p>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>The tags here mirror the page: a title, a description, a type, an address, and an image. Twitter reads its own card tag, and many apps fall back to Open Graph when the Twitter tags are missing.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -97,14 +98,19 @@
             <h2 id="practice-heading">Your turn</h2>
             <span class="exercise-kicker">Challenge</span>
           </div>
-          <p class="challenge-prompt">Add a preview card to the page head: an Open Graph title &quot;Field notes from Kodingu&quot;, the description &quot;Short notes about the web.&quot;, the type &quot;article&quot;, an absolute image URL, and a large Twitter card.</p>
+          <p class="challenge-prompt">Add a preview card to the page head: an Open Graph title &quot;Field notes from Kodingu&quot;, the description &quot;Short notes about the web.&quot;, the type &quot;article&quot;, the page address https://example.com/notes, an absolute image URL, and a large Twitter card.</p>
           <ul class="requirements">
             <li>Add og:title with the value &quot;Field notes from Kodingu&quot;.</li>
             <li>Add og:description with the value &quot;Short notes about the web.&quot;.</li>
             <li>Add og:type with the value &quot;article&quot;.</li>
+            <li>Add og:url with the value https://example.com/notes.</li>
             <li>Add og:image with an absolute https URL.</li>
             <li>Add twitter:card with the value &quot;summary_large_image&quot;.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>Write og:title and the other Open Graph tags with property, then add one Twitter tag with name. The og:url value is the page address, not the image address.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

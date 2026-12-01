@@ -78,9 +78,8 @@
         </header>
 
         <section class="theory" aria-label="Lesson notes">
-          <p>A form field only travels with the form when it has a name. FormData reads those names and values into pairs.</p>
-          
-        <div class="code-block">
+          <p>A form field only travels with the form when it has a name. FormData reads those names and values into pairs, in document order. A field with no name is skipped, and a disabled field is skipped too.</p>
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">html</span></div>
           <pre><code>&lt;form id=&quot;signup&quot;&gt;
   &lt;label for=&quot;name&quot;&gt;Name&lt;/label&gt;
@@ -88,9 +87,8 @@
   &lt;button type=&quot;submit&quot;&gt;Save&lt;/button&gt;
 &lt;/form&gt;</code></pre>
         </div>
-          <p>Object.fromEntries turns the pairs into a plain object. Call event.preventDefault() in a submit listener to read the data without reloading the page.</p>
-          
-        <div class="code-block">
+          <p>Object.fromEntries turns the pairs into a plain object. Call event.preventDefault() in a submit listener to read the data without reloading the page. The submitter is the button that triggered the submit; it is included only for the button that was used.</p>
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">js</span></div>
           <pre><code>const form = document.querySelector(&#39;#signup&#39;);
 
@@ -100,7 +98,7 @@ form.addEventListener(&#39;submit&#39;, (event) =&gt; {
   console.log(data.name);
 });</code></pre>
         </div>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>A checkbox appears in FormData only when it is checked. A submit button is included only when that button submitted the form.</p></aside>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>A checkbox appears in FormData only when it is checked. A repeated name keeps every value, so use getAll to collect them; Object.fromEntries keeps only the last one. A submit button is included only when that button submitted the form.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -108,14 +106,19 @@ form.addEventListener(&#39;submit&#39;, (event) =&gt; {
             <h2 id="practice-heading">Your turn</h2>
             <span class="exercise-kicker">Challenge</span>
           </div>
-          <p class="challenge-prompt">Read the signup form with FormData, turn the entries into an object, and show &quot;Ada (ada@example.com)&quot; in #result. Update the result when the form is submitted.</p>
+          <p class="challenge-prompt">Read the signup form with FormData and Object.fromEntries, and show &quot;Ada (ada@example.com)&quot; in #result. Collect the checked topics with getAll and show &quot;html + css&quot; in #topics. Update both when the form is submitted.</p>
           <ul class="requirements">
             <li>Select the form with #signup.</li>
-            <li>Create FormData from the form and pass it to Object.fromEntries.</li>
+            <li>Create FormData from the form and pass it to Object.fromEntries for name and email.</li>
             <li>Read the name and email properties from the result.</li>
             <li>Write &quot;Ada (ada@example.com)&quot; into #result.</li>
-            <li>Listen for submit and call event.preventDefault() before reading the form again.</li>
+            <li>Use getAll(&quot;topics&quot;) to collect the checked boxes and join them with &quot; + &quot;.</li>
+            <li>Listen for submit, call event.preventDefault(), then read the form again.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>FormData takes the form element. Object.fromEntries gives you data.name and data.email, but it cannot keep repeated keys. Create a second FormData or reuse the first to call getAll(&quot;topics&quot;). Call showData once so the page has a result before anyone submits.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

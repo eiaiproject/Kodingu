@@ -13,6 +13,7 @@ const stringsPreview = `<main>
 const conditionPreview = `<main>
   <p id="count">0 lessons</p>
   <p id="status">No status.</p>
+  <p id="draft">No drafts.</p>
 </main>`;
 
 const loopPreview = `<main>
@@ -23,6 +24,7 @@ const loopPreview = `<main>
 const functionPreview = `<main>
   <p id="price">No total.</p>
   <p id="tax">No tax.</p>
+  <p id="second">No second total.</p>
 </main>`;
 
 const selectPreview = `<main>
@@ -50,6 +52,10 @@ export const jsModules = [
     title: 'Values and the page',
     description:
       'Four lessons on variables, strings, conditionals, and lists that change the page.',
+    review: {
+      prompt: 'Without scrolling back: what is the difference between let and const, and what happens when querySelector finds nothing?',
+      answer: 'Let allows reassignment and const does not. QuerySelector returns null, so changing it throws unless you guard the call.'
+    },
     lessons: [
       {
         id: 'js-01',
@@ -58,52 +64,65 @@ export const jsModules = [
         xp: 25,
         language: 'js',
         preview: variablesPreview,
-        objective: 'Store text and a number in variables, then write them into the page.',
+                    objective: 'Store text and a number in variables, reassign the number, and write both into the page.',
         theory: [
           {
             type: 'p',
-            text: 'JavaScript runs in the browser after the page is parsed. It can read the page, change it, and respond to a click. A variable is a name for a value you want to use more than once.'
+            text: 'JavaScript runs in the browser after the page is parsed. It can read the page, change it, and respond to a click. A variable is a name for a value you want to use more than once. Assignment puts a value into that name; reassignment replaces it later.'
           },
           {
             type: 'code',
             lang: 'js',
-            code: `const topic = 'Field notes';
-let count = 3;
+            code: `const label = 'Reading list';
+let total = 1;
 
-document.querySelector('#title').textContent = topic;
-document.querySelector('#summary').textContent = \`\${count} notes\`;`
+total = total + 3;
+
+document.querySelector('#title').textContent = label;
+document.querySelector('#summary').textContent = \`\${total} saved\`;`
           },
           {
             type: 'p',
-            text: 'Use const for a value that will not be reassigned, and let for one that will change. The textContent property replaces the text inside an element. A template literal uses backticks and inserts a value with ${}.'
+            text: 'Use const for a binding that will not be reassigned, and let for one that will. total moves from 1 to 4; the same line would throw with const. The last two lines write into the page: document.querySelector(\'#title\') finds the element with id title, and textContent replaces its text. Selectors get their own lesson later, so read those two lines as find the element, then set its text.'
+          },
+          {
+            type: 'p',
+            text: 'A template literal uses backticks and inserts a value with ${}. The value can be a variable or a larger expression. It is one string, not a piece of HTML.'
           },
           {
             type: 'note',
-            text: 'JavaScript is case-sensitive. topic and Topic are two different names.'
+            text: 'JavaScript is case-sensitive. label and Label are two different names. Declare a variable once, then assign to it without repeating the keyword.'
           }
         ],
         quiz: {
-          question: 'Which keyword declares a value that cannot be reassigned?',
-          options: ['let', 'const', 'var'],
-          answer: 1,
-          explanation: 'Const declares a binding that cannot be reassigned. Let allows a new value later.'
+          question: 'Which snippet throws a TypeError?',
+          options: [
+            'let count = 3; count = 4;',
+            'let label = "Notes"; const count = 3;',
+            'const topic = "Notes"; topic = "News";'
+          ],
+          answer: 2,
+          explanation: 'A const binding cannot be reassigned. Let allows the new value, and two different names can hold two different values.'
         },
         challenge: {
           prompt:
-            'Create a const named topic with the value "Field notes" and a let named count with the value 3. Write them into the page.',
+            'Create a const named topic with the value "Field notes" and a let named count with the value 3. Reassign count to 4, then write both values into the page.',
           requirements: [
             'Declare const topic as "Field notes".',
             'Declare let count as 3.',
+            'Reassign count so it becomes 4.',
             'Set #title to "Field notes".',
-            'Set #summary to "3 notes".'
+            'Set #summary to "4 notes".'
           ],
           starter: `// Start with two variables.\n\n`,
           solution: `const topic = 'Field notes';
 let count = 3;
 
+count = count + 1;
+
 document.querySelector('#title').textContent = topic;
 document.querySelector('#summary').textContent = \`\${count} notes\`;`,
-          hint: 'Use textContent on the h1 and the paragraph. The summary combines count and the word notes.',
+          hint: 'Declare both variables first. Then assign a new value to count without the let keyword. Use textContent on the h1 and the paragraph; the summary combines count and the word notes.',
           tests: [
             {
               label: 'The script runs without errors.',
@@ -114,8 +133,8 @@ document.querySelector('#summary').textContent = \`\${count} notes\`;`,
               run: ({ doc }) => textOf(doc, '#title') === 'Field notes'
             },
             {
-              label: 'The summary says "3 notes".',
-              run: ({ doc }) => textOf(doc, '#summary') === '3 notes'
+              label: 'The summary says "4 notes".',
+              run: ({ doc }) => textOf(doc, '#summary') === '4 notes'
             },
             {
               label: 'The source declares const topic.',
@@ -124,6 +143,10 @@ document.querySelector('#summary').textContent = \`\${count} notes\`;`,
             {
               label: 'The source declares let count.',
               run: ({ raw }) => /\blet\s+count\b/.test(raw)
+            },
+            {
+              label: 'The source reassigns count.',
+              run: ({ raw }) => /\bcount\s*(\+=\s*1|=\s*count\s*\+\s*1|=\s*4)\b/.test(raw)
             }
           ]
         }
@@ -153,40 +176,36 @@ document.querySelector('#path').textContent =
           },
           {
             type: 'p',
-            text: 'Strings have methods. ToLowerCase returns a lowercase copy, and it does not change the original variable. Join a path with slashes and keep each part in the right case.'
+            text: 'Strings have methods. toLowerCase returns a lowercase copy, and it does not change the original variable. Join a path with slashes and keep each part in the right case. A string is immutable: methods return a new string instead of editing the old one.'
           },
           {
             type: 'note',
-            text: 'Use a template literal when a sentence mixes values. Use a plain string when nothing is inserted.'
+            text: 'Use a template literal when a sentence mixes values. Use a plain string when nothing is inserted. Do not pad a number by hand with a leading zero; use a two-digit value or teach padStart when the format is the point.'
           }
         ],
         quiz: {
-          question: 'What does ${} do inside a template literal?',
-          options: [
-            'It adds a comment.',
-            'It inserts the value of an expression.',
-            'It starts a new line.'
-          ],
-          answer: 1,
-          explanation: 'The braces hold an expression, and its value is inserted into the string.'
+          question: 'If lesson is 12, what does the expression `${lesson + 1}` insert?',
+          options: ['13', 'lesson + 1', '121'],
+          answer: 0,
+          explanation: 'The braces hold an expression, so the addition runs before the value is inserted. Without braces, the text would stay literal.'
         },
         challenge: {
           prompt:
-            'Create course as "HTML" and lesson as 2. Set the greeting to "HTML lesson 2" and the path to "/course/html/lesson-02".',
+            'Create course as "HTML" and lesson as 12. Set the greeting to "HTML lesson 12" and the path to "/course/html/lesson-12".',
           requirements: [
             'Declare const course as "HTML".',
-            'Declare const lesson as 2.',
+            'Declare const lesson as 12.',
             'Set #greeting with a template literal.',
             'Set #path with a lowercase course name.',
             'Use toLowerCase for the course part of the path.'
           ],
           starter: `// Build the greeting and the path.\n\n`,
           solution: `const course = 'HTML';
-const lesson = 2;
+const lesson = 12;
 
 document.querySelector('#greeting').textContent = \`\${course} lesson \${lesson}\`;
 document.querySelector('#path').textContent =
-  \`/course/\${course.toLowerCase()}/lesson-0\${lesson}\`;`,
+  \`/course/\${course.toLowerCase()}/lesson-\${lesson}\`;`,
           hint: 'The greeting needs the course, a space, the word lesson, and the number. The path needs slashes and a lowercase course name.',
           tests: [
             {
@@ -194,12 +213,12 @@ document.querySelector('#path').textContent =
               run: ({ error }) => !error
             },
             {
-              label: 'The greeting says "HTML lesson 2".',
-              run: ({ doc }) => textOf(doc, '#greeting') === 'HTML lesson 2'
+              label: 'The greeting says "HTML lesson 12".',
+              run: ({ doc }) => textOf(doc, '#greeting') === 'HTML lesson 12'
             },
             {
-              label: 'The path is "/course/html/lesson-02".',
-              run: ({ doc }) => textOf(doc, '#path') === '/course/html/lesson-02'
+              label: 'The path is "/course/html/lesson-12".',
+              run: ({ doc }) => textOf(doc, '#path') === '/course/html/lesson-12'
             },
             {
               label: 'The source uses a template literal.',
@@ -223,25 +242,33 @@ document.querySelector('#path').textContent =
         theory: [
           {
             type: 'p',
-            text: 'A condition is a question with a true or false answer. The if statement runs one block when the answer is true, and the else block when it is false.'
+            text: 'A condition is a question with a true or false answer. A comparison such as completed >= 3 produces a boolean. The if statement runs one block when the answer is true, and the else block when it is false.'
           },
           {
             type: 'code',
             lang: 'js',
-            code: `const completed = 3;
-let label;
+            code: `const finished = 2;
+const pending = 1;
 
-if (completed >= 3) {
-  label = 'Keep going.';
+if (finished >= 3) {
+  document.querySelector('#status').textContent = 'All done.';
 } else {
-  label = 'Start here.';
+  document.querySelector('#status').textContent = 'Keep going.';
 }
 
-document.querySelector('#status').textContent = label;`
+if (pending > 0 && finished < 10) {
+  document.querySelector('#draft').textContent = 'Draft in progress.';
+} else {
+  document.querySelector('#draft').textContent = 'No drafts.';
+}`
           },
           {
             type: 'p',
-            text: 'The operator >= means greater than or equal to. Use === to compare two values without converting their types. One = assigns a value, so it does not belong in a condition.'
+            text: 'The operator >= means greater than or equal to. Use === to compare two values without converting their types. One = assigns a value, so it does not belong in a condition. && means both sides must be true; || means at least one must be.'
+          },
+          {
+            type: 'p',
+            text: 'One page can run both branches. The first condition is false, so its else block runs. The second is true because pending is 1, so the draft block runs. That is how you can check both paths in a single Run.'
           },
           {
             type: 'note',
@@ -249,33 +276,44 @@ document.querySelector('#status').textContent = label;`
           }
         ],
         quiz: {
-          question: 'Which operator means "at least"?',
-          options: ['<=', '>=', '==='],
+          question: 'What is the difference between = and ===?',
+          options: [
+            'They are the same comparison with different spacing.',
+            '= assigns a value; === compares value and type.',
+            '=== converts both types before it compares them.'
+          ],
           answer: 1,
-          explanation: '>= is greater than or equal to, which is another way to say at least.'
+          explanation: 'A single equals assigns. Triple equals compares without coercion. Double equals is the one that converts types first.'
         },
         challenge: {
           prompt:
-            'Set completed to 3. If completed is at least 3, set #status to "Keep going." Otherwise set it to "Start here." Also set #count to "3 lessons".',
+            'Set completed to 3 and draft to 0. If completed is at least 3, set #status to "Keep going.", otherwise "Start here." If draft is greater than 0 and completed is under 10, set #draft to "Draft in progress.", otherwise "No drafts." Also set #count to "3 lessons".',
           requirements: [
-            'Declare const completed as 3.',
-            'Use an if and an else.',
-            'Set #status to "Keep going." when the condition is true.',
+            'Declare const completed as 3 and const draft as 0.',
+            'Use an if and an else for #status.',
+            'Use a second if and else with && for #draft.',
+            'Set #status to "Keep going." when the first condition is true.',
+            'Set #draft to "No drafts." when the second condition is false.',
             'Set #count to "3 lessons".'
           ],
-          starter: `// Choose a message.\n\n`,
+          starter: `// Choose two messages.\n\n`,
           solution: `const completed = 3;
-let label;
+const draft = 0;
 
 if (completed >= 3) {
-  label = 'Keep going.';
+  document.querySelector('#status').textContent = 'Keep going.';
 } else {
-  label = 'Start here.';
+  document.querySelector('#status').textContent = 'Start here.';
 }
 
-document.querySelector('#count').textContent = \`\${completed} lessons\`;
-document.querySelector('#status').textContent = label;`,
-          hint: 'Write the if and else first, then set the two paragraphs once the label is ready.',
+if (draft > 0 && completed < 10) {
+  document.querySelector('#draft').textContent = 'Draft in progress.';
+} else {
+  document.querySelector('#draft').textContent = 'No drafts.';
+}
+
+document.querySelector('#count').textContent = \`\${completed} lessons\`;`,
+          hint: 'Write one if/else for the status and another for the draft. The second condition joins two comparisons with &&.',
           tests: [
             {
               label: 'The script runs without errors.',
@@ -290,12 +328,16 @@ document.querySelector('#status').textContent = label;`,
               run: ({ doc }) => textOf(doc, '#status') === 'Keep going.'
             },
             {
-              label: 'The source uses an if and an else.',
-              run: ({ raw }) => /\bif\s*\(/.test(raw) && /\belse\b/.test(raw)
+              label: 'The draft message takes its false branch.',
+              run: ({ doc }) => textOf(doc, '#draft') === 'No drafts.'
             },
             {
-              label: 'The condition compares with >=.',
-              run: ({ raw }) => raw.includes('>=')
+              label: 'The source uses an if and an else for each message.',
+              run: ({ raw }) => (raw.match(/\bif\s*\(/g) || []).length >= 2 && (raw.match(/\belse\b/g) || []).length >= 2
+            },
+            {
+              label: 'The conditions use >= and &&.',
+              run: ({ raw }) => raw.includes('>=') && raw.includes('&&')
             }
           ]
         }
@@ -311,7 +353,7 @@ document.querySelector('#status').textContent = label;`,
         theory: [
           {
             type: 'p',
-            text: 'An array holds an ordered list of values. Each value has an index, and the first index is 0. A loop visits each value once so you can create markup without repeating yourself.'
+            text: 'An array holds an ordered list of values. Each value has an index, and the first index is 0. The length property tells you how many values there are. A for...of loop visits each value once, so you can create markup without repeating yourself.'
           },
           {
             type: 'code',
@@ -319,70 +361,75 @@ document.querySelector('#status').textContent = label;`,
             code: `const steps = ['Read', 'Write', 'Check'];
 const list = document.querySelector('#list');
 
-steps.forEach((step) => {
+for (const step of steps) {
   const item = document.createElement('li');
   item.textContent = step;
   list.append(item);
-});`
+}`
           },
           {
             type: 'p',
-            text: 'ForEach calls the function once for every value in the array. Create an li for each step, set its text, and append it to the ul. The page builds the list in the same order as the array.'
+            text: 'For each step, the loop creates an li element, sets its textContent, and appends it to the ul. The list is empty in the HTML, and the loop fills it. If the array is empty, the loop runs zero times and the list stays empty.'
+          },
+          {
+            type: 'p',
+            text: 'The loop keeps the data and the rendering separate: steps holds the values, and the loop body decides how to show each one. A callback such as forEach arrives with functions in the next lessons; this loop only needs the array and the element.'
           },
           {
             type: 'note',
-            text: 'Append adds a node at the end. If the list already has items, they stay above the new one.'
+            text: 'Append adds a node at the end. If the list already has items, they stay above the new one. Create the item inside the loop so each value gets its own node.'
           }
         ],
         quiz: {
-          question: 'What is the index of the first array value?',
-          options: ['0', '1', '-1'],
+          question: 'What is the index of the second value in an array?',
+          options: ['1', '2', '0'],
           answer: 0,
-          explanation: 'Arrays count from 0. The first value is at index 0 and the second is at index 1.'
+          explanation: 'Arrays count from 0, so the second value sits at index 1. The length is 2, which is a different number.'
         },
         challenge: {
           prompt:
-            'Create an array with the steps Read, Write, and Check. Add one li to #list for each step, in order.',
+            'Create an array with the steps Plan and Write. Add one li to #list for each step, in order, without repeating the element code by hand.',
           requirements: [
-            'Create an array named steps with three strings.',
-            'Use a loop over the array.',
-            'Create one li per step.',
+            'Create an array named steps with two strings.',
+            'Use a for...of loop over the array.',
+            'Create one li per step with createElement.',
+            'Set each item text with textContent.',
             'Append each li to #list.',
-            'The list shows Read, Write, Check.'
+            'The list shows Plan, Write.'
           ],
           starter: `// Build the list from an array.\n\n`,
-          solution: `const steps = ['Read', 'Write', 'Check'];
+          solution: `const steps = ['Plan', 'Write'];
 const list = document.querySelector('#list');
 
-steps.forEach((step) => {
+for (const step of steps) {
   const item = document.createElement('li');
   item.textContent = step;
   list.append(item);
-});`,
-          hint: 'ForEach gives you each step. Create the li inside the loop, then append it to #list.',
+}`,
+          hint: 'The loop gives you each step. Create the li inside the loop, set its text, then append it to #list.',
           tests: [
             {
               label: 'The script runs without errors.',
               run: ({ error }) => !error
             },
             {
-              label: 'The list has three items.',
-              run: ({ doc }) => doc.querySelectorAll('#list li').length === 3
+              label: 'The list has two items.',
+              run: ({ doc }) => doc.querySelectorAll('#list li').length === 2
             },
             {
-              label: 'The items are Read, Write, Check.',
+              label: 'The items are Plan and Write.',
               run: ({ doc }) => {
                 const items = textsOf(doc, '#list li');
-                return items.length === 3 && items[0] === 'Read' && items[1] === 'Write' && items[2] === 'Check';
+                return items.length === 2 && items[0] === 'Plan' && items[1] === 'Write';
               }
             },
             {
-              label: 'The source uses a loop.',
-              run: ({ raw }) => /\bfor(Each)?\b/.test(raw)
+              label: 'The source uses for...of.',
+              run: ({ raw }) => /\bfor\s*\([^)]*\bof\b[^)]*\)/.test(raw)
             },
             {
-              label: 'The source appends each item.',
-              run: ({ raw }) => raw.includes('append')
+              label: 'The source creates each item and sets its text.',
+              run: ({ raw }) => raw.includes('createElement') && raw.includes('textContent')
             }
           ]
         }
@@ -394,6 +441,10 @@ steps.forEach((step) => {
     title: 'The page responds',
     description:
       'Four lessons on functions, selecting elements, events, and a small interactive page.',
+    review: {
+      prompt: 'Without scrolling back: why does addEventListener take the handler without parentheses, and what does the preview not show?',
+      answer: 'You pass the function so the browser can call it later on each event. Calling it would register its return value. The preview is a snapshot, so it shows the starting state, not live clicks.'
+    },
     lessons: [
       {
         id: 'js-05',
@@ -406,7 +457,7 @@ steps.forEach((step) => {
         theory: [
           {
             type: 'p',
-            text: 'A function groups steps under a name. A parameter is a value the function receives. Return sends a result back to the code that called it.'
+            text: 'A function groups steps under a name. A parameter is a value the function receives. An argument is the value you pass at the call. Return sends a result back to the code that called it; a side effect changes something outside the function, such as the page.'
           },
           {
             type: 'code',
@@ -420,7 +471,15 @@ document.querySelector('#price').textContent = \`Total: $\${price.toFixed(2)}\`;
           },
           {
             type: 'p',
-            text: 'Call the function with an argument, like withTax(25). The returned number can be stored in a variable. ToFixed(2) formats a number with two decimal places.'
+            text: 'Call the function with an argument, like withTax(25). The returned number can be stored in a variable. toFixed(2) formats a number with two decimal places. A function with no return still runs, but its call evaluates to undefined.'
+          },
+          {
+            type: 'p',
+            text: 'A function is also a value. `prices.forEach(showPrice)` passes the function itself, without parentheses, so forEach can call it later for each price. `showPrice()` would call it once and pass its result instead. That difference is the start of callbacks, and it matters for events in lesson 7.'
+          },
+          {
+            type: 'p',
+            text: 'A parameter exists only inside the function. A variable declared inside a function is not visible outside it. A variable declared outside is visible inside, unless a local declaration shadows it.'
           },
           {
             type: 'note',
@@ -428,26 +487,27 @@ document.querySelector('#price').textContent = \`Total: $\${price.toFixed(2)}\`;
           }
         ],
         quiz: {
-          question: 'What does return do in a function?',
+          question: 'Which statement about return is accurate?',
           options: [
-            'It stops the page.',
-            'It sends a value back to the caller.',
-            'It prints the value to the page.'
+            'It prints the value into the page.',
+            'It stops the whole script.',
+            'It ends the function and hands a value back to the caller.'
           ],
-          answer: 1,
-          explanation: 'Return ends the function and hands its value back to the code that called it.'
+          answer: 2,
+          explanation: 'Return leaves the function and gives its value to the call site. Printing is a side effect the caller performs.'
         },
         challenge: {
           prompt:
-            'Write withTax(amount) that returns the amount with 20 percent tax. Use it to show a total of $30.00 for 25 and tax of $5.00.',
+            'Write withTax(amount) that returns the amount with 20 percent tax. Call it for 25 and for 40, and show each total. For 25, also show the tax.',
           requirements: [
             'Declare a function named withTax with one parameter.',
             'Return amount * 1.2.',
-            'Call withTax(25).',
+            'Call withTax(25) and withTax(40).',
             'Set #price to "Total: $30.00".',
-            'Set #tax to "Tax: $5.00".'
+            'Set #tax to "Tax: $5.00".',
+            'Set #second to "Total: $48.00".'
           ],
-          starter: `// Write the function, then use it.\n\n`,
+          starter: `// Write the function, then use it twice.\n\n`,
           solution: `function withTax(amount) {
   return amount * 1.2;
 }
@@ -455,8 +515,9 @@ document.querySelector('#price').textContent = \`Total: $\${price.toFixed(2)}\`;
 const price = withTax(25);
 
 document.querySelector('#price').textContent = \`Total: $\${price.toFixed(2)}\`;
-document.querySelector('#tax').textContent = \`Tax: $\${(price - 25).toFixed(2)}\`;`,
-          hint: 'The function returns a number. Format the total and the tax with toFixed(2) when you write them into the page.',
+document.querySelector('#tax').textContent = \`Tax: $\${(price - 25).toFixed(2)}\`;
+document.querySelector('#second').textContent = \`Total: $\${withTax(40).toFixed(2)}\`;`,
+          hint: 'The function returns a number. Format each call with toFixed(2) when you write it into the page, and call the same function with a different argument for the second total.',
           tests: [
             {
               label: 'The script runs without errors.',
@@ -469,6 +530,10 @@ document.querySelector('#tax').textContent = \`Tax: $\${(price - 25).toFixed(2)}
             {
               label: 'The tax says "Tax: $5.00".',
               run: ({ doc }) => textOf(doc, '#tax') === 'Tax: $5.00'
+            },
+            {
+              label: 'A second input produces "Total: $48.00".',
+              run: ({ doc }) => textOf(doc, '#second') === 'Total: $48.00'
             },
             {
               label: 'The source declares withTax.',
@@ -492,7 +557,7 @@ document.querySelector('#tax').textContent = \`Tax: $\${(price - 25).toFixed(2)}
         theory: [
           {
             type: 'p',
-            text: 'Document.querySelector returns the first element that matches a CSS selector. Document.querySelectorAll returns every match as a NodeList. A NodeList has forEach, so you can work on each element in turn.'
+            text: 'The browser turns the HTML into a tree of nodes. document.querySelector returns the first element that matches a CSS selector, or null when nothing matches. document.querySelectorAll returns every match as a NodeList. A NodeList has forEach, so you can work on each element in turn.'
           },
           {
             type: 'code',
@@ -506,18 +571,26 @@ document.querySelectorAll('.note').forEach((note, index) => {
           },
           {
             type: 'p',
-            text: 'ClassList.add puts a class on an element without replacing the classes it already has. The index in forEach starts at 0, so index + 1 gives the visible note number.'
+            text: 'classList.add puts a class on an element without replacing the classes it already has. The index in forEach starts at 0, so index + 1 gives the visible note number. To build a new element, use createElement, set its textContent, then append it. To replace the children of a container, use replaceChildren.'
+          },
+          {
+            type: 'p',
+            text: 'Check for null before you change a match. If the element might be absent, guard the call: `const title = document.querySelector(\'#page-title\'); if (title) title.textContent = \'Field notes\';`. Optional chaining also works: `title?.classList.add(\'is-set\')`.'
           },
           {
             type: 'note',
-            text: 'The selector syntax is the same one CSS uses. A hash finds an id, a dot finds a class, and a bare word finds an element.'
+            text: 'The selector syntax is the same one CSS uses. A hash finds an id, a dot finds a class, and a bare word finds an element. A missing match returns null, not an empty element.'
           }
         ],
         quiz: {
-          question: 'Which method returns every element that matches a selector?',
-          options: ['querySelector', 'querySelectorAll', 'getElement'],
+          question: 'querySelector(\'#missing\') returns null. What happens if you set textContent on it?',
+          options: [
+            'The page creates the element automatically.',
+            'A TypeError stops the script at that line.',
+            'Nothing; the call is ignored.'
+          ],
           answer: 1,
-          explanation: 'QuerySelectorAll returns all matches. QuerySelector returns only the first one.'
+          explanation: 'Reading a property of null throws. Guard the result or use optional chaining when the element may be absent.'
         },
         challenge: {
           prompt:
@@ -574,7 +647,13 @@ document.querySelectorAll('.note').forEach((note, index) => {
         theory: [
           {
             type: 'p',
-            text: 'An event is something that happens in the page, like a click or a key press. AddEventListener listens for one event on one element. When the event happens, the browser calls your function.'
+            text: 'An event is something that happens in the page, like a click or a key press. addEventListener registers a listener for one event on one element. It stores the function now and calls it later, when the event happens.'
+          },
+          {
+            type: 'diagram',
+            name: 'event-flow',
+            caption: 'One click through the listener',
+            text: 'The browser fires click, calls the registered listener once, the listener updates count, and textContent writes the new value. The next click repeats the same path.'
           },
           {
             type: 'code',
@@ -590,18 +669,34 @@ button.addEventListener('click', () => {
           },
           {
             type: 'p',
-            text: 'The count lives outside the listener so it keeps its value between clicks. Count += 1 adds one. String(count) turns the number into text before it goes into the page.'
+            text: 'The count lives outside the listener so it keeps its value between clicks. count += 1 adds one. String(count) turns the number into text before it goes into the page. Without that, textContent would still convert the number, but the type would be implicit.'
+          },
+          {
+            type: 'list',
+            items: [
+              '0 clicks: the paragraph still says 0.',
+              '1 click: the listener runs once and the paragraph says 1.',
+              '2 clicks: the same listener runs again and the paragraph says 2.'
+            ]
+          },
+          {
+            type: 'p',
+            text: 'The listener is registered once, but it can run many times. The preview is a snapshot taken after the script runs, so it shows the initial state and cannot keep a live click. Check dispatches real clicks in a fresh page and reports which scenario passed.'
           },
           {
             type: 'note',
-            text: 'Do not call the listener when you add it. Pass the function itself, without parentheses after its name. The preview is a snapshot after the script runs, so use Check to test the click.'
+            text: 'Do not call the listener when you add it. Pass the function itself, without parentheses after its name. addEventListener(\'click\', handleClick()) calls handleClick immediately and passes its return value instead.'
           }
         ],
         quiz: {
-          question: 'Which method listens for a click on an element?',
-          options: ['addEventListener', 'querySelector', 'textContent'],
+          question: 'Which line registers a click listener without calling the handler?',
+          options: [
+            'button.addEventListener(\'click\', handleClick);',
+            'button.addEventListener(\'click\', handleClick());',
+            'button.addEventListener(\'click\', handleClick(1));'
+          ],
           answer: 0,
-          explanation: 'AddEventListener registers a listener for an event such as click.'
+          explanation: 'Pass the function value, with no parentheses. The other two call the handler during registration.'
         },
         challenge: {
           prompt:
@@ -656,7 +751,7 @@ button.addEventListener('click', () => {
       },
       {
         id: 'js-08',
-        title: 'Capstone: a field notes counter',
+        title: 'Milestone: a field notes counter',
         minutes: 12,
         xp: 40,
         language: 'js',
@@ -665,7 +760,7 @@ button.addEventListener('click', () => {
         theory: [
           {
             type: 'p',
-            text: 'This page combines state, events, and DOM changes. A counter tracks how many notes exist. The Add note button writes the count and appends an item. The Reset button clears both.'
+            text: 'This is the event and state milestone, not the end of the JavaScript course. A counter tracks how many notes exist. The Add note button writes the count and appends an item. The Reset button clears both.'
           },
           {
             type: 'code',
@@ -686,7 +781,11 @@ resetButton.addEventListener('click', () => {
           },
           {
             type: 'p',
-            text: 'Use the count to decide between note and notes. ReplaceChildren removes every child in one step, which is cleaner than removing items one at a time.'
+            text: 'Use the count to decide between note and notes. A ternary is a compact if/else that produces a value: `count === 1 ? \'note\' : \'notes\'`. Read it as condition, then the true value, then the false value. An if/else that assigns a variable works just as well.'
+          },
+          {
+            type: 'p',
+            text: 'replaceChildren removes every child in one step, which is cleaner than removing items one at a time. Work in stages: start state, add listener, reset listener, then the after-reset case. Check each stage with Check instead of guessing from the snapshot.'
           },
           {
             type: 'note',
@@ -694,14 +793,14 @@ resetButton.addEventListener('click', () => {
           }
         ],
         quiz: {
-          question: 'What does append do to a list?',
+          question: 'After Add, Add, Reset, Add, what should the page show?',
           options: [
-            'It adds a node at the end.',
-            'It removes the first node.',
-            'It sorts the list.'
+            '"3 notes" and three list items.',
+            '"0 notes" and no list items.',
+            '"1 note" and one list item.'
           ],
-          answer: 0,
-          explanation: 'Append adds a node after the last child of the parent.'
+          answer: 2,
+          explanation: 'Reset returns the state to zero and clears the list, so the next Add starts again at one note.'
         },
         challenge: {
           prompt:
@@ -769,6 +868,18 @@ resetButton.addEventListener('click', () => {
                 doc.querySelector('#reset').click();
                 return textOf(doc, '#count') === '0 notes' &&
                   doc.querySelectorAll('#notes li').length === 0;
+              }
+            },
+            {
+              label: 'Adding after reset starts again at one note.',
+              run: ({ doc }) => {
+                const add = doc.querySelector('#add');
+                add.click();
+                add.click();
+                doc.querySelector('#reset').click();
+                add.click();
+                return textOf(doc, '#count') === '1 note' &&
+                  textsOf(doc, '#notes li').join('|') === 'Note 1';
               }
             },
             {

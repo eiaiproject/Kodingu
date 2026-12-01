@@ -79,18 +79,18 @@
 
         <section class="theory" aria-label="Lesson notes">
           <p>A fixed font size cannot suit every screen. Clamp() takes a minimum, a preferred value, and a maximum. The browser picks the preferred value but keeps it inside the two limits.</p>
-          
-        <div class="code-block">
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">css</span></div>
-          <pre><code>.title {
-  font-size: clamp(1.75rem, 4vw, 2.5rem);
+          <pre><code>.headline {
+  font-size: clamp(2rem, 5vw, 3rem);
 }
 
-.lede {
-  max-width: 60ch;
+.copy {
+  max-width: 55ch;
 }</code></pre>
         </div>
-          <p>Vw is one percent of the viewport width, so 4vw grows on a wider screen. Ch is the width of the zero character, which makes it a useful measure for a line of text. A 60ch cap keeps a paragraph from becoming too wide to read.</p>
+          <p>Vw is one percent of the viewport width, so 4vw grows on a wider screen. Ch is the width of the zero glyph, which makes it a useful estimate for a line of text, not a count of characters: a line of narrow letters fits more than 60, and a line of wide ones fits fewer. A 55ch cap keeps a paragraph from becoming too wide to read.</p>
+          <p>Check the typography at text zoom as well as at different window widths. A clamp that works at 320px can still crowd the page at 200 percent zoom, and a line cap that ignores zoom can leave a very short measure. This is the last CSS lesson: apply it in the guided project A reading room, then adapt the page in your own files.</p>
           <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Clamp is not a substitute for every breakpoint. Use it when one value can move smoothly between a sensible minimum and maximum.</p></aside>
         </section>
 
@@ -104,6 +104,10 @@
             <li>Set .title font-size to clamp(1.75rem, 4vw, 2.5rem).</li>
             <li>Set .lede max-width to 60ch.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>The three clamp values are minimum, preferred, and maximum. The paragraph cap uses the ch unit.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

@@ -78,9 +78,8 @@
         </header>
 
         <section class="theory" aria-label="Lesson notes">
-          <p>A pseudo-class selects an element in a state. :hover applies while the pointer is over it. :focus-visible applies when keyboard focus should be visible. These states tell the reader that the page heard them.</p>
-          
-        <div class="code-block">
+          <p>A pseudo-class selects an element in a state. :hover applies while the pointer is over it. :focus-visible applies when the browser decides focus should be visible, which usually means keyboard focus rather than a mouse click. These states tell the reader that the page heard them.</p>
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">css</span></div>
           <pre><code>.link:hover {
   color: #b23a2f;
@@ -97,7 +96,8 @@
   margin-right: 0.5rem;
 }</code></pre>
         </div>
-          <p>A pseudo-element creates a part that is not in the HTML. ::before inserts content at the start of the element. It needs the content property, even when the value is an empty string.</p>
+          <p>A pseudo-element creates a part that is not in the HTML. ::before inserts content at the start of the element. It needs the content property, even when the value is an empty string. The double colon marks a pseudo-element; a single colon marks a pseudo-class.</p>
+          <p>Generated text is decorative or redundant. It is not a reliable place for a status that matters, because some assistive technology does not announce it and it cannot be selected or translated like ordinary text. Put a real status in the HTML, then use ::before only as a visual label.</p>
           <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Do not remove a focus outline without replacing it. The focus ring is how a keyboard user knows which control will respond.</p></aside>
         </section>
 
@@ -113,6 +113,10 @@
             <li>Set .link:focus-visible outline-offset to 2px.</li>
             <li>Add content: &quot;New&quot; to .note::before.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>Write a separate rule for each state. The generated content belongs in a ::before rule on .note.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

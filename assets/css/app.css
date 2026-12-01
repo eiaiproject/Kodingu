@@ -4239,6 +4239,161 @@ body[data-course] .site-nav .nav-cta,
   margin-bottom: var(--space-5);
 }
 
+.module-review {
+  margin-bottom: var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-surface);
+}
+
+.module-review > summary,
+.module-review-answer > summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.module-review-prompt {
+  margin-top: var(--space-3);
+  color: var(--ink-soft);
+}
+
+.module-review-answer {
+  margin-top: var(--space-3);
+}
+
+.module-review-answer > summary {
+  font-size: var(--text-sm);
+}
+
+.module-review-answer p {
+  margin-top: var(--space-2);
+  color: var(--ink-soft);
+}
+
+.concept-diagram {
+  margin: var(--space-5) 0;
+  padding: var(--space-5);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-surface);
+  background: var(--paper-raised);
+}
+
+.concept-diagram figcaption {
+  margin-top: var(--space-3);
+  font-weight: 600;
+}
+
+.diagram-text {
+  margin-top: var(--space-2);
+  color: var(--ink-soft);
+  font-size: var(--text-sm);
+}
+
+.diagram-tree {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.diagram-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-5);
+}
+
+.diagram-row.diagram-leaves {
+  gap: var(--space-7);
+  color: var(--ink-soft);
+}
+
+.diagram-node {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius-control);
+}
+
+.box-diagram {
+  max-width: 22rem;
+  margin-inline: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+}
+
+.box-margin {
+  padding: var(--space-4);
+  border: 1px dashed var(--line-strong);
+}
+
+.box-border {
+  padding: var(--space-3);
+  border: 1px solid var(--accent);
+}
+
+.box-padding {
+  padding: var(--space-3);
+  border: 1px dashed var(--line);
+}
+
+.box-content {
+  padding: var(--space-3);
+  background: var(--paper);
+  text-align: center;
+}
+
+.box-label {
+  display: block;
+  color: var(--ink-meta);
+}
+
+.axis-diagram {
+  display: grid;
+  gap: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+}
+
+.axis-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+}
+
+.axis-column {
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.flow-diagram {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  list-style: none;
+}
+
+.flow-diagram li {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-control);
+}
+
+.flow-diagram li + li::before {
+  content: '\2192  ';
+  color: var(--accent);
+}
+
 .lesson-row.is-next a {
   background: var(--paper-raised);
 }

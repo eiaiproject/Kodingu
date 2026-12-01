@@ -35,7 +35,11 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "The required attribute stops an empty submission. Autocomplete helps a browser fill the field with the right saved value."
+      "text": "The required attribute stops an empty submission. Autocomplete helps a browser fill the field with the right saved value. None of these attributes sends anything: a form needs an action and a submit control before it can submit."
+    },
+    {
+      "type": "p",
+      "text": "The browser reports validity before submission. An empty required field fails, and an address that does not look like an email fails too. You can see both states with the submit button, without sending data anywhere."
     },
     {
       "type": "note",
@@ -43,26 +47,27 @@ export const lesson = {
     }
   ],
   "quiz": {
-    "question": "Which input type asks the browser to check an email address?",
+    "question": "Which input best asks for an email address and rejects an empty answer?",
     "options": [
-      "text",
-      "email",
-      "mail"
+      "<input type=\"text\" placeholder=\"Email\">",
+      "<input type=\"email\" autocomplete=\"email\">",
+      "<input type=\"email\" required>"
     ],
-    "answer": 1,
-    "explanation": "Type email asks for an address shape. Type mail is not a standard input type."
+    "answer": 2,
+    "explanation": "Type email checks the shape and required rejects an empty value. Autocomplete helps filling but requires nothing."
   },
   "challenge": {
-    "prompt": "Build a form with an email field. Label it \"Email\", connect the label, make the field required, and turn on email autocomplete.",
+    "prompt": "Build a subscribe form with a labelled email field, a required value, email autocomplete, and a submit button. The form should not send anything; the browser should show the constraint states.",
     "requirements": [
       "Use one form.",
       "Use a label with for=\"email\" and the text \"Email\".",
       "Use an input with id=\"email\" and name=\"email\".",
-      "Set type to email, add required, and set autocomplete to email."
+      "Set type to email, add required, and set autocomplete to email.",
+      "Add a button with type=\"submit\"."
     ],
     "starter": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Email</title>\n  </head>\n  <body>\n\n  </body>\n</html>",
-    "solution": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Email</title>\n  </head>\n  <body>\n    <form>\n      <label for=\"email\">Email</label>\n      <input id=\"email\" name=\"email\" type=\"email\" autocomplete=\"email\" required>\n    </form>\n  </body>\n</html>",
-    "hint": "Required and autocomplete are attributes on the input, like id and name.",
+    "solution": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Email</title>\n  </head>\n  <body>\n    <form>\n      <label for=\"email\">Email</label>\n      <input id=\"email\" name=\"email\" type=\"email\" autocomplete=\"email\" required>\n      <button type=\"submit\">Subscribe</button>\n    </form>\n  </body>\n</html>",
+    "hint": "Required and autocomplete are attributes on the input, like id and name. The submit button is a child of the form, after the input.",
     "tests": [
       {
         "label": "There is one form.",
@@ -89,6 +94,22 @@ export const lesson = {
         "label": "Autocomplete is set to email.",
         "run": ({ doc }) =>
                 doc.querySelector('input#email')?.getAttribute('autocomplete') === 'email'
+      },
+      {
+        "label": "The form has a submit button.",
+        "run": ({ doc }) => Boolean(doc.querySelector('form button[type="submit"]'))
+      },
+      {
+        "label": "The empty form is invalid.",
+        "run": ({ doc }) => !doc.querySelector('form').checkValidity()
+      },
+      {
+        "label": "A filled email address makes the form valid.",
+        "run": ({ doc }) => {
+                const input = doc.querySelector('#email');
+                input.value = 'ada@example.com';
+                return doc.querySelector('form').checkValidity();
+              }
       }
     ]
   }

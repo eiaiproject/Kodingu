@@ -35,7 +35,11 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "A button inside a form submits it by default, but you should write type=\"submit\" anyway. It makes the intent clear and avoids surprises if the markup changes."
+      "text": "A button inside a form acts as a submit button by default, but you should write type=\"submit\" anyway. It makes the intent clear and avoids surprises if the markup changes. A button with type=\"button\" has no form behavior at all, so a click listener is the only action it performs."
+    },
+    {
+      "type": "p",
+      "text": "A reset button clears the fields back to their defaults. That is rarely what someone wants after typing, so prefer submit and leave reset out unless the form is short and disposable."
     },
     {
       "type": "note",
@@ -43,14 +47,14 @@ export const lesson = {
     }
   ],
   "quiz": {
-    "question": "What does an option value attribute hold?",
+    "question": "A form has a button with type=\"button\" and a click listener that saves a draft. What happens on click?",
     "options": [
-      "The value sent with the form.",
-      "The menu label.",
-      "The CSS class for the option."
+      "The form submits and the page reloads.",
+      "The listener runs and the form does not submit.",
+      "Nothing happens until the form is submitted."
     ],
-    "answer": 0,
-    "explanation": "The value is sent with the form. The text between the option tags is what people see."
+    "answer": 1,
+    "explanation": "Type button removes the submit behavior, so the listener is the only action. Type submit would submit the form as well."
   },
   "challenge": {
     "prompt": "Build a form with a labelled topic menu and a submit button. The menu should offer HTML and CSS.",

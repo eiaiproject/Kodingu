@@ -19,14 +19,14 @@ const {
 
 export const lesson = {
   "id": "html-20",
-  "title": "Capstone: a field notes page",
+  "title": "Milestone: a field notes page",
   "minutes": 12,
   "xp": 40,
   "objective": "Build one page with landmarks, a figure, a list, and a working jump link.",
   "theory": [
     {
       "type": "p",
-      "text": "This page brings the module together. A reader should be able to find the header, jump to the notes, read an article, see a captioned figure, and reach the footer without guessing."
+      "text": "This is the first milestone, not the end of the course. It brings modules one to four together: a reader should find the header, jump to the notes, read an article, see a captioned figure, and reach the footer without guessing."
     },
     {
       "type": "code",
@@ -35,7 +35,11 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "Start with the regions, then fill them. Keep one h1, put the article inside main, and give every image useful alt text. A figure is a good home for an image and its caption."
+      "text": "Work in stages. First place header, main, and footer. Then add the nav and its target id. Next put the article inside main with its h2 and paragraph. Finally add the figure and the list. Check the page after each stage instead of writing everything at once."
+    },
+    {
+      "type": "p",
+      "text": "The milestone asks for a small number of choices you have already practised. It does not ask for every element in the course, and passing it does not mean you have finished HTML. The guided project A recipe page is the next place to combine these skills."
     },
     {
       "type": "note",
@@ -45,27 +49,27 @@ export const lesson = {
   "quiz": {
     "question": "Which element should wrap the main content once?",
     "options": [
-      "<main>",
       "<header>",
+      "<main>",
       "<article>"
     ],
-    "answer": 0,
-    "explanation": "Main wraps the main content and appears once. Article can appear more than once."
+    "answer": 1,
+    "explanation": "Main wraps the main content and appears once. Article can appear more than once, and header introduces rather than holds the main content."
   },
   "challenge": {
-    "prompt": "Build the field notes page. Use a header with a nav, a main article with a figure and a list, and a footer. The nav link should jump to main.",
+    "prompt": "Build the milestone page for field notes. Work in stages: regions, navigation, article, then the figure and list. The nav link should jump to main.",
     "requirements": [
       "Set the title to \"Field notes\".",
       "Use one header with an h1 \"Field notes\" and a nav link to #notes that says \"Notes\".",
       "Use one main with id=\"notes\" containing one article.",
       "Put an h2 \"A page is a tree\", a paragraph, a figure, and a ul inside the article.",
-      "The figure needs the seal image with alt \"A vermilion square\" and the caption \"The Kodingu seal\".",
+      "The figure needs the supplied seal image with alt \"A vermilion square\" and the caption \"The Kodingu seal\".",
       "The list has two items: Structure and Style.",
       "Use one footer with the text \"Kodingu\"."
     ],
     "starter": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Field notes</title>\n  </head>\n  <body>\n\n  </body>\n</html>",
     "solution": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Field notes</title>\n  </head>\n  <body>\n    <header>\n      <h1>Field notes</h1>\n      <nav><a href=\"#notes\">Notes</a></nav>\n    </header>\n    <main id=\"notes\">\n      <article>\n        <h2>A page is a tree</h2>\n        <p>Structure comes before style.</p>\n        <figure>\n          <img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='100'%3E%3Crect width='160' height='100' fill='%23B23A2F'/%3E%3C/svg%3E\" alt=\"A vermilion square\">\n          <figcaption>The Kodingu seal</figcaption>\n        </figure>\n        <ul>\n          <li>Structure</li>\n          <li>Style</li>\n        </ul>\n      </article>\n    </main>\n    <footer>\n      <p>Kodingu</p>\n    </footer>\n  </body>\n</html>",
-    "hint": "Build the landmarks first: header, main, footer. Then put the article inside main and fill it.",
+    "hint": "Start with the regions: header, main with id=\"notes\", footer. Then the nav link, then the article. The seal source is the same data URI from the image lesson; copy it from the reference card in that lesson if you need it again.",
     "tests": [
       {
         "label": "The title is \"Field notes\".",
@@ -94,13 +98,15 @@ export const lesson = {
                 Boolean(doc.querySelector('main article p'))
       },
       {
-        "label": "The figure has the seal image with alt text.",
+        "label": "The figure has the supplied seal image with alt text.",
         "run": ({ doc }) => {
                 const image = doc.querySelector('main article figure img');
-                return (
-                  image?.getAttribute('alt') === 'A vermilion square' &&
-                  (image.getAttribute('src') || '').startsWith('data:image/svg+xml')
-                );
+                const src = image?.getAttribute('src') || '';
+                if (image?.getAttribute('alt') !== 'A vermilion square' || !src.startsWith('data:image/svg+xml')) {
+                  return false;
+                }
+                const markup = decodeURIComponent(src).toLowerCase();
+                return markup.includes('<rect') && markup.includes('#b23a2f');
               }
       },
       {

@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>From Kodingu to your own website · Kodingu</title>
+  <meta name="description" content="Copy a working HTML, CSS, and JavaScript page into three files, run it in a browser, and check it with developer tools.">
+  <meta name="robots" content="index, follow">
+  <link rel="canonical" href="https://kodingu.pages.dev/guides/your-own-website">
+  <meta property="og:site_name" content="Kodingu">
+  <meta property="og:locale" content="en">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://kodingu.pages.dev/guides/your-own-website">
+  <meta property="og:title" content="From Kodingu to your own website · Kodingu">
+  <meta property="og:description" content="Copy a working HTML, CSS, and JavaScript page into three files, run it in a browser, and check it with developer tools.">
+  <meta property="og:image" content="https://kodingu.pages.dev/assets/og-image.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Kodingu, a quiet place to learn HTML, CSS, and JavaScript.">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="From Kodingu to your own website · Kodingu">
+  <meta name="twitter:description" content="Copy a working HTML, CSS, and JavaScript page into three files, run it in a browser, and check it with developer tools.">
+  <meta name="twitter:image" content="https://kodingu.pages.dev/assets/og-image.png">
+  <meta name="theme-color" content="#F8F7F4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#181918" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="../assets/fonts/public-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="../assets/fonts/shippori-mincho-500.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="../assets/js/core/theme-init.js"></script>
+  <link rel="stylesheet" href="../assets/css/fonts.css">
+  <link rel="stylesheet" href="../assets/css/base.css">
+  <link rel="stylesheet" href="../assets/css/app.css">
+  <link rel="stylesheet" href="../assets/css/static.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header static-header">
+    <div class="shell header-inner">
+      <a class="brand" href="../index.html" aria-label="Kodingu home">
+        <span class="brand-mark" aria-hidden="true"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6" /> <path d="m8 6-6 6 6 6" /></svg></span>
+        <span class="brand-word">Kodingu</span>
+      </a>
+      <nav class="site-nav static-nav" aria-label="Main">
+        <a href="../catalog.html">Learn</a>
+        <a href="../projects.html">Projects</a>
+        <a href="../practice.html">Practice</a>
+        <a href="../progress.html">Progress</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="shell static-page">
+      <article class="static-article">
+        <nav class="breadcrumb" aria-label="Breadcrumb">
+          <a href="../catalog.html">Learn</a>
+          <span class="sep" aria-hidden="true">/</span>
+          <span>Guides</span>
+          <span class="sep" aria-hidden="true">/</span>
+          <span>Your own website</span>
+        </nav>
+
+        <header class="lesson-head">
+          <p class="section-label">Guide</p>
+          <h1>From Kodingu to your own website</h1>
+          <div class="goal">
+            <span class="goal-label">Goal</span>
+            <p>Save a working page as three files, open it in a browser, and check that it behaves.</p>
+          </div>
+        </header>
+
+        <section class="theory" aria-label="Guide">
+          <p>Every Kodingu exercise runs inside a restricted preview. That preview is useful for checking one idea, but it is not a website you own. This guide turns one complete page, a notes counter, into three files on your computer. The same steps apply to the projects you write later.</p>
+          <p>You do not need a framework, a package manager, or an account. You need a text editor and a browser. The example works when you open the file directly; a local server is only needed for features such as <code>fetch</code> or JavaScript modules, which this page does not use.</p>
+
+          <h2>The three files</h2>
+          <p>Make a folder named <code>field-notes</code>. Inside it, create three files with these exact names:</p>
+          <pre><code>field-notes/
+  index.html
+  styles.css
+  script.js</code></pre>
+          <p>Each file has one job. <code>index.html</code> holds the content and its structure. <code>styles.css</code> decides how that content looks. <code>script.js</code> changes the page when someone interacts with it.</p>
+          <p>The HTML connects the other two files. A <code>link</code> in the head loads the stylesheet. A <code>script</code> with <code>defer</code> loads the script after the HTML has been parsed, so the elements the script looks for already exist.</p>
+
+          <h2>index.html</h2>
+          <pre><code>&lt;!DOCTYPE html&gt;
+&lt;html lang="en"&gt;
+&lt;head&gt;
+  &lt;meta charset="UTF-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;Field notes&lt;/title&gt;
+  &lt;link rel="stylesheet" href="styles.css"&gt;
+  &lt;script src="script.js" defer&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;header class="site-head"&gt;
+    &lt;h1&gt;Field notes&lt;/h1&gt;
+    &lt;p&gt;Small observations, kept on this device.&lt;/p&gt;
+  &lt;/header&gt;
+
+  &lt;main&gt;
+    &lt;section class="panel" aria-labelledby="notes-heading"&gt;
+      &lt;h2 id="notes-heading"&gt;Today&lt;/h2&gt;
+      &lt;p id="count"&gt;0 notes&lt;/p&gt;
+      &lt;div class="actions"&gt;
+        &lt;button id="add" type="button"&gt;Add note&lt;/button&gt;
+        &lt;button id="reset" type="button"&gt;Reset&lt;/button&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+  &lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+          <h2>styles.css</h2>
+          <pre><code>:root {
+  --paper: #f8f7f4;
+  --ink: #22231f;
+  --muted: #5c5e56;
+  --accent: #b23a2f;
+  --line: #d9d6cd;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  padding: 1.5rem;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: system-ui, sans-serif;
+  line-height: 1.6;
+}
+
+.site-head,
+main {
+  max-width: 38rem;
+  margin: 0 auto;
+}
+
+.site-head h1 {
+  margin: 0 0 0.25rem;
+  font-size: clamp(2rem, 6vw, 3rem);
+}
+
+.site-head p {
+  margin: 0 0 2rem;
+  color: var(--muted);
+}
+
+.panel {
+  padding: 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: #ffffff;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+button {
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--accent);
+  border-radius: 4px;
+  background: var(--accent);
+  color: #ffffff;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 3px;
+}
+
+#reset {
+  background: transparent;
+  color: var(--accent);
+}
+
+@media (max-width: 24rem) {
+  .actions {
+    flex-direction: column;
+  }
+
+  button {
+    width: 100%;
+  }
+}</code></pre>
+
+          <h2>script.js</h2>
+          <pre><code>const count = document.querySelector('#count');
+const add = document.querySelector('#add');
+const reset = document.querySelector('#reset');
+
+let notes = 0;
+
+function render() {
+  count.textContent = notes === 1 ? '1 note' : `${notes} notes`;
+}
+
+add.addEventListener('click', () => {
+  notes += 1;
+  render();
+});
+
+reset.addEventListener('click', () => {
+  notes = 0;
+  render();
+});
+
+render();</code></pre>
+
+          <h2>Run it</h2>
+          <ol>
+            <li>Create the folder and the three files.</li>
+            <li>Paste each block above into its file and save with UTF-8 encoding.</li>
+            <li>Open <code>index.html</code> in your browser. Double-clicking the file is enough for this example.</li>
+            <li>Click Add note twice. The count should read <strong>2 notes</strong>, then Reset should return it to <strong>0 notes</strong>.</li>
+            <li>Press Tab until the first button has focus. A dark outline should appear around it.</li>
+          </ol>
+          <p>If the page is blank or unstyled, check the file names and the two paths in the head: <code>styles.css</code> and <code>script.js</code> must sit beside <code>index.html</code>. A path is resolved from the HTML file, not from the folder you happened to open.</p>
+          <p>When you later add <code>fetch</code>, ES modules, or a service worker, the browser may refuse to run the page from <code>file://</code>. Start a local server in the folder instead. If you have Python, run <code>python3 -m http.server 8000</code> and open <code>http://localhost:8000</code>. If you have Node.js, <code>npx serve</code> is another option. A server is not required for the example above.</p>
+
+          <h2>Copy your Kodingu work</h2>
+          <p>The Kodingu editor holds one document with HTML, CSS, and JavaScript together. When you move an exercise out, split it by language: the markup goes into <code>index.html</code>, the rules go into <code>styles.css</code>, and the script goes into <code>script.js</code>.</p>
+          <p>Keep the same ids and classes in the markup and the same selectors in the CSS and JavaScript. A selector such as <code>#count</code> only works while an element with <code>id="count"</code> exists. Renaming one side without the other is the most common reason a copied page does nothing.</p>
+          <p>Your drafts stay in this browser. Copy the code you want to keep into your own files before you clear site data, use a different browser, or delete learning data on the Progress page. The Progress page can back up learning progress and restore it, but that backup is not a copy of your drafts.</p>
+          <p>Do not paste a script you do not understand into a page that holds real data. A standalone page has no Kodingu sandbox and no content security policy to limit it.</p>
+
+          <h2>Check it like a developer</h2>
+          <p>Open the browser developer tools. On most browsers, F12 or Ctrl+Shift+I opens them. Use these four checks:</p>
+          <ul>
+            <li><strong>Console:</strong> reload the page. A missing file or a misspelled selector usually appears here as an error. Read the first error before changing code.</li>
+            <li><strong>Elements:</strong> select the panel and look at the styles pane. You should see the border, padding, and background from <code>styles.css</code>. If the pane is empty, the stylesheet did not load.</li>
+            <li><strong>Device toolbar:</strong> switch to a 320 pixel wide viewport. The buttons should stack and the page should not scroll sideways.</li>
+            <li><strong>Keyboard:</strong> press Tab from the top of the page. Focus should move to Add note, then Reset, with a visible outline. Press Enter on Add note to confirm it works without a mouse.</li>
+          </ul>
+          <p>Kodingu's preview and your standalone page are different environments. The preview injects its own harness, blocks network access, and runs inside a sandboxed frame. A standalone page has none of that, so console messages appear in the browser console instead of a result pane, and links or network requests behave normally. Both should still show the same layout and the same click behavior for this example.</p>
+
+          <h2>Troubleshooting</h2>
+          <ul>
+            <li><strong>The page is unstyled.</strong> Check that the file is named <code>styles.css</code> and that the <code>href</code> matches it. File names are case-sensitive on many hosts, even when your computer ignores case.</li>
+            <li><strong>Nothing happens on click.</strong> Check the console first. Then confirm that the script tag has <code>defer</code> or sits at the end of the body, and that the button id matches the selector.</li>
+            <li><strong>The count starts at the wrong number.</strong> Reload the page. A saved script or an old cached file can run instead of the one you just edited. Use a hard reload during development.</li>
+            <li><strong>The layout breaks on a phone.</strong> Check for a fixed width or a long word. The example caps its content and lets the buttons wrap; a copied page may not.</li>
+            <li><strong>A file is missing.</strong> Keep all three files in one folder unless you deliberately use subfolders, and update the relative path when you move one.</li>
+            <li><strong>The page works locally but not after upload.</strong> Check the exact case of every file name and whether the host serves <code>index.html</code> by default.</li>
+          </ul>
+
+          <h2>One change to try</h2>
+          <p>Add a third button with <code>id="remove"</code>. It should subtract one note, but it must stop at zero instead of showing a negative count. Add the button to the HTML, give it the same focus style as the others, and write the listener in <code>script.js</code>.</p>
+          <p>Then change <code>--accent</code> in <code>:root</code> to a different color and reload. Because the buttons use the variable, one change updates both of them. That is the same custom property pattern from the CSS lessons.</p>
+
+          <h2>Where each idea came from</h2>
+          <ul>
+            <li><a href="../lessons/html-01.html">A page is a tree</a> for the document structure.</li>
+            <li><a href="../lessons/html-04.html">Links connect pages</a> and <a href="../lessons/html-32.html">Characters, paths, and URLs</a> for relative paths.</li>
+            <li><a href="../lessons/css-02.html">Selectors point at elements</a>, <a href="../lessons/css-06.html">The box model</a>, and <a href="../lessons/css-07.html">A row with flexbox</a> for the layout.</li>
+            <li><a href="../lessons/css-19.html">Type that scales</a> for the <code>clamp</code> heading.</li>
+            <li><a href="../lessons/js-01.html">Values and variables</a>, <a href="../lessons/js-05.html">Functions do one job</a>, and <a href="../lessons/js-07.html">Events respond</a> for the counter.</li>
+            <li><a href="../lessons/js-19.html">Debug with the console</a> for the developer tools workflow.</li>
+          </ul>
+          <p>When the page works, you have the full loop: write HTML for structure, CSS for presentation, JavaScript for behavior, then open the result and check it. That loop is the same one every larger project repeats.</p>
+        </section>
+
+        <nav class="lesson-nav" aria-label="Guide navigation">
+          <a href="../progress.html">Back to progress</a>
+          <a href="../projects.html">Open the projects</a>
+        </nav>
+      </article>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="shell footer-inner">
+      <div class="footer-brand">
+        <a class="brand" href="../index.html" aria-label="Kodingu home">
+          <span class="brand-mark" aria-hidden="true"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6" /> <path d="m8 6-6 6 6 6" /></svg></span>
+          <span class="brand-word">Kodingu</span>
+        </a>
+        <p>A quiet place to learn HTML, CSS, and JavaScript.</p>
+      </div>
+      <nav class="footer-nav" aria-label="Footer">
+        <a href="../catalog.html">Learn</a>
+        <a href="../projects.html">Projects</a>
+        <a href="../practice.html">Practice</a>
+        <a href="../progress.html">Progress</a>
+        <a href="../index.html#method">Method</a>
+      </nav>
+      <p class="footer-note">Icons from <a href="https://lucide.dev" rel="noopener">Lucide</a>. Progress stays in this browser.</p>
+    </div>
+  </footer>
+</body>
+</html>

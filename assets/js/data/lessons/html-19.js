@@ -35,34 +35,39 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "Tidy nesting means every element closes inside its parent. A list item belongs inside a list, and the list belongs inside main. The browser can recover from mistakes, but the tree may not be the one you meant."
+      "text": "Tidy nesting means every element closes inside its parent. A list item belongs inside a list, and the list belongs inside main. The browser can recover from mistakes, but the tree may not be the one you meant. Repairs hide the defect: the page looks fine while the source stays invalid."
+    },
+    {
+      "type": "p",
+      "text": "Debugging markup starts with the source, not the pixels. Count opening and closing tags, check which element contains the next one, and look for a closing tag with no partner. A validator reports the same problems without guessing."
     },
     {
       "type": "note",
-      "text": "Do not put one comment inside another. The first --> closes the comment, and the rest becomes visible text."
+      "text": "Do not put one comment inside another. The first --> closes the comment, and the rest becomes visible text. Comments are also not a place for secrets; anyone can read the source."
     }
   ],
   "quiz": {
-    "question": "How does an HTML comment start?",
+    "question": "The browser shows the list correctly, but the source has a stray </div>. What does that tell you?",
     "options": [
-      "<!--",
-      "/*",
-      "//"
+      "The browser recovered, but the source is still invalid.",
+      "The source is valid because the page renders.",
+      "The stray tag removes the next element from the page."
     ],
     "answer": 0,
-    "explanation": "HTML comments start with <!-- and end with -->. The other two are CSS and JavaScript comment styles."
+    "explanation": "Error recovery is a browser convenience, not a validity check. The source still needs balanced tags and correct nesting."
   },
   "challenge": {
-    "prompt": "Add a comment that says \"Field notes\" before a main element. Inside main, put a list of three steps: Read, Write, Check.",
+    "prompt": "Repair this page. Move the list inside main, remove the closing div that has no opening tag, and add a comment that says \"Field notes\" before main.",
     "requirements": [
       "Add exactly one HTML comment with the text \"Field notes\".",
       "Use one main element.",
       "Put one ul inside main.",
-      "The list has three li elements: Read, Write, Check."
+      "The list has three li elements: Read, Write, Check.",
+      "Remove the stray closing div so every tag is balanced."
     ],
-    "starter": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Comments</title>\n  </head>\n  <body>\n\n  </body>\n</html>",
-    "solution": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Comments</title>\n  </head>\n  <body>\n    <!-- Field notes -->\n    <main>\n      <ul>\n        <li>Read</li>\n        <li>Write</li>\n        <li>Check</li>\n      </ul>\n    </main>\n  </body>\n</html>",
-    "hint": "The comment goes before main. The ul goes inside main, and each li goes inside the ul.",
+    "starter": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Comments</title>\n  </head>\n  <body>\n    <main>\n      <h2>Field notes</h2>\n    </main>\n    <ul>\n      <li>Read</li>\n      <li>Write</li>\n      <li>Check</li>\n    </ul>\n    </div>\n  </body>\n</html>",
+    "solution": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Comments</title>\n  </head>\n  <body>\n    <!-- Field notes -->\n    <main>\n      <h2>Field notes</h2>\n      <ul>\n        <li>Read</li>\n        <li>Write</li>\n        <li>Check</li>\n      </ul>\n    </main>\n  </body>\n</html>",
+    "hint": "The ul is a sibling of main right now; move it inside. The closing div has no opening tag, so delete it. The comment goes before main.",
     "tests": [
       {
         "label": "The source has exactly one comment.",
@@ -90,6 +95,14 @@ export const lesson = {
                   steps[1] === 'Write' &&
                   steps[2] === 'Check'
                 );
+              }
+      },
+      {
+        "label": "Every div is opened and closed.",
+        "run": ({ raw }) => {
+                const openings = (raw.match(/<div\b/gi) || []).length;
+                const closings = (raw.match(/<\/div\s*>/gi) || []).length;
+                return openings === closings;
               }
       }
     ]

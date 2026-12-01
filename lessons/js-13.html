@@ -79,8 +79,7 @@
 
         <section class="theory" aria-label="Lesson notes">
           <p>Scope decides where a name can be read. A let or const declared inside a block exists only in that block. A function can keep a reference to a variable from the scope where it was created. That is a closure.</p>
-          
-        <div class="code-block">
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">js</span></div>
           <pre><code>function makeCounter() {
   let count = 0;
@@ -101,15 +100,19 @@ const next = makeCounter();</code></pre>
             <h2 id="practice-heading">Your turn</h2>
             <span class="exercise-kicker">Challenge</span>
           </div>
-          <p class="challenge-prompt">Write makeCounter() with a private let count that starts at 0. It should return an arrow function that adds one and returns the count. Call it twice and show 1 and 2.</p>
+          <p class="challenge-prompt">Write makeCounter() with a private let count that starts at 0. It should return an arrow function that adds one and returns the count. Create two counters: call the first twice and the second once, and show 1, 2, and 1.</p>
           <ul class="requirements">
             <li>Declare a function named makeCounter.</li>
             <li>Declare let count inside makeCounter.</li>
             <li>Return an arrow function.</li>
             <li>Increase count and return it from the arrow function.</li>
-            <li>Create next with makeCounter().</li>
-            <li>Write the first call to #first and the second call to #second.</li>
+            <li>Create next with makeCounter() and other with a second makeCounter().</li>
+            <li>Write the first two next calls to #first and #second, and the other call to #third.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>Count belongs inside makeCounter. The returned arrow function changes it. A second makeCounter() call creates a separate count, so the third output starts again at 1.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

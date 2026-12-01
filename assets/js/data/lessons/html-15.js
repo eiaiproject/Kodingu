@@ -26,7 +26,7 @@ export const lesson = {
   "theory": [
     {
       "type": "p",
-      "text": "A table can have column headers and row headers. A row header names the row, like a week or a name. Put a th as the first cell in the row and set scope to row."
+      "text": "A table can have column headers and row headers. A row header names the row, like a time or a name. Put a th as the first cell in the row and set scope to row."
     },
     {
       "type": "code",
@@ -35,45 +35,45 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "Header cells are not limited to the top row. A th in the first column gives each row a name that a screen reader can announce with its data."
+      "text": "Header cells are not limited to the top row. A th in the first column gives each row a name that a screen reader can announce with its data. The header is chosen by role, not by whether the label looks like a number: a time of day or a year can name a row."
     },
     {
       "type": "note",
-      "text": "Keep numbers in td cells and names in th cells. That keeps the relationship between the header and the value clear."
+      "text": "Keep numeric measurements in td cells. A number that names the row, such as a year, can still be a th."
     }
   ],
   "quiz": {
-    "question": "Which element marks a header cell?",
+    "question": "A table lists temperatures at 08:00 and 12:00. Which markup makes each time a row header?",
     "options": [
-      "<td>",
-      "<th>",
-      "<tr>"
+      "<th scope=\"row\">08:00</th> as the first cell in the row.",
+      "<td>08:00</td> as the first cell, because it is a number.",
+      "<caption>08:00</caption> inside the row."
     ],
-    "answer": 1,
-    "explanation": "Th marks a header cell. Td marks a data cell, and tr marks a row."
+    "answer": 0,
+    "explanation": "A row header is a th with scope=\"row\" in the first cell. A time can name a row even though it contains digits."
   },
   "challenge": {
-    "prompt": "Build a reading log table with two weeks. Each row needs a row header and a page count.",
+    "prompt": "Build a temperature log with two times. Each row needs a row header and a reading.",
     "requirements": [
-      "Use one table with the caption \"Reading log\".",
-      "Put column headers Week and Pages in thead with scope=\"col\".",
+      "Use one table with the caption \"Temperature log\".",
+      "Put column headers Time and Celsius in thead with scope=\"col\".",
       "Put two rows in tbody.",
-      "Start each row with th scope=\"row\": One and Two.",
-      "Put the page counts 24 and 31 in td cells."
+      "Start each row with th scope=\"row\": 08:00 and 12:00.",
+      "Put the readings 18 and 23 in td cells."
     ],
-    "starter": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Reading log</title>\n  </head>\n  <body>\n\n  </body>\n</html>",
-    "solution": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Reading log</title>\n  </head>\n  <body>\n    <table>\n      <caption>Reading log</caption>\n      <thead>\n        <tr><th scope=\"col\">Week</th><th scope=\"col\">Pages</th></tr>\n      </thead>\n      <tbody>\n        <tr><th scope=\"row\">One</th><td>24</td></tr>\n        <tr><th scope=\"row\">Two</th><td>31</td></tr>\n      </tbody>\n    </table>\n  </body>\n</html>",
-    "hint": "The row header is the first cell in the row. It uses th and scope=\"row\".",
+    "starter": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Temperature log</title>\n  </head>\n  <body>\n\n  </body>\n</html>",
+    "solution": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Temperature log</title>\n  </head>\n  <body>\n    <table>\n      <caption>Temperature log</caption>\n      <thead>\n        <tr><th scope=\"col\">Time</th><th scope=\"col\">Celsius</th></tr>\n      </thead>\n      <tbody>\n        <tr><th scope=\"row\">08:00</th><td>18</td></tr>\n        <tr><th scope=\"row\">12:00</th><td>23</td></tr>\n      </tbody>\n    </table>\n  </body>\n</html>",
+    "hint": "The row header is the first cell in the row. It uses th and scope=\"row\", even though the time contains digits.",
     "tests": [
       {
-        "label": "The caption says \"Reading log\".",
-        "run": ({ doc }) => textOf(doc, 'table caption') === 'Reading log'
+        "label": "The caption says \"Temperature log\".",
+        "run": ({ doc }) => textOf(doc, 'table caption') === 'Temperature log'
       },
       {
-        "label": "The column headers are Week and Pages.",
+        "label": "The column headers are Time and Celsius.",
         "run": ({ doc }) => {
                 const headers = textsOf(doc, 'table thead th[scope="col"]');
-                return headers.length === 2 && headers[0] === 'Week' && headers[1] === 'Pages';
+                return headers.length === 2 && headers[0] === 'Time' && headers[1] === 'Celsius';
               }
       },
       {
@@ -90,17 +90,17 @@ export const lesson = {
                 )
       },
       {
-        "label": "The row headers are One and Two.",
+        "label": "The row headers are 08:00 and 12:00.",
         "run": ({ doc }) => {
                 const headers = textsOf(doc, 'table tbody th');
-                return headers.length === 2 && headers[0] === 'One' && headers[1] === 'Two';
+                return headers.length === 2 && headers[0] === '08:00' && headers[1] === '12:00';
               }
       },
       {
-        "label": "The page counts are 24 and 31.",
+        "label": "The readings are 18 and 23.",
         "run": ({ doc }) => {
                 const cells = textsOf(doc, 'table tbody td');
-                return cells.length === 2 && cells[0] === '24' && cells[1] === '31';
+                return cells.length === 2 && cells[0] === '18' && cells[1] === '23';
               }
       }
     ]

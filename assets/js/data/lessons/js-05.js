@@ -23,12 +23,12 @@ export const lesson = {
   "minutes": 9,
   "xp": 25,
   "language": "js",
-  "preview": "<main>\n  <p id=\"price\">No total.</p>\n  <p id=\"tax\">No tax.</p>\n</main>",
+  "preview": "<main>\n  <p id=\"price\">No total.</p>\n  <p id=\"tax\">No tax.</p>\n  <p id=\"second\">No second total.</p>\n</main>",
   "objective": "Write a function that returns a value, then use it in the page.",
   "theory": [
     {
       "type": "p",
-      "text": "A function groups steps under a name. A parameter is a value the function receives. Return sends a result back to the code that called it."
+      "text": "A function groups steps under a name. A parameter is a value the function receives. An argument is the value you pass at the call. Return sends a result back to the code that called it; a side effect changes something outside the function, such as the page."
     },
     {
       "type": "code",
@@ -37,7 +37,15 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "Call the function with an argument, like withTax(25). The returned number can be stored in a variable. ToFixed(2) formats a number with two decimal places."
+      "text": "Call the function with an argument, like withTax(25). The returned number can be stored in a variable. toFixed(2) formats a number with two decimal places. A function with no return still runs, but its call evaluates to undefined."
+    },
+    {
+      "type": "p",
+      "text": "A function is also a value. `prices.forEach(showPrice)` passes the function itself, without parentheses, so forEach can call it later for each price. `showPrice()` would call it once and pass its result instead. That difference is the start of callbacks, and it matters for events in lesson 7."
+    },
+    {
+      "type": "p",
+      "text": "A parameter exists only inside the function. A variable declared inside a function is not visible outside it. A variable declared outside is visible inside, unless a local declaration shadows it."
     },
     {
       "type": "note",
@@ -45,27 +53,28 @@ export const lesson = {
     }
   ],
   "quiz": {
-    "question": "What does return do in a function?",
+    "question": "Which statement about return is accurate?",
     "options": [
-      "It stops the page.",
-      "It sends a value back to the caller.",
-      "It prints the value to the page."
+      "It prints the value into the page.",
+      "It stops the whole script.",
+      "It ends the function and hands a value back to the caller."
     ],
-    "answer": 1,
-    "explanation": "Return ends the function and hands its value back to the code that called it."
+    "answer": 2,
+    "explanation": "Return leaves the function and gives its value to the call site. Printing is a side effect the caller performs."
   },
   "challenge": {
-    "prompt": "Write withTax(amount) that returns the amount with 20 percent tax. Use it to show a total of $30.00 for 25 and tax of $5.00.",
+    "prompt": "Write withTax(amount) that returns the amount with 20 percent tax. Call it for 25 and for 40, and show each total. For 25, also show the tax.",
     "requirements": [
       "Declare a function named withTax with one parameter.",
       "Return amount * 1.2.",
-      "Call withTax(25).",
+      "Call withTax(25) and withTax(40).",
       "Set #price to \"Total: $30.00\".",
-      "Set #tax to \"Tax: $5.00\"."
+      "Set #tax to \"Tax: $5.00\".",
+      "Set #second to \"Total: $48.00\"."
     ],
-    "starter": "// Write the function, then use it.\n\n",
-    "solution": "function withTax(amount) {\n  return amount * 1.2;\n}\n\nconst price = withTax(25);\n\ndocument.querySelector('#price').textContent = `Total: $${price.toFixed(2)}`;\ndocument.querySelector('#tax').textContent = `Tax: $${(price - 25).toFixed(2)}`;",
-    "hint": "The function returns a number. Format the total and the tax with toFixed(2) when you write them into the page.",
+    "starter": "// Write the function, then use it twice.\n\n",
+    "solution": "function withTax(amount) {\n  return amount * 1.2;\n}\n\nconst price = withTax(25);\n\ndocument.querySelector('#price').textContent = `Total: $${price.toFixed(2)}`;\ndocument.querySelector('#tax').textContent = `Tax: $${(price - 25).toFixed(2)}`;\ndocument.querySelector('#second').textContent = `Total: $${withTax(40).toFixed(2)}`;",
+    "hint": "The function returns a number. Format each call with toFixed(2) when you write it into the page, and call the same function with a different argument for the second total.",
     "tests": [
       {
         "label": "The script runs without errors.",
@@ -78,6 +87,10 @@ export const lesson = {
       {
         "label": "The tax says \"Tax: $5.00\".",
         "run": ({ doc }) => textOf(doc, '#tax') === 'Tax: $5.00'
+      },
+      {
+        "label": "A second input produces \"Total: $48.00\".",
+        "run": ({ doc }) => textOf(doc, '#second') === 'Total: $48.00'
       },
       {
         "label": "The source declares withTax.",

@@ -78,20 +78,43 @@
         </header>
 
         <section class="theory" aria-label="Lesson notes">
-          <p>Every element is a box. The content sits in the middle. Padding is the space inside the border. The border wraps the padding. Margin is the space outside the border.</p>
-          
-        <div class="code-block">
+          <p>Every element is a box. The content sits in the middle. Padding is the space inside the border. The border wraps the padding. Margin is the space outside the border. Margin is never part of the width, and it does not take the background color.</p>
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">css</span></div>
-          <pre><code>.card {
+          <pre><code>/* content-box: declared width plus padding plus border */
+.card {
+  box-sizing: content-box;
+  width: 200px;
+  padding: 20px;
+  border: 2px solid #1f1d1a;
+}
+
+/* border-box: declared width includes padding and border */
+.card {
   box-sizing: border-box;
-  width: 100%;
-  padding: 1rem;
-  border: 1px solid #1f1d1a;
-  margin: 1rem 0;
+  width: 200px;
+  padding: 20px;
+  border: 2px solid #1f1d1a;
 }</code></pre>
         </div>
-          <p>By default, width measures the content box. Padding and border are added on top, so the card becomes wider than 100%. Border-box makes width include padding and border, which is easier to reason about.</p>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Use margin between boxes, not padding. Padding belongs inside the border.</p></aside>
+          <p>With content-box, the outer card is 200 + 20 + 20 + 2 + 2 = 244px wide. With border-box, the outer card stays 200px and the content area shrinks to 156px. The same width declaration gives two different boxes, which is why box-sizing is part of the calculation.</p>
+          <figure class="concept-diagram diagram-box-model">
+    <div class="box-diagram" aria-hidden="true">
+      <div class="box-margin">
+        <span class="box-label">margin</span>
+        <div class="box-border">
+          <span class="box-label">border 2px</span>
+          <div class="box-padding">
+            <span class="box-label">padding 20px</span>
+            <div class="box-content">content 156px</div>
+          </div>
+        </div>
+      </div>
+    </div>
+      <figcaption>The 200px border box, with its parts labelled</figcaption>
+      <p class="diagram-text">The outer border box is 200px. Padding takes 20px on each side and the border takes 2px, leaving 156px for content. Margin sits outside the border box and is not part of the width.</p>
+    </figure>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Use margin between boxes, not padding. Padding belongs inside the border. A width of 100% with content-box can overflow its container once padding and border are added.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -99,14 +122,19 @@
             <h2 id="practice-heading">Your turn</h2>
             <span class="exercise-kicker">Challenge</span>
           </div>
-          <p class="challenge-prompt">Style the card with border-box sizing, full width, 1rem padding, a thin ink border, and 1rem vertical margin.</p>
+          <p class="challenge-prompt">The card should be 240px wide in total, with 1rem padding and a 1px border. Fix its box sizing so the declared width includes the padding and border, then keep 1rem vertical margin.</p>
           <ul class="requirements">
             <li>Set .card box-sizing to border-box.</li>
-            <li>Set width to 100%.</li>
+            <li>Set width to 240px.</li>
             <li>Set padding to 1rem.</li>
             <li>Set border to 1px solid #1f1d1a.</li>
             <li>Set margin to 1rem 0.</li>
+            <li>The rendered card measures 240px across.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>Border-box makes the declared width include padding and border. Add it to the existing rule instead of changing the width, then add the vertical margin.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

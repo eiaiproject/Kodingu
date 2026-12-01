@@ -35,7 +35,11 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "The strong element marks text as important. The em element marks stress or emphasis. Both change meaning. Use them when the meaning changes, not when you only want bold or italic text."
+      "text": "The strong element marks text as important. The em element marks stress or emphasis. Both change meaning. Use them when the meaning changes, not when you only want bold or italic text. Breadth and stress are different: strong raises importance, em changes how the sentence is read aloud."
+    },
+    {
+      "type": "p",
+      "text": "A safety note shows the difference. In \"Do not open the case before the seal is broken\", strong marks the instruction that must not be missed, and em marks the condition that changes the order of the steps."
     },
     {
       "type": "note",
@@ -43,45 +47,43 @@ export const lesson = {
     }
   ],
   "quiz": {
-    "question": "Which element marks text as important?",
+    "question": "Why is <strong> the right element for the word \"wrong\" in \"The answer is <strong>wrong</strong>\"?",
     "options": [
-      "<em>",
-      "<strong>",
-      "<p>"
+      "Because strong makes text bold by default.",
+      "Because the word carries importance in the sentence, not just a different look.",
+      "Because every paragraph needs one strong element."
     ],
     "answer": 1,
-    "explanation": "Strong marks importance. Em marks stress or emphasis."
+    "explanation": "Strong marks importance. Bold is only its default appearance, and CSS can change that without changing the meaning."
   },
   "challenge": {
-    "prompt": "Write a paragraph with the text \"HTML gives a page structure. CSS gives it style.\" Make the word \"structure\" strong and the word \"style\" emphasized.",
+    "prompt": "Write a safety note: \"Do not open the case before the seal is broken.\" Make \"Do not\" strong and \"before\" emphasized.",
     "requirements": [
-      "Use a p element.",
-      "The paragraph text is \"HTML gives a page structure. CSS gives it style.\"",
-      "The word \"structure\" is inside strong.",
-      "The word \"style\" is inside em."
+      "Use one p element with the sentence \"Do not open the case before the seal is broken.\"",
+      "The words \"Do not\" are inside strong.",
+      "The word \"before\" is inside em.",
+      "Read the sentence aloud: importance and stress should both make sense."
     ],
-    "starter": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Paragraphs and emphasis</title>\n  </head>\n  <body>\n\n  </body>\n</html>",
-    "solution": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Paragraphs and emphasis</title>\n  </head>\n  <body>\n    <p>HTML gives a page <strong>structure</strong>. CSS gives it <em>style</em>.</p>\n  </body>\n</html>",
-    "hint": "The strong and em elements go inside the paragraph, around the words they mark.",
+    "starter": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Emphasis</title>\n  </head>\n  <body>\n\n  </body>\n</html>",
+    "solution": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Emphasis</title>\n  </head>\n  <body>\n    <p><strong>Do not</strong> open the case <em>before</em> the seal is broken.</p>\n  </body>\n</html>",
+    "hint": "Both elements go inside the paragraph, around the words they mark. Strong covers two words here, so the opening and closing tags wrap them together.",
     "tests": [
       {
         "label": "There is a paragraph.",
         "run": ({ doc }) => doc.querySelectorAll('p').length >= 1
       },
       {
-        "label": "The word \"structure\" is inside strong.",
-        "run": ({ doc }) => textOf(doc, 'p strong') === 'structure'
+        "label": "\"Do not\" is inside strong.",
+        "run": ({ doc }) => textOf(doc, 'p strong') === 'Do not'
       },
       {
-        "label": "The word \"style\" is inside em.",
-        "run": ({ doc }) => textOf(doc, 'p em') === 'style'
+        "label": "\"before\" is inside em.",
+        "run": ({ doc }) => textOf(doc, 'p em') === 'before'
       },
       {
         "label": "The paragraph keeps the full sentence.",
-        "run": ({ doc }) => {
-                    const text = textOf(doc, 'p');
-                    return text.includes('HTML gives a page structure.') && text.includes('CSS gives it style.');
-                  }
+        "run": ({ doc }) =>
+                    textOf(doc, 'p') === 'Do not open the case before the seal is broken.'
       }
     ]
   }

@@ -28,7 +28,7 @@ export const lesson = {
   "theory": [
     {
       "type": "p",
-      "text": "A pseudo-class selects an element in a state. :hover applies while the pointer is over it. :focus-visible applies when keyboard focus should be visible. These states tell the reader that the page heard them."
+      "text": "A pseudo-class selects an element in a state. :hover applies while the pointer is over it. :focus-visible applies when the browser decides focus should be visible, which usually means keyboard focus rather than a mouse click. These states tell the reader that the page heard them."
     },
     {
       "type": "code",
@@ -37,7 +37,11 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "A pseudo-element creates a part that is not in the HTML. ::before inserts content at the start of the element. It needs the content property, even when the value is an empty string."
+      "text": "A pseudo-element creates a part that is not in the HTML. ::before inserts content at the start of the element. It needs the content property, even when the value is an empty string. The double colon marks a pseudo-element; a single colon marks a pseudo-class."
+    },
+    {
+      "type": "p",
+      "text": "Generated text is decorative or redundant. It is not a reliable place for a status that matters, because some assistive technology does not announce it and it cannot be selected or translated like ordinary text. Put a real status in the HTML, then use ::before only as a visual label."
     },
     {
       "type": "note",
@@ -45,14 +49,14 @@ export const lesson = {
     }
   ],
   "quiz": {
-    "question": "Which pseudo-class applies when a keyboard user focuses a control?",
+    "question": "Which selector is a pseudo-element?",
     "options": [
       ":hover",
-      ":focus-visible",
-      "::before"
+      "::before",
+      ":focus-visible"
     ],
     "answer": 1,
-    "explanation": ":focus-visible is the keyboard focus state. Hover needs a pointer, and ::before creates a pseudo-element."
+    "explanation": "The double colon marks a pseudo-element. :hover and :focus-visible are pseudo-classes that select a state."
   },
   "challenge": {
     "prompt": "Make .link turn #b23a2f on hover. Give .link:focus-visible a 2px solid #b23a2f outline with a 2px offset. Add the generated text \"New\" before .note.",

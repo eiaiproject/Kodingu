@@ -35,22 +35,26 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "The hash link jumps to the element with that id. A class does not create a jump target. Names are case-sensitive in selectors, so keep them lowercase and consistent."
+      "text": "The hash link jumps to the element with that id. A class does not create a jump target, but it can mark a group for styling or for a script. Under the usual standards-mode rules, class and id values in selectors are case-sensitive, so keep them lowercase and consistent."
+    },
+    {
+      "type": "p",
+      "text": "A label also points at an id with its for attribute. That is why duplicate ids cause more than one problem: two labels can point at the same control, and a fragment link has no single target. HTML does not let the page repair this for you."
     },
     {
       "type": "note",
-      "text": "Do not repeat an id. A page with duplicate ids is invalid and fragment links become unpredictable."
+      "text": "Do not repeat an id. Count the ids when a jump link or a label behaves strangely; the duplicate is often the cause."
     }
   ],
   "quiz": {
-    "question": "Which attribute can repeat on several elements?",
+    "question": "Two elements share id=\"summary\", and a link points to #summary. What happens?",
     "options": [
-      "id",
-      "class",
-      "for"
+      "The document is invalid, and the jump has no reliable single target.",
+      "The link jumps to both elements in turn.",
+      "The second id is ignored by every browser, so the first always wins."
     ],
-    "answer": 1,
-    "explanation": "Class can repeat. Id must be unique on the page."
+    "answer": 0,
+    "explanation": "An id must be unique. With a duplicate, the document is invalid and the jump target depends on the browser, not on your intention."
   },
   "challenge": {
     "prompt": "Create a summary heading with id \"summary\", two notes that share the class \"note\", and a link that jumps to the summary.",

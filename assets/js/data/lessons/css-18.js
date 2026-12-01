@@ -24,52 +24,57 @@ export const lesson = {
   "xp": 25,
   "language": "css",
   "preview": "<div class=\"frame\">\n  <img class=\"cover\" src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='100'%3E%3Crect width='160' height='100' fill='%23B23A2F'/%3E%3C/svg%3E\" alt=\"\">\n</div>",
-  "objective": "Build a fixed frame that keeps its width, scrolls its overflow, and crops an image with object-fit.",
+  "objective": "Build a frame that keeps its width, never exceeds its container, scrolls its overflow, and crops an image with object-fit.",
   "theory": [
     {
       "type": "p",
-      "text": "By default, width sets the content box. Padding and border are added outside it, so a 20rem box with 1rem padding becomes wider than 20rem. Box-sizing: border-box includes padding and border in the width."
+      "text": "This lesson builds on the box model. By default, width sets the content box, so a 24rem box with 1.5rem padding becomes wider than 24rem. Box-sizing: border-box includes padding and border in the width, and max-width: 100% stops the box from exceeding its container on a narrow screen."
     },
     {
       "type": "code",
       "lang": "css",
-      "code": ".frame {\n  box-sizing: border-box;\n  width: 20rem;\n  padding: 1rem;\n  overflow: auto;\n}\n\n.cover {\n  width: 100%;\n  height: 8rem;\n  object-fit: cover;\n}"
+      "code": ".panel {\n  box-sizing: border-box;\n  width: 24rem;\n  max-width: 100%;\n  padding: 1.5rem;\n  overflow: auto;\n}\n\n.thumb {\n  width: 100%;\n  height: 10rem;\n  object-fit: cover;\n}"
     },
     {
       "type": "p",
-      "text": "Overflow decides what happens when content is larger than its box. Auto adds a scrollbar only when it is needed. Object-fit decides how an image fills its box. Cover crops the edges instead of stretching the image."
+      "text": "Overflow decides what happens when content is larger than its box. Auto adds a scrollbar only when it is needed. Object-fit decides how an image fills its box: cover crops the edges to fill it, while contain fits the whole image inside and leaves empty space. The supplied image is not square, so the difference is visible."
     },
     {
       "type": "note",
-      "text": "Border-box makes a width predictable. It does not make content smaller. Long words and large images still need overflow or a flexible width."
+      "text": "Border-box makes a width predictable. It does not make content smaller. Long words and large images still need overflow or a flexible width. Cropping with cover can hide important parts of an image, so check what the crop keeps."
     }
   ],
   "quiz": {
-    "question": "What does box-sizing: border-box include in the width?",
+    "question": "Which object-fit value fills the box by cropping instead of stretching the image?",
     "options": [
-      "Only the content",
-      "Content, padding, and border",
-      "Only the margin"
+      "object-fit: contain",
+      "object-fit: fill",
+      "object-fit: cover"
     ],
-    "answer": 1,
-    "explanation": "Border-box includes padding and border in the declared width. Margin stays outside the box."
+    "answer": 2,
+    "explanation": "Cover fills the box and crops the overflow. Contain fits the whole image and leaves space, while fill stretches it."
   },
   "challenge": {
-    "prompt": "Make .frame use border-box, a 20rem width, 1rem padding, and auto overflow. Make .cover fill the width, stand 8rem tall, and cover its box.",
+    "prompt": "Make .frame use border-box, a 20rem width that never exceeds its container, 1rem padding, and auto overflow. Make .cover fill the width, stand 8rem tall, and cover its box.",
     "requirements": [
       "Set .frame box-sizing to border-box.",
-      "Set .frame width to 20rem and padding to 1rem.",
+      "Set .frame width to 20rem and max-width to 100%.",
+      "Set .frame padding to 1rem.",
       "Set .frame overflow to auto.",
       "Set .cover width to 100% and height to 8rem.",
       "Set .cover object-fit to cover."
     ],
     "starter": ".frame {\n  width: 20rem;\n  padding: 1rem;\n}\n\n.cover {\n  width: 100%;\n}",
-    "solution": ".frame {\n  box-sizing: border-box;\n  width: 20rem;\n  padding: 1rem;\n  overflow: auto;\n}\n\n.cover {\n  width: 100%;\n  height: 8rem;\n  object-fit: cover;\n}",
-    "hint": "Border-box belongs on the frame that has padding. Object-fit belongs on the image that has both a width and a height.",
+    "solution": ".frame {\n  box-sizing: border-box;\n  width: 20rem;\n  max-width: 100%;\n  padding: 1rem;\n  overflow: auto;\n}\n\n.cover {\n  width: 100%;\n  height: 8rem;\n  object-fit: cover;\n}",
+    "hint": "Border-box belongs on the frame that has padding. Object-fit belongs on the image that has both a width and a height. Max-width keeps the frame inside a narrow screen.",
     "tests": [
       {
         "label": "The frame includes its padding in its width.",
         "run": (({ css: source }) => cssHas(source, ".frame", "box-sizing", "border-box"))
+      },
+      {
+        "label": "The frame never exceeds its container.",
+        "run": (({ css: source }) => cssHas(source, ".frame", "max-width", "100%"))
       },
       {
         "label": "The frame scrolls only when it needs to.",

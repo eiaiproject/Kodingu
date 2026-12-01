@@ -23,12 +23,12 @@ export const lesson = {
   "minutes": 8,
   "xp": 25,
   "language": "css",
-  "preview": "<main>\n  <h1 id=\"title\">Field notes</h1>\n  <p class=\"note\">A quiet page.</p>\n</main>",
+  "preview": "<main>\n  <h1 id=\"title\">Field notes</h1>\n  <p class=\"note\">A quiet page.</p>\n  <p class=\"tag\">Style comes last.</p>\n</main>",
   "objective": "Store colors in custom properties and use them with var().",
   "theory": [
     {
       "type": "p",
-      "text": "A custom property is a value with a name. Declare it on :root and every rule on the page can use it. Change it once and the whole page follows."
+      "text": "A custom property is a value with a name. Declare it on :root and every rule on the page can use it. Change it once and the whole page follows. Custom properties follow the cascade and inherit, so a rule on a child can override one value without touching the rest of the page."
     },
     {
       "type": "code",
@@ -37,34 +37,40 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "Custom properties start with two dashes. The var() function reads one. The name is case sensitive, so --ink and --Ink are different properties."
+      "text": "Custom properties start with two dashes. The var() function reads one. The name is case sensitive, so --ink and --Ink are different properties. A local declaration of --ink on .note wins for that element and its children, while body keeps the inherited :root value."
+    },
+    {
+      "type": "p",
+      "text": "A fallback is the second argument: var(--accent, #275da8). It is used when the property is missing, or when its value is not valid at the point of substitution. A fallback does not repair a typo in the property name."
     },
     {
       "type": "note",
-      "text": "A fallback is the second argument: var(--ink, black). It is used when the property has not been declared anywhere."
+      "text": "Use a fallback when a token is optional. Do not use it to hide a token that should always exist; a missing design token is usually a bug."
     }
   ],
   "quiz": {
-    "question": "Where should a page-wide custom property be declared?",
+    "question": "A custom property is declared on body, not on :root. Can a child element use var(--ink)?",
     "options": [
-      ":root",
-      "body",
-      "html:hover"
+      "No, custom properties only work when declared on :root.",
+      "Yes, because custom properties inherit.",
+      "Only if the child declares --ink again."
     ],
-    "answer": 0,
-    "explanation": ":root matches the html element and inherits everywhere, so it is the usual home for shared tokens."
+    "answer": 1,
+    "explanation": "Custom properties inherit like other properties. :root is a convention for page-wide tokens, not a requirement."
   },
   "challenge": {
-    "prompt": "Declare --ink as #1f1d1a and --paper as #f3efe6 on :root, then use them for the body color and background.",
+    "prompt": "Declare --ink as #1f1d1a and --paper as #f3efe6 on :root, use them for the body, then override --ink on .note and add a fallback color on .tag.",
     "requirements": [
       "Declare --ink: #1f1d1a on :root.",
       "Declare --paper: #f3efe6 on :root.",
       "Set the body color to var(--ink).",
-      "Set the body background to var(--paper)."
+      "Set the body background to var(--paper).",
+      "Set --ink to #b23a2f on .note and read it with var(--ink).",
+      "Set .tag color to var(--accent, #275da8)."
     ],
     "starter": "body {\n  color: #1f1d1a;\n  background: #f3efe6;\n}",
-    "solution": ":root {\n  --ink: #1f1d1a;\n  --paper: #f3efe6;\n}\n\nbody {\n  color: var(--ink);\n  background: var(--paper);\n}",
-    "hint": "Declare both tokens in a :root rule, then replace the hex values in body with var().",
+    "solution": ":root {\n  --ink: #1f1d1a;\n  --paper: #f3efe6;\n}\n\nbody {\n  color: var(--ink);\n  background: var(--paper);\n}\n\n.note {\n  --ink: #b23a2f;\n  color: var(--ink);\n}\n\n.tag {\n  color: var(--accent, #275da8);\n}",
+    "hint": "Declare both tokens in a :root rule, then replace the hex values in body with var(). The local --ink on .note is a cascade override, and the .tag rule has no declared --accent, so its fallback is used.",
     "tests": [
       {
         "label": ":root declares --ink as #1f1d1a.",
@@ -81,6 +87,24 @@ export const lesson = {
       {
         "label": "The body background reads var(--paper).",
         "run": (({ css: source }) => cssHas(source, "body", "background", "var(--paper)"))
+      },
+      {
+        "label": "The note overrides --ink.",
+        "run": (({ css: source }) => cssHas(source, ".note", "--ink", "#b23a2f"))
+      },
+      {
+        "label": "The tag has a fallback color.",
+        "run": (({ css: source }) => cssHas(source, ".tag", "color", "var(--accent, #275da8)"))
+      },
+      {
+        "label": "The rendered note uses the local override.",
+        "run": ({ computed }) =>
+              computed('.note').getPropertyValue('color') === 'rgb(178, 58, 47)'
+      },
+      {
+        "label": "The rendered tag uses the fallback.",
+        "run": ({ computed }) =>
+              computed('.tag').getPropertyValue('color') === 'rgb(39, 93, 168)'
       }
     ]
   }

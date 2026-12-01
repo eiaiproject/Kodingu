@@ -33,6 +33,7 @@ export const htmlModulesMetaMedia = [
     'Metadata and sharing',
     'Three lessons on the head of a document: search metadata, link previews, and structured data.',
     [
+
       lesson(
         'html-21',
         'Metadata search engines read',
@@ -40,6 +41,7 @@ export const htmlModulesMetaMedia = [
         'Give a page a language, a title, a description, a canonical address, and a robots rule.',
         [
           p('The head of a document describes the page to machines. Search engines read the title, the description, the canonical address, and the robots rule before they read a single paragraph.'),
+          p('Each tag answers a different question. The title names the page. The description suggests a summary. The canonical link asks a search engine to treat one URL as the preferred address when the same content is reachable at several URLs. The robots rule says whether the page may be indexed at all.'),
           code(
             'html',
             `<html lang="en">
@@ -51,18 +53,23 @@ export const htmlModulesMetaMedia = [
   </head>
 </html>`
           ),
-          p('The lang attribute names the language of the text. The title is the label in a search result and in a browser tab. The description is the sentence under that label.'),
-          note('A canonical link tells a search engine which address is the real one when the same page is reachable at more than one URL. It prevents duplicate pages from competing with each other.'),
-          p('The robots rule says whether a page may be indexed. "index, follow" is the default for a public page. "noindex" keeps a page out of search results and belongs on private or duplicate pages.')
+          p('The lang attribute names the language of the text. The title is the label in a search result and in a browser tab. The description is a suggestion, not a promise: a search engine may replace it with a sentence from the page.'),
+          note('A canonical link is a signal, not a redirect. It tells a search engine which address is preferred when the same page is reachable at more than one URL. Other signals can still win, so the canonical tag does not guarantee the address that appears in results.'),
+          p('The robots rule controls indexing, and only when the crawler can fetch the page and chooses to follow the rule. It is not access control. A page that must stay private needs a real permission check on the server; a noindex tag is at most an extra hint.'),
+          p('Duplicate pages are a different problem. A noindex rule can keep a duplicate out of results, but it can also hide a page you wanted to appear. A canonical link states a preference without removing the page.')
         ],
         quiz(
-          'Which element holds the sentence shown under a page title in search results?',
-          ['<title>', '<meta name="description">', '<meta name="robots">'],
-          1,
-          'The description meta tag supplies the summary under the title. The title element supplies the title itself.'
+          'A page holds a private draft. Which control actually keeps it out of search results and away from readers?',
+          [
+            'Access control on the server, with noindex as an extra hint.',
+            'A robots noindex meta tag on its own.',
+            'A canonical link to the public homepage.'
+          ],
+          0,
+          'Noindex only asks a crawler not to index a page it can still fetch. Privacy needs a permission check. Canonical chooses a preferred address; it does not hide anything.'
         ),
         challenge(
-          'Complete the document. Give the html element the language "en", set the title to "Kodingu field notes", add the description "Short notes about the web.", point the canonical link at https://example.com/notes, and allow indexing.',
+          'Complete the document. Give the html element the language "en", set the title to "Kodingu field notes", add the description "Short notes about the web.", point the canonical link at https://example.com/notes, and allow indexing. The page is public, so indexing is allowed.',
           [
             'Set lang="en" on the html element.',
             'Set the title to "Kodingu field notes".',
@@ -111,30 +118,33 @@ export const htmlModulesMetaMedia = [
         8,
         'Describe a page for chat apps and social feeds with Open Graph and Twitter tags.',
         [
-          p('When someone pastes a link into a chat, the app builds a preview card. It reads Open Graph tags before it reads the page. Without them the card is a bare URL.'),
+          p('When someone pastes a link into a chat, the app may build a preview card. It looks for Open Graph tags in the page head. Without them the card is often a bare URL.'),
           code(
             'html',
             `<meta property="og:title" content="Field notes from Kodingu">
 <meta property="og:description" content="Short notes about the web.">
 <meta property="og:type" content="article">
+<meta property="og:url" content="https://example.com/notes">
 <meta property="og:image" content="https://example.com/field-notes.png">
 <meta name="twitter:card" content="summary_large_image">`
           ),
-          p('Open Graph uses property, not name. The image must be an absolute URL, because the app reading it has no idea which folder the page lives in.'),
-          note('The four tags here mirror the page: a title, a description, a type, and an image. Twitter reads its own card tag, and most apps fall back to the Open Graph tags when the Twitter ones are missing.')
+          p('Open Graph uses property, not name. og:url is the canonical address of the page, and the image must be an absolute URL, because the app reading it has no idea which folder the page lives in.'),
+          p('Apps choose what to show. Some fall back to the page title or to the first image, some ignore the tags, and some cache an old card for days. Open Graph improves the chance of a useful preview; it does not guarantee one.'),
+          note('The tags here mirror the page: a title, a description, a type, an address, and an image. Twitter reads its own card tag, and many apps fall back to Open Graph when the Twitter tags are missing.')
         ],
         quiz(
-          'Which attribute does an Open Graph tag use instead of name?',
-          ['property', 'rel', 'itemprop'],
-          0,
-          'Open Graph tags use property. Microdata uses itemprop and links use rel.'
+          'Which tag gives a chat app the canonical address of the page it is previewing?',
+          ['<link rel="canonical">', '<meta name="twitter:card">', '<meta property="og:url" content="https://example.com/notes">'],
+          2,
+          'og:url is the Open Graph address of the page. The canonical link is for search engines, and twitter:card chooses a card style.'
         ),
         challenge(
-          'Add a preview card to the page head: an Open Graph title "Field notes from Kodingu", the description "Short notes about the web.", the type "article", an absolute image URL, and a large Twitter card.',
+          'Add a preview card to the page head: an Open Graph title "Field notes from Kodingu", the description "Short notes about the web.", the type "article", the page address https://example.com/notes, an absolute image URL, and a large Twitter card.',
           [
             'Add og:title with the value "Field notes from Kodingu".',
             'Add og:description with the value "Short notes about the web.".',
             'Add og:type with the value "article".',
+            'Add og:url with the value https://example.com/notes.',
             'Add og:image with an absolute https URL.',
             'Add twitter:card with the value "summary_large_image".'
           ],
@@ -150,10 +160,11 @@ export const htmlModulesMetaMedia = [
     <meta property="og:title" content="Field notes from Kodingu">
     <meta property="og:description" content="Short notes about the web.">
     <meta property="og:type" content="article">
+    <meta property="og:url" content="https://example.com/notes">
     <meta property="og:image" content="https://example.com/field-notes.png">
     <meta name="twitter:card" content="summary_large_image">
   </head>`,
-          'Write og:title and the other Open Graph tags with property, then add one Twitter tag with name.',
+          'Write og:title and the other Open Graph tags with property, then add one Twitter tag with name. The og:url value is the page address, not the image address.',
           [
             attr(
               'The Open Graph title is "Field notes from Kodingu".',
@@ -168,6 +179,12 @@ export const htmlModulesMetaMedia = [
               'Short notes about the web.'
             ),
             attr('The Open Graph type is "article".', 'meta[property="og:type"]', 'content', 'article'),
+            attr(
+              'The Open Graph URL is the page address.',
+              'meta[property="og:url"]',
+              'content',
+              'https://example.com/notes'
+            ),
             attrStarts(
               'The Open Graph image is an absolute https URL.',
               'meta[property="og:image"]',
@@ -189,7 +206,8 @@ export const htmlModulesMetaMedia = [
         9,
         'Describe a course to search engines with a JSON-LD block using schema.org types.',
         [
-          p('Open Graph describes a link. JSON-LD describes the thing on the page. A search engine can read a course, an event, or a recipe and show it differently in results.'),
+          p('Open Graph describes a link. JSON-LD describes the thing on the page. A search engine can read a course, an event, or a recipe and use that data to understand the page.'),
+          p('JSON is a text format for data, not JavaScript code. An object is wrapped in braces, keys and string values use double quotes, pairs are separated by commas, and a nested object is another pair of braces. A missing quote or a trailing comma breaks the whole block.'),
           code(
             'html',
             `<script type="application/ld+json">
@@ -202,14 +220,19 @@ export const htmlModulesMetaMedia = [
 }
 </script>`
           ),
-          p('The script element carries data, not code. Browsers ignore it and search engines parse it. The @context names the vocabulary, and @type names the kind of thing being described.'),
+          p('The script element carries data, not code. Its type is application/ld+json, so the browser does not execute it as a script. The @context names the vocabulary, and @type names the kind of thing being described.'),
+          p('Structured data helps a search engine understand the page. It does not guarantee a rich result: the engine decides whether to show one, and the page still has to match the data.'),
           note('JSON has no comments and no trailing commas. A single stray comma makes the whole block unreadable, so paste it into a validator before shipping.')
         ],
         quiz(
-          'What does the @type key in a JSON-LD block describe?',
-          ['The file format', 'The kind of thing on the page', 'The language of the page'],
+          'Why is this JSON-LD block invalid? { "name": "Kodingu", }',
+          [
+            'JSON keys must use single quotes.',
+            'The trailing comma after the last value is not valid JSON.',
+            'A JSON object cannot hold a string value.'
+          ],
           1,
-          '@type names the schema.org type, such as Course or Article. The format is always JSON.'
+          'JSON forbids a trailing comma. Keys and string values use double quotes, and a string value is allowed.'
         ),
         challenge(
           'Add a JSON-LD block that describes a Course named "Kodingu HTML", with the description "Learn the structure of a web page." and a provider named "Kodingu".',
@@ -262,7 +285,13 @@ export const htmlModulesMetaMedia = [
           ]
         )
       )
-    ]
+    ],
+    {
+      review: {
+        prompt: 'Without scrolling back: what does a canonical link do, why is noindex not privacy, and which Open Graph property holds the page address?',
+        answer: 'Canonical states a preferred URL. Noindex only asks a crawler not to index a page it can still fetch, so private content needs access control. og:url holds the page address.'
+      }
+    }
   ),
   lessonModule(
     'html-m6',
@@ -286,14 +315,20 @@ export const htmlModulesMetaMedia = [
   width="960"
   height="640">`
           ),
-          p('Each candidate carries its real width: 480w or 960w. The sizes attribute tells the browser how wide the image will be drawn. With both, the browser picks the smallest file that still looks sharp.'),
-          note('Width and height on the image reserve space before the file loads. Without them the text below jumps when the image arrives.')
+          p('Each candidate carries its real width: 480w or 960w. The sizes attribute estimates how wide the image slot will be, so the browser can weigh that estimate against the screen density. A 2x phone may still choose the 960w file at a narrow width, because it needs more pixels for the same slot.'),
+          p('Sizes does not size the image. The rendered width comes from CSS or from the width and height attributes. If the layout gives the image a 40rem slot, the sizes rule should describe that slot, not a wish for a smaller box.'),
+          p('The three field-notes files are supplied at the site root, so the preview can load them without a network request. Open the image in a new tab to see its real dimensions.'),
+          note('Width and height on the image reserve space before the file loads. Without them the text below jumps when the image arrives. The browser chooses a candidate; you cannot force one file from the markup alone.')
         ],
         quiz(
-          'What does the w unit in srcset describe?',
-          ['The file size in kilobytes', 'The real width of the candidate image', 'The screen width'],
-          1,
-          'The w descriptor is the intrinsic width of that file, so 960w means the image is 960 pixels wide.'
+          'What does the w descriptor in srcset describe?',
+          [
+            'The file size in kilobytes.',
+            'The width of the browser window.',
+            'The intrinsic width of that candidate file in pixels.'
+          ],
+          2,
+          'The w descriptor is the real width of that file, so 960w means the image is 960 pixels wide. It says nothing about the file size or the viewport.'
         ),
         challenge(
           'Add a responsive image with two candidates (480w and 960w), a sizes rule for narrow and wide screens, the alt text "Open field notes on a desk", and reserved width and height.',
@@ -302,7 +337,8 @@ export const htmlModulesMetaMedia = [
             'Offer both field-notes-480.jpg 480w and field-notes-960.jpg 960w in srcset.',
             'Include a sizes rule with max-width: 600px.',
             'Set alt to "Open field notes on a desk".',
-            'Set width="960" and height="640".'
+            'Set width="960" and height="640".',
+            'Leave the rendered size to the HTML attributes; do not add a style or a CSS width.'
           ],
           `<body>
     <h1>Field notes</h1>
@@ -346,11 +382,12 @@ export const htmlModulesMetaMedia = [
       ),
       lesson(
         'html-25',
-        'Video, audio, and captions',
+        'Video and captions',
         8,
         'Embed a video with controls, a poster, a captions track, and a fallback link.',
         [
           p('The video element plays a file inside the page. Controls give the viewer play, volume, and captions without any script. A poster image fills the frame before playback starts.'),
+          p('This lesson covers video only. Audio has its own element, and a page that offers audio should also provide a transcript. The supplied files here are a short MP4, a poster image, and a WebVTT caption file.'),
           code(
             'html',
             `<video controls crossorigin="anonymous" width="640" poster="cover.jpg">
@@ -359,14 +396,15 @@ export const htmlModulesMetaMedia = [
 </video>
 <p><a href="tour.mp4" download>Download the video</a>.</p>`
           ),
-          p('The source element names the file and its type. A track with kind="captions" carries the words for people who cannot hear the audio, and the srclang tells the browser which language it is.'),
-          note('Older browsers that lack a video player show the content inside the video tags. Put a download link below the player so readers can also reach the file if playback fails.')
+          p('The source element names the file and its type. A track with kind="captions" carries the words and the relevant sounds, such as a door closing, for people who cannot hear the audio. The srclang names the language, and the label is what the viewer sees in the captions menu.'),
+          p('Captions are not the same as subtitles. Subtitles translate dialogue for viewers who can hear it; captions also describe meaningful sounds. The crossorigin attribute is only needed here because the preview loads the track from the same site but the frame has an opaque origin.'),
+          note('A browser that cannot play the video shows a fallback only if it can use one. Put a download link below the player so readers can reach the file when playback fails.')
         ],
         quiz(
-          'Which element carries the captions for a video?',
-          ['<source>', '<track>', '<poster>'],
-          1,
-          'A track element with kind="captions" points at a WebVTT file. source points at the video file.'
+          'Which track kind carries spoken words and relevant sounds for a viewer who cannot hear the audio?',
+          ['kind="subtitles"', 'kind="descriptions"', 'kind="captions"'],
+          2,
+          'Captions include dialogue and meaningful sounds. Subtitles translate dialogue, and descriptions are spoken audio describing the visuals.'
         ),
         challenge(
           'Embed a video with controls and a poster, an MP4 source, an English captions track, and a download link below the player.',
@@ -431,7 +469,7 @@ export const htmlModulesMetaMedia = [
         9,
         'Give a page a header, a labelled navigation, a main region, and a skip link.',
         [
-          p('A landmark is a region with a name a screen reader can jump to. The elements header, nav, main, and footer create landmarks without any attributes.'),
+          p('A landmark is a region a screen reader can jump to. The elements header, nav, main, and footer create landmarks without any attributes. A header or footer inside an article describes that article, not the whole page; a top-level one describes the page.'),
           code(
             'html',
             `<a class="skip-link" href="#main">Skip to content</a>
@@ -446,14 +484,15 @@ export const htmlModulesMetaMedia = [
 </main>
 <footer><p>Written in the browser.</p></footer>`
           ),
-          p('The skip link is the first thing a keyboard user reaches. It jumps past the navigation to the main region. The main element needs an id so the link has somewhere to land.'),
+          p('The skip link is the first focusable element in the body, so a keyboard user reaches it before the navigation. It jumps past the menu to the main region. The main element needs an id so the link has somewhere to land.'),
+          p('A nav needs a label only when there is more than one navigation region. aria-label="Main" names this one, so a screen reader can tell it apart from a footer navigation.'),
           note('Only one main region belongs on a page. A second main makes the shortcut ambiguous. Header and footer can repeat if they belong to separate articles.')
         ],
         quiz(
-          'Which element holds the primary content of a page?',
-          ['<section>', '<main>', '<article>'],
+          'What is the first thing a keyboard user should reach on a page that has a skip link?',
+          ['The footer', 'The skip link', 'The last navigation link'],
           1,
-          'main marks the primary content and should appear once per page. section and article group content inside it.'
+          'The skip link comes first in the body, so it is reached before the navigation. That is what lets the reader bypass the menu.'
         ),
         challenge(
           'Build the page skeleton: a skip link to #main, a header with a navigation labelled "Main", a main region with id="main" and an h1, and a footer.',
@@ -504,6 +543,12 @@ export const htmlModulesMetaMedia = [
           ]
         )
       )
-    ]
+    ],
+    {
+      review: {
+        prompt: 'Without scrolling back: what makes an image responsive in markup, and which region does a skip link jump to?',
+        answer: 'srcset offers candidates with their real widths and sizes estimates the slot, while CSS or width and height control the rendered box. A skip link jumps to the main region by its id.'
+      }
+    }
   )
 ];

@@ -79,16 +79,16 @@
 
         <section class="theory" aria-label="Lesson notes">
           <p>An id names one element. It must be unique on the page. A class names a group, so several elements can share it. Use ids for fragment links and labels, and classes for groups you want to style or describe.</p>
-          
-        <div class="code-block">
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">html</span></div>
           <pre><code>&lt;h2 id=&quot;summary&quot;&gt;Summary&lt;/h2&gt;
 &lt;p class=&quot;note&quot;&gt;First note.&lt;/p&gt;
 &lt;p class=&quot;note&quot;&gt;Second note.&lt;/p&gt;
 &lt;p&gt;&lt;a href=&quot;#summary&quot;&gt;Jump to summary&lt;/a&gt;&lt;/p&gt;</code></pre>
         </div>
-          <p>The hash link jumps to the element with that id. A class does not create a jump target. Names are case-sensitive in selectors, so keep them lowercase and consistent.</p>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Do not repeat an id. A page with duplicate ids is invalid and fragment links become unpredictable.</p></aside>
+          <p>The hash link jumps to the element with that id. A class does not create a jump target, but it can mark a group for styling or for a script. Under the usual standards-mode rules, class and id values in selectors are case-sensitive, so keep them lowercase and consistent.</p>
+          <p>A label also points at an id with its for attribute. That is why duplicate ids cause more than one problem: two labels can point at the same control, and a fragment link has no single target. HTML does not let the page repair this for you.</p>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Do not repeat an id. Count the ids when a jump link or a label behaves strangely; the duplicate is often the cause.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -103,6 +103,10 @@
             <li>The notes say &quot;First note.&quot; and &quot;Second note.&quot;.</li>
             <li>Add a link with href=&quot;#summary&quot; and the text &quot;Jump to summary&quot;.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>The id goes on one element. The class goes on both note paragraphs.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

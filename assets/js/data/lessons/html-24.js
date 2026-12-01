@@ -40,22 +40,30 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "Each candidate carries its real width: 480w or 960w. The sizes attribute tells the browser how wide the image will be drawn. With both, the browser picks the smallest file that still looks sharp."
+      "text": "Each candidate carries its real width: 480w or 960w. The sizes attribute estimates how wide the image slot will be, so the browser can weigh that estimate against the screen density. A 2x phone may still choose the 960w file at a narrow width, because it needs more pixels for the same slot."
+    },
+    {
+      "type": "p",
+      "text": "Sizes does not size the image. The rendered width comes from CSS or from the width and height attributes. If the layout gives the image a 40rem slot, the sizes rule should describe that slot, not a wish for a smaller box."
+    },
+    {
+      "type": "p",
+      "text": "The three field-notes files are supplied at the site root, so the preview can load them without a network request. Open the image in a new tab to see its real dimensions."
     },
     {
       "type": "note",
-      "text": "Width and height on the image reserve space before the file loads. Without them the text below jumps when the image arrives."
+      "text": "Width and height on the image reserve space before the file loads. Without them the text below jumps when the image arrives. The browser chooses a candidate; you cannot force one file from the markup alone."
     }
   ],
   "quiz": {
-    "question": "What does the w unit in srcset describe?",
+    "question": "What does the w descriptor in srcset describe?",
     "options": [
-      "The file size in kilobytes",
-      "The real width of the candidate image",
-      "The screen width"
+      "The file size in kilobytes.",
+      "The width of the browser window.",
+      "The intrinsic width of that candidate file in pixels."
     ],
-    "answer": 1,
-    "explanation": "The w descriptor is the intrinsic width of that file, so 960w means the image is 960 pixels wide."
+    "answer": 2,
+    "explanation": "The w descriptor is the real width of that file, so 960w means the image is 960 pixels wide. It says nothing about the file size or the viewport."
   },
   "challenge": {
     "prompt": "Add a responsive image with two candidates (480w and 960w), a sizes rule for narrow and wide screens, the alt text \"Open field notes on a desk\", and reserved width and height.",
@@ -64,7 +72,8 @@ export const lesson = {
       "Offer both field-notes-480.jpg 480w and field-notes-960.jpg 960w in srcset.",
       "Include a sizes rule with max-width: 600px.",
       "Set alt to \"Open field notes on a desk\".",
-      "Set width=\"960\" and height=\"640\"."
+      "Set width=\"960\" and height=\"640\".",
+      "Leave the rendered size to the HTML attributes; do not add a style or a CSS width."
     ],
     "starter": "<body>\n    <h1>Field notes</h1>\n    <img src=\"field-notes.jpg\" alt=\"\">\n  </body>",
     "solution": "<body>\n    <h1>Field notes</h1>\n    <img\n      src=\"field-notes.jpg\"\n      srcset=\"field-notes-480.jpg 480w, field-notes-960.jpg 960w\"\n      sizes=\"(max-width: 600px) 100vw, 50vw\"\n      alt=\"Open field notes on a desk\"\n      width=\"960\"\n      height=\"640\">\n  </body>",

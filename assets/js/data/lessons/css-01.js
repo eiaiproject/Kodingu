@@ -23,12 +23,16 @@ export const lesson = {
   "minutes": 7,
   "xp": 25,
   "language": "css",
-  "preview": "<header>\n  <h1>Field notes</h1>\n  <p id=\"intro\" class=\"note\">A quiet page about structure and style.</p>\n</header>\n<main>\n  <p>Read the <span class=\"term\">notes</span> first.</p>\n  <p class=\"note\">Style comes after structure.</p>\n  <p><a href=\"#intro\">Back to the intro</a></p>\n</main>",
-  "objective": "Write a CSS rule with a selector and a declaration.",
+  "preview": "<header>\n  <h1>Field notes</h1>\n  <p id=\"intro\" class=\"note\">A quiet page about structure and style.</p>\n</header>\n<main>\n  <p>Read the <span class=\"term\">notes</span> first.</p>\n  <p class=\"note\">Style comes after structure.</p>\n  <p class=\"tag\">Style comes last.</p>\n  <p><a href=\"#intro\">Back to the intro</a></p>\n</main>",
+  "objective": "Write a CSS rule with a selector and a declaration, and explain how the stylesheet reaches the page.",
   "theory": [
     {
       "type": "p",
       "text": "A CSS rule points at an element and says how it should look. The selector comes first, then a block of declarations in braces. Each declaration is a property, a colon, a value, and a semicolon."
+    },
+    {
+      "type": "p",
+      "text": "The stylesheet is a separate file, connected in the head with <link rel=\"stylesheet\" href=\"styles.css\">. An embedded style element works too. This editor supplies the HTML around your CSS and inserts your rules into the page, so you can practise the rule syntax without writing the link first."
     },
     {
       "type": "code",
@@ -37,7 +41,7 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "This rule selects every h1 on the page and sets its text color. The selector is h1. The declaration is color: #b23a2f. The semicolon ends the declaration."
+      "text": "This rule selects every h1 on the page and sets its text color. The selector is h1. The declaration is color: #b23a2f. The semicolon ends the declaration. Drop the colon or the semicolon and the browser discards that declaration, often without telling you."
     },
     {
       "type": "note",
@@ -45,37 +49,42 @@ export const lesson = {
     }
   ],
   "quiz": {
-    "question": "What is the part before the braces called?",
+    "question": "Which line connects an external stylesheet to a page?",
     "options": [
-      "The selector",
-      "The declaration",
-      "The property"
+      "<script src=\"styles.css\"></script>",
+      "<style src=\"styles.css\"></style>",
+      "<link rel=\"stylesheet\" href=\"styles.css\">"
     ],
-    "answer": 0,
-    "explanation": "The selector points at the elements. The declarations inside the braces set the properties."
+    "answer": 2,
+    "explanation": "A link element with rel=\"stylesheet\" loads the file. A script element loads JavaScript, and a style element holds CSS directly instead of linking a file."
   },
   "challenge": {
-    "prompt": "Write one rule that selects every h1 and sets its color to #b23a2f.",
+    "prompt": "Repair the malformed declaration, then finish the rule so notes inside a paragraph are #275da8.",
     "requirements": [
-      "Use the h1 selector.",
-      "Set color to #b23a2f.",
-      "Put the declaration inside braces and end it with a semicolon."
+      "Keep the p.note selector.",
+      "Set color to #275da8.",
+      "Use a colon between the property and the value.",
+      "End the declaration with a semicolon."
     ],
-    "starter": "/* Write your first rule below. */\n\n",
-    "solution": "h1 {\n  color: #b23a2f;\n}",
-    "hint": "Write the selector, open a brace, write color: #b23a2f; and close the brace.",
+    "starter": "/* Repair the declaration and finish the rule. */\np.note {\n  color #275da8\n}\n",
+    "solution": "p.note {\n  color: #275da8;\n}",
+    "hint": "A declaration needs a colon after the property name. The semicolon closes it before the brace.",
     "tests": [
       {
-        "label": "There is a rule for h1.",
-        "run": ({ css }) => cssRule(css, 'h1') !== null
+        "label": "There is a rule for p.note.",
+        "run": ({ css }) => cssRule(css, 'p.note') !== null
       },
       {
-        "label": "The h1 color is #b23a2f.",
-        "run": ({ css }) => cssHas(css, 'h1', 'color', '#b23a2f')
+        "label": "The note color is #275da8.",
+        "run": ({ css }) => cssHas(css, 'p.note', 'color', '#275da8')
       },
       {
-        "label": "The rule has an opening and a closing brace.",
-        "run": ({ raw }) => raw.includes('{') && raw.includes('}')
+        "label": "The declaration has a colon and a closing semicolon.",
+        "run": ({ raw }) => /color:\s*#275da8\s*;/i.test(raw)
+      },
+      {
+        "label": "No malformed color declaration remains.",
+        "run": ({ raw }) => !/color\s+#[0-9a-f]{3,6}/i.test(raw)
       }
     ]
   }

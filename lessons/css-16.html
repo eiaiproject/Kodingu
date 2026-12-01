@@ -79,17 +79,17 @@
 
         <section class="theory" aria-label="Lesson notes">
           <p>A surface needs enough definition to sit above the page without becoming decoration. A border, a background, and a small shadow can do that job together. Keep the shadow soft and low.</p>
-          
-        <div class="code-block">
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">css</span></div>
-          <pre><code>.card {
-  border: 1px solid #d6cfc2;
-  border-radius: 0.75rem;
-  background: #ffffff;
-  box-shadow: 0 2px 8px rgba(31, 29, 26, 0.12);
+          <pre><code>.panel {
+  border: 2px solid #b9ae9d;
+  border-radius: 0.5rem;
+  background: #faf8f3;
+  box-shadow: 0 4px 12px rgba(31, 29, 26, 0.16);
 }</code></pre>
         </div>
-          <p>Border draws the edge. Border-radius rounds the corners. Background fills the box. Box-shadow adds an offset, blur, and color outside the box. The shadow does not take up layout space.</p>
+          <p>Border draws the edge. Border-radius rounds the corners. Background fills the box. Box-shadow adds a horizontal offset, a vertical offset, a blur radius, and a color outside the box. The shadow does not take up layout space and does not move its neighbours.</p>
+          <p>A soft shadow is a convention, not a CSS rule. Multiple shadows are valid, and a hard shadow can be a deliberate style. Choose one effect and keep it consistent with the rest of the page.</p>
           <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>One shadow with an elevation job is enough. A second shadow or a glow tends to make the card look heavier than its content.</p></aside>
         </section>
 
@@ -105,6 +105,10 @@
             <li>Set background to #ffffff.</li>
             <li>Set box-shadow to 0 2px 8px rgba(31, 29, 26, 0.12).</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>All four properties belong in the .card rule. The shadow value starts with the horizontal and vertical offset.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

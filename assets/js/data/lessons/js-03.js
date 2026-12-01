@@ -23,21 +23,25 @@ export const lesson = {
   "minutes": 8,
   "xp": 25,
   "language": "js",
-  "preview": "<main>\n  <p id=\"count\">0 lessons</p>\n  <p id=\"status\">No status.</p>\n</main>",
+  "preview": "<main>\n  <p id=\"count\">0 lessons</p>\n  <p id=\"status\">No status.</p>\n  <p id=\"draft\">No drafts.</p>\n</main>",
   "objective": "Choose one of two messages with an if statement.",
   "theory": [
     {
       "type": "p",
-      "text": "A condition is a question with a true or false answer. The if statement runs one block when the answer is true, and the else block when it is false."
+      "text": "A condition is a question with a true or false answer. A comparison such as completed >= 3 produces a boolean. The if statement runs one block when the answer is true, and the else block when it is false."
     },
     {
       "type": "code",
       "lang": "js",
-      "code": "const completed = 3;\nlet label;\n\nif (completed >= 3) {\n  label = 'Keep going.';\n} else {\n  label = 'Start here.';\n}\n\ndocument.querySelector('#status').textContent = label;"
+      "code": "const finished = 2;\nconst pending = 1;\n\nif (finished >= 3) {\n  document.querySelector('#status').textContent = 'All done.';\n} else {\n  document.querySelector('#status').textContent = 'Keep going.';\n}\n\nif (pending > 0 && finished < 10) {\n  document.querySelector('#draft').textContent = 'Draft in progress.';\n} else {\n  document.querySelector('#draft').textContent = 'No drafts.';\n}"
     },
     {
       "type": "p",
-      "text": "The operator >= means greater than or equal to. Use === to compare two values without converting their types. One = assigns a value, so it does not belong in a condition."
+      "text": "The operator >= means greater than or equal to. Use === to compare two values without converting their types. One = assigns a value, so it does not belong in a condition. && means both sides must be true; || means at least one must be."
+    },
+    {
+      "type": "p",
+      "text": "One page can run both branches. The first condition is false, so its else block runs. The second is true because pending is 1, so the draft block runs. That is how you can check both paths in a single Run."
     },
     {
       "type": "note",
@@ -45,26 +49,28 @@ export const lesson = {
     }
   ],
   "quiz": {
-    "question": "Which operator means \"at least\"?",
+    "question": "What is the difference between = and ===?",
     "options": [
-      "<=",
-      ">=",
-      "==="
+      "They are the same comparison with different spacing.",
+      "= assigns a value; === compares value and type.",
+      "=== converts both types before it compares them."
     ],
     "answer": 1,
-    "explanation": ">= is greater than or equal to, which is another way to say at least."
+    "explanation": "A single equals assigns. Triple equals compares without coercion. Double equals is the one that converts types first."
   },
   "challenge": {
-    "prompt": "Set completed to 3. If completed is at least 3, set #status to \"Keep going.\" Otherwise set it to \"Start here.\" Also set #count to \"3 lessons\".",
+    "prompt": "Set completed to 3 and draft to 0. If completed is at least 3, set #status to \"Keep going.\", otherwise \"Start here.\" If draft is greater than 0 and completed is under 10, set #draft to \"Draft in progress.\", otherwise \"No drafts.\" Also set #count to \"3 lessons\".",
     "requirements": [
-      "Declare const completed as 3.",
-      "Use an if and an else.",
-      "Set #status to \"Keep going.\" when the condition is true.",
+      "Declare const completed as 3 and const draft as 0.",
+      "Use an if and an else for #status.",
+      "Use a second if and else with && for #draft.",
+      "Set #status to \"Keep going.\" when the first condition is true.",
+      "Set #draft to \"No drafts.\" when the second condition is false.",
       "Set #count to \"3 lessons\"."
     ],
-    "starter": "// Choose a message.\n\n",
-    "solution": "const completed = 3;\nlet label;\n\nif (completed >= 3) {\n  label = 'Keep going.';\n} else {\n  label = 'Start here.';\n}\n\ndocument.querySelector('#count').textContent = `${completed} lessons`;\ndocument.querySelector('#status').textContent = label;",
-    "hint": "Write the if and else first, then set the two paragraphs once the label is ready.",
+    "starter": "// Choose two messages.\n\n",
+    "solution": "const completed = 3;\nconst draft = 0;\n\nif (completed >= 3) {\n  document.querySelector('#status').textContent = 'Keep going.';\n} else {\n  document.querySelector('#status').textContent = 'Start here.';\n}\n\nif (draft > 0 && completed < 10) {\n  document.querySelector('#draft').textContent = 'Draft in progress.';\n} else {\n  document.querySelector('#draft').textContent = 'No drafts.';\n}\n\ndocument.querySelector('#count').textContent = `${completed} lessons`;",
+    "hint": "Write one if/else for the status and another for the draft. The second condition joins two comparisons with &&.",
     "tests": [
       {
         "label": "The script runs without errors.",
@@ -79,12 +85,16 @@ export const lesson = {
         "run": ({ doc }) => textOf(doc, '#status') === 'Keep going.'
       },
       {
-        "label": "The source uses an if and an else.",
-        "run": ({ raw }) => /\bif\s*\(/.test(raw) && /\belse\b/.test(raw)
+        "label": "The draft message takes its false branch.",
+        "run": ({ doc }) => textOf(doc, '#draft') === 'No drafts.'
       },
       {
-        "label": "The condition compares with >=.",
-        "run": ({ raw }) => raw.includes('>=')
+        "label": "The source uses an if and an else for each message.",
+        "run": ({ raw }) => (raw.match(/\bif\s*\(/g) || []).length >= 2 && (raw.match(/\belse\b/g) || []).length >= 2
+      },
+      {
+        "label": "The conditions use >= and &&.",
+        "run": ({ raw }) => raw.includes('>=') && raw.includes('&&')
       }
     ]
   }

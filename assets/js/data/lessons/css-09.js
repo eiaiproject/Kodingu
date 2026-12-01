@@ -40,39 +40,44 @@ export const lesson = {
       "text": "Repeat(2, 1fr) means two equal columns. It is shorter than writing 1fr 1fr and easier to change. Gap sets the space between rows and columns."
     },
     {
+      "type": "p",
+      "text": "A fraction is not a fixed width. A 1fr track also has an automatic minimum size based on its content, so one long word can push a column wider than its neighbour. minmax(0, 1fr) removes that automatic minimum and lets the track shrink."
+    },
+    {
       "type": "note",
-      "text": "A grid item can be smaller than its track, but the track still keeps its share of the row. Use minmax(0, 1fr) when long content needs to shrink."
+      "text": "A grid item can be smaller than its track, but the track still keeps its share of the row. Use minmax(0, 1fr) when long content needs to shrink instead of expanding the grid."
     }
   ],
   "quiz": {
-    "question": "What does 1fr mean in a grid track?",
+    "question": "Two columns are 1fr 1fr. One cell holds a long unbreakable word. Why can the columns become unequal?",
     "options": [
-      "One fixed row",
-      "One share of the free space",
-      "One pixel"
+      "Because 1fr ignores the content of its track.",
+      "Because each track has an automatic minimum size based on its content.",
+      "Because gap is not counted in the free space."
     ],
     "answer": 1,
-    "explanation": "A fraction unit takes one share of the space left after fixed tracks and gaps."
+    "explanation": "The content minimum can make one track wider. minmax(0, 1fr) lets it shrink below that minimum."
   },
   "challenge": {
-    "prompt": "Turn the grid into a two-column layout with equal tracks and a 1rem gap.",
+    "prompt": "Turn the grid into a two-column layout with equal tracks that can shrink past long content, and a 1rem gap.",
     "requirements": [
       "Target the .grid container.",
       "Set display to grid.",
-      "Set grid-template-columns to repeat(2, 1fr).",
+      "Set grid-template-columns to repeat(2, minmax(0, 1fr)).",
       "Set gap to 1rem."
     ],
-    "starter": "/* Two equal columns. */\n\n",
-    "solution": ".grid {\n  display: grid;\n  grid-template-columns: repeat(2, 1fr);\n  gap: 1rem;\n}",
-    "hint": "The track list goes on the container. Repeat(2, 1fr) and 1fr 1fr describe the same two columns.",
+    "starter": "/* Two equal columns that can shrink. */\n\n",
+    "solution": ".grid {\n  display: grid;\n  grid-template-columns: repeat(2, minmax(0, 1fr));\n  gap: 1rem;\n}",
+    "hint": "The track list goes on the container. minmax(0, 1fr) keeps the two tracks equal while allowing their content minimum to be ignored.",
     "tests": [
       {
         "label": "The grid is a grid container.",
         "run": ({ css }) => cssHas(css, '.grid', 'display', 'grid')
       },
       {
-        "label": "There are two equal columns.",
-        "run": ({ css }) => cssHas(css, '.grid', 'grid-template-columns', 'repeat(2, 1fr)')
+        "label": "There are two shrinkable equal columns.",
+        "run": ({ css }) =>
+                cssHas(css, '.grid', 'grid-template-columns', 'repeat(2, minmax(0, 1fr))')
       },
       {
         "label": "The gap is 1rem.",

@@ -24,47 +24,52 @@ export const lesson = {
   "xp": 25,
   "language": "js",
   "preview": "<main>\n  <h1 id=\"title\">Draft</h1>\n  <p id=\"summary\">No summary yet.</p>\n</main>",
-  "objective": "Store text and a number in variables, then write them into the page.",
+  "objective": "Store text and a number in variables, reassign the number, and write both into the page.",
   "theory": [
     {
       "type": "p",
-      "text": "JavaScript runs in the browser after the page is parsed. It can read the page, change it, and respond to a click. A variable is a name for a value you want to use more than once."
+      "text": "JavaScript runs in the browser after the page is parsed. It can read the page, change it, and respond to a click. A variable is a name for a value you want to use more than once. Assignment puts a value into that name; reassignment replaces it later."
     },
     {
       "type": "code",
       "lang": "js",
-      "code": "const topic = 'Field notes';\nlet count = 3;\n\ndocument.querySelector('#title').textContent = topic;\ndocument.querySelector('#summary').textContent = `${count} notes`;"
+      "code": "const label = 'Reading list';\nlet total = 1;\n\ntotal = total + 3;\n\ndocument.querySelector('#title').textContent = label;\ndocument.querySelector('#summary').textContent = `${total} saved`;"
     },
     {
       "type": "p",
-      "text": "Use const for a value that will not be reassigned, and let for one that will change. The textContent property replaces the text inside an element. A template literal uses backticks and inserts a value with ${}."
+      "text": "Use const for a binding that will not be reassigned, and let for one that will. total moves from 1 to 4; the same line would throw with const. The last two lines write into the page: document.querySelector('#title') finds the element with id title, and textContent replaces its text. Selectors get their own lesson later, so read those two lines as find the element, then set its text."
+    },
+    {
+      "type": "p",
+      "text": "A template literal uses backticks and inserts a value with ${}. The value can be a variable or a larger expression. It is one string, not a piece of HTML."
     },
     {
       "type": "note",
-      "text": "JavaScript is case-sensitive. topic and Topic are two different names."
+      "text": "JavaScript is case-sensitive. label and Label are two different names. Declare a variable once, then assign to it without repeating the keyword."
     }
   ],
   "quiz": {
-    "question": "Which keyword declares a value that cannot be reassigned?",
+    "question": "Which snippet throws a TypeError?",
     "options": [
-      "let",
-      "const",
-      "var"
+      "let count = 3; count = 4;",
+      "let label = \"Notes\"; const count = 3;",
+      "const topic = \"Notes\"; topic = \"News\";"
     ],
-    "answer": 1,
-    "explanation": "Const declares a binding that cannot be reassigned. Let allows a new value later."
+    "answer": 2,
+    "explanation": "A const binding cannot be reassigned. Let allows the new value, and two different names can hold two different values."
   },
   "challenge": {
-    "prompt": "Create a const named topic with the value \"Field notes\" and a let named count with the value 3. Write them into the page.",
+    "prompt": "Create a const named topic with the value \"Field notes\" and a let named count with the value 3. Reassign count to 4, then write both values into the page.",
     "requirements": [
       "Declare const topic as \"Field notes\".",
       "Declare let count as 3.",
+      "Reassign count so it becomes 4.",
       "Set #title to \"Field notes\".",
-      "Set #summary to \"3 notes\"."
+      "Set #summary to \"4 notes\"."
     ],
     "starter": "// Start with two variables.\n\n",
-    "solution": "const topic = 'Field notes';\nlet count = 3;\n\ndocument.querySelector('#title').textContent = topic;\ndocument.querySelector('#summary').textContent = `${count} notes`;",
-    "hint": "Use textContent on the h1 and the paragraph. The summary combines count and the word notes.",
+    "solution": "const topic = 'Field notes';\nlet count = 3;\n\ncount = count + 1;\n\ndocument.querySelector('#title').textContent = topic;\ndocument.querySelector('#summary').textContent = `${count} notes`;",
+    "hint": "Declare both variables first. Then assign a new value to count without the let keyword. Use textContent on the h1 and the paragraph; the summary combines count and the word notes.",
     "tests": [
       {
         "label": "The script runs without errors.",
@@ -75,8 +80,8 @@ export const lesson = {
         "run": ({ doc }) => textOf(doc, '#title') === 'Field notes'
       },
       {
-        "label": "The summary says \"3 notes\".",
-        "run": ({ doc }) => textOf(doc, '#summary') === '3 notes'
+        "label": "The summary says \"4 notes\".",
+        "run": ({ doc }) => textOf(doc, '#summary') === '4 notes'
       },
       {
         "label": "The source declares const topic.",
@@ -85,6 +90,10 @@ export const lesson = {
       {
         "label": "The source declares let count.",
         "run": ({ raw }) => /\blet\s+count\b/.test(raw)
+      },
+      {
+        "label": "The source reassigns count.",
+        "run": ({ raw }) => /\bcount\s*(\+=\s*1|=\s*count\s*\+\s*1|=\s*4)\b/.test(raw)
       }
     ]
   }

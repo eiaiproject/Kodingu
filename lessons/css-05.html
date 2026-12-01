@@ -79,25 +79,24 @@
 
         <section class="theory" aria-label="Lesson notes">
           <p>Font-family takes a list. The browser uses the first font it can find, so end the list with a generic family like serif or sans-serif. Font-size sets the scale. Line-height sets the space between lines.</p>
-          
-        <div class="code-block">
+          <p>A px is a CSS pixel, not a physical pixel on every screen. A rem is the root font size, usually 16px unless the reader changes it. An em is the parent font size, so it changes with context. Relative units let the page follow the reader instead of freezing one size.</p>
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">css</span></div>
-          <pre><code>body {
-  font-family: Georgia, serif;
-  font-size: 1rem;
-  line-height: 1.6;
+          <pre><code>article {
+  font-family: &quot;Iowan Old Style&quot;, Georgia, serif;
+  font-size: 1.125rem;
+  line-height: 1.7;
 }
 
-h1 {
-  font-size: 2rem;
-  margin-bottom: 0.5rem;
+h2 {
+  font-size: 1.5rem;
 }
 
-p {
-  margin-bottom: 1rem;
+article p {
+  margin-bottom: 1.25rem;
 }</code></pre>
         </div>
-          <p>A unitless line-height is a multiplier of the font size, so it scales when the text grows. A pixel line-height stays fixed and can crowd larger text.</p>
+          <p>A unitless line-height is a multiplier of the font size, so it scales when the text grows. A pixel line-height stays fixed and can crowd larger text. Values are inherited: a paragraph without its own font-size uses the body size.</p>
           <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Use a small type scale. Two or three sizes are usually enough for a lesson page.</p></aside>
         </section>
 
@@ -111,8 +110,13 @@ p {
             <li>Set body font-family to Georgia with a serif fallback.</li>
             <li>Set body font-size to 1rem and line-height to 1.6.</li>
             <li>Set h1 font-size to 2rem.</li>
+            <li>Use a unitless line-height, not a fixed pixel value.</li>
             <li>Set p margin-bottom to 1rem.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>The body rule holds the base type. The h1 and p rules adjust the scale and spacing.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

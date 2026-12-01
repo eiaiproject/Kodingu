@@ -79,8 +79,7 @@
 
         <section class="theory" aria-label="Lesson notes">
           <p>A class is a template for objects that share data and behavior. The constructor runs when you create an instance with new. This refers to the instance being built.</p>
-          
-        <div class="code-block">
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">js</span></div>
           <pre><code>class Note {
   constructor(title, minutes) {
@@ -104,15 +103,20 @@ const note = new Note(&#39;Classes&#39;, 9);</code></pre>
             <h2 id="practice-heading">Your turn</h2>
             <span class="exercise-kicker">Challenge</span>
           </div>
-          <p class="challenge-prompt">Write a Note class with a constructor that stores title and minutes. Add a label() method that returns &quot;title (minutes min)&quot;. Create a note for &quot;Classes&quot; and 9 minutes, then write its title and label.</p>
+          <p class="challenge-prompt">Write a Note class with a constructor that stores title and minutes. Add a label() method that returns &quot;title (minutes min)&quot;. Create two notes, &quot;Classes&quot; at 9 minutes and &quot;Objects&quot; at 8 minutes, then write the first title, its label, and the second title.</p>
           <ul class="requirements">
             <li>Declare a class named Note.</li>
             <li>Add a constructor with title and minutes parameters.</li>
             <li>Store both values on this.</li>
             <li>Add a label method that uses this.title and this.minutes.</li>
             <li>Create an instance with new Note(&quot;Classes&quot;, 9).</li>
-            <li>Write the instance title and label to the page.</li>
+            <li>Create a second instance with new Note(&quot;Objects&quot;, 8).</li>
+            <li>Write the first title, its label, and the second title to the page.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>The class needs a constructor and one method. Use this inside both. Create both instances after the class declaration, then read the second instance separately so you can see it holds its own values.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

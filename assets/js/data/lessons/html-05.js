@@ -35,7 +35,11 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "Each item goes inside an li element. The li elements are direct children of the list. Do not use lists to position blocks on a page. That is a layout job for CSS."
+      "text": "Each item goes inside an li element. The li elements are direct children of the list. A nested list goes inside the li it belongs to, not beside the list. Do not use lists to position blocks on a page. That is a layout job for CSS."
+    },
+    {
+      "type": "p",
+      "text": "A nested list is a child of an item. In a recipe, the ingredients for the sauce belong inside the sauce step, so the indentation in the source matches the structure a reader hears."
     },
     {
       "type": "note",
@@ -43,47 +47,47 @@ export const lesson = {
     }
   ],
   "quiz": {
-    "question": "Which list is ordered?",
+    "question": "A recipe lists flour, salt, and water, then says whisk, bake, and cool. Which markup fits the meaning?",
     "options": [
-      "<ul>",
-      "<ol>",
-      "<li>"
+      "A ul for the ingredients and an ol for the steps.",
+      "A ul for both, because both are lists.",
+      "An ol for the ingredients and a ul for the steps."
     ],
-    "answer": 1,
-    "explanation": "Ol is the ordered list. Ul is unordered, and li is a list item."
+    "answer": 0,
+    "explanation": "The ingredient set does not change when it is reordered, but the steps do. The list type should match that difference."
   },
   "challenge": {
-    "prompt": "Create an unordered list with three items: \"Structure\", \"Style\", \"Behavior\". Create an ordered list with three steps: \"Write\", \"Run\", \"Check\".",
+    "prompt": "Build a recipe card. List the supplies \"Flour\", \"Salt\", and \"Water\" without implying an order. Then list the steps \"Whisk\", \"Bake\", and \"Cool\" in order.",
     "requirements": [
-      "One ul with exactly three li children.",
-      "The ul items are \"Structure\", \"Style\", \"Behavior\", in that order.",
-      "One ol with exactly three li children.",
-      "The ol items are \"Write\", \"Run\", \"Check\", in that order."
+      "Use one ul with exactly three li children for the supplies.",
+      "The supplies are \"Flour\", \"Salt\", and \"Water\".",
+      "Use one ol with exactly three li children for the steps.",
+      "The steps are \"Whisk\", \"Bake\", and \"Cool\", in that order."
     ],
-    "starter": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Lists</title>\n  </head>\n  <body>\n\n  </body>\n</html>",
-    "solution": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Lists</title>\n  </head>\n  <body>\n    <ul>\n      <li>Structure</li>\n      <li>Style</li>\n      <li>Behavior</li>\n    </ul>\n\n    <ol>\n      <li>Write</li>\n      <li>Run</li>\n      <li>Check</li>\n    </ol>\n  </body>\n</html>",
-    "hint": "The li elements go inside the list element. Keep the item order exactly as the prompt asks.",
+    "starter": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Recipe</title>\n  </head>\n  <body>\n\n  </body>\n</html>",
+    "solution": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Recipe</title>\n  </head>\n  <body>\n    <h1>Recipe</h1>\n    <h2>Supplies</h2>\n    <ul>\n      <li>Flour</li>\n      <li>Salt</li>\n      <li>Water</li>\n    </ul>\n    <h2>Steps</h2>\n    <ol>\n      <li>Whisk</li>\n      <li>Bake</li>\n      <li>Cool</li>\n    </ol>\n  </body>\n</html>",
+    "hint": "The li elements go inside the list element. The supplies keep their set meaning, so they use ul. The steps change if you reorder them, so they use ol.",
     "tests": [
       {
-        "label": "The unordered list has three items.",
+        "label": "The supplies use one unordered list with three items.",
         "run": ({ doc }) => doc.querySelectorAll('ul').length === 1 && doc.querySelectorAll('ul > li').length === 3
       },
       {
-        "label": "The unordered list items are \"Structure\", \"Style\", \"Behavior\".",
+        "label": "The supplies are \"Flour\", \"Salt\", and \"Water\".",
         "run": ({ doc }) => {
                     const items = textsOf(doc, 'ul > li');
-                    return items.length === 3 && items[0] === 'Structure' && items[1] === 'Style' && items[2] === 'Behavior';
+                    return items.length === 3 && items[0] === 'Flour' && items[1] === 'Salt' && items[2] === 'Water';
                   }
       },
       {
-        "label": "The ordered list has three items.",
+        "label": "The steps use one ordered list with three items.",
         "run": ({ doc }) => doc.querySelectorAll('ol').length === 1 && doc.querySelectorAll('ol > li').length === 3
       },
       {
-        "label": "The ordered list items are \"Write\", \"Run\", \"Check\".",
+        "label": "The steps are \"Whisk\", \"Bake\", and \"Cool\", in order.",
         "run": ({ doc }) => {
                     const items = textsOf(doc, 'ol > li');
-                    return items.length === 3 && items[0] === 'Write' && items[1] === 'Run' && items[2] === 'Check';
+                    return items.length === 3 && items[0] === 'Whisk' && items[1] === 'Bake' && items[2] === 'Cool';
                   }
       }
     ]

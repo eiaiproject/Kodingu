@@ -35,35 +35,39 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "An absolute URL starts with a scheme, like https://. A relative URL points somewhere in the same site. A hash link points to an element with a matching id on the same page."
+      "text": "An absolute URL starts with a scheme, like https://. A relative URL points somewhere in the same site, and the path resolves from the folder of the current page. From /guides/start.html, notes.html means /guides/notes.html, notes/field-notes.html means /guides/notes/field-notes.html, and ../index.html goes up one folder to /index.html."
+    },
+    {
+      "type": "p",
+      "text": "A hash link points to an element with a matching id on the same page. A mailto link opens the mail app instead of a page. The three forms are easy to confuse, so read the destination before you click."
     },
     {
       "type": "note",
-      "text": "Write link text that names the destination. \"Read the example page\" is clearer than \"Click here\". The preview is sandboxed, so the link is checked but does not navigate there."
+      "text": "Write link text that names the destination. \"Read the example page\" is clearer than \"Click here\". The preview is sandboxed, so the href is checked but the frame does not navigate."
     }
   ],
   "quiz": {
-    "question": "What does href=\"#details\" link to?",
+    "question": "A page at /guides/start.html links to href=\"../notes/field-notes.html\". Where does it point?",
     "options": [
-      "An external website",
-      "An element with id=\"details\" on the same page",
-      "A new browser tab"
+      "/guides/notes/field-notes.html",
+      "A page on another website",
+      "/notes/field-notes.html"
     ],
-    "answer": 1,
-    "explanation": "A hash link points to an element with that id on the same page."
+    "answer": 2,
+    "explanation": "The two dots go up one folder, from /guides to the site root. The path then enters notes and finds field-notes.html there."
   },
   "challenge": {
-    "prompt": "Add a link to https://example.com with the text \"Read the example page\". Add a link to #details with the text \"Skip to details\". Add an element with id=\"details\".",
+    "prompt": "Add three links: an external link to https://example.com with the text \"Read the example page\", a link into the notes folder at notes/field-notes.html with the text \"Field notes\", and a jump link to #details with the text \"Skip to details\". Add an element with id=\"details\".",
     "requirements": [
-      "The external link points to https://example.com.",
-      "The external link text is \"Read the example page\".",
-      "The same-page link points to #details.",
-      "The same-page link text is \"Skip to details\".",
-      "An element with id=\"details\" exists."
+      "The external link points to https://example.com with the text \"Read the example page\".",
+      "The relative link points to notes/field-notes.html with the text \"Field notes\".",
+      "The jump link points to #details with the text \"Skip to details\".",
+      "An element with id=\"details\" exists.",
+      "Each link text names its destination."
     ],
     "starter": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Links</title>\n  </head>\n  <body>\n\n  </body>\n</html>",
-    "solution": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Links</title>\n  </head>\n  <body>\n    <p><a href=\"https://example.com\">Read the example page</a></p>\n    <p><a href=\"#details\">Skip to details</a></p>\n\n    <h2 id=\"details\">Details</h2>\n  </body>\n</html>",
-    "hint": "The href attribute holds the destination. The id attribute marks the place the hash link jumps to.",
+    "solution": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Links</title>\n  </head>\n  <body>\n    <p><a href=\"https://example.com\">Read the example page</a></p>\n    <p><a href=\"notes/field-notes.html\">Field notes</a></p>\n    <p><a href=\"#details\">Skip to details</a></p>\n\n    <h2 id=\"details\">Details</h2>\n  </body>\n</html>",
+    "hint": "The href holds the destination. The relative path starts from this page, so notes/field-notes.html does not begin with a slash. The id marks the place the hash link jumps to.",
     "tests": [
       {
         "label": "The external link points to https://example.com.",
@@ -80,6 +84,17 @@ export const lesson = {
       {
         "label": "The same-page link says \"Skip to details\".",
         "run": ({ doc }) => textOf(doc, 'a[href="#details"]') === 'Skip to details'
+      },
+      {
+        "label": "The relative link points into the notes folder.",
+        "run": ({ doc }) => textOf(doc, 'a[href="notes/field-notes.html"]') === 'Field notes'
+      },
+      {
+        "label": "The link text does not say \"Click here\".",
+        "run": ({ doc }) =>
+                    !Array.from(doc.querySelectorAll('a')).some((link) =>
+                      /click here/i.test(link.textContent)
+                    )
       },
       {
         "label": "An element with id=\"details\" exists.",

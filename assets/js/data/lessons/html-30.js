@@ -19,14 +19,14 @@ const {
 
 export const lesson = {
   "id": "html-30",
-  "title": "Draw with canvas",
+  "title": "A canvas is a drawing surface",
   "minutes": 7,
   "xp": 25,
   "objective": "Add a 320 by 180 canvas named chart with an accessible role, label, and fallback.",
   "theory": [
     {
       "type": "p",
-      "text": "A canvas is a bitmap drawing surface. The width and height attributes set the drawing buffer. CSS controls the size on the page, which can be different."
+      "text": "A canvas is a bitmap drawing surface. The width and height attributes set the drawing buffer, which is the number of pixels the script can draw. CSS controls the size on the page, and that size can be different. The browser scales the buffer to fit."
     },
     {
       "type": "code",
@@ -35,7 +35,11 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "The canvas element itself is empty until a script draws into it. The fallback content appears when the browser cannot show the surface, and it gives the page something to read."
+      "text": "The canvas element itself is empty until a script draws into it. This lesson does not run a drawing script, so the surface stays blank. The fallback content appears when the browser cannot show the surface, and it gives the page something to read."
+    },
+    {
+      "type": "p",
+      "text": "That fallback is not a full accessible alternative. A chart still needs its values or a summary in text, outside the canvas, so a screen reader user gets the information rather than an announcement that a chart exists."
     },
     {
       "type": "note",
@@ -43,14 +47,14 @@ export const lesson = {
     }
   ],
   "quiz": {
-    "question": "What appears when a browser cannot render a canvas?",
+    "question": "A canvas has width=\"320\" and height=\"180\", while CSS gives it width: 100%. What is the drawing buffer size?",
     "options": [
-      "The first script on the page",
-      "The content between the canvas tags",
-      "Nothing at all"
+      "The CSS width by the CSS height.",
+      "The size of the browser window.",
+      "320 by 180, scaled to the rendered size."
     ],
-    "answer": 1,
-    "explanation": "Content between the canvas tags is the fallback. Scripts are not automatically shown in its place."
+    "answer": 2,
+    "explanation": "The width and height attributes set the buffer. CSS changes the rendered size, and the browser scales the buffer to fit it."
   },
   "challenge": {
     "prompt": "Add a canvas with id \"chart\", a 320 by 180 drawing size, role=\"img\", aria-label \"A simple bar chart\", and the fallback text \"A bar chart of three notes.\"",
@@ -63,7 +67,7 @@ export const lesson = {
     ],
     "starter": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Field notes</title>\n  </head>\n  <body>\n    <h1>Field notes</h1>\n  </body>\n</html>",
     "solution": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Field notes</title>\n  </head>\n  <body>\n    <h1>Field notes</h1>\n    <canvas\n      id=\"chart\"\n      width=\"320\"\n      height=\"180\"\n      role=\"img\"\n      aria-label=\"A simple bar chart\">\n      A bar chart of three notes.\n    </canvas>\n  </body>\n</html>",
-    "hint": "All five attributes belong on the canvas. The fallback text goes between the opening and closing tags.",
+    "hint": "All five attributes belong on the canvas. The fallback text goes between the opening and closing tags. A blank canvas is the expected result here; the task is markup and labelling, not drawing.",
     "tests": [
       {
         "label": "The page has a canvas with id chart.",

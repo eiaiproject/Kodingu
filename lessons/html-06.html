@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>Images need alt text · HTML · Kodingu</title>
-  <meta name="description" content="Add an image with a src and a useful alt description. 7 min · HTML lesson from Kodingu.">
+  <meta name="description" content="Add an image with the supplied src and a useful alt description. 7 min · HTML lesson from Kodingu.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://kodingu.pages.dev/lessons/html-06">
   <meta property="og:site_name" content="Kodingu">
@@ -13,14 +13,14 @@
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://kodingu.pages.dev/lessons/html-06">
   <meta property="og:title" content="Images need alt text · HTML · Kodingu">
-  <meta property="og:description" content="Add an image with a src and a useful alt description. 7 min · HTML lesson from Kodingu.">
+  <meta property="og:description" content="Add an image with the supplied src and a useful alt description. 7 min · HTML lesson from Kodingu.">
   <meta property="og:image" content="https://kodingu.pages.dev/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Kodingu, a quiet place to learn HTML, CSS, and JavaScript.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Images need alt text · HTML · Kodingu">
-  <meta name="twitter:description" content="Add an image with a src and a useful alt description. 7 min · HTML lesson from Kodingu.">
+  <meta name="twitter:description" content="Add an image with the supplied src and a useful alt description. 7 min · HTML lesson from Kodingu.">
   <meta name="twitter:image" content="https://kodingu.pages.dev/assets/og-image.png">
   <meta name="theme-color" content="#F8F7F4" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#181918" media="(prefers-color-scheme: dark)">
@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="../assets/css/base.css">
   <link rel="stylesheet" href="../assets/css/app.css">
   <link rel="stylesheet" href="../assets/css/static.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Images need alt text","description":"Add an image with a src and a useful alt description. 7 min · HTML lesson from Kodingu.","url":"https://kodingu.pages.dev/lessons/html-06","learningResourceType":"Lesson","educationalLevel":"Beginner","teaches":"Add an image with a src and a useful alt description.","timeRequired":"PT7M","inLanguage":"en","isPartOf":{"@type":"Course","name":"HTML","url":"https://kodingu.pages.dev/course-html"},"provider":{"@type":"Organization","name":"Kodingu","url":"https://kodingu.pages.dev/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Images need alt text","description":"Add an image with the supplied src and a useful alt description. 7 min · HTML lesson from Kodingu.","url":"https://kodingu.pages.dev/lessons/html-06","learningResourceType":"Lesson","educationalLevel":"Beginner","teaches":"Add an image with the supplied src and a useful alt description.","timeRequired":"PT7M","inLanguage":"en","isPartOf":{"@type":"Course","name":"HTML","url":"https://kodingu.pages.dev/course-html"},"provider":{"@type":"Organization","name":"Kodingu","url":"https://kodingu.pages.dev/"}}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -73,19 +73,20 @@
           </div>
           <div class="goal">
             <span class="goal-label">Goal</span>
-            <p>Add an image with a src and a useful alt description.</p>
+            <p>Add an image with the supplied src and a useful alt description.</p>
           </div>
         </header>
 
         <section class="theory" aria-label="Lesson notes">
-          <p>The img element puts an image on the page. It is a void element, so it has no closing tag. Two attributes do most of the work: src points to the image, and alt describes it.</p>
-          
-        <div class="code-block">
+          <p>The img element puts an image on the page. It is a void element, so it has no closing tag. Two attributes do most of the work: src points to the image file, and alt describes the image in this context.</p>
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">html</span></div>
-          <pre><code>&lt;img src=&quot;seal.svg&quot; alt=&quot;A vermilion square&quot;&gt;</code></pre>
+          <pre><code>&lt;img
+  src=&quot;data:image/svg+xml,%3Csvg xmlns=&#39;http://www.w3.org/2000/svg&#39; width=&#39;160&#39; height=&#39;100&#39;%3E%3Crect width=&#39;160&#39; height=&#39;100&#39; fill=&#39;%23B23A2F&#39;/%3E%3C/svg%3E&quot;
+  alt=&quot;A vermilion square&quot;&gt;</code></pre>
         </div>
-          <p>Alt text is what a screen reader announces when the image cannot be seen. Describe the image in the context of the page. If the image is purely decorative, use an empty alt attribute so the screen reader can skip it.</p>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Do not start alt text with &quot;Image of&quot;. A screen reader already says that it is an image.</p></aside>
+          <p>Alt text is what a screen reader announces when the image cannot be seen. Describe what matters on this page. If the image is purely decorative, use an empty alt attribute so the screen reader can skip it. Empty alt is not the same as a missing alt: without the attribute, some browsers fall back to the file name.</p>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Do not start alt text with &quot;Image of&quot;. A screen reader already says that it is an image. The source above is a local data URI, so no network request is needed to load it.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -93,13 +94,17 @@
             <h2 id="practice-heading">Your turn</h2>
             <span class="exercise-kicker">Challenge</span>
           </div>
-          <p class="challenge-prompt">Add the seal image to the page. Use the src below and the alt text &quot;A vermilion square&quot;.</p>
+          <p class="challenge-prompt">Add the supplied seal image to the page. Copy the data URI from the starter comment into src, then describe the image in this context.</p>
           <ul class="requirements">
             <li>Use exactly one img element.</li>
-            <li>Set src to the provided data URI.</li>
+            <li>Set src to the supplied data URI.</li>
             <li>Set alt to &quot;A vermilion square&quot;.</li>
             <li>Keep the img inside the body.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>The alt attribute goes inside the img tag, next to src. There is no closing img tag. Copy the whole value from the comment; do not retype it by hand.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

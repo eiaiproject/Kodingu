@@ -78,9 +78,8 @@
         </header>
 
         <section class="theory" aria-label="Lesson notes">
-          <p>A div groups block content. A span groups a few words inside a line. Both are generic containers: they carry no meaning on their own, so use a semantic element first when one fits.</p>
-          
-        <div class="code-block">
+          <p>A div groups block content. A span groups a few words inside a sentence. Both are generic containers: they carry no meaning on their own, so use a semantic element first when one fits. Their default display values are div: block and span: inline, and CSS can change either one.</p>
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">html</span></div>
           <pre><code>&lt;div class=&quot;notes&quot;&gt;
   &lt;p&gt;First note.&lt;/p&gt;
@@ -88,8 +87,8 @@
 &lt;/div&gt;
 &lt;p&gt;Read the &lt;span class=&quot;term&quot;&gt;field notes&lt;/span&gt; first.&lt;/p&gt;</code></pre>
         </div>
-          <p>Classes give a group a name. A div with class notes can be styled as one block. A span with class term can be styled without breaking the sentence.</p>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>A div inside a paragraph is invalid. Use span for a piece of a sentence and div for a block.</p></aside>
+          <p>Classes give a group a name. A div with class notes can be styled as one block. A span with class term can be styled without breaking the sentence. The element chooses the default display; the class only gives you a handle for CSS.</p>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>A div inside a paragraph is invalid. The parser closes the paragraph early, so the tree you get is not the one you wrote. Use span for a piece of a sentence and div for a block.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -104,6 +103,10 @@
             <li>The notes say &quot;First note.&quot; and &quot;Second note.&quot;.</li>
             <li>Use a p outside the div with a span class=&quot;term&quot; around &quot;field notes&quot;.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>The span sits inside the sentence. The div holds the two paragraphs.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

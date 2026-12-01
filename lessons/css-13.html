@@ -78,9 +78,8 @@
         </header>
 
         <section class="theory" aria-label="Lesson notes">
-          <p>A custom property is a value with a name. Declare it on :root and every rule on the page can use it. Change it once and the whole page follows.</p>
-          
-        <div class="code-block">
+          <p>A custom property is a value with a name. Declare it on :root and every rule on the page can use it. Change it once and the whole page follows. Custom properties follow the cascade and inherit, so a rule on a child can override one value without touching the rest of the page.</p>
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">css</span></div>
           <pre><code>:root {
   --ink: #1f1d1a;
@@ -92,8 +91,9 @@ body {
   background: var(--paper);
 }</code></pre>
         </div>
-          <p>Custom properties start with two dashes. The var() function reads one. The name is case sensitive, so --ink and --Ink are different properties.</p>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>A fallback is the second argument: var(--ink, black). It is used when the property has not been declared anywhere.</p></aside>
+          <p>Custom properties start with two dashes. The var() function reads one. The name is case sensitive, so --ink and --Ink are different properties. A local declaration of --ink on .note wins for that element and its children, while body keeps the inherited :root value.</p>
+          <p>A fallback is the second argument: var(--accent, #275da8). It is used when the property is missing, or when its value is not valid at the point of substitution. A fallback does not repair a typo in the property name.</p>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Use a fallback when a token is optional. Do not use it to hide a token that should always exist; a missing design token is usually a bug.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -101,13 +101,19 @@ body {
             <h2 id="practice-heading">Your turn</h2>
             <span class="exercise-kicker">Challenge</span>
           </div>
-          <p class="challenge-prompt">Declare --ink as #1f1d1a and --paper as #f3efe6 on :root, then use them for the body color and background.</p>
+          <p class="challenge-prompt">Declare --ink as #1f1d1a and --paper as #f3efe6 on :root, use them for the body, then override --ink on .note and add a fallback color on .tag.</p>
           <ul class="requirements">
             <li>Declare --ink: #1f1d1a on :root.</li>
             <li>Declare --paper: #f3efe6 on :root.</li>
             <li>Set the body color to var(--ink).</li>
             <li>Set the body background to var(--paper).</li>
+            <li>Set --ink to #b23a2f on .note and read it with var(--ink).</li>
+            <li>Set .tag color to var(--accent, #275da8).</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>Declare both tokens in a :root rule, then replace the hex values in body with var(). The local --ink on .note is a cascade override, and the .tag rule has no declared --accent, so its fallback is used.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>
@@ -118,7 +124,7 @@ body {
         </section>
 
         <nav class="lesson-nav" aria-label="Lesson navigation">
-          <a href="./css-12.html"><span class="lesson-nav-label">Previous</span><span>Capstone: a responsive notes page</span></a>
+          <a href="./css-12.html"><span class="lesson-nav-label">Previous</span><span>Milestone: a responsive notes page</span></a>
           <a class="lesson-nav-next" href="./css-14.html"><span class="lesson-nav-label">Next</span><span>Positioning a badge</span></a>
         </nav>
       </article>

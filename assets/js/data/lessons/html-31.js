@@ -35,11 +35,15 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "The viewBox sets the coordinate system: x, y, width, and height. The rect then draws inside those coordinates. The title and desc elements describe the drawing, and aria-labelledby connects both to the svg."
+      "text": "The viewBox sets the coordinate system: x, y, width, and height. The rect then draws inside those coordinates, and the drawing scales with the viewport instead of turning into pixels."
+    },
+    {
+      "type": "p",
+      "text": "The title gives the drawing its accessible name. The desc holds a longer description, and aria-labelledby points at both ids so a screen reader can read the name and then the description. They are separate roles, not two copies of one label."
     },
     {
       "type": "note",
-      "text": "A title element inside SVG is not the page title. It names the drawing. If an SVG is decorative, hide it from assistive technology instead."
+      "text": "A title element inside SVG is not the page title. It names the drawing. If an SVG is decorative, hide it with aria-hidden=\"true\" and no title instead."
     }
   ],
   "quiz": {

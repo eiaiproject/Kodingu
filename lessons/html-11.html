@@ -78,16 +78,16 @@
         </header>
 
         <section class="theory" aria-label="Lesson notes">
-          <p>A form groups the controls that collect information. Each control needs a label. The label element connects to an input when its for attribute matches the input id.</p>
-          
-        <div class="code-block">
+          <p>A form groups the controls that collect information. Each control needs a label. The label element connects to a control when its for attribute matches the control id.</p>
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">html</span></div>
           <pre><code>&lt;form&gt;
   &lt;label for=&quot;name&quot;&gt;Name&lt;/label&gt;
   &lt;input id=&quot;name&quot; name=&quot;name&quot; type=&quot;text&quot;&gt;
 &lt;/form&gt;</code></pre>
         </div>
-          <p>The name attribute is the key sent with the form. The id is the page address for the control. They often match, but they do different jobs.</p>
+          <p>The name attribute is the key sent with the form. The id is the page address for the control. A placeholder is a hint inside the field, not a label: it disappears once someone types, and a screen reader may not treat it as the field name.</p>
+          <p>The for and id pair works for labelable controls such as input, select, textarea, and button. They often match, but they do different jobs, and neither replaces name.</p>
           <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Clicking a connected label focuses the input. That helps everyone, not only people who use a screen reader.</p></aside>
         </section>
 
@@ -102,7 +102,12 @@
             <li>Use a label with for=&quot;name&quot; and the text &quot;Name&quot;.</li>
             <li>Use an input with id=&quot;name&quot; and name=&quot;name&quot;.</li>
             <li>Set the input type to text.</li>
+            <li>Do not use a placeholder instead of the label.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>The for attribute on the label and the id on the input must match. The name attribute is separate.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

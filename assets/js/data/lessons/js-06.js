@@ -28,7 +28,7 @@ export const lesson = {
   "theory": [
     {
       "type": "p",
-      "text": "Document.querySelector returns the first element that matches a CSS selector. Document.querySelectorAll returns every match as a NodeList. A NodeList has forEach, so you can work on each element in turn."
+      "text": "The browser turns the HTML into a tree of nodes. document.querySelector returns the first element that matches a CSS selector, or null when nothing matches. document.querySelectorAll returns every match as a NodeList. A NodeList has forEach, so you can work on each element in turn."
     },
     {
       "type": "code",
@@ -37,22 +37,26 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "ClassList.add puts a class on an element without replacing the classes it already has. The index in forEach starts at 0, so index + 1 gives the visible note number."
+      "text": "classList.add puts a class on an element without replacing the classes it already has. The index in forEach starts at 0, so index + 1 gives the visible note number. To build a new element, use createElement, set its textContent, then append it. To replace the children of a container, use replaceChildren."
+    },
+    {
+      "type": "p",
+      "text": "Check for null before you change a match. If the element might be absent, guard the call: `const title = document.querySelector('#page-title'); if (title) title.textContent = 'Field notes';`. Optional chaining also works: `title?.classList.add('is-set')`."
     },
     {
       "type": "note",
-      "text": "The selector syntax is the same one CSS uses. A hash finds an id, a dot finds a class, and a bare word finds an element."
+      "text": "The selector syntax is the same one CSS uses. A hash finds an id, a dot finds a class, and a bare word finds an element. A missing match returns null, not an empty element."
     }
   ],
   "quiz": {
-    "question": "Which method returns every element that matches a selector?",
+    "question": "querySelector('#missing') returns null. What happens if you set textContent on it?",
     "options": [
-      "querySelector",
-      "querySelectorAll",
-      "getElement"
+      "The page creates the element automatically.",
+      "A TypeError stops the script at that line.",
+      "Nothing; the call is ignored."
     ],
     "answer": 1,
-    "explanation": "QuerySelectorAll returns all matches. QuerySelector returns only the first one."
+    "explanation": "Reading a property of null throws. Guard the result or use optional chaining when the element may be absent."
   },
   "challenge": {
     "prompt": "Change the page title to \"Field notes\". Number the two notes \"Note 1\" and \"Note 2\", and give each one the class is-set.",

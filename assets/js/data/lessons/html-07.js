@@ -31,11 +31,11 @@ export const lesson = {
     {
       "type": "code",
       "lang": "html",
-      "code": "<blockquote>\n  <p>Structure comes before style.</p>\n  <footer><cite>Kodingu field notes</cite></footer>\n</blockquote>"
+      "code": "<blockquote>\n  <p>Structure comes before style.</p>\n</blockquote>\n<p>From <cite>Kodingu field notes</cite></p>"
     },
     {
       "type": "p",
-      "text": "The cite attribute on blockquote can hold a source URL, but browsers do not show it. If the source should be visible, put it in a cite element or a link."
+      "text": "Attribution belongs outside the blockquote. Put the quotation in the blockquote, then name its source in a cite element in a following paragraph or footer. The cite attribute on blockquote can hold a source URL, but browsers do not show it."
     },
     {
       "type": "note",
@@ -43,26 +43,26 @@ export const lesson = {
     }
   ],
   "quiz": {
-    "question": "Which element is for a long quotation?",
+    "question": "Where does the attribution for a blockquote belong?",
     "options": [
-      "<q>",
-      "<blockquote>",
-      "<cite>"
+      "Inside the blockquote, in a cite element.",
+      "Outside the blockquote, after the quotation.",
+      "In the page title, so every quote shares it."
     ],
     "answer": 1,
-    "explanation": "Blockquote is for a long quotation. Q is for a short inline quotation, and cite names the source."
+    "explanation": "The HTML standard places attribution outside the blockquote. Cite names the work, and a URL can go in the blockquote cite attribute."
   },
   "challenge": {
-    "prompt": "Write a blockquote with the sentence \"Structure comes before style.\" and the visible source \"Kodingu field notes\" inside a cite element.",
+    "prompt": "Write a blockquote with the sentence \"Structure comes before style.\" and the visible source \"Kodingu field notes\" in a cite element outside the quotation.",
     "requirements": [
       "Use one blockquote.",
       "Put the sentence in a p inside the blockquote.",
-      "Put the source in a cite element inside the blockquote.",
-      "Keep the quotation and the source separate."
+      "Put the source in a cite element outside the blockquote.",
+      "Place the attribution after the quotation."
     ],
     "starter": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Quotes</title>\n  </head>\n  <body>\n\n  </body>\n</html>",
-    "solution": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Quotes</title>\n  </head>\n  <body>\n    <blockquote>\n      <p>Structure comes before style.</p>\n      <footer><cite>Kodingu field notes</cite></footer>\n    </blockquote>\n  </body>\n</html>",
-    "hint": "Put the sentence in a p. Put the source in a footer or after the p, still inside the blockquote.",
+    "solution": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Quotes</title>\n  </head>\n  <body>\n    <blockquote>\n      <p>Structure comes before style.</p>\n    </blockquote>\n    <p>From <cite>Kodingu field notes</cite></p>\n  </body>\n</html>",
+    "hint": "Close the blockquote after the sentence, then add a separate paragraph for the source. The cite element names the work; it does not belong inside the quotation.",
     "tests": [
       {
         "label": "There is one blockquote.",
@@ -73,12 +73,23 @@ export const lesson = {
         "run": ({ doc }) => textOf(doc, 'blockquote p') === 'Structure comes before style.'
       },
       {
-        "label": "The source is in a cite element.",
-        "run": ({ doc }) => textOf(doc, 'blockquote cite') === 'Kodingu field notes'
+        "label": "The source is in a cite element outside the blockquote.",
+        "run": ({ doc }) =>
+                textOf(doc, 'cite') === 'Kodingu field notes' &&
+                !doc.querySelector('blockquote cite')
       },
       {
-        "label": "The cite element is inside the blockquote.",
-        "run": ({ doc }) => Boolean(doc.querySelector('blockquote cite'))
+        "label": "The attribution follows the quotation.",
+        "run": ({ doc }) => {
+                const quote = doc.querySelector('blockquote');
+                const source = doc.querySelector('cite');
+                if (!quote || !source) return false;
+                return Boolean(quote.compareDocumentPosition(source) & Node.DOCUMENT_POSITION_FOLLOWING);
+              }
+      },
+      {
+        "label": "The blockquote holds only the quotation.",
+        "run": ({ doc }) => !textOf(doc, 'blockquote').includes('Kodingu field notes')
       }
     ]
   }

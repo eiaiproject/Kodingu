@@ -78,9 +78,8 @@
         </header>
 
         <section class="theory" aria-label="Lesson notes">
-          <p>Destructuring reads values out of an array or object and gives them names. An array matches by position. An object matches by property name.</p>
-          
-        <div class="code-block">
+          <p>Destructuring reads values out of an array or object and gives them names. An array matches by position. An object matches by property name. You can rename a property with a colon, as in const { title: heading } = lesson.</p>
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">js</span></div>
           <pre><code>const lesson = { title: &#39;Destructuring&#39;, minutes: 8 };
 const { title, minutes } = lesson;
@@ -88,16 +87,15 @@ const { title, minutes } = lesson;
 const topics = [&#39;html&#39;, &#39;css&#39;, &#39;js&#39;];
 const [first, ...rest] = topics;</code></pre>
         </div>
-          <p>The rest pattern collects the values that were not named. Spread does the opposite: it expands an array or object into a new one.</p>
-          
-        <div class="code-block">
+          <p>The rest pattern collects the values that were not named into a new array. Spread does the opposite: it expands an array or object into a new one. Rest appears on the left of an assignment; spread appears where a value is expected.</p>
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">js</span></div>
           <pre><code>const base = [&#39;html&#39;, &#39;css&#39;];
 const all = [...base, &#39;js&#39;];
 
 const review = { ...lesson, minutes: 9 };</code></pre>
         </div>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Spread makes a shallow copy. A nested object is still shared between the copy and the original, so change it on purpose.</p></aside>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Spread makes a shallow copy. A nested object is still shared between the copy and the original, so changing a nested property changes both. Copy the nested level too when the two must be independent.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -105,14 +103,19 @@ const review = { ...lesson, minutes: 9 };</code></pre>
             <h2 id="practice-heading">Your turn</h2>
             <span class="exercise-kicker">Challenge</span>
           </div>
-          <p class="challenge-prompt">Destructure title and minutes from the lesson object. Destructure the first topic and the rest of the topics array. Show &quot;Destructuring&quot;, &quot;8 minutes&quot;, and &quot;html then css, js&quot; in the page.</p>
+          <p class="challenge-prompt">Destructure title and minutes from the lesson object. Destructure the first topic and the rest of the topics array. Show &quot;Destructuring&quot;, &quot;8 minutes&quot;, and &quot;html then css, js&quot;. Then copy the lesson with spread and a new minutes value, and show the copy beside the original.</p>
           <ul class="requirements">
             <li>Read title and minutes from lesson with object destructuring.</li>
             <li>Read the first topic and an array named rest with array destructuring.</li>
             <li>Write title into #title.</li>
             <li>Write &quot;8 minutes&quot; into #meta.</li>
             <li>Write &quot;html then css, js&quot; into #topics.</li>
+            <li>Copy lesson with spread, override minutes to 9, and write &quot;copy 9 min, original 8 min&quot; into #copy.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>Object destructuring uses braces and property names. Array destructuring uses brackets. Put three dots before the name that collects the rest. For the copy, spread the object first, then override the one property.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

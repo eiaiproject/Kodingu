@@ -1,4 +1,5 @@
 import { getCourse, getAllLessons } from '../data/course-index.js';
+import { renderDiagram } from '../core/diagram.js';
 import {
   buildPreviewDocument,
   completeLesson,
@@ -133,6 +134,7 @@ function renderBlock(block) {
     return `<ul>${listItems(block.items)}</ul>`;
   }
   if (block.type === 'code') return codeBlock(block.code, block.lang || 'html');
+  if (block.type === 'diagram') return renderDiagram(block);
   return '';
 }
 

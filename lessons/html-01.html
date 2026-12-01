@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>A page is a tree · HTML · Kodingu</title>
-  <meta name="description" content="Write a complete HTML document and put a heading in the body. 8 min · HTML lesson from Kodingu.">
+  <meta name="description" content="Write a complete HTML document with a language, an encoding, a title, and a heading. 8 min · HTML lesson from Kodingu.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://kodingu.pages.dev/lessons/html-01">
   <meta property="og:site_name" content="Kodingu">
@@ -13,14 +13,14 @@
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://kodingu.pages.dev/lessons/html-01">
   <meta property="og:title" content="A page is a tree · HTML · Kodingu">
-  <meta property="og:description" content="Write a complete HTML document and put a heading in the body. 8 min · HTML lesson from Kodingu.">
+  <meta property="og:description" content="Write a complete HTML document with a language, an encoding, a title, and a heading. 8 min · HTML lesson from Kodingu.">
   <meta property="og:image" content="https://kodingu.pages.dev/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Kodingu, a quiet place to learn HTML, CSS, and JavaScript.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="A page is a tree · HTML · Kodingu">
-  <meta name="twitter:description" content="Write a complete HTML document and put a heading in the body. 8 min · HTML lesson from Kodingu.">
+  <meta name="twitter:description" content="Write a complete HTML document with a language, an encoding, a title, and a heading. 8 min · HTML lesson from Kodingu.">
   <meta name="twitter:image" content="https://kodingu.pages.dev/assets/og-image.png">
   <meta name="theme-color" content="#F8F7F4" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#181918" media="(prefers-color-scheme: dark)">
@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="../assets/css/base.css">
   <link rel="stylesheet" href="../assets/css/app.css">
   <link rel="stylesheet" href="../assets/css/static.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"A page is a tree","description":"Write a complete HTML document and put a heading in the body. 8 min · HTML lesson from Kodingu.","url":"https://kodingu.pages.dev/lessons/html-01","learningResourceType":"Lesson","educationalLevel":"Beginner","teaches":"Write a complete HTML document and put a heading in the body.","timeRequired":"PT8M","inLanguage":"en","isPartOf":{"@type":"Course","name":"HTML","url":"https://kodingu.pages.dev/course-html"},"provider":{"@type":"Organization","name":"Kodingu","url":"https://kodingu.pages.dev/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"A page is a tree","description":"Write a complete HTML document with a language, an encoding, a title, and a heading. 8 min · HTML lesson from Kodingu.","url":"https://kodingu.pages.dev/lessons/html-01","learningResourceType":"Lesson","educationalLevel":"Beginner","teaches":"Write a complete HTML document with a language, an encoding, a title, and a heading.","timeRequired":"PT8M","inLanguage":"en","isPartOf":{"@type":"Course","name":"HTML","url":"https://kodingu.pages.dev/course-html"},"provider":{"@type":"Organization","name":"Kodingu","url":"https://kodingu.pages.dev/"}}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -73,28 +73,44 @@
           </div>
           <div class="goal">
             <span class="goal-label">Goal</span>
-            <p>Write a complete HTML document and put a heading in the body.</p>
+            <p>Write a complete HTML document with a language, an encoding, a title, and a heading.</p>
           </div>
         </header>
 
         <section class="theory" aria-label="Lesson notes">
-          <p>HTML gives a page its structure. The browser reads your markup and builds a tree of elements. The tree starts with the document, then the html element, then the head and body.</p>
-          
-        <div class="code-block">
+          <p>HTML describes a page as a tree of elements. A tag is the text between angle brackets, like &lt;p&gt;. Most elements have an opening tag and a closing tag, and the element is everything between them, including its content. A void element has no closing tag; img and meta are two you will meet soon.</p>
+          <p>An attribute adds information to a tag. In &lt;p class=&quot;note&quot;&gt;, class is the attribute name and note is its value. Attributes always live in the opening tag.</p>
+          <p>The browser reads the markup and builds the tree. The document starts with html, which holds head and body. DOCTYPE html puts the browser in standards mode, so it follows the modern rules instead of its legacy quirks.</p>
+          <figure class="concept-diagram diagram-tree">
+    <div class="diagram-tree" aria-hidden="true">
+      <span class="diagram-node">html</span>
+      <div class="diagram-row">
+        <span class="diagram-node">head</span>
+        <span class="diagram-node">body</span>
+      </div>
+      <div class="diagram-row diagram-leaves">
+        <span class="diagram-leaf">title</span>
+        <span class="diagram-leaf">h1</span>
+      </div>
+    </div>
+      <figcaption>The document tree for the example</figcaption>
+      <p class="diagram-text">html contains head and body. head contains title. body contains h1. Each nested element is a child of the element that contains it.</p>
+    </figure>
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">html</span></div>
           <pre><code>&lt;!DOCTYPE html&gt;
 &lt;html lang=&quot;en&quot;&gt;
   &lt;head&gt;
     &lt;meta charset=&quot;UTF-8&quot;&gt;
-    &lt;title&gt;My first page&lt;/title&gt;
+    &lt;title&gt;Reading plan&lt;/title&gt;
   &lt;/head&gt;
   &lt;body&gt;
-    &lt;h1&gt;Hello, Kodingu&lt;/h1&gt;
+    &lt;h1&gt;Notes for the week&lt;/h1&gt;
   &lt;/body&gt;
 &lt;/html&gt;</code></pre>
         </div>
-          <p>The head holds information about the page, like its title and character set. The body holds what people see.</p>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Indentation is for humans. The browser does not care about extra spaces, but a tidy tree is easier to read and fix.</p></aside>
+          <p>Nested elements are children of the element that contains them. In the example, head and body are children of html, and h1 is a child of body. The head holds information about the page, like its title and character set. The body holds what people see.</p>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Indentation is for humans. The browser collapses extra spaces in most text, but not inside pre. If a tag does not close where you intended, the browser repairs the tree silently, so tidy nesting is still your job.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -102,13 +118,19 @@
             <h2 id="practice-heading">Your turn</h2>
             <span class="exercise-kicker">Challenge</span>
           </div>
-          <p class="challenge-prompt">Write a complete HTML document. Give it the title &quot;My first page&quot; and put an h1 in the body that says &quot;Hello, Kodingu&quot;.</p>
+          <p class="challenge-prompt">Complete the document. Set the language to English, add the viewport tag, give the page the title &quot;My first page&quot;, and put an h1 in the body that says &quot;Hello, Kodingu&quot;.</p>
           <ul class="requirements">
             <li>Start with &lt;!DOCTYPE html&gt;.</li>
-            <li>Include html, head, and body elements.</li>
+            <li>Set lang=&quot;en&quot; on the html element.</li>
+            <li>Keep the meta charset=&quot;UTF-8&quot; tag.</li>
+            <li>Add a viewport meta tag with width=device-width and initial-scale=1.</li>
             <li>Set the title to &quot;My first page&quot;.</li>
             <li>Put an h1 in the body with the text &quot;Hello, Kodingu&quot;.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>Start with the outer frame: html takes lang=&quot;en&quot;. Both meta tags belong in head, before the title. The h1 is the only element in body.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

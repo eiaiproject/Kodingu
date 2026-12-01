@@ -2,7 +2,8 @@ import {
   cssHas,
   cssIncludes,
   cssOrder,
-  cssRule
+  cssRule,
+  parseCss
 } from './data-helpers.js';
 
 const notesPreview = `<header>
@@ -12,6 +13,7 @@ const notesPreview = `<header>
 <main>
   <p>Read the <span class="term">notes</span> first.</p>
   <p class="note">Style comes after structure.</p>
+  <p class="tag">Style comes last.</p>
   <p><a href="#intro">Back to the intro</a></p>
 </main>`;
 
@@ -28,6 +30,10 @@ export const cssFoundations = [
     title: 'Foundations',
     description:
       'Six lessons on rules, selectors, the cascade, color, type, and the box model.',
+    review: {
+      prompt: 'Without scrolling back: when a selector matches an element, what decides which declaration wins, and which parts of a border-box width include padding?',
+      answer: 'Origin and importance come first, then cascade layers, then specificity, then source order. A border-box width includes content, padding, and border, but not margin.'
+    },
     lessons: [
       {
         id: 'css-01',
@@ -36,12 +42,16 @@ export const cssFoundations = [
         xp: 25,
         language: 'css',
         preview: notesPreview,
-        objective: 'Write a CSS rule with a selector and a declaration.',
-        theory: [
-          {
-            type: 'p',
-            text: 'A CSS rule points at an element and says how it should look. The selector comes first, then a block of declarations in braces. Each declaration is a property, a colon, a value, and a semicolon.'
-          },
+                    objective: 'Write a CSS rule with a selector and a declaration, and explain how the stylesheet reaches the page.',
+            theory: [
+              {
+                type: 'p',
+                text: 'A CSS rule points at an element and says how it should look. The selector comes first, then a block of declarations in braces. Each declaration is a property, a colon, a value, and a semicolon.'
+              },
+              {
+                type: 'p',
+                text: 'The stylesheet is a separate file, connected in the head with <link rel="stylesheet" href="styles.css">. An embedded style element works too. This editor supplies the HTML around your CSS and inserts your rules into the page, so you can practise the rule syntax without writing the link first.'
+              },
           {
             type: 'code',
             lang: 'css',
@@ -51,7 +61,7 @@ export const cssFoundations = [
           },
           {
             type: 'p',
-            text: 'This rule selects every h1 on the page and sets its text color. The selector is h1. The declaration is color: #b23a2f. The semicolon ends the declaration.'
+            text: 'This rule selects every h1 on the page and sets its text color. The selector is h1. The declaration is color: #b23a2f. The semicolon ends the declaration. Drop the colon or the semicolon and the browser discards that declaration, often without telling you.'
           },
           {
             type: 'note',
@@ -59,37 +69,48 @@ export const cssFoundations = [
           }
         ],
         quiz: {
-          question: 'What is the part before the braces called?',
-          options: ['The selector', 'The declaration', 'The property'],
-          answer: 0,
-          explanation: 'The selector points at the elements. The declarations inside the braces set the properties.'
+          question: 'Which line connects an external stylesheet to a page?',
+          options: [
+            '<script src="styles.css"></script>',
+            '<style src="styles.css"></style>',
+            '<link rel="stylesheet" href="styles.css">'
+          ],
+          answer: 2,
+          explanation: 'A link element with rel="stylesheet" loads the file. A script element loads JavaScript, and a style element holds CSS directly instead of linking a file.'
         },
         challenge: {
-          prompt: 'Write one rule that selects every h1 and sets its color to #b23a2f.',
+          prompt: 'Repair the malformed declaration, then finish the rule so notes inside a paragraph are #275da8.',
           requirements: [
-            'Use the h1 selector.',
-            'Set color to #b23a2f.',
-            'Put the declaration inside braces and end it with a semicolon.'
+            'Keep the p.note selector.',
+            'Set color to #275da8.',
+            'Use a colon between the property and the value.',
+            'End the declaration with a semicolon.'
           ],
-          starter: `/* Write your first rule below. */
-
+          starter: `/* Repair the declaration and finish the rule. */
+p.note {
+  color #275da8
+}
 `,
-          solution: `h1 {
-  color: #b23a2f;
+          solution: `p.note {
+  color: #275da8;
 }`,
-          hint: 'Write the selector, open a brace, write color: #b23a2f; and close the brace.',
+          hint: 'A declaration needs a colon after the property name. The semicolon closes it before the brace.',
           tests: [
             {
-              label: 'There is a rule for h1.',
-              run: ({ css }) => cssRule(css, 'h1') !== null
+              label: 'There is a rule for p.note.',
+              run: ({ css }) => cssRule(css, 'p.note') !== null
             },
             {
-              label: 'The h1 color is #b23a2f.',
-              run: ({ css }) => cssHas(css, 'h1', 'color', '#b23a2f')
+              label: 'The note color is #275da8.',
+              run: ({ css }) => cssHas(css, 'p.note', 'color', '#275da8')
             },
             {
-              label: 'The rule has an opening and a closing brace.',
-              run: ({ raw }) => raw.includes('{') && raw.includes('}')
+              label: 'The declaration has a colon and a closing semicolon.',
+              run: ({ raw }) => /color:\s*#275da8\s*;/i.test(raw)
+            },
+            {
+              label: 'No malformed color declaration remains.',
+              run: ({ raw }) => !/color\s+#[0-9a-f]{3,6}/i.test(raw)
             }
           ]
         }
@@ -111,15 +132,15 @@ export const cssFoundations = [
             type: 'code',
             lang: 'css',
             code: `p {
-  color: #1f1d1a;
+  margin-block: 0 1rem;
 }
 
 .note {
-  color: #b23a2f;
+  border-left: 3px solid #b23a2f;
 }
 
 #intro {
-  font-weight: 600;
+  letter-spacing: 0.01em;
 }`
           },
           {
@@ -127,15 +148,23 @@ export const cssFoundations = [
             text: 'Classes are for groups, so they are the usual choice for styling. Ids are for one element. An id is also more specific than a class, which matters when two rules set the same property.'
           },
           {
+            type: 'p',
+            text: 'A selector can combine parts. A comma groups selectors, so h1, h2 applies the same declarations to both. A space means descendant: .note a matches a link inside any element with class note. A selector that matches nothing is not an error; it simply styles nothing.'
+          },
+          {
             type: 'note',
-            text: 'A selector only needs enough detail to find the element. Long chains of tags and classes are hard to reuse.'
+            text: 'A selector only needs enough detail to find the element. Long chains of tags and classes are hard to reuse. If a rule seems to do nothing, check whether the selector matches any node before changing the declarations.'
           }
         ],
         quiz: {
-          question: 'Which selector targets class="note"?',
-          options: ['#note', '.note', 'note'],
-          answer: 1,
-          explanation: 'A dot marks a class selector. A hash marks an id, and a bare word marks an element.'
+          question: 'Which elements match the selector .note a?',
+          options: [
+            'Links inside any element with class note.',
+            'An element with both class note and the tag a.',
+            'Only the first link on the page.'
+          ],
+          answer: 0,
+          explanation: 'The space is a descendant combinator. A compound selector would be a.note, with no space.'
         },
         challenge: {
           prompt:
@@ -191,22 +220,32 @@ export const cssFoundations = [
         theory: [
           {
             type: 'p',
-            text: 'When two rules set the same property on the same element, the browser has to choose. Specificity decides first. An id beats a class, and a class beats an element. If specificity ties, the later rule wins.'
+            text: 'When two rules set the same property on the same element, the browser has to choose. The cascade compares origin and importance first: a browser default loses to an author rule, and an author rule loses to an author !important rule. Cascade layers come next. Only then does specificity matter: an id beats a class, and a class beats an element. If specificity ties, the later rule wins.'
           },
           {
             type: 'code',
             lang: 'css',
-            code: `.note {
+            code: `/* Specificity: p.badge beats .badge */
+.badge {
+  color: #2f5d50;
+}
+
+p.badge {
+  color: #8a3b2f;
+}
+
+/* Equal specificity: the later rule wins */
+.link {
   color: #1f1d1a;
 }
 
-p.note {
-  color: #b23a2f;
+.link {
+  color: #2f5d50;
 }`
           },
           {
             type: 'p',
-            text: 'The second selector is an element and a class. It is more specific than the class alone, so the vermilion wins even though both rules match the same paragraph.'
+            text: 'The first pair separates specificity from order. The second pair keeps both selectors equal, so only order decides. Inheritance is a third idea: an element with no matching declaration can take an inherited value from its parent, which is not a cascade winner at all.'
           },
           {
             type: 'note',
@@ -214,34 +253,47 @@ p.note {
           }
         ],
         quiz: {
-          question: 'Two rules have equal specificity. Which one wins?',
-          options: ['The first one', 'The later one', 'The one with more declarations'],
+          question: 'Two author rules have equal specificity and set the same property. Which one wins?',
+          options: [
+            'The rule with more declarations.',
+            'The later rule in the stylesheet.',
+            'The rule that appears first in the HTML.'
+          ],
           answer: 1,
-          explanation: 'With equal specificity, the rule that appears later in the stylesheet wins.'
+          explanation: 'With equal origin, importance, layer, and specificity, source order decides: the later rule wins.'
         },
         challenge: {
           prompt:
-            'Write a class rule that sets notes to ink, then a more specific rule that sets notes inside a paragraph to vermilion.',
+            'Run two experiments. First set .note to #275da8 and p.note to #b23a2f, so the more specific selector wins. Then set .tag to #1f1d1a and later to #275da8, so the later rule wins at equal specificity.',
           requirements: [
-            'Set .note color to #1f1d1a.',
+            'Set .note color to #275da8.',
             'Set p.note color to #b23a2f.',
-            'Put the .note rule before the p.note rule.'
+            'Put the .note rule before the p.note rule.',
+            'Write two .tag rules with different colors, the later one #275da8.'
           ],
-          starter: `/* Let the cascade do the work. */
+          starter: `/* Run the specificity experiment, then the order experiment. */
 
 `,
           solution: `.note {
-  color: #1f1d1a;
+  color: #275da8;
 }
 
 p.note {
   color: #b23a2f;
+}
+
+.tag {
+  color: #1f1d1a;
+}
+
+.tag {
+  color: #275da8;
 }`,
-          hint: 'The more specific selector is p.note. Keep it after the simpler .note rule.',
+          hint: 'The more specific selector is p.note. For the second experiment, keep both selectors identical and change only the color in the later rule.',
           tests: [
             {
-              label: 'The note class sets color to #1f1d1a.',
-              run: ({ css }) => cssHas(css, '.note', 'color', '#1f1d1a')
+              label: 'The note class starts at #275da8.',
+              run: ({ css }) => cssHas(css, '.note', 'color', '#275da8')
             },
             {
               label: 'The p.note rule sets color to #b23a2f.',
@@ -250,6 +302,25 @@ p.note {
             {
               label: 'The .note rule comes before p.note.',
               run: ({ css }) => cssOrder(css, ['.note', 'p.note'])
+            },
+            {
+              label: 'The rendered note is vermilion, so specificity won.',
+              run: ({ computed }) => computed('.note').getPropertyValue('color') === 'rgb(178, 58, 47)'
+            },
+            {
+              label: 'The rendered tag is blue, so the later equal rule won.',
+              run: ({ computed }) => computed('.tag').getPropertyValue('color') === 'rgb(39, 93, 168)'
+            },
+            {
+              label: 'Two .tag rules declare different colors.',
+              run: ({ css }) => {
+                const rules = parseCss(css).filter((rule) =>
+                  rule.selectorText.split(',').some((part) => part.trim() === '.tag')
+                );
+                if (rules.length < 2) return false;
+                const colors = rules.map((rule) => rule.style.getPropertyValue('color').trim());
+                return colors[0] !== colors[colors.length - 1];
+              }
             }
           ]
         }
@@ -270,18 +341,22 @@ p.note {
           {
             type: 'code',
             lang: 'css',
-            code: `body {
+            code: `main {
   color: #1f1d1a;
-  background-color: #f3efe6;
+  background-color: #fffdf7;
 }
 
-a {
-  color: #b23a2f;
+nav a {
+  color: #8a3b2f;
 }`
           },
           {
             type: 'p',
-            text: 'Contrast is a ratio, not a feeling. Dark ink on warm paper is easy to read. A pale gray on white may look calm and still fail.'
+            text: 'Contrast is a ratio, not a feeling. Dark ink on warm paper is easy to read. A pale gray on white may look calm and still fail. Color is inherited, so a link inside a paragraph takes its own color if one is set, or the inherited color if none is.'
+          },
+          {
+            type: 'p',
+            text: 'Normal text needs 4.5:1. Large text needs at least 3:1, and the threshold applies to text around 24px, or 18.66px when bold. A pair that passes for a heading can still fail for body text. Color must also not be the only cue: a link needs more than a different hue if the words around it do not already say it is a link.'
           },
           {
             type: 'note',
@@ -289,10 +364,10 @@ a {
           }
         ],
         quiz: {
-          question: 'What is the WCAG AA minimum for normal body text?',
-          options: ['2:1', '3:1', '4.5:1'],
-          answer: 2,
-          explanation: 'Normal text needs at least 4.5:1. Large text needs at least 3:1.'
+          question: 'What is the WCAG AA minimum for large text?',
+          options: ['7:1', '3:1', '4.5:1'],
+          answer: 1,
+          explanation: 'Large text needs at least 3:1. Normal text needs 4.5:1, and 7:1 is the AAA level for normal text.'
         },
         challenge: {
           prompt:
@@ -353,26 +428,29 @@ a {
             text: 'Font-family takes a list. The browser uses the first font it can find, so end the list with a generic family like serif or sans-serif. Font-size sets the scale. Line-height sets the space between lines.'
           },
           {
+            type: 'p',
+            text: 'A px is a CSS pixel, not a physical pixel on every screen. A rem is the root font size, usually 16px unless the reader changes it. An em is the parent font size, so it changes with context. Relative units let the page follow the reader instead of freezing one size.'
+          },
+          {
             type: 'code',
             lang: 'css',
-            code: `body {
-  font-family: Georgia, serif;
-  font-size: 1rem;
-  line-height: 1.6;
+            code: `article {
+  font-family: "Iowan Old Style", Georgia, serif;
+  font-size: 1.125rem;
+  line-height: 1.7;
 }
 
-h1 {
-  font-size: 2rem;
-  margin-bottom: 0.5rem;
+h2 {
+  font-size: 1.5rem;
 }
 
-p {
-  margin-bottom: 1rem;
+article p {
+  margin-bottom: 1.25rem;
 }`
           },
           {
             type: 'p',
-            text: 'A unitless line-height is a multiplier of the font size, so it scales when the text grows. A pixel line-height stays fixed and can crowd larger text.'
+            text: 'A unitless line-height is a multiplier of the font size, so it scales when the text grows. A pixel line-height stays fixed and can crowd larger text. Values are inherited: a paragraph without its own font-size uses the body size.'
           },
           {
             type: 'note',
@@ -380,10 +458,10 @@ p {
           }
         ],
         quiz: {
-          question: 'Which line-height scales with the font size?',
-          options: ['24px', '1.6', '0.2in'],
-          answer: 1,
-          explanation: 'A unitless value multiplies the font size. Pixel and inch values stay fixed.'
+          question: 'With a root font size of 16px, what does 2rem compute to?',
+          options: ['32px', '2px', 'Two percent of the parent element.'],
+          answer: 0,
+          explanation: 'Rem is relative to the root font size, so 2 times 16px is 32px. Em would follow the parent instead.'
         },
         challenge: {
           prompt:
@@ -392,6 +470,7 @@ p {
             'Set body font-family to Georgia with a serif fallback.',
             'Set body font-size to 1rem and line-height to 1.6.',
             'Set h1 font-size to 2rem.',
+            'Use a unitless line-height, not a fixed pixel value.',
             'Set p margin-bottom to 1rem.'
           ],
           starter: `/* Type first, decoration later. */
@@ -448,63 +527,80 @@ p {
         theory: [
           {
             type: 'p',
-            text: 'Every element is a box. The content sits in the middle. Padding is the space inside the border. The border wraps the padding. Margin is the space outside the border.'
+            text: 'Every element is a box. The content sits in the middle. Padding is the space inside the border. The border wraps the padding. Margin is the space outside the border. Margin is never part of the width, and it does not take the background color.'
           },
           {
             type: 'code',
             lang: 'css',
-            code: `.card {
+            code: `/* content-box: declared width plus padding plus border */
+.card {
+  box-sizing: content-box;
+  width: 200px;
+  padding: 20px;
+  border: 2px solid #1f1d1a;
+}
+
+/* border-box: declared width includes padding and border */
+.card {
   box-sizing: border-box;
-  width: 100%;
-  padding: 1rem;
-  border: 1px solid #1f1d1a;
-  margin: 1rem 0;
+  width: 200px;
+  padding: 20px;
+  border: 2px solid #1f1d1a;
 }`
           },
           {
             type: 'p',
-            text: 'By default, width measures the content box. Padding and border are added on top, so the card becomes wider than 100%. Border-box makes width include padding and border, which is easier to reason about.'
+            text: 'With content-box, the outer card is 200 + 20 + 20 + 2 + 2 = 244px wide. With border-box, the outer card stays 200px and the content area shrinks to 156px. The same width declaration gives two different boxes, which is why box-sizing is part of the calculation.'
+          },
+          {
+            type: 'diagram',
+            name: 'box-model',
+            caption: 'The 200px border box, with its parts labelled',
+            text: 'The outer border box is 200px. Padding takes 20px on each side and the border takes 2px, leaving 156px for content. Margin sits outside the border box and is not part of the width.'
           },
           {
             type: 'note',
-            text: 'Use margin between boxes, not padding. Padding belongs inside the border.'
+            text: 'Use margin between boxes, not padding. Padding belongs inside the border. A width of 100% with content-box can overflow its container once padding and border are added.'
           }
         ],
         quiz: {
-          question: 'Which part of the box sits outside the border?',
-          options: ['Padding', 'Margin', 'Content'],
-          answer: 1,
-          explanation: 'Margin is outside the border. Padding is inside it, around the content.'
+          question: 'A box has width: 200px, padding: 20px, border: 2px, and box-sizing: content-box. What is its border-box width?',
+          options: ['200px', '240px', '244px'],
+          answer: 2,
+          explanation: 'Content-box adds both paddings and both borders: 200 + 20 + 20 + 2 + 2 = 244px. Border-box would keep the outer width at 200px.'
         },
         challenge: {
           prompt:
-            'Style the card with border-box sizing, full width, 1rem padding, a thin ink border, and 1rem vertical margin.',
+            'The card should be 240px wide in total, with 1rem padding and a 1px border. Fix its box sizing so the declared width includes the padding and border, then keep 1rem vertical margin.',
           requirements: [
             'Set .card box-sizing to border-box.',
-            'Set width to 100%.',
+            'Set width to 240px.',
             'Set padding to 1rem.',
             'Set border to 1px solid #1f1d1a.',
-            'Set margin to 1rem 0.'
+            'Set margin to 1rem 0.',
+            'The rendered card measures 240px across.'
           ],
-          starter: `/* Give the card some room. */
-
-`,
+          starter: `.card {
+  width: 240px;
+  padding: 1rem;
+  border: 1px solid #1f1d1a;
+}`,
           solution: `.card {
   box-sizing: border-box;
-  width: 100%;
+  width: 240px;
   padding: 1rem;
   border: 1px solid #1f1d1a;
   margin: 1rem 0;
 }`,
-          hint: 'All five declarations belong in one .card rule.',
+          hint: 'Border-box makes the declared width include padding and border. Add it to the existing rule instead of changing the width, then add the vertical margin.',
           tests: [
             {
               label: 'The card uses border-box sizing.',
               run: ({ css }) => cssHas(css, '.card', 'box-sizing', 'border-box')
             },
             {
-              label: 'The card is full width.',
-              run: ({ css }) => cssHas(css, '.card', 'width', '100%')
+              label: 'The declared width is 240px.',
+              run: ({ css }) => cssHas(css, '.card', 'width', '240px')
             },
             {
               label: 'The card has 1rem of padding.',
@@ -517,6 +613,13 @@ p {
             {
               label: 'The card has 1rem vertical margin.',
               run: ({ css }) => cssHas(css, '.card', 'margin', '1rem 0')
+            },
+            {
+              label: 'The card measures 240px across in the browser.',
+              run: ({ layout }) => {
+                const box = layout('.card');
+                return Boolean(box) && Math.abs(box.width - 240) <= 1;
+              }
             }
           ]
         }

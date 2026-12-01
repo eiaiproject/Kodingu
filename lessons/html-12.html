@@ -79,13 +79,13 @@
 
         <section class="theory" aria-label="Lesson notes">
           <p>The input type tells the browser what kind of answer to expect. Type email asks for an address and checks its shape before the form is sent. Type text accepts anything.</p>
-          
-        <div class="code-block">
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">html</span></div>
           <pre><code>&lt;label for=&quot;email&quot;&gt;Email&lt;/label&gt;
 &lt;input id=&quot;email&quot; name=&quot;email&quot; type=&quot;email&quot; autocomplete=&quot;email&quot; required&gt;</code></pre>
         </div>
-          <p>The required attribute stops an empty submission. Autocomplete helps a browser fill the field with the right saved value.</p>
+          <p>The required attribute stops an empty submission. Autocomplete helps a browser fill the field with the right saved value. None of these attributes sends anything: a form needs an action and a submit control before it can submit.</p>
+          <p>The browser reports validity before submission. An empty required field fails, and an address that does not look like an email fails too. You can see both states with the submit button, without sending data anywhere.</p>
           <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>The browser check is a convenience, not a guarantee. A real form still checks every value on the server.</p></aside>
         </section>
 
@@ -94,13 +94,18 @@
             <h2 id="practice-heading">Your turn</h2>
             <span class="exercise-kicker">Challenge</span>
           </div>
-          <p class="challenge-prompt">Build a form with an email field. Label it &quot;Email&quot;, connect the label, make the field required, and turn on email autocomplete.</p>
+          <p class="challenge-prompt">Build a subscribe form with a labelled email field, a required value, email autocomplete, and a submit button. The form should not send anything; the browser should show the constraint states.</p>
           <ul class="requirements">
             <li>Use one form.</li>
             <li>Use a label with for=&quot;email&quot; and the text &quot;Email&quot;.</li>
             <li>Use an input with id=&quot;email&quot; and name=&quot;email&quot;.</li>
             <li>Set type to email, add required, and set autocomplete to email.</li>
+            <li>Add a button with type=&quot;submit&quot;.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>Required and autocomplete are attributes on the input, like id and name. The submit button is a child of the form, after the input.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

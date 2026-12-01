@@ -155,6 +155,15 @@ function modulesMarkup(course, progress, numbering, activeModule, nextLessonId) 
                 </summary>
                 <div class="module-body">
                   <p class="module-desc">${escapeHtml(module.description)}</p>
+                  ${module.review ? `
+                  <details class="module-review">
+                    <summary>Check your recall</summary>
+                    <p class="module-review-prompt">${escapeHtml(module.review.prompt)}</p>
+                    <details class="module-review-answer">
+                      <summary>Show answer</summary>
+                      <p>${escapeHtml(module.review.answer)}</p>
+                    </details>
+                  </details>` : ''}
                   <ol class="lesson-rows">${rows}</ol>
                 </div>
               </details>

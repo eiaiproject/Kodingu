@@ -22,55 +22,60 @@ export const lesson = {
   "title": "Images need alt text",
   "minutes": 7,
   "xp": 25,
-  "objective": "Add an image with a src and a useful alt description.",
+  "objective": "Add an image with the supplied src and a useful alt description.",
   "theory": [
     {
       "type": "p",
-      "text": "The img element puts an image on the page. It is a void element, so it has no closing tag. Two attributes do most of the work: src points to the image, and alt describes it."
+      "text": "The img element puts an image on the page. It is a void element, so it has no closing tag. Two attributes do most of the work: src points to the image file, and alt describes the image in this context."
     },
     {
       "type": "code",
       "lang": "html",
-      "code": "<img src=\"seal.svg\" alt=\"A vermilion square\">"
+      "code": "<img\n  src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='100'%3E%3Crect width='160' height='100' fill='%23B23A2F'/%3E%3C/svg%3E\"\n  alt=\"A vermilion square\">"
     },
     {
       "type": "p",
-      "text": "Alt text is what a screen reader announces when the image cannot be seen. Describe the image in the context of the page. If the image is purely decorative, use an empty alt attribute so the screen reader can skip it."
+      "text": "Alt text is what a screen reader announces when the image cannot be seen. Describe what matters on this page. If the image is purely decorative, use an empty alt attribute so the screen reader can skip it. Empty alt is not the same as a missing alt: without the attribute, some browsers fall back to the file name."
     },
     {
       "type": "note",
-      "text": "Do not start alt text with \"Image of\". A screen reader already says that it is an image."
+      "text": "Do not start alt text with \"Image of\". A screen reader already says that it is an image. The source above is a local data URI, so no network request is needed to load it."
     }
   ],
   "quiz": {
-    "question": "What does the alt attribute do?",
+    "question": "A page shows a chart of field-note counts. Which alt text is most useful?",
     "options": [
-      "It styles the image.",
-      "It describes the image when it cannot be seen.",
-      "It makes the image load faster."
+      "A bar chart: metadata 3, media 2, landmarks 1.",
+      "Chart image.",
+      "A picture on the page."
     ],
-    "answer": 1,
-    "explanation": "Alt text is the image description for screen readers and broken images. CSS handles style."
+    "answer": 0,
+    "explanation": "The alt should carry the information the chart adds. \"Chart image\" repeats the element name without saying anything."
   },
   "challenge": {
-    "prompt": "Add the seal image to the page. Use the src below and the alt text \"A vermilion square\".",
+    "prompt": "Add the supplied seal image to the page. Copy the data URI from the starter comment into src, then describe the image in this context.",
     "requirements": [
       "Use exactly one img element.",
-      "Set src to the provided data URI.",
+      "Set src to the supplied data URI.",
       "Set alt to \"A vermilion square\".",
       "Keep the img inside the body."
     ],
-    "starter": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Images</title>\n  </head>\n  <body>\n\n  </body>\n</html>",
+    "starter": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Images</title>\n  </head>\n  <body>\n    <!-- Supplied image source:\n    data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='100'%3E%3Crect width='160' height='100' fill='%23B23A2F'/%3E%3C/svg%3E -->\n    <!-- Add the img element below. -->\n  </body>\n</html>",
     "solution": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Images</title>\n  </head>\n  <body>\n    <img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='100'%3E%3Crect width='160' height='100' fill='%23B23A2F'/%3E%3C/svg%3E\" alt=\"A vermilion square\">\n  </body>\n</html>",
-    "hint": "The alt attribute goes inside the img tag, next to src. There is no closing img tag.",
+    "hint": "The alt attribute goes inside the img tag, next to src. There is no closing img tag. Copy the whole value from the comment; do not retype it by hand.",
     "tests": [
       {
         "label": "There is exactly one image.",
         "run": ({ doc }) => doc.querySelectorAll('img').length === 1
       },
       {
-        "label": "The image has a data URI src.",
-        "run": ({ doc }) => (doc.querySelector('img')?.getAttribute('src') || '').startsWith('data:image/svg+xml')
+        "label": "The image uses the supplied vermilion seal.",
+        "run": ({ doc }) => {
+                const src = doc.querySelector('img')?.getAttribute('src') || '';
+                if (!src.startsWith('data:image/svg+xml')) return false;
+                const markup = decodeURIComponent(src).toLowerCase();
+                return markup.includes('<rect') && markup.includes('#b23a2f');
+              }
       },
       {
         "label": "The alt text is \"A vermilion square\".",

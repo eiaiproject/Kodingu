@@ -7,7 +7,8 @@ const paths = [
   '/',
   '/catalog',
   '/projects',
-  '/practice'
+  '/practice',
+  '/guides/your-own-website'
 ];
 
 for (const course of courses) {

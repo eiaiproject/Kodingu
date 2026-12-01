@@ -61,7 +61,15 @@ export function resetChecks(stale = false) {
 
 async function loadHtmlDocument(html) {
   const frame = document.createElement('iframe');
-  frame.hidden = true;
+  // Off-screen instead of hidden: a display:none frame has no layout boxes,
+  // which would make the layout() check report a zero width.
+  frame.setAttribute('aria-hidden', 'true');
+  frame.tabIndex = -1;
+  frame.style.position = 'fixed';
+  frame.style.left = '-10000px';
+  frame.style.top = '0';
+  frame.style.width = '1024px';
+  frame.style.height = '768px';
   // Same-origin access is needed to query the document; scripts stay disabled.
   frame.sandbox = 'allow-same-origin';
   const loaded = new Promise((resolve) => frame.addEventListener('load', resolve, { once: true }));
@@ -103,7 +111,11 @@ export async function runChecks({ language, preview, tests, raw }) {
         return Boolean(test.run({
           doc, raw, css,
           computed: (selector) => getComputedStyle(renderedElement(selector)),
-          contrast: (selector) => textContrast(renderedElement(selector))
+          contrast: (selector) => textContrast(renderedElement(selector)),
+          layout: (selector) => {
+            const box = renderedElement(selector)?.getBoundingClientRect();
+            return box ? { width: box.width, height: box.height } : null;
+          }
         }));
       } catch {
         return false;

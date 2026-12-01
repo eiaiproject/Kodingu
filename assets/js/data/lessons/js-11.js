@@ -23,56 +23,68 @@ export const lesson = {
   "minutes": 8,
   "xp": 25,
   "language": "js",
-  "preview": "<main>\n  <p id=\"result\">Waiting.</p>\n</main>",
-  "objective": "Catch a failing parse with try and catch, then tell the reader what happened.",
+  "preview": "<main>\n  <p id=\"result\">Waiting.</p>\n  <p id=\"fallback\">No fallback.</p>\n</main>",
+  "objective": "Parse JSON on a success path and a failure path, and report what happened.",
   "theory": [
     {
       "type": "p",
-      "text": "Some functions fail on bad input. JSON.parse throws when the text is not valid JSON. An uncaught throw stops the whole script, so every line after it never runs."
+      "text": "JSON is a text format for data, not JavaScript. Its keys and strings use double quotes, it has no comments or trailing commas, and it allows objects, arrays, strings, numbers, true, false, and null. JSON.parse turns that text into JavaScript values, or throws when the text does not follow the format."
     },
     {
       "type": "code",
       "lang": "js",
-      "code": "const result = document.querySelector('#result');\n\ntry {\n  JSON.parse('{ bad json');\n  result.textContent = 'Read the notes.';\n} catch (error) {\n  result.textContent = 'Could not read the notes.';\n}"
+      "code": "const result = document.querySelector('#result');\nconst fallback = document.querySelector('#fallback');\nconst good = '{\"name\":\"Reading list\",\"total\":2}';\nconst bad = '{ bad json';\n\ntry {\n  const data = JSON.parse(good);\n  result.textContent = `${data.name}: ${data.total} items`;\n} catch (error) {\n  result.textContent = 'Could not read the good payload.';\n}\n\ntry {\n  JSON.parse(bad);\n  fallback.textContent = 'The bad payload parsed.';\n} catch (error) {\n  fallback.textContent = `Fallback used: ${error.name}`;\n}"
     },
     {
       "type": "p",
-      "text": "The try block holds the code that might fail. The catch block runs only when it does, and receives the error. The page keeps working either way."
+      "text": "The try block holds the code that might fail. The catch block runs only when it does, and receives the error object. error.name is SyntaxError here and error.message describes the problem. An uncaught throw stops the current script path, so every line after it in that path never runs."
+    },
+    {
+      "type": "p",
+      "text": "This page runs both paths in one script. The first parse succeeds and writes the name and total. The second fails and writes the fallback. A real page usually has one path per load; showing both here is how you can inspect the failure without breaking the page."
     },
     {
       "type": "note",
-      "text": "Catch what you can explain. An empty catch hides a real problem and leaves the reader with a page that silently does nothing."
+      "text": "Catch what you can explain. An empty catch hides a real problem and leaves the reader with a page that silently does nothing. If the failure has no useful recovery, say so in the UI and log the error."
     }
   ],
   "quiz": {
-    "question": "When does a catch block run?",
+    "question": "What does the catch block receive?",
     "options": [
-      "Always",
-      "Only when the try block throws",
-      "Only when the try block returns"
+      "The line number only.",
+      "Nothing; the parameter is always empty.",
+      "The thrown error object."
     ],
-    "answer": 1,
-    "explanation": "catch runs when a statement inside try throws. If nothing throws, the catch block is skipped."
+    "answer": 2,
+    "explanation": "Catch receives the thrown value, usually an Error with a name and a message. Reading it is what makes the fallback specific."
   },
   "challenge": {
-    "prompt": "Parse the broken JSON inside a try block. On success write \"Read the notes.\", on failure write \"Could not read the notes.\" into #result.",
+    "prompt": "Parse the good payload and write \"Field notes: 3 notes\" into #result. Parse the broken payload, catch the failure, and write \"Fallback used: SyntaxError\" into #fallback.",
     "requirements": [
-      "Use a try block around JSON.parse.",
-      "Add a catch block that receives the error.",
-      "Write \"Read the notes.\" when parsing succeeds.",
-      "Write \"Could not read the notes.\" when parsing fails."
+      "Use a try and catch around JSON.parse(good).",
+      "Read the title and count from the parsed object.",
+      "Use a second try and catch around JSON.parse(bad).",
+      "On failure, include error.name in the fallback message."
     ],
-    "starter": "const result = document.querySelector('#result');\nconst notes = '{ bad json';\n\nresult.textContent = notes;",
-    "solution": "const result = document.querySelector('#result');\n\ntry {\n  JSON.parse('{ bad json');\n  result.textContent = 'Read the notes.';\n} catch (error) {\n  result.textContent = 'Could not read the notes.';\n}",
-    "hint": "The parse and the success message go inside try. The failure message goes inside catch.",
+    "starter": "const result = document.querySelector('#result');\nconst fallback = document.querySelector('#fallback');\nconst good = '{\"title\":\"Field notes\",\"count\":3}';\nconst bad = '{ bad json';\n\nresult.textContent = good;\nfallback.textContent = bad;",
+    "solution": "const result = document.querySelector('#result');\nconst fallback = document.querySelector('#fallback');\nconst good = '{\"title\":\"Field notes\",\"count\":3}';\nconst bad = '{ bad json';\n\ntry {\n  const data = JSON.parse(good);\n  result.textContent = `${data.title}: ${data.count} notes`;\n} catch (error) {\n  result.textContent = 'Could not read the good payload.';\n}\n\ntry {\n  JSON.parse(bad);\n  fallback.textContent = 'The bad payload parsed.';\n} catch (error) {\n  fallback.textContent = `Fallback used: ${error.name}`;\n}",
+    "hint": "The good parse and its message go inside the first try. The bad parse and its message go inside the second. Read name from the error in the fallback.",
     "tests": [
       {
-        "label": "The page reports that the notes could not be read.",
-        "run": (({ doc }) => textOf(doc, "#result") === "Could not read the notes.")
+        "label": "The good payload shows its title and count.",
+        "run": (({ doc }) => textOf(doc, "#result") === "Field notes: 3 notes")
       },
       {
-        "label": "The script handles the failure with try and catch.",
-        "run": ({ raw }) => raw.includes('try') && raw.includes('catch')
+        "label": "The failure shows the error name.",
+        "run": (({ doc }) => textOf(doc, "#fallback") === "Fallback used: SyntaxError")
+      },
+      {
+        "label": "The script handles both paths with try and catch.",
+        "run": ({ raw }) => (raw.match(/\btry\s*\{/g) || []).length >= 2 && (raw.match(/\bcatch\s*\(/g) || []).length >= 2
+      },
+      {
+        "label": "The script parses both payloads.",
+        "run": ({ raw }) => (raw.match(/JSON\.parse\s*\(/g) || []).length >= 2
       }
     ]
   }

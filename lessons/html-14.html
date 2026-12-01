@@ -79,8 +79,7 @@
 
         <section class="theory" aria-label="Lesson notes">
           <p>A table is for data that belongs in rows and columns. It is not a layout tool. The caption names the table. The thead holds the header row, and the tbody holds the data rows.</p>
-          
-        <div class="code-block">
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">html</span></div>
           <pre><code>&lt;table&gt;
   &lt;caption&gt;Lesson plan&lt;/caption&gt;
@@ -92,8 +91,8 @@
   &lt;/tbody&gt;
 &lt;/table&gt;</code></pre>
         </div>
-          <p>Use th for header cells and td for data cells. The scope attribute tells a screen reader whether a header belongs to a column or a row.</p>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>The caption is part of the table. Do not replace it with a heading above the table.</p></aside>
+          <p>Use th for header cells and td for data cells. The scope attribute tells a screen reader whether a header belongs to a column or a row. A data cell that holds a number is still a td; the header cell is the one that names the value.</p>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>The caption is part of the table. Do not replace it with a heading above the table, and do not use a table to lay out a page.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -101,13 +100,17 @@
             <h2 id="practice-heading">Your turn</h2>
             <span class="exercise-kicker">Challenge</span>
           </div>
-          <p class="challenge-prompt">Build a table titled &quot;Lesson plan&quot; with two column headers, Day and Topic, and one data row for Monday and HTML.</p>
+          <p class="challenge-prompt">Build a table titled &quot;Study log&quot; with two column headers, Day and Minutes, and one data row for Tuesday and 40.</p>
           <ul class="requirements">
-            <li>Use one table with the caption &quot;Lesson plan&quot;.</li>
-            <li>Put one header row in thead with th scope=&quot;col&quot; cells Day and Topic.</li>
-            <li>Put one data row in tbody with the cells Monday and HTML.</li>
+            <li>Use one table with the caption &quot;Study log&quot;.</li>
+            <li>Put one header row in thead with th scope=&quot;col&quot; cells Day and Minutes.</li>
+            <li>Put one data row in tbody with the cells Tuesday and 40.</li>
             <li>Use td for the data cells.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>The caption goes directly inside the table. Header cells use th; data cells use td, even when the value is a number.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

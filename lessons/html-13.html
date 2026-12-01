@@ -79,8 +79,7 @@
 
         <section class="theory" aria-label="Lesson notes">
           <p>The select element holds a menu of options. Each option has a value sent with the form and visible text. The two can differ, which lets the label stay short while the value stays stable.</p>
-          
-        <div class="code-block">
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">html</span></div>
           <pre><code>&lt;form&gt;
   &lt;label for=&quot;topic&quot;&gt;Topic&lt;/label&gt;
@@ -91,7 +90,8 @@
   &lt;button type=&quot;submit&quot;&gt;Send&lt;/button&gt;
 &lt;/form&gt;</code></pre>
         </div>
-          <p>A button inside a form submits it by default, but you should write type=&quot;submit&quot; anyway. It makes the intent clear and avoids surprises if the markup changes.</p>
+          <p>A button inside a form acts as a submit button by default, but you should write type=&quot;submit&quot; anyway. It makes the intent clear and avoids surprises if the markup changes. A button with type=&quot;button&quot; has no form behavior at all, so a click listener is the only action it performs.</p>
+          <p>A reset button clears the fields back to their defaults. That is rarely what someone wants after typing, so prefer submit and leave reset out unless the form is short and disposable.</p>
           <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Give each option a value. Without one, the browser sends the visible text, which may change when you edit the copy.</p></aside>
         </section>
 
@@ -108,6 +108,10 @@
             <li>Add two options with values html and css and the text HTML and CSS.</li>
             <li>Add a button with type=&quot;submit&quot; and the text &quot;Send&quot;.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>Options go inside the select. The label points to the select id, not to an option.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

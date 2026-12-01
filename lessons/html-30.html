@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Draw with canvas · HTML · Kodingu</title>
+  <title>A canvas is a drawing surface · HTML · Kodingu</title>
   <meta name="description" content="Add a 320 by 180 canvas named chart with an accessible role, label, and fallback. 7 min · HTML lesson from Kodingu.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://kodingu.pages.dev/lessons/html-30">
@@ -12,14 +12,14 @@
   <meta property="og:locale" content="en">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://kodingu.pages.dev/lessons/html-30">
-  <meta property="og:title" content="Draw with canvas · HTML · Kodingu">
+  <meta property="og:title" content="A canvas is a drawing surface · HTML · Kodingu">
   <meta property="og:description" content="Add a 320 by 180 canvas named chart with an accessible role, label, and fallback. 7 min · HTML lesson from Kodingu.">
   <meta property="og:image" content="https://kodingu.pages.dev/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Kodingu, a quiet place to learn HTML, CSS, and JavaScript.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Draw with canvas · HTML · Kodingu">
+  <meta name="twitter:title" content="A canvas is a drawing surface · HTML · Kodingu">
   <meta name="twitter:description" content="Add a 320 by 180 canvas named chart with an accessible role, label, and fallback. 7 min · HTML lesson from Kodingu.">
   <meta name="twitter:image" content="https://kodingu.pages.dev/assets/og-image.png">
   <meta name="theme-color" content="#F8F7F4" media="(prefers-color-scheme: light)">
@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="../assets/css/base.css">
   <link rel="stylesheet" href="../assets/css/app.css">
   <link rel="stylesheet" href="../assets/css/static.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Draw with canvas","description":"Add a 320 by 180 canvas named chart with an accessible role, label, and fallback. 7 min · HTML lesson from Kodingu.","url":"https://kodingu.pages.dev/lessons/html-30","learningResourceType":"Lesson","educationalLevel":"Beginner","teaches":"Add a 320 by 180 canvas named chart with an accessible role, label, and fallback.","timeRequired":"PT7M","inLanguage":"en","isPartOf":{"@type":"Course","name":"HTML","url":"https://kodingu.pages.dev/course-html"},"provider":{"@type":"Organization","name":"Kodingu","url":"https://kodingu.pages.dev/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"A canvas is a drawing surface","description":"Add a 320 by 180 canvas named chart with an accessible role, label, and fallback. 7 min · HTML lesson from Kodingu.","url":"https://kodingu.pages.dev/lessons/html-30","learningResourceType":"Lesson","educationalLevel":"Beginner","teaches":"Add a 320 by 180 canvas named chart with an accessible role, label, and fallback.","timeRequired":"PT7M","inLanguage":"en","isPartOf":{"@type":"Course","name":"HTML","url":"https://kodingu.pages.dev/course-html"},"provider":{"@type":"Organization","name":"Kodingu","url":"https://kodingu.pages.dev/"}}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -64,7 +64,7 @@
 
         <header class="lesson-head">
           <p class="section-label">Embedded content and characters</p>
-          <h1>Draw with canvas</h1>
+          <h1>A canvas is a drawing surface</h1>
           <div class="lesson-meta-row">
             <span><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v16" /> <path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z" /></svg> HTML</span>
             <span><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" /> <path d="M12 6v6l4 2" /></svg> 7 min</span>
@@ -78,9 +78,8 @@
         </header>
 
         <section class="theory" aria-label="Lesson notes">
-          <p>A canvas is a bitmap drawing surface. The width and height attributes set the drawing buffer. CSS controls the size on the page, which can be different.</p>
-          
-        <div class="code-block">
+          <p>A canvas is a bitmap drawing surface. The width and height attributes set the drawing buffer, which is the number of pixels the script can draw. CSS controls the size on the page, and that size can be different. The browser scales the buffer to fit.</p>
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">html</span></div>
           <pre><code>&lt;canvas
   id=&quot;chart&quot;
@@ -91,7 +90,8 @@
   A bar chart of three notes.
 &lt;/canvas&gt;</code></pre>
         </div>
-          <p>The canvas element itself is empty until a script draws into it. The fallback content appears when the browser cannot show the surface, and it gives the page something to read.</p>
+          <p>The canvas element itself is empty until a script draws into it. This lesson does not run a drawing script, so the surface stays blank. The fallback content appears when the browser cannot show the surface, and it gives the page something to read.</p>
+          <p>That fallback is not a full accessible alternative. A chart still needs its values or a summary in text, outside the canvas, so a screen reader user gets the information rather than an announcement that a chart exists.</p>
           <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Canvas text is pixels, so it cannot be selected or resized like HTML text. Use SVG or HTML when the content is mostly text.</p></aside>
         </section>
 
@@ -108,6 +108,10 @@
             <li>Set aria-label to &quot;A simple bar chart&quot;.</li>
             <li>Include the fallback text &quot;A bar chart of three notes.&quot;</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>All five attributes belong on the canvas. The fallback text goes between the opening and closing tags. A blank canvas is the expected result here; the task is markup and labelling, not drawing.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

@@ -78,9 +78,8 @@
         </header>
 
         <section class="theory" aria-label="Lesson notes">
-          <p>A table can have column headers and row headers. A row header names the row, like a week or a name. Put a th as the first cell in the row and set scope to row.</p>
-          
-        <div class="code-block">
+          <p>A table can have column headers and row headers. A row header names the row, like a time or a name. Put a th as the first cell in the row and set scope to row.</p>
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">html</span></div>
           <pre><code>&lt;table&gt;
   &lt;caption&gt;Reading log&lt;/caption&gt;
@@ -93,8 +92,8 @@
   &lt;/tbody&gt;
 &lt;/table&gt;</code></pre>
         </div>
-          <p>Header cells are not limited to the top row. A th in the first column gives each row a name that a screen reader can announce with its data.</p>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Keep numbers in td cells and names in th cells. That keeps the relationship between the header and the value clear.</p></aside>
+          <p>Header cells are not limited to the top row. A th in the first column gives each row a name that a screen reader can announce with its data. The header is chosen by role, not by whether the label looks like a number: a time of day or a year can name a row.</p>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Keep numeric measurements in td cells. A number that names the row, such as a year, can still be a th.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -102,14 +101,18 @@
             <h2 id="practice-heading">Your turn</h2>
             <span class="exercise-kicker">Challenge</span>
           </div>
-          <p class="challenge-prompt">Build a reading log table with two weeks. Each row needs a row header and a page count.</p>
+          <p class="challenge-prompt">Build a temperature log with two times. Each row needs a row header and a reading.</p>
           <ul class="requirements">
-            <li>Use one table with the caption &quot;Reading log&quot;.</li>
-            <li>Put column headers Week and Pages in thead with scope=&quot;col&quot;.</li>
+            <li>Use one table with the caption &quot;Temperature log&quot;.</li>
+            <li>Put column headers Time and Celsius in thead with scope=&quot;col&quot;.</li>
             <li>Put two rows in tbody.</li>
-            <li>Start each row with th scope=&quot;row&quot;: One and Two.</li>
-            <li>Put the page counts 24 and 31 in td cells.</li>
+            <li>Start each row with th scope=&quot;row&quot;: 08:00 and 12:00.</li>
+            <li>Put the readings 18 and 23 in td cells.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>The row header is the first cell in the row. It uses th and scope=&quot;row&quot;, even though the time contains digits.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

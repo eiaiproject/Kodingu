@@ -26,7 +26,7 @@ export const lesson = {
   "theory": [
     {
       "type": "p",
-      "text": "A landmark is a region with a name a screen reader can jump to. The elements header, nav, main, and footer create landmarks without any attributes."
+      "text": "A landmark is a region a screen reader can jump to. The elements header, nav, main, and footer create landmarks without any attributes. A header or footer inside an article describes that article, not the whole page; a top-level one describes the page."
     },
     {
       "type": "code",
@@ -35,7 +35,11 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "The skip link is the first thing a keyboard user reaches. It jumps past the navigation to the main region. The main element needs an id so the link has somewhere to land."
+      "text": "The skip link is the first focusable element in the body, so a keyboard user reaches it before the navigation. It jumps past the menu to the main region. The main element needs an id so the link has somewhere to land."
+    },
+    {
+      "type": "p",
+      "text": "A nav needs a label only when there is more than one navigation region. aria-label=\"Main\" names this one, so a screen reader can tell it apart from a footer navigation."
     },
     {
       "type": "note",
@@ -43,14 +47,14 @@ export const lesson = {
     }
   ],
   "quiz": {
-    "question": "Which element holds the primary content of a page?",
+    "question": "What is the first thing a keyboard user should reach on a page that has a skip link?",
     "options": [
-      "<section>",
-      "<main>",
-      "<article>"
+      "The footer",
+      "The skip link",
+      "The last navigation link"
     ],
     "answer": 1,
-    "explanation": "main marks the primary content and should appear once per page. section and article group content inside it."
+    "explanation": "The skip link comes first in the body, so it is reached before the navigation. That is what lets the reader bypass the menu."
   },
   "challenge": {
     "prompt": "Build the page skeleton: a skip link to #main, a header with a navigation labelled \"Main\", a main region with id=\"main\" and an h1, and a footer.",

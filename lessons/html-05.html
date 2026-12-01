@@ -79,8 +79,7 @@
 
         <section class="theory" aria-label="Lesson notes">
           <p>A list groups related items. The ul element makes an unordered list, where order does not change the meaning. The ol element makes an ordered list, where it does.</p>
-          
-        <div class="code-block">
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">html</span></div>
           <pre><code>&lt;ul&gt;
   &lt;li&gt;Structure&lt;/li&gt;
@@ -94,7 +93,8 @@
   &lt;li&gt;Check&lt;/li&gt;
 &lt;/ol&gt;</code></pre>
         </div>
-          <p>Each item goes inside an li element. The li elements are direct children of the list. Do not use lists to position blocks on a page. That is a layout job for CSS.</p>
+          <p>Each item goes inside an li element. The li elements are direct children of the list. A nested list goes inside the li it belongs to, not beside the list. Do not use lists to position blocks on a page. That is a layout job for CSS.</p>
+          <p>A nested list is a child of an item. In a recipe, the ingredients for the sauce belong inside the sauce step, so the indentation in the source matches the structure a reader hears.</p>
           <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Ask whether the order changes the meaning. If it does, use ol. If it does not, use ul.</p></aside>
         </section>
 
@@ -103,13 +103,17 @@
             <h2 id="practice-heading">Your turn</h2>
             <span class="exercise-kicker">Challenge</span>
           </div>
-          <p class="challenge-prompt">Create an unordered list with three items: &quot;Structure&quot;, &quot;Style&quot;, &quot;Behavior&quot;. Create an ordered list with three steps: &quot;Write&quot;, &quot;Run&quot;, &quot;Check&quot;.</p>
+          <p class="challenge-prompt">Build a recipe card. List the supplies &quot;Flour&quot;, &quot;Salt&quot;, and &quot;Water&quot; without implying an order. Then list the steps &quot;Whisk&quot;, &quot;Bake&quot;, and &quot;Cool&quot; in order.</p>
           <ul class="requirements">
-            <li>One ul with exactly three li children.</li>
-            <li>The ul items are &quot;Structure&quot;, &quot;Style&quot;, &quot;Behavior&quot;, in that order.</li>
-            <li>One ol with exactly three li children.</li>
-            <li>The ol items are &quot;Write&quot;, &quot;Run&quot;, &quot;Check&quot;, in that order.</li>
+            <li>Use one ul with exactly three li children for the supplies.</li>
+            <li>The supplies are &quot;Flour&quot;, &quot;Salt&quot;, and &quot;Water&quot;.</li>
+            <li>Use one ol with exactly three li children for the steps.</li>
+            <li>The steps are &quot;Whisk&quot;, &quot;Bake&quot;, and &quot;Cool&quot;, in that order.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>The li elements go inside the list element. The supplies keep their set meaning, so they use ul. The steps change if you reorder them, so they use ol.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

@@ -33,11 +33,15 @@ export const lesson = {
     {
       "type": "code",
       "lang": "css",
-      "code": ".card {\n  border: 1px solid #d6cfc2;\n  border-radius: 0.75rem;\n  background: #ffffff;\n  box-shadow: 0 2px 8px rgba(31, 29, 26, 0.12);\n}"
+      "code": ".panel {\n  border: 2px solid #b9ae9d;\n  border-radius: 0.5rem;\n  background: #faf8f3;\n  box-shadow: 0 4px 12px rgba(31, 29, 26, 0.16);\n}"
     },
     {
       "type": "p",
-      "text": "Border draws the edge. Border-radius rounds the corners. Background fills the box. Box-shadow adds an offset, blur, and color outside the box. The shadow does not take up layout space."
+      "text": "Border draws the edge. Border-radius rounds the corners. Background fills the box. Box-shadow adds a horizontal offset, a vertical offset, a blur radius, and a color outside the box. The shadow does not take up layout space and does not move its neighbours."
+    },
+    {
+      "type": "p",
+      "text": "A soft shadow is a convention, not a CSS rule. Multiple shadows are valid, and a hard shadow can be a deliberate style. Choose one effect and keep it consistent with the rest of the page."
     },
     {
       "type": "note",
@@ -45,14 +49,14 @@ export const lesson = {
     }
   ],
   "quiz": {
-    "question": "Which property rounds the corners of a box?",
+    "question": "Does box-shadow take up layout space?",
     "options": [
-      "border",
-      "border-radius",
-      "box-shadow"
+      "No, it paints outside the box without moving its neighbours.",
+      "Yes, it adds to the element height.",
+      "Only when the blur is larger than the offset."
     ],
-    "answer": 1,
-    "explanation": "Border-radius rounds the corners. Border draws the edge, and box-shadow sits outside it."
+    "answer": 0,
+    "explanation": "A shadow is painted, not laid out. It can overlap nearby content, which is why a large blur needs checking at narrow widths."
   },
   "challenge": {
     "prompt": "Style .card with a 1px solid #d6cfc2 border, 0.75rem corners, a white background, and the shadow 0 2px 8px rgba(31, 29, 26, 0.12).",

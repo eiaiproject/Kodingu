@@ -79,19 +79,19 @@
 
         <section class="theory" aria-label="Lesson notes">
           <p>Color sets the text. Background-color sets the surface behind it. The two need enough contrast to read. WCAG AA asks for at least 4.5:1 for normal body text and 3:1 for large text.</p>
-          
-        <div class="code-block">
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">css</span></div>
-          <pre><code>body {
+          <pre><code>main {
   color: #1f1d1a;
-  background-color: #f3efe6;
+  background-color: #fffdf7;
 }
 
-a {
-  color: #b23a2f;
+nav a {
+  color: #8a3b2f;
 }</code></pre>
         </div>
-          <p>Contrast is a ratio, not a feeling. Dark ink on warm paper is easy to read. A pale gray on white may look calm and still fail.</p>
+          <p>Contrast is a ratio, not a feeling. Dark ink on warm paper is easy to read. A pale gray on white may look calm and still fail. Color is inherited, so a link inside a paragraph takes its own color if one is set, or the inherited color if none is.</p>
+          <p>Normal text needs 4.5:1. Large text needs at least 3:1, and the threshold applies to text around 24px, or 18.66px when bold. A pair that passes for a heading can still fail for body text. Color must also not be the only cue: a link needs more than a different hue if the words around it do not already say it is a link.</p>
           <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Do not use color alone to carry meaning. Add a label, a line, or another cue.</p></aside>
         </section>
 
@@ -107,6 +107,10 @@ a {
             <li>Set a color to #b23a2f.</li>
             <li>Both text pairs must reach 4.5:1 contrast.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>The contrast test reads the body color, the body background, and the link color.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

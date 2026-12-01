@@ -28,67 +28,72 @@ export const lesson = {
   "theory": [
     {
       "type": "p",
-      "text": "An array holds an ordered list of values. Each value has an index, and the first index is 0. A loop visits each value once so you can create markup without repeating yourself."
+      "text": "An array holds an ordered list of values. Each value has an index, and the first index is 0. The length property tells you how many values there are. A for...of loop visits each value once, so you can create markup without repeating yourself."
     },
     {
       "type": "code",
       "lang": "js",
-      "code": "const steps = ['Read', 'Write', 'Check'];\nconst list = document.querySelector('#list');\n\nsteps.forEach((step) => {\n  const item = document.createElement('li');\n  item.textContent = step;\n  list.append(item);\n});"
+      "code": "const steps = ['Read', 'Write', 'Check'];\nconst list = document.querySelector('#list');\n\nfor (const step of steps) {\n  const item = document.createElement('li');\n  item.textContent = step;\n  list.append(item);\n}"
     },
     {
       "type": "p",
-      "text": "ForEach calls the function once for every value in the array. Create an li for each step, set its text, and append it to the ul. The page builds the list in the same order as the array."
+      "text": "For each step, the loop creates an li element, sets its textContent, and appends it to the ul. The list is empty in the HTML, and the loop fills it. If the array is empty, the loop runs zero times and the list stays empty."
+    },
+    {
+      "type": "p",
+      "text": "The loop keeps the data and the rendering separate: steps holds the values, and the loop body decides how to show each one. A callback such as forEach arrives with functions in the next lessons; this loop only needs the array and the element."
     },
     {
       "type": "note",
-      "text": "Append adds a node at the end. If the list already has items, they stay above the new one."
+      "text": "Append adds a node at the end. If the list already has items, they stay above the new one. Create the item inside the loop so each value gets its own node."
     }
   ],
   "quiz": {
-    "question": "What is the index of the first array value?",
+    "question": "What is the index of the second value in an array?",
     "options": [
-      "0",
       "1",
-      "-1"
+      "2",
+      "0"
     ],
     "answer": 0,
-    "explanation": "Arrays count from 0. The first value is at index 0 and the second is at index 1."
+    "explanation": "Arrays count from 0, so the second value sits at index 1. The length is 2, which is a different number."
   },
   "challenge": {
-    "prompt": "Create an array with the steps Read, Write, and Check. Add one li to #list for each step, in order.",
+    "prompt": "Create an array with the steps Plan and Write. Add one li to #list for each step, in order, without repeating the element code by hand.",
     "requirements": [
-      "Create an array named steps with three strings.",
-      "Use a loop over the array.",
-      "Create one li per step.",
+      "Create an array named steps with two strings.",
+      "Use a for...of loop over the array.",
+      "Create one li per step with createElement.",
+      "Set each item text with textContent.",
       "Append each li to #list.",
-      "The list shows Read, Write, Check."
+      "The list shows Plan, Write."
     ],
     "starter": "// Build the list from an array.\n\n",
-    "solution": "const steps = ['Read', 'Write', 'Check'];\nconst list = document.querySelector('#list');\n\nsteps.forEach((step) => {\n  const item = document.createElement('li');\n  item.textContent = step;\n  list.append(item);\n});",
-    "hint": "ForEach gives you each step. Create the li inside the loop, then append it to #list.",
+    "solution": "const steps = ['Plan', 'Write'];\nconst list = document.querySelector('#list');\n\nfor (const step of steps) {\n  const item = document.createElement('li');\n  item.textContent = step;\n  list.append(item);\n}",
+    "hint": "The loop gives you each step. Create the li inside the loop, set its text, then append it to #list.",
     "tests": [
       {
         "label": "The script runs without errors.",
         "run": ({ error }) => !error
       },
       {
-        "label": "The list has three items.",
-        "run": ({ doc }) => doc.querySelectorAll('#list li').length === 3
+        "label": "The list has two items.",
+        "run": ({ doc }) => doc.querySelectorAll('#list li').length === 2
       },
       {
-        "label": "The items are Read, Write, Check.",
+        "label": "The items are Plan and Write.",
         "run": ({ doc }) => {
                 const items = textsOf(doc, '#list li');
-                return items.length === 3 && items[0] === 'Read' && items[1] === 'Write' && items[2] === 'Check';
+                return items.length === 2 && items[0] === 'Plan' && items[1] === 'Write';
               }
       },
       {
-        "label": "The source uses a loop.",
-        "run": ({ raw }) => /\bfor(Each)?\b/.test(raw)
+        "label": "The source uses for...of.",
+        "run": ({ raw }) => /\bfor\s*\([^)]*\bof\b[^)]*\)/.test(raw)
       },
       {
-        "label": "The source appends each item.",
-        "run": ({ raw }) => raw.includes('append')
+        "label": "The source creates each item and sets its text.",
+        "run": ({ raw }) => raw.includes('createElement') && raw.includes('textContent')
       }
     ]
   }

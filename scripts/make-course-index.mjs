@@ -14,6 +14,7 @@ const summary = courses.map((course) => ({
     id: module.id,
     title: module.title,
     description: module.description,
+    ...(module.review ? { review: module.review } : {}),
     lessons: module.lessons.map((lesson) => ({
       id: lesson.id,
       title: lesson.title,

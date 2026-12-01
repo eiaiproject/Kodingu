@@ -28,7 +28,7 @@ export const lesson = {
   "theory": [
     {
       "type": "p",
-      "text": "The console shows what a script is doing. console.log writes a value, console.warn marks a warning, and console.error marks a failure. Open the browser developer tools to read them."
+      "text": "The console shows what a script is doing. console.log writes a value, console.warn marks a warning, and console.error marks a failure. Open the browser developer tools to read them. A console.error call does not throw; the script keeps running after it."
     },
     {
       "type": "code",
@@ -46,7 +46,7 @@ export const lesson = {
     },
     {
       "type": "note",
-      "text": "Console output is for you. If the page needs to show a result, write it into the page as well."
+      "text": "Console output is for you. If the page needs to show a result, write it into the page as well. In the Kodingu preview, console messages appear in the browser console, not in the result pane."
     }
   ],
   "quiz": {
@@ -67,9 +67,9 @@ export const lesson = {
       "Convert profile.lessons with Number().",
       "Write \"Ada finished 3 lessons\" into #result."
     ],
-    "starter": "const profile = { name: 'Ada', lessons: '3' };\n\ndocument.querySelector('#result').textContent = 'Waiting.';",
+    "starter": "const profile = { name: 'Ada', lessons: '3' };\nconst lessons = profile.lessons + 1;\n\ndocument.querySelector('#result').textContent = `${profile.name} finished ${lessons} lessons`;",
     "solution": "const profile = { name: 'Ada', lessons: '3' };\n\nconsole.log('profile', profile);\nconsole.warn('lessons should be a number, received', typeof profile.lessons);\n\nconst lessons = Number(profile.lessons);\ndocument.querySelector('#result').textContent = `${profile.name} finished ${lessons} lessons`;",
-    "hint": "Log the object before changing it. typeof profile.lessons reports \"string\", and Number(\"3\") gives the number 3.",
+    "hint": "Run the starter first: + joins the string \"3\" with 1 and shows 31 lessons. Log the object before changing it. typeof profile.lessons reports \"string\", and Number(\"3\") gives the number 3.",
     "tests": [
       {
         "label": "The result uses the converted lesson count.",

@@ -79,16 +79,16 @@
 
         <section class="theory" aria-label="Lesson notes">
           <p>A link is an a element with an href attribute. The href is the destination. The text between the tags is what people click.</p>
-          
-        <div class="code-block">
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">html</span></div>
           <pre><code>&lt;a href=&quot;https://example.com&quot;&gt;Read the example page&lt;/a&gt;
 &lt;a href=&quot;#details&quot;&gt;Skip to details&lt;/a&gt;
 
 &lt;h2 id=&quot;details&quot;&gt;Details&lt;/h2&gt;</code></pre>
         </div>
-          <p>An absolute URL starts with a scheme, like https://. A relative URL points somewhere in the same site. A hash link points to an element with a matching id on the same page.</p>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Write link text that names the destination. &quot;Read the example page&quot; is clearer than &quot;Click here&quot;. The preview is sandboxed, so the link is checked but does not navigate there.</p></aside>
+          <p>An absolute URL starts with a scheme, like https://. A relative URL points somewhere in the same site, and the path resolves from the folder of the current page. From /guides/start.html, notes.html means /guides/notes.html, notes/field-notes.html means /guides/notes/field-notes.html, and ../index.html goes up one folder to /index.html.</p>
+          <p>A hash link points to an element with a matching id on the same page. A mailto link opens the mail app instead of a page. The three forms are easy to confuse, so read the destination before you click.</p>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Write link text that names the destination. &quot;Read the example page&quot; is clearer than &quot;Click here&quot;. The preview is sandboxed, so the href is checked but the frame does not navigate.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -96,14 +96,18 @@
             <h2 id="practice-heading">Your turn</h2>
             <span class="exercise-kicker">Challenge</span>
           </div>
-          <p class="challenge-prompt">Add a link to https://example.com with the text &quot;Read the example page&quot;. Add a link to #details with the text &quot;Skip to details&quot;. Add an element with id=&quot;details&quot;.</p>
+          <p class="challenge-prompt">Add three links: an external link to https://example.com with the text &quot;Read the example page&quot;, a link into the notes folder at notes/field-notes.html with the text &quot;Field notes&quot;, and a jump link to #details with the text &quot;Skip to details&quot;. Add an element with id=&quot;details&quot;.</p>
           <ul class="requirements">
-            <li>The external link points to https://example.com.</li>
-            <li>The external link text is &quot;Read the example page&quot;.</li>
-            <li>The same-page link points to #details.</li>
-            <li>The same-page link text is &quot;Skip to details&quot;.</li>
+            <li>The external link points to https://example.com with the text &quot;Read the example page&quot;.</li>
+            <li>The relative link points to notes/field-notes.html with the text &quot;Field notes&quot;.</li>
+            <li>The jump link points to #details with the text &quot;Skip to details&quot;.</li>
             <li>An element with id=&quot;details&quot; exists.</li>
+            <li>Each link text names its destination.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>The href holds the destination. The relative path starts from this page, so notes/field-notes.html does not begin with a slash. The id marks the place the hash link jumps to.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

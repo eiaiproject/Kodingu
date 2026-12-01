@@ -13,21 +13,25 @@ import {
 const typePreview = `<main>
   <p id="type">No type.</p>
   <p id="value">No value.</p>
+  <p id="check">No check.</p>
 </main>`;
 
 const closurePreview = `<main>
   <p id="first">0</p>
   <p id="second">0</p>
+  <p id="third">0</p>
 </main>`;
 
 const classPreview = `<main>
   <h1 id="title">Draft</h1>
   <p id="label">No label.</p>
+  <p id="second">No second note.</p>
 </main>`;
 
 const jsonPreview = `<main>
   <h1 id="title">Draft</h1>
   <p id="summary">No summary.</p>
+  <p id="status">No status.</p>
 </main>`;
 
 export const jsModern = [
@@ -40,20 +44,24 @@ export const jsModern = [
         'js-12',
         'Types, truthiness, and equality',
         8,
-        'Display the type of a number and compare a number with a numeric string using strict equality.',
+        'Display the type of a number, compare a numeric string with strict equality, and detect a failed conversion.',
         [
           p('A value has a type. Strings, numbers, booleans, undefined, null, symbols, and bigints are primitives. Arrays and objects are reference values. typeof returns a short name for most of them.'),
           code(
             'js',
-            `const count = 3;
-const label = '3';
+            `const age = 5;
+const typed = '5';
 
-document.querySelector('#type').textContent = typeof count;
+document.querySelector('#type').textContent = typeof age;
 document.querySelector('#value').textContent =
-  count === Number(label) ? 'same number' : 'different';`
+  age === Number(typed) ? 'same number' : 'different';
+
+document.querySelector('#check').textContent =
+  Number.isNaN(Number('abc')) ? 'not a number' : 'a number';`
           ),
-          p('The triple equals compares type and value. The double equals converts first, so 3 == "3" is true. Convert on purpose with Number() or String(), then compare the result.'),
-          note('NaN is a number by type, and null reports as object. Use Number.isNaN() and an explicit null check instead of guessing from typeof.')
+          p('The triple equals compares type and value. The double equals converts first, so 3 == "3" is true. Convert on purpose with Number() or String(), then compare the result. Number("abc") gives NaN, and Number.isNaN is the reliable test for it.'),
+          p('A condition treats some values as false even when they are not the boolean false: false, 0, an empty string, null, undefined, and NaN. An empty array and an empty object are truthy. That surprises people, so prefer an explicit length check when a collection might be empty.'),
+          note('NaN is a number by type, and null reports as object. typeof cannot tell an array from an object either; Array.isArray does that job. Use the specific check for the value you have.')
         ],
         quiz(
           'Which value is falsy?',
@@ -62,34 +70,41 @@ document.querySelector('#value').textContent =
           'The number 0 is falsy. A nonempty string and an empty array are truthy.'
         ),
         challenge(
-          'Create count as 3 and label as "3". Show the type of count in #type, then compare count with the converted label using strict equality and show "same number" in #value.',
+          'Create count as 3 and label as "3". Show the type of count, compare count with the converted label using strict equality, and show the result of converting "abc" to a number.',
           [
             'Declare const count as 3.',
             'Declare const label as "3".',
             'Write typeof count into #type.',
             'Convert label with Number().',
-            'Use === to compare the two numbers and write "same number" into #value.'
+            'Use === to compare the two numbers and write "same number" into #value.',
+            'Use Number.isNaN to write "not a number" into #check.'
           ],
           `const count = 3;
 const label = '3';
 
 document.querySelector('#type').textContent = 'No type.';
-document.querySelector('#value').textContent = 'No value.';`,
+document.querySelector('#value').textContent = 'No value.';
+document.querySelector('#check').textContent = 'No check.';`,
           `const count = 3;
 const label = '3';
 
 document.querySelector('#type').textContent = typeof count;
 document.querySelector('#value').textContent =
-  count === Number(label) ? 'same number' : 'different';`,
-          'Typeof count returns "number". Number(label) turns the string into a number before the strict comparison.',
+  count === Number(label) ? 'same number' : 'different';
+
+document.querySelector('#check').textContent =
+  Number.isNaN(Number('abc')) ? 'not a number' : 'a number';`,
+          'typeof count returns "number". Number(label) turns the string into a number before the strict comparison. Number("abc") is NaN, and Number.isNaN reports it.',
           [
             text('The page reports the type as number.', '#type', 'number'),
             text('The values compare as the same number.', '#value', 'same number'),
+            text('The failed conversion is reported as not a number.', '#check', 'not a number'),
             check('The source reads the type with typeof.', ({ raw }) => raw.includes('typeof')),
             check(
               'The source uses strict equality and an explicit conversion.',
               ({ raw }) => raw.includes('===') && raw.includes('Number(')
-            )
+            ),
+            check('The source tests the conversion with Number.isNaN.', ({ raw }) => raw.includes('Number.isNaN'))
           ]
         ),
         { language: 'js', preview: typePreview }
@@ -117,25 +132,30 @@ const next = makeCounter();`
           note('Arrow functions do not have their own this. That is useful in callbacks, but use a regular function when you need this from the object that called it.')
         ],
         quiz(
-          'What does a closure keep access to?',
-          ['Only global variables', 'Variables from the scope where it was created', 'Only its own parameters'],
-          1,
-          'A closure keeps a reference to its outer scope, even after that outer function has returned.'
+          'Two counters come from two makeCounter() calls. What does each returned function close over?',
+          [
+            'Its own count variable from its own call.',
+            'One shared global count.',
+            'The last counter created.'
+          ],
+          0,
+          'Each call creates a fresh scope, so each returned function keeps its own count. A second call does not reset the first, and the two do not share state.'
         ),
         challenge(
-          'Write makeCounter() with a private let count that starts at 0. It should return an arrow function that adds one and returns the count. Call it twice and show 1 and 2.',
+          'Write makeCounter() with a private let count that starts at 0. It should return an arrow function that adds one and returns the count. Create two counters: call the first twice and the second once, and show 1, 2, and 1.',
           [
             'Declare a function named makeCounter.',
             'Declare let count inside makeCounter.',
             'Return an arrow function.',
             'Increase count and return it from the arrow function.',
-            'Create next with makeCounter().',
-            'Write the first call to #first and the second call to #second.'
+            'Create next with makeCounter() and other with a second makeCounter().',
+            'Write the first two next calls to #first and #second, and the other call to #third.'
           ],
           `const next = () => 0;
 
 document.querySelector('#first').textContent = String(next());
-document.querySelector('#second').textContent = String(next());`,
+document.querySelector('#second').textContent = String(next());
+document.querySelector('#third').textContent = '0';`,
           `function makeCounter() {
   let count = 0;
   return () => {
@@ -145,13 +165,16 @@ document.querySelector('#second').textContent = String(next());`,
 }
 
 const next = makeCounter();
+const other = makeCounter();
 
 document.querySelector('#first').textContent = String(next());
-document.querySelector('#second').textContent = String(next());`,
-          'Count belongs inside makeCounter. The returned arrow function changes it. Each later call sees the updated value.',
+document.querySelector('#second').textContent = String(next());
+document.querySelector('#third').textContent = String(other());`,
+          'Count belongs inside makeCounter. The returned arrow function changes it. A second makeCounter() call creates a separate count, so the third output starts again at 1.',
           [
             text('The first call returns 1.', '#first', '1'),
             text('The second call returns 2.', '#second', '2'),
+            text('A separate counter starts again at 1.', '#third', '1'),
             check('The returned function is an arrow function.', ({ raw }) => raw.includes('=>')),
             check('The count is declared with let inside the factory.', ({ raw }) =>
               /function\s+makeCounter\s*\(\s*\)\s*\{[\s\S]*?\blet\s+count\b/.test(raw)
@@ -186,23 +209,25 @@ const note = new Note('Classes', 9);`
           note('Call a method with note.label(). If you pass note.label without calling it, you pass the function itself and no value is produced.')
         ],
         quiz(
-          'What does new do when it is used with a class?',
-          ['It edits the class definition', 'It creates an instance and runs the constructor', 'It prints the class'],
-          1,
-          'New creates an object, sets its prototype, runs the constructor, and returns the instance.'
+          'What does this refer to inside a constructor?',
+          ['The class definition.', 'The document object.', 'The instance being created.'],
+          2,
+          'New creates an object and calls the constructor with this bound to that new instance. The class definition is shared; the instance holds the values.'
         ),
         challenge(
-          'Write a Note class with a constructor that stores title and minutes. Add a label() method that returns "title (minutes min)". Create a note for "Classes" and 9 minutes, then write its title and label.',
+          'Write a Note class with a constructor that stores title and minutes. Add a label() method that returns "title (minutes min)". Create two notes, "Classes" at 9 minutes and "Objects" at 8 minutes, then write the first title, its label, and the second title.',
           [
             'Declare a class named Note.',
             'Add a constructor with title and minutes parameters.',
             'Store both values on this.',
             'Add a label method that uses this.title and this.minutes.',
             'Create an instance with new Note("Classes", 9).',
-            'Write the instance title and label to the page.'
+            'Create a second instance with new Note("Objects", 8).',
+            'Write the first title, its label, and the second title to the page.'
           ],
           `document.querySelector('#title').textContent = 'Draft';
-document.querySelector('#label').textContent = 'No label.';`,
+document.querySelector('#label').textContent = 'No label.';
+document.querySelector('#second').textContent = 'No second note.';`,
           `class Note {
   constructor(title, minutes) {
     this.title = title;
@@ -215,15 +240,18 @@ document.querySelector('#label').textContent = 'No label.';`,
 }
 
 const note = new Note('Classes', 9);
+const second = new Note('Objects', 8);
 
 document.querySelector('#title').textContent = note.title;
-document.querySelector('#label').textContent = note.label();`,
-          'The class needs a constructor and one method. Use this inside both. Create the instance after the class declaration.',
+document.querySelector('#label').textContent = note.label();
+document.querySelector('#second').textContent = second.title;`,
+          'The class needs a constructor and one method. Use this inside both. Create both instances after the class declaration, then read the second instance separately so you can see it holds its own values.',
           [
             text('The heading shows the note title.', '#title', 'Classes'),
             text('The label combines the title and minutes.', '#label', 'Classes (9 min)'),
+            text('A second instance keeps its own title.', '#second', 'Objects'),
             check('The source declares a Note class.', ({ raw }) => /\bclass\s+Note\b/.test(raw)),
-            check('The source creates an instance with new.', ({ raw }) => /\bnew\s+Note\s*\(/.test(raw))
+            check('The source creates two instances with new.', ({ raw }) => (raw.match(/\bnew\s+Note\s*\(/g) || []).length >= 2)
           ]
         ),
         { language: 'js', preview: classPreview }
@@ -232,65 +260,98 @@ document.querySelector('#label').textContent = note.label();`,
         'js-15',
         'JSON and async',
         9,
-        'Parse a JSON payload inside an async function and display its title and count.',
+        'Parse a JSON payload inside an async function and show loading, success, and failure states.',
         [
-          p('JSON is a text format for data. JSON.parse turns text into a JavaScript value. JSON.stringify goes the other way. A network request returns a promise, a value that will arrive later.'),
+          p('JSON is a text format for data. JSON.parse turns text into a JavaScript value. JSON.stringify goes the other way. A network request returns a promise, an object that represents a value that will arrive later.'),
           code(
             'js',
-            `const payload = '{"title":"Field notes","count":3}';
+            `const payload = '{"name":"Reading list","total":2}';
 
 async function show() {
-  const data = await Promise.resolve(JSON.parse(payload));
-  document.querySelector('#title').textContent = data.title;
-  document.querySelector('#summary').textContent = \`\${data.count} notes\`;
+  const status = document.querySelector('#status');
+  status.textContent = 'Loading...';
+
+  try {
+    const data = await Promise.resolve(JSON.parse(payload));
+    document.querySelector('#title').textContent = data.name;
+    document.querySelector('#summary').textContent = \`\${data.total} items\`;
+    status.textContent = 'Loaded.';
+  } catch (error) {
+    status.textContent = 'Could not load the reading list.';
+  }
 }
 
 show();`
           ),
-          p('An async function always returns a promise. Await pauses that function until the promise settles, without blocking the rest of the page. The code after await runs when the value is ready.'),
-          note('JSON keys and string values use double quotes. JSON.parse throws on invalid text, so a real request belongs in a try and catch block.')
+          p('A promise starts pending. It settles as fulfilled with a value or rejected with a reason. Await pauses only the async function until the promise settles; the rest of the page can continue. The async function itself always returns a promise, even when its body has no return statement.'),
+          p('A rejection is an error you must handle. try and catch around await catches both a rejected promise and a parse error. The status line makes the state visible: loading before the wait, loaded after success, a failure message in the catch.'),
+          note('Promise.resolve settles immediately, so this page teaches the shape of async code, not network timing. A real request can take seconds and can fail for reasons outside the JSON. Use the same try, catch, and status pattern, and test the failure path on purpose.')
         ],
         quiz(
           'What does await do inside an async function?',
-          ['It stops the whole page', 'It waits for a promise to settle', 'It converts text to JSON'],
+          ['It stops the whole page.', 'It pauses that function until the promise settles.', 'It converts text to JSON.'],
           1,
-          'Await pauses the async function until the promise resolves. Other page work can continue.'
+          'Await pauses the async function, not the page. Other work can continue while the promise is pending.'
         ),
         challenge(
-          'Parse the payload JSON inside an async function. Await Promise.resolve with the parsed value, then write the title and "3 notes" into the page.',
+          'Parse the payload JSON inside an async function. Set #status to "Loading...", await Promise.resolve with the parsed value inside a try, write the title and "3 notes", then set the status to "Loaded." A catch should write "Could not load the notes."',
           [
             'Keep the payload string as valid JSON.',
             'Use JSON.parse to read the payload.',
-            'Write an async function that awaits Promise.resolve.',
-            'Set #title to the parsed title.',
-            'Set #summary to the count followed by " notes".'
+            'Write an async function that sets the loading status before the await.',
+            'Await Promise.resolve inside a try block.',
+            'Set #title to the parsed title and #summary to the count followed by " notes".',
+            'Set #status to "Loaded." after success, and handle a failure in catch.'
           ],
           `const payload = '{"title":"Field notes","count":3}';
 
-document.querySelector('#title').textContent = 'Draft';
-document.querySelector('#summary').textContent = 'No summary.';`,
-          `const payload = '{"title":"Field notes","count":3}';
-
 async function show() {
-  const data = await Promise.resolve(JSON.parse(payload));
+  const status = document.querySelector('#status');
+  status.textContent = 'Loading...';
+
+  const data = await JSON.parse(payload);
   document.querySelector('#title').textContent = data.title;
   document.querySelector('#summary').textContent = \`\${data.count} notes\`;
 }
 
 show();`,
-          'Parse first, then await the resolved value. The two textContent lines use the parsed object.',
+          `const payload = '{"title":"Field notes","count":3}';
+
+async function show() {
+  const status = document.querySelector('#status');
+  status.textContent = 'Loading...';
+
+  try {
+    const data = await Promise.resolve(JSON.parse(payload));
+    document.querySelector('#title').textContent = data.title;
+    document.querySelector('#summary').textContent = \`\${data.count} notes\`;
+    status.textContent = 'Loaded.';
+  } catch (error) {
+    status.textContent = 'Could not load the notes.';
+  }
+}
+
+show();`,
+          'The starter awaits a plain object, which is not a promise, and it has no catch. Wrap the parse and the writes in try, await the resolved value, and set the status in both paths.',
           [
             text('The page shows the parsed title.', '#title', 'Field notes'),
             text('The page shows the parsed count.', '#summary', '3 notes'),
+            text('The status ends as loaded.', '#status', 'Loaded.'),
             check('The source parses JSON.', ({ raw }) => raw.includes('JSON.parse')),
             check(
-              'The source uses an async function and await.',
-              ({ raw }) => raw.includes('async') && raw.includes('await')
+              'The source uses an async function, await, and try/catch.',
+              ({ raw }) => raw.includes('async') && raw.includes('await') && raw.includes('catch')
             )
           ]
         ),
         { language: 'js', preview: jsonPreview }
       )
-    ]
+    ],
+    {
+      review: {
+        prompt: 'Without scrolling back: why do two counters not share a count, and what does await pause?',
+        answer: 'Each makeCounter call creates a new scope, so each closure keeps its own count. Await pauses only the async function until the promise settles, not the page.'
+      }
+    }
   )
 ];

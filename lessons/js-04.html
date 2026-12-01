@@ -78,21 +78,21 @@
         </header>
 
         <section class="theory" aria-label="Lesson notes">
-          <p>An array holds an ordered list of values. Each value has an index, and the first index is 0. A loop visits each value once so you can create markup without repeating yourself.</p>
-          
-        <div class="code-block">
+          <p>An array holds an ordered list of values. Each value has an index, and the first index is 0. The length property tells you how many values there are. A for...of loop visits each value once, so you can create markup without repeating yourself.</p>
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">js</span></div>
           <pre><code>const steps = [&#39;Read&#39;, &#39;Write&#39;, &#39;Check&#39;];
 const list = document.querySelector(&#39;#list&#39;);
 
-steps.forEach((step) =&gt; {
+for (const step of steps) {
   const item = document.createElement(&#39;li&#39;);
   item.textContent = step;
   list.append(item);
-});</code></pre>
+}</code></pre>
         </div>
-          <p>ForEach calls the function once for every value in the array. Create an li for each step, set its text, and append it to the ul. The page builds the list in the same order as the array.</p>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Append adds a node at the end. If the list already has items, they stay above the new one.</p></aside>
+          <p>For each step, the loop creates an li element, sets its textContent, and appends it to the ul. The list is empty in the HTML, and the loop fills it. If the array is empty, the loop runs zero times and the list stays empty.</p>
+          <p>The loop keeps the data and the rendering separate: steps holds the values, and the loop body decides how to show each one. A callback such as forEach arrives with functions in the next lessons; this loop only needs the array and the element.</p>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Append adds a node at the end. If the list already has items, they stay above the new one. Create the item inside the loop so each value gets its own node.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -100,14 +100,19 @@ steps.forEach((step) =&gt; {
             <h2 id="practice-heading">Your turn</h2>
             <span class="exercise-kicker">Challenge</span>
           </div>
-          <p class="challenge-prompt">Create an array with the steps Read, Write, and Check. Add one li to #list for each step, in order.</p>
+          <p class="challenge-prompt">Create an array with the steps Plan and Write. Add one li to #list for each step, in order, without repeating the element code by hand.</p>
           <ul class="requirements">
-            <li>Create an array named steps with three strings.</li>
-            <li>Use a loop over the array.</li>
-            <li>Create one li per step.</li>
+            <li>Create an array named steps with two strings.</li>
+            <li>Use a for...of loop over the array.</li>
+            <li>Create one li per step with createElement.</li>
+            <li>Set each item text with textContent.</li>
             <li>Append each li to #list.</li>
-            <li>The list shows Read, Write, Check.</li>
+            <li>The list shows Plan, Write.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>The loop gives you each step. Create the li inside the loop, set its text, then append it to #list.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

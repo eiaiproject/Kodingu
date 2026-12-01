@@ -19,7 +19,7 @@ const {
 
 export const lesson = {
   "id": "html-25",
-  "title": "Video, audio, and captions",
+  "title": "Video and captions",
   "minutes": 8,
   "xp": 25,
   "previewDownloads": true,
@@ -35,28 +35,36 @@ export const lesson = {
       "text": "The video element plays a file inside the page. Controls give the viewer play, volume, and captions without any script. A poster image fills the frame before playback starts."
     },
     {
+      "type": "p",
+      "text": "This lesson covers video only. Audio has its own element, and a page that offers audio should also provide a transcript. The supplied files here are a short MP4, a poster image, and a WebVTT caption file."
+    },
+    {
       "type": "code",
       "lang": "html",
       "code": "<video controls crossorigin=\"anonymous\" width=\"640\" poster=\"cover.jpg\">\n  <source src=\"tour.mp4\" type=\"video/mp4\">\n  <track kind=\"captions\" src=\"tour-en.vtt\" srclang=\"en\" label=\"English\">\n</video>\n<p><a href=\"tour.mp4\" download>Download the video</a>.</p>"
     },
     {
       "type": "p",
-      "text": "The source element names the file and its type. A track with kind=\"captions\" carries the words for people who cannot hear the audio, and the srclang tells the browser which language it is."
+      "text": "The source element names the file and its type. A track with kind=\"captions\" carries the words and the relevant sounds, such as a door closing, for people who cannot hear the audio. The srclang names the language, and the label is what the viewer sees in the captions menu."
+    },
+    {
+      "type": "p",
+      "text": "Captions are not the same as subtitles. Subtitles translate dialogue for viewers who can hear it; captions also describe meaningful sounds. The crossorigin attribute is only needed here because the preview loads the track from the same site but the frame has an opaque origin."
     },
     {
       "type": "note",
-      "text": "Older browsers that lack a video player show the content inside the video tags. Put a download link below the player so readers can also reach the file if playback fails."
+      "text": "A browser that cannot play the video shows a fallback only if it can use one. Put a download link below the player so readers can reach the file when playback fails."
     }
   ],
   "quiz": {
-    "question": "Which element carries the captions for a video?",
+    "question": "Which track kind carries spoken words and relevant sounds for a viewer who cannot hear the audio?",
     "options": [
-      "<source>",
-      "<track>",
-      "<poster>"
+      "kind=\"subtitles\"",
+      "kind=\"descriptions\"",
+      "kind=\"captions\""
     ],
-    "answer": 1,
-    "explanation": "A track element with kind=\"captions\" points at a WebVTT file. source points at the video file."
+    "answer": 2,
+    "explanation": "Captions include dialogue and meaningful sounds. Subtitles translate dialogue, and descriptions are spoken audio describing the visuals."
   },
   "challenge": {
     "prompt": "Embed a video with controls and a poster, an MP4 source, an English captions track, and a download link below the player.",

@@ -23,12 +23,12 @@ export const lesson = {
   "minutes": 9,
   "xp": 25,
   "language": "js",
-  "preview": "<main>\n  <h1 id=\"name\">Draft</h1>\n  <p id=\"count\">0 lessons</p>\n</main>",
+  "preview": "<main>\n  <h1 id=\"name\">Draft</h1>\n  <p id=\"count\">0 lessons</p>\n  <p id=\"draft\">No draft.</p>\n</main>",
   "objective": "Save an object as JSON in localStorage, read it back, and show the saved values.",
   "theory": [
     {
       "type": "p",
-      "text": "localStorage keeps strings in the browser under a key. The values survive a reload and stay on the device. Nothing is sent to a server."
+      "text": "localStorage keeps strings in the browser under a key. The values survive a reload and stay on the device. Nothing is sent to a server. Storage is specific to an origin, so a different port or domain starts with empty storage."
     },
     {
       "type": "code",
@@ -37,7 +37,7 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "Stored values come back as strings. Convert an object with JSON.stringify before saving and JSON.parse after reading. A browser can block storage, so wrap the calls in try/catch when the page must keep working."
+      "text": "Stored values come back as strings, or null when the key is missing. Convert an object with JSON.stringify before saving and JSON.parse after reading. A browser can refuse storage, for example in private mode or when the origin is blocked, so wrap the calls in try/catch when the page must keep working. Do not store passwords or tokens in localStorage."
     },
     {
       "type": "code",
@@ -46,7 +46,7 @@ export const lesson = {
     },
     {
       "type": "note",
-      "text": "This preview uses a temporary store that resets on each run. On a normal page, the same calls use the browser storage for that site."
+      "text": "This preview uses a temporary store that resets on each run. On a normal page, the same calls use the browser storage for that site. JSON.parse(null) returns null, so check for null before reading a saved object. The page progress feature in this project stores drafts separately under its own keys."
     }
   ],
   "quiz": {
@@ -60,17 +60,18 @@ export const lesson = {
     "explanation": "A missing key returns null. JSON.parse(null) returns null, so check for null before reading properties."
   },
   "challenge": {
-    "prompt": "Save the profile object as JSON under the key \"kodingu.profile\". Read it back with JSON.parse, then show \"Ada\" and \"3 lessons\" in the page.",
+    "prompt": "Save the profile object as JSON under the key \"kodingu.profile\". Read it back with JSON.parse, then show \"Ada\" and \"3 lessons\". Also read the missing key \"kodingu.draft\" and show \"No draft saved.\" when it is null.",
     "requirements": [
+      "Read \"kodingu.draft\" and check for null before using it.",
+      "Write \"No draft saved.\" into #draft when it is missing.",
       "Save the profile with localStorage.setItem and JSON.stringify.",
       "Use the key \"kodingu.profile\".",
       "Read the value with localStorage.getItem and JSON.parse.",
-      "Write the saved name into #name.",
-      "Write \"3 lessons\" into #count."
+      "Write the saved name into #name and \"3 lessons\" into #count."
     ],
-    "starter": "const profile = { name: 'Ada', lessons: 3 };\n\ndocument.querySelector('#name').textContent = 'Draft';\ndocument.querySelector('#count').textContent = '0 lessons';",
-    "solution": "const profile = { name: 'Ada', lessons: 3 };\n\nlocalStorage.setItem('kodingu.profile', JSON.stringify(profile));\nconst saved = JSON.parse(localStorage.getItem('kodingu.profile'));\n\ndocument.querySelector('#name').textContent = saved.name;\ndocument.querySelector('#count').textContent = `${saved.lessons} lessons`;",
-    "hint": "JSON.stringify turns the object into a string before storage. JSON.parse turns that string back into an object with name and lessons.",
+    "starter": "const profile = { name: 'Ada', lessons: 3 };\n\ndocument.querySelector('#name').textContent = 'Draft';\ndocument.querySelector('#count').textContent = '0 lessons';\ndocument.querySelector('#draft').textContent = 'No draft.';",
+    "solution": "const profile = { name: 'Ada', lessons: 3 };\nconst draft = localStorage.getItem('kodingu.draft');\n\nif (draft === null) {\n  document.querySelector('#draft').textContent = 'No draft saved.';\n}\n\nlocalStorage.setItem('kodingu.profile', JSON.stringify(profile));\nconst saved = JSON.parse(localStorage.getItem('kodingu.profile'));\n\ndocument.querySelector('#name').textContent = saved.name;\ndocument.querySelector('#count').textContent = `${saved.lessons} lessons`;",
+    "hint": "A missing key returns null, not the string \"null\". Check it before parsing. JSON.stringify turns the object into a string before storage, and JSON.parse turns that string back into an object with name and lessons.",
     "tests": [
       {
         "label": "The name comes from the saved object.",
@@ -79,6 +80,10 @@ export const lesson = {
       {
         "label": "The lesson count comes from the saved object.",
         "run": (({ doc }) => textOf(doc, "#count") === "3 lessons")
+      },
+      {
+        "label": "The missing key is handled before it is used.",
+        "run": (({ doc }) => textOf(doc, "#draft") === "No draft saved.")
       },
       {
         "label": "The script saves JSON under the expected key.",

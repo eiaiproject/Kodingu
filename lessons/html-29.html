@@ -78,9 +78,8 @@
         </header>
 
         <section class="theory" aria-label="Lesson notes">
-          <p>An iframe places another document inside the current page. The src attribute points at a URL. The srcdoc attribute holds a small document directly, which is useful for a self-contained preview.</p>
-          
-        <div class="code-block">
+          <p>An iframe places another document inside the current page. The src attribute points at a URL. The srcdoc attribute holds a small document directly, which is useful for a self-contained preview. Use one or the other, not both for the same content.</p>
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">html</span></div>
           <pre><code>&lt;iframe
   title=&quot;Field notes preview&quot;
@@ -90,7 +89,8 @@
   height=&quot;180&quot;&gt;&lt;/iframe&gt;</code></pre>
         </div>
           <p>The title names the frame for screen readers. Loading lazy lets the browser wait until the frame is near the viewport. Width and height reserve space so the page does not jump when the frame arrives.</p>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Treat an iframe from another site as untrusted. Add sandbox when the embedded document does not need scripts, forms, or navigation.</p></aside>
+          <p>An iframe from another site is untrusted. The sandbox attribute starts from the most restrictive state and lets you add back only what the embedded document needs. An empty sandbox value allows no scripts, no forms, and no navigation; add allow-scripts only when the content requires it.</p>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Reserve a size and describe the frame. A missing title is announced as an unnamed frame, and a frame with no size shifts the page when it loads.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -105,7 +105,12 @@
             <li>Put a paragraph that says &quot;Field notes&quot; in srcdoc.</li>
             <li>Set loading to lazy.</li>
             <li>Set width=&quot;320&quot; and height=&quot;180&quot;.</li>
+            <li>Add an empty sandbox attribute so the frame has no extra powers.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>The srcdoc value is a complete little HTML fragment. Escape the angle brackets so they stay inside the attribute. The empty sandbox is deliberate: this preview needs no scripts or forms.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>
@@ -117,7 +122,7 @@
 
         <nav class="lesson-nav" aria-label="Lesson navigation">
           <a href="./html-28.html"><span class="lesson-nav-label">Previous</span><span>Validate before submit</span></a>
-          <a class="lesson-nav-next" href="./html-30.html"><span class="lesson-nav-label">Next</span><span>Draw with canvas</span></a>
+          <a class="lesson-nav-next" href="./html-30.html"><span class="lesson-nav-label">Next</span><span>A canvas is a drawing surface</span></a>
         </nav>
       </article>
     </div>

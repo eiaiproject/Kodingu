@@ -78,9 +78,8 @@
         </header>
 
         <section class="theory" aria-label="Lesson notes">
-          <p>HTML has elements that describe the role of a block. Header introduces a page or a section. Nav holds major navigation. Main holds the main content. Footer closes a page or a section. Article is a self-contained piece. Section is a thematic group with a heading.</p>
-          
-        <div class="code-block">
+          <p>HTML has elements that describe the role of a block. Header introduces a page or a section. Nav holds major navigation, not every group of links. Main holds the main content. Footer closes a page or a section. Article is a self-contained piece. Section is a thematic group with a heading.</p>
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">html</span></div>
           <pre><code>&lt;header&gt;&lt;h1&gt;Field notes&lt;/h1&gt;&lt;/header&gt;
 &lt;main&gt;
@@ -91,8 +90,8 @@
 &lt;/main&gt;
 &lt;footer&gt;&lt;p&gt;Kodingu&lt;/p&gt;&lt;/footer&gt;</code></pre>
         </div>
-          <p>A page has one main element. Header and footer can wrap the whole page or one article. An article can stand on its own; a section usually needs a heading and belongs to a larger piece.</p>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Use a div only when no semantic element fits. A page full of divs is harder to navigate with a screen reader.</p></aside>
+          <p>A page has one main element. Header and footer can wrap the whole page or one article. An article can stand on its own; a section usually needs a heading and belongs to a larger piece. The div element carries no meaning, so it is the last choice, not the first.</p>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>The outline matters more than the number of elements. A reader who jumps between landmarks should be able to tell where the page starts, where the content is, and where it ends.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -100,13 +99,18 @@
             <h2 id="practice-heading">Your turn</h2>
             <span class="exercise-kicker">Challenge</span>
           </div>
-          <p class="challenge-prompt">Build a page with a header containing an h1 &quot;Field notes&quot;, a main containing an article with an h2 &quot;A page is a tree&quot; and a paragraph, and a footer containing &quot;Kodingu&quot;.</p>
+          <p class="challenge-prompt">Build the page for a reading room: a header with an h1, a main holding one article with an h2 and a paragraph, and a footer. Name the page &quot;Reading room&quot;.</p>
           <ul class="requirements">
-            <li>Use one header with an h1.</li>
+            <li>Use one header with an h1 that says &quot;Reading room&quot;.</li>
             <li>Use one main with one article inside it.</li>
             <li>Put an h2 and a p inside the article.</li>
             <li>Use one footer with the text &quot;Kodingu&quot;.</li>
+            <li>Do not wrap the page in a div when a semantic element fits.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>The article goes inside main. The header and footer are siblings of main, not children of it.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

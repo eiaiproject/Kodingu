@@ -28,52 +28,59 @@ export const lesson = {
   "theory": [
     {
       "type": "p",
-      "text": "Every element is a box. The content sits in the middle. Padding is the space inside the border. The border wraps the padding. Margin is the space outside the border."
+      "text": "Every element is a box. The content sits in the middle. Padding is the space inside the border. The border wraps the padding. Margin is the space outside the border. Margin is never part of the width, and it does not take the background color."
     },
     {
       "type": "code",
       "lang": "css",
-      "code": ".card {\n  box-sizing: border-box;\n  width: 100%;\n  padding: 1rem;\n  border: 1px solid #1f1d1a;\n  margin: 1rem 0;\n}"
+      "code": "/* content-box: declared width plus padding plus border */\n.card {\n  box-sizing: content-box;\n  width: 200px;\n  padding: 20px;\n  border: 2px solid #1f1d1a;\n}\n\n/* border-box: declared width includes padding and border */\n.card {\n  box-sizing: border-box;\n  width: 200px;\n  padding: 20px;\n  border: 2px solid #1f1d1a;\n}"
     },
     {
       "type": "p",
-      "text": "By default, width measures the content box. Padding and border are added on top, so the card becomes wider than 100%. Border-box makes width include padding and border, which is easier to reason about."
+      "text": "With content-box, the outer card is 200 + 20 + 20 + 2 + 2 = 244px wide. With border-box, the outer card stays 200px and the content area shrinks to 156px. The same width declaration gives two different boxes, which is why box-sizing is part of the calculation."
+    },
+    {
+      "type": "diagram",
+      "name": "box-model",
+      "caption": "The 200px border box, with its parts labelled",
+      "text": "The outer border box is 200px. Padding takes 20px on each side and the border takes 2px, leaving 156px for content. Margin sits outside the border box and is not part of the width."
     },
     {
       "type": "note",
-      "text": "Use margin between boxes, not padding. Padding belongs inside the border."
+      "text": "Use margin between boxes, not padding. Padding belongs inside the border. A width of 100% with content-box can overflow its container once padding and border are added."
     }
   ],
   "quiz": {
-    "question": "Which part of the box sits outside the border?",
+    "question": "A box has width: 200px, padding: 20px, border: 2px, and box-sizing: content-box. What is its border-box width?",
     "options": [
-      "Padding",
-      "Margin",
-      "Content"
+      "200px",
+      "240px",
+      "244px"
     ],
-    "answer": 1,
-    "explanation": "Margin is outside the border. Padding is inside it, around the content."
+    "answer": 2,
+    "explanation": "Content-box adds both paddings and both borders: 200 + 20 + 20 + 2 + 2 = 244px. Border-box would keep the outer width at 200px."
   },
   "challenge": {
-    "prompt": "Style the card with border-box sizing, full width, 1rem padding, a thin ink border, and 1rem vertical margin.",
+    "prompt": "The card should be 240px wide in total, with 1rem padding and a 1px border. Fix its box sizing so the declared width includes the padding and border, then keep 1rem vertical margin.",
     "requirements": [
       "Set .card box-sizing to border-box.",
-      "Set width to 100%.",
+      "Set width to 240px.",
       "Set padding to 1rem.",
       "Set border to 1px solid #1f1d1a.",
-      "Set margin to 1rem 0."
+      "Set margin to 1rem 0.",
+      "The rendered card measures 240px across."
     ],
-    "starter": "/* Give the card some room. */\n\n",
-    "solution": ".card {\n  box-sizing: border-box;\n  width: 100%;\n  padding: 1rem;\n  border: 1px solid #1f1d1a;\n  margin: 1rem 0;\n}",
-    "hint": "All five declarations belong in one .card rule.",
+    "starter": ".card {\n  width: 240px;\n  padding: 1rem;\n  border: 1px solid #1f1d1a;\n}",
+    "solution": ".card {\n  box-sizing: border-box;\n  width: 240px;\n  padding: 1rem;\n  border: 1px solid #1f1d1a;\n  margin: 1rem 0;\n}",
+    "hint": "Border-box makes the declared width include padding and border. Add it to the existing rule instead of changing the width, then add the vertical margin.",
     "tests": [
       {
         "label": "The card uses border-box sizing.",
         "run": ({ css }) => cssHas(css, '.card', 'box-sizing', 'border-box')
       },
       {
-        "label": "The card is full width.",
-        "run": ({ css }) => cssHas(css, '.card', 'width', '100%')
+        "label": "The declared width is 240px.",
+        "run": ({ css }) => cssHas(css, '.card', 'width', '240px')
       },
       {
         "label": "The card has 1rem of padding.",
@@ -86,6 +93,13 @@ export const lesson = {
       {
         "label": "The card has 1rem vertical margin.",
         "run": ({ css }) => cssHas(css, '.card', 'margin', '1rem 0')
+      },
+      {
+        "label": "The card measures 240px across in the browser.",
+        "run": ({ layout }) => {
+                const box = layout('.card');
+                return Boolean(box) && Math.abs(box.width - 240) <= 1;
+              }
       }
     ]
   }

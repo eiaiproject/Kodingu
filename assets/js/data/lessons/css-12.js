@@ -19,7 +19,7 @@ const {
 
 export const lesson = {
   "id": "css-12",
-  "title": "Capstone: a responsive notes page",
+  "title": "Milestone: a responsive notes page",
   "minutes": 14,
   "xp": 40,
   "language": "css",
@@ -28,7 +28,7 @@ export const lesson = {
   "theory": [
     {
       "type": "p",
-      "text": "This page brings the layout module together. The page is centered and capped at a readable width. The header is a flex row that wraps. The body starts as one column, then splits into content and an index at 720 pixels."
+      "text": "This is the layout milestone, not the end of the CSS course. The page is centered and capped at a readable width. The header is a flex row that wraps. The body starts as one column, then splits into content and an index at 720 pixels."
     },
     {
       "type": "code",
@@ -37,7 +37,11 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "The cards use their own grid. One column on a phone, two equal columns from 720 pixels. The outer layout can change at the same breakpoint or a different one."
+      "text": "The cards use their own grid. One column on a phone, two equal columns from 720 pixels. The outer layout can change at the same breakpoint or a different one. Work in stages: shell, header, outer layout, cards, then verification at narrow and wide widths."
+    },
+    {
+      "type": "p",
+      "text": "The starter already holds the page shell, so you can spend attention on the header and the two grids. Passing this milestone means the layout holds at both widths; it does not mean every CSS topic is finished. The guided project A reading room is the next place to apply it."
     },
     {
       "type": "note",
@@ -55,7 +59,7 @@ export const lesson = {
     "explanation": "Max-width caps the page at 60rem while still allowing it to shrink on a phone."
   },
   "challenge": {
-    "prompt": "Style the field notes page: a centered page, a wrapping header, a one-column body that becomes two columns at 720px, and a one-column card grid that becomes two columns at the same breakpoint.",
+    "prompt": "Complete the milestone page. The shell is provided; add the wrapping header, the one-column body that becomes two columns at 720px, and the one-column card grid that becomes two columns at the same breakpoint.",
     "requirements": [
       "Set .page max-width to 60rem, margin to 0 auto, and padding to 1.5rem.",
       "Set .top display to flex, flex-wrap to wrap, gap to 1rem, align-items to center, and justify-content to space-between.",
@@ -63,9 +67,9 @@ export const lesson = {
       "Set .cards display to grid, grid-template-columns to 1fr, and gap to 1rem.",
       "At min-width 720px, set .layout to 2fr 1fr and .cards to repeat(2, 1fr)."
     ],
-    "starter": "/* Build the page from the outside in. */\n\n",
+    "starter": ".page {\n  max-width: 60rem;\n  margin: 0 auto;\n  padding: 1.5rem;\n}\n\n/* Add the header and the two grids below. */\n",
+    "hint": "Write the small screen layout first. Then the 720px media query changes only the two grid-template-columns values. Check the page at 719px and 720px before you finish.",
     "solution": ".page {\n  max-width: 60rem;\n  margin: 0 auto;\n  padding: 1.5rem;\n}\n\n.top {\n  display: flex;\n  flex-wrap: wrap;\n  gap: 1rem;\n  align-items: center;\n  justify-content: space-between;\n}\n\n.layout {\n  display: grid;\n  grid-template-columns: 1fr;\n  gap: 1.5rem;\n}\n\n.cards {\n  display: grid;\n  grid-template-columns: 1fr;\n  gap: 1rem;\n}\n\n@media (min-width: 720px) {\n  .layout {\n    grid-template-columns: 2fr 1fr;\n  }\n\n  .cards {\n    grid-template-columns: repeat(2, 1fr);\n  }\n}",
-    "hint": "Write the small screen layout first. The 720px media query changes only the two grid-template-columns values.",
     "tests": [
       {
         "label": "The page is capped at 60rem.",
@@ -100,6 +104,10 @@ export const lesson = {
       {
         "label": "At 720px the cards get two equal columns.",
         "run": ({ css }) => cssHas(css, '.cards', 'grid-template-columns', 'repeat(2, 1fr)', 'min-width: 720px')
+      },
+      {
+        "label": "The base layout is written before the media query.",
+        "run": ({ css }) => cssOrder(css, ['.layout', '.cards'])
       }
     ]
   }
