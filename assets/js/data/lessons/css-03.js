@@ -94,7 +94,7 @@ export const lesson = {
                 );
                 if (rules.length < 2) return false;
                 const colors = rules.map((rule) => rule.style.getPropertyValue('color').trim());
-                return colors[0] !== colors[colors.length - 1];
+                return colors[0] !== colors.at(-1);
               }
       }
     ]

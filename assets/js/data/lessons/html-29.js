@@ -96,10 +96,8 @@ export const lesson = {
       },
       {
         "label": "The frame is sandboxed with no extra permissions.",
-        "run": ({ doc }) => {
-              const frame = doc.querySelector('iframe');
-              return Boolean(frame && frame.hasAttribute('sandbox') && frame.getAttribute('sandbox') === '');
-            }
+        "run": ({ doc }) =>
+              doc.querySelector('iframe')?.getAttribute('sandbox') === ''
       }
     ]
   }

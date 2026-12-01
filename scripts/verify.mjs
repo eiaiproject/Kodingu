@@ -171,14 +171,9 @@ function checkCatalog() {
   assert(challengeXp === 185, `challenge XP totals 185 (found ${challengeXp})`);
 }
 
-function lessonShapeProblems(lesson, language) {
+function theoryProblems(theory) {
   const problems = [];
-  if (!lesson.title) problems.push('title');
-  if (!lesson.objective) problems.push('objective');
-  if (!lesson.minutes) problems.push('minutes');
-  if (!lesson.xp) problems.push('xp');
-  if (!Array.isArray(lesson.theory) || !lesson.theory.length) problems.push('theory');
-  for (const block of lesson.theory || []) {
+  for (const block of theory || []) {
     if (!['p', 'h3', 'note', 'list', 'code', 'diagram'].includes(block.type)) {
       problems.push(`unknown theory block ${block.type}`);
     }
@@ -187,11 +182,29 @@ function lessonShapeProblems(lesson, language) {
       problems.push('incomplete concept diagram');
     }
   }
-  if (!lesson.quiz || !Array.isArray(lesson.quiz.options)) problems.push('quiz');
-  if (lesson.quiz && !(lesson.quiz.answer >= 0 && lesson.quiz.answer < lesson.quiz.options.length)) {
+  return problems;
+}
+
+function quizProblems(quiz) {
+  const problems = [];
+  if (!quiz || !Array.isArray(quiz.options)) {
+    problems.push('quiz');
+  } else if (!(quiz.answer >= 0 && quiz.answer < quiz.options.length)) {
     problems.push('quiz answer out of range');
   }
-  if (!lesson.quiz?.explanation) problems.push('quiz explanation');
+  if (!quiz?.explanation) problems.push('quiz explanation');
+  return problems;
+}
+
+function lessonShapeProblems(lesson, language) {
+  const problems = [];
+  if (!lesson.title) problems.push('title');
+  if (!lesson.objective) problems.push('objective');
+  if (!lesson.minutes) problems.push('minutes');
+  if (!lesson.xp) problems.push('xp');
+  if (!Array.isArray(lesson.theory) || !lesson.theory.length) problems.push('theory');
+  problems.push(...theoryProblems(lesson.theory));
+  problems.push(...quizProblems(lesson.quiz));
   if ((language === 'css' || language === 'js') && !lesson.preview) problems.push('preview');
   return problems;
 }

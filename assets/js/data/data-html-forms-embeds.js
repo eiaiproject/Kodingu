@@ -250,10 +250,9 @@ export const htmlModulesFormsEmbeds = [
               const frame = doc.querySelector('iframe');
               return frame?.getAttribute('width') === '320' && frame?.getAttribute('height') === '180';
             }),
-            check('The frame is sandboxed with no extra permissions.', ({ doc }) => {
-              const frame = doc.querySelector('iframe');
-              return Boolean(frame && frame.hasAttribute('sandbox') && frame.getAttribute('sandbox') === '');
-            })
+            check('The frame is sandboxed with no extra permissions.', ({ doc }) =>
+              doc.querySelector('iframe')?.getAttribute('sandbox') === ''
+            )
           ]
         )
       ),
