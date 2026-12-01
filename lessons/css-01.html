@@ -78,7 +78,7 @@
         </header>
 
         <section class="theory" aria-label="Lesson notes">
-          <p>A CSS rule points at an element and says how it should look. The selector comes first, then a block of declarations in braces. Each declaration is a property, a colon, a value, and a semicolon.</p>
+          <p>A CSS rule points at an element and says how it should look. The selector comes first, then a block of declarations in braces. Each declaration is a property, a colon and a value. Semicolons separate declarations.</p>
           <p>The stylesheet is a separate file, connected in the head with &lt;link rel=&quot;stylesheet&quot; href=&quot;styles.css&quot;&gt;. An embedded style element works too. This editor supplies the HTML around your CSS and inserts your rules into the page, so you can practise the rule syntax without writing the link first.</p>
           <div class="code-block">
           <div class="code-head"><span class="code-lang">css</span></div>
@@ -86,7 +86,7 @@
   color: #b23a2f;
 }</code></pre>
         </div>
-          <p>This rule selects every h1 on the page and sets its text color. The selector is h1. The declaration is color: #b23a2f. The semicolon ends the declaration. Drop the colon or the semicolon and the browser discards that declaration, often without telling you.</p>
+          <p>This rule selects every h1 on the page and sets its text color. The selector is h1. The declaration is color: #b23a2f. A missing colon makes a declaration invalid. A missing semicolon between declarations can make the browser read them as one invalid declaration. The final semicolon before the closing brace is optional.</p>
           <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>CSS comments use /* and */. They are useful for section labels, but do not leave commented-out code behind.</p></aside>
         </section>
 
@@ -104,7 +104,7 @@
           </ul>
           <details class="static-hint">
             <summary>Hint</summary>
-            <p>A declaration needs a colon after the property name. The semicolon closes it before the brace.</p>
+            <p>A declaration needs a colon after the property name. End it with a semicolon for this drill so another declaration can follow later.</p>
           </details>
         <div class="static-practice">
           <div>

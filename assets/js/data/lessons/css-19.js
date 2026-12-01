@@ -24,7 +24,7 @@ export const lesson = {
   "xp": 25,
   "language": "css",
   "preview": "<main>\n  <h1 class=\"title\">Field notes</h1>\n  <p class=\"lede\">A short page about structure, style, and behavior.</p>\n</main>",
-  "objective": "Set a fluid heading with clamp and cap a paragraph at 60 characters per line.",
+  "objective": "Set a fluid heading with clamp and limit the reading measure to 60ch.",
   "theory": [
     {
       "type": "p",
@@ -37,7 +37,7 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "Vw is one percent of the viewport width, so 4vw grows on a wider screen. Ch is the width of the zero glyph, which makes it a useful estimate for a line of text, not a count of characters: a line of narrow letters fits more than 60, and a line of wide ones fits fewer. A 55ch cap keeps a paragraph from becoming too wide to read."
+      "text": "Vw is one percent of the viewport width, so 4vw grows on a wider screen. Ch is the width of the zero glyph, which makes it a useful estimate for a line of text, not a count of characters: a line of narrow letters fits more than 60, and a line of wide ones fits fewer. A 60ch cap keeps the reading measure from getting too wide."
     },
     {
       "type": "p",

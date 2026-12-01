@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>The cascade decides · CSS · Kodingu</title>
-  <meta name="description" content="Use specificity and order to decide which color wins. 9 min · CSS lesson from Kodingu.">
+  <meta name="description" content="Predict when specificity wins over a later rule and when source order breaks a tie. 9 min · CSS lesson from Kodingu.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://kodingu.pages.dev/lessons/css-03">
   <meta property="og:site_name" content="Kodingu">
@@ -13,14 +13,14 @@
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://kodingu.pages.dev/lessons/css-03">
   <meta property="og:title" content="The cascade decides · CSS · Kodingu">
-  <meta property="og:description" content="Use specificity and order to decide which color wins. 9 min · CSS lesson from Kodingu.">
+  <meta property="og:description" content="Predict when specificity wins over a later rule and when source order breaks a tie. 9 min · CSS lesson from Kodingu.">
   <meta property="og:image" content="https://kodingu.pages.dev/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Kodingu, a quiet place to learn HTML, CSS, and JavaScript.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="The cascade decides · CSS · Kodingu">
-  <meta name="twitter:description" content="Use specificity and order to decide which color wins. 9 min · CSS lesson from Kodingu.">
+  <meta name="twitter:description" content="Predict when specificity wins over a later rule and when source order breaks a tie. 9 min · CSS lesson from Kodingu.">
   <meta name="twitter:image" content="https://kodingu.pages.dev/assets/og-image.png">
   <meta name="theme-color" content="#F8F7F4" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#181918" media="(prefers-color-scheme: dark)">
@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="../assets/css/base.css">
   <link rel="stylesheet" href="../assets/css/app.css">
   <link rel="stylesheet" href="../assets/css/static.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"The cascade decides","description":"Use specificity and order to decide which color wins. 9 min · CSS lesson from Kodingu.","url":"https://kodingu.pages.dev/lessons/css-03","learningResourceType":"Lesson","educationalLevel":"Beginner","teaches":"Use specificity and order to decide which color wins.","timeRequired":"PT9M","inLanguage":"en","isPartOf":{"@type":"Course","name":"CSS","url":"https://kodingu.pages.dev/course-css"},"provider":{"@type":"Organization","name":"Kodingu","url":"https://kodingu.pages.dev/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"The cascade decides","description":"Predict when specificity wins over a later rule and when source order breaks a tie. 9 min · CSS lesson from Kodingu.","url":"https://kodingu.pages.dev/lessons/css-03","learningResourceType":"Lesson","educationalLevel":"Beginner","teaches":"Predict when specificity wins over a later rule and when source order breaks a tie.","timeRequired":"PT9M","inLanguage":"en","isPartOf":{"@type":"Course","name":"CSS","url":"https://kodingu.pages.dev/course-css"},"provider":{"@type":"Organization","name":"Kodingu","url":"https://kodingu.pages.dev/"}}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -73,21 +73,21 @@
           </div>
           <div class="goal">
             <span class="goal-label">Goal</span>
-            <p>Use specificity and order to decide which color wins.</p>
+            <p>Predict when specificity wins over a later rule and when source order breaks a tie.</p>
           </div>
         </header>
 
         <section class="theory" aria-label="Lesson notes">
-          <p>When two rules set the same property on the same element, the browser has to choose. The cascade compares origin and importance first: a browser default loses to an author rule, and an author rule loses to an author !important rule. Cascade layers come next. Only then does specificity matter: an id beats a class, and a class beats an element. If specificity ties, the later rule wins.</p>
+          <p>When two rules set the same property on the same element, the browser has to choose. For both experiments, use matching normal, unlayered author rules. Layered rules can take precedence at a different step of the cascade. Once those conditions are equal, specificity decides. Compare ID, class, and element counts in that order. If specificity ties, the later rule wins.</p>
           <div class="code-block">
           <div class="code-head"><span class="code-lang">css</span></div>
           <pre><code>/* Specificity: p.badge beats .badge */
-.badge {
-  color: #2f5d50;
-}
-
 p.badge {
   color: #8a3b2f;
+}
+
+.badge {
+  color: #2f5d50;
 }
 
 /* Equal specificity: the later rule wins */
@@ -108,16 +108,16 @@ p.badge {
             <h2 id="practice-heading">Your turn</h2>
             <span class="exercise-kicker">Challenge</span>
           </div>
-          <p class="challenge-prompt">Run two experiments. First set .note to #275da8 and p.note to #b23a2f, so the more specific selector wins. Then set .tag to #1f1d1a and later to #275da8, so the later rule wins at equal specificity.</p>
+          <p class="challenge-prompt">Write two pairs of normal rules outside any layer. Put the blue .note rule after the vermilion p.note rule. Then write two .tag rules, dark first and blue second. Predict both rendered colors before selecting Run.</p>
           <ul class="requirements">
             <li>Set .note color to #275da8.</li>
             <li>Set p.note color to #b23a2f.</li>
-            <li>Put the .note rule before the p.note rule.</li>
-            <li>Write two .tag rules with different colors, the later one #275da8.</li>
+            <li>Put p.note before .note.</li>
+            <li>Write two .tag rules with colors #1f1d1a then #275da8.</li>
           </ul>
           <details class="static-hint">
             <summary>Hint</summary>
-            <p>The more specific selector is p.note. For the second experiment, keep both selectors identical and change only the color in the later rule.</p>
+            <p>Count the classes in each note selector. If they tie, count the element names. For the second experiment, keep both selectors identical and change only the color in the later rule.</p>
           </details>
         <div class="static-practice">
           <div>

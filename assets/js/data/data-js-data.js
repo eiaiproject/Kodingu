@@ -130,7 +130,7 @@ items.forEach((item) => list.append(item));
 document.querySelector('#count').textContent = \`\${topics.length} items\`;`
           ),
           p('The callback returns a node for each topic, so map gives back an array of nodes. The second loop appends them. Because the second topic is set with textContent, the angle brackets appear as text instead of becoming an em element.'),
-          p('innerHTML parses its string as HTML. That is fine for markup you wrote yourself and dangerous for text a visitor supplied, because a script tag or an event attribute becomes live. This lesson uses textContent on purpose. join("") is still useful for plain text, such as topics.join(", "), but not for turning user text into HTML.'),
+          p('innerHTML parses its string as HTML. That is fine for markup you wrote yourself and dangerous for text a visitor supplied, because parsing untrusted markup can create active event-handler attributes and other unsafe content. Setting innerHTML alone does not execute inserted script elements. This lesson uses textContent on purpose. join("") is still useful for plain text, such as topics.join(", "), but not for turning user text into HTML.'),
           note('map is for transforming one array into another. forEach is for doing something with each value, like appending it. Mixing them up is a common source of a list of undefined values.')
         ],
         quiz(

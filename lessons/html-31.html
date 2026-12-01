@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>Draw with SVG · HTML · Kodingu</title>
-  <meta name="description" content="Build an inline SVG labelled by its title and description, with one vermilion bar. 8 min · HTML lesson from Kodingu.">
+  <meta name="description" content="Draw a bar in inline SVG and give the image a separate accessible name and description. 8 min · HTML lesson from Kodingu.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://kodingu.pages.dev/lessons/html-31">
   <meta property="og:site_name" content="Kodingu">
@@ -13,14 +13,14 @@
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://kodingu.pages.dev/lessons/html-31">
   <meta property="og:title" content="Draw with SVG · HTML · Kodingu">
-  <meta property="og:description" content="Build an inline SVG labelled by its title and description, with one vermilion bar. 8 min · HTML lesson from Kodingu.">
+  <meta property="og:description" content="Draw a bar in inline SVG and give the image a separate accessible name and description. 8 min · HTML lesson from Kodingu.">
   <meta property="og:image" content="https://kodingu.pages.dev/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Kodingu, a quiet place to learn HTML, CSS, and JavaScript.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Draw with SVG · HTML · Kodingu">
-  <meta name="twitter:description" content="Build an inline SVG labelled by its title and description, with one vermilion bar. 8 min · HTML lesson from Kodingu.">
+  <meta name="twitter:description" content="Draw a bar in inline SVG and give the image a separate accessible name and description. 8 min · HTML lesson from Kodingu.">
   <meta name="twitter:image" content="https://kodingu.pages.dev/assets/og-image.png">
   <meta name="theme-color" content="#F8F7F4" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#181918" media="(prefers-color-scheme: dark)">
@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="../assets/css/base.css">
   <link rel="stylesheet" href="../assets/css/app.css">
   <link rel="stylesheet" href="../assets/css/static.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Draw with SVG","description":"Build an inline SVG labelled by its title and description, with one vermilion bar. 8 min · HTML lesson from Kodingu.","url":"https://kodingu.pages.dev/lessons/html-31","learningResourceType":"Lesson","educationalLevel":"Beginner","teaches":"Build an inline SVG labelled by its title and description, with one vermilion bar.","timeRequired":"PT8M","inLanguage":"en","isPartOf":{"@type":"Course","name":"HTML","url":"https://kodingu.pages.dev/course-html"},"provider":{"@type":"Organization","name":"Kodingu","url":"https://kodingu.pages.dev/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Draw with SVG","description":"Draw a bar in inline SVG and give the image a separate accessible name and description. 8 min · HTML lesson from Kodingu.","url":"https://kodingu.pages.dev/lessons/html-31","learningResourceType":"Lesson","educationalLevel":"Beginner","teaches":"Draw a bar in inline SVG and give the image a separate accessible name and description.","timeRequired":"PT8M","inLanguage":"en","isPartOf":{"@type":"Course","name":"HTML","url":"https://kodingu.pages.dev/course-html"},"provider":{"@type":"Organization","name":"Kodingu","url":"https://kodingu.pages.dev/"}}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -73,7 +73,7 @@
           </div>
           <div class="goal">
             <span class="goal-label">Goal</span>
-            <p>Build an inline SVG labelled by its title and description, with one vermilion bar.</p>
+            <p>Draw a bar in inline SVG and give the image a separate accessible name and description.</p>
           </div>
         </header>
 
@@ -81,14 +81,16 @@
           <p>SVG is markup for shapes. An inline svg element becomes part of the page, so CSS can style it and a screen reader can read its title. Shapes keep their edges when the page scales.</p>
           <div class="code-block">
           <div class="code-head"><span class="code-lang">html</span></div>
-          <pre><code>&lt;svg viewBox=&quot;0 0 120 60&quot; role=&quot;img&quot; aria-labelledby=&quot;chart-title chart-desc&quot;&gt;
+          <pre><code>&lt;svg viewBox=&quot;0 0 120 60&quot; role=&quot;img&quot;
+     aria-labelledby=&quot;chart-title&quot;
+     aria-describedby=&quot;chart-desc&quot;&gt;
   &lt;title id=&quot;chart-title&quot;&gt;A vermilion bar&lt;/title&gt;
   &lt;desc id=&quot;chart-desc&quot;&gt;A red rectangle on a paper background.&lt;/desc&gt;
   &lt;rect x=&quot;20&quot; y=&quot;18&quot; width=&quot;80&quot; height=&quot;24&quot; fill=&quot;#b23a2f&quot;&gt;&lt;/rect&gt;
 &lt;/svg&gt;</code></pre>
         </div>
           <p>The viewBox sets the coordinate system: x, y, width, and height. The rect then draws inside those coordinates, and the drawing scales with the viewport instead of turning into pixels.</p>
-          <p>The title gives the drawing its accessible name. The desc holds a longer description, and aria-labelledby points at both ids so a screen reader can read the name and then the description. They are separate roles, not two copies of one label.</p>
+          <p>Use aria-labelledby to point to the title for the accessible name. Use aria-describedby to point to the desc for a separate description. Each ID must be unique on the page.</p>
           <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>A title element inside SVG is not the page title. It names the drawing. If an SVG is decorative, hide it with aria-hidden=&quot;true&quot; and no title instead.</p></aside>
         </section>
 
@@ -103,12 +105,12 @@
             <li>Give the svg role=&quot;img&quot;.</li>
             <li>Add a title with id=&quot;chart-title&quot; and the text &quot;A vermilion bar&quot;.</li>
             <li>Add a desc with id=&quot;chart-desc&quot; and the text &quot;A red rectangle on a paper background.&quot;.</li>
-            <li>Connect both with aria-labelledby.</li>
+            <li>Connect the title with aria-labelledby and the desc with aria-describedby.</li>
             <li>Add a rect with x=&quot;20&quot;, y=&quot;18&quot;, width=&quot;80&quot;, height=&quot;24&quot;, and fill=&quot;#b23a2f&quot;.</li>
           </ul>
           <details class="static-hint">
             <summary>Hint</summary>
-            <p>The title and desc go first inside the svg. The rect draws after them. Keep the ids matched to aria-labelledby.</p>
+            <p>The title and desc go first inside the svg. The rect draws after them. Match the title ID to the naming attribute and the desc ID to the description attribute.</p>
           </details>
         <div class="static-practice">
           <div>

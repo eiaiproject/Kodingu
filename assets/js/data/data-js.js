@@ -172,7 +172,7 @@ const lesson = 2;
 
 document.querySelector('#greeting').textContent = \`\${course} lesson \${lesson}\`;
 document.querySelector('#path').textContent =
-  \`/course/\${course.toLowerCase()}/lesson-0\${lesson}\`;`
+  \`/course/\${course.toLowerCase()}/lesson-\${lesson}\`;`
           },
           {
             type: 'p',
@@ -180,7 +180,7 @@ document.querySelector('#path').textContent =
           },
           {
             type: 'note',
-            text: 'Use a template literal when a sentence mixes values. Use a plain string when nothing is inserted. Do not pad a number by hand with a leading zero; use a two-digit value or teach padStart when the format is the point.'
+            text: 'Use a template literal when a sentence mixes values. Use a plain string when nothing is inserted. This example uses unpadded lesson numbers, such as lesson-2 and lesson-12.'
           }
         ],
         quiz: {
@@ -594,7 +594,7 @@ document.querySelectorAll('.note').forEach((note, index) => {
         },
         challenge: {
           prompt:
-            'Change the page title to "Field notes". Number the two notes "Note 1" and "Note 2", and give each one the class is-set.',
+            'Change the page title to "Field notes". Number the two notes "Note 1" and "Note 2", and give each one the class is-set. Predict which notes would change if you used querySelector alone.',
           requirements: [
             'Set #page-title to "Field notes".',
             'Select every .note with querySelectorAll.',
@@ -700,7 +700,7 @@ button.addEventListener('click', () => {
         },
         challenge: {
           prompt:
-            'Start the count at 0. Each click on the Add one button should increase the number in #count by one.',
+            'Start the count at 0. Each click on the Add one button should increase the number in #count by one. Before checking, predict what would happen on the second click if count were initialized inside the listener. Try that variation in a separate copy and compare the checks.',
           requirements: [
             'Declare a count that starts at 0.',
             'Select #count and #add.',

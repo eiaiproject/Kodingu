@@ -32,7 +32,7 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "A px is a CSS pixel, not a physical pixel on every screen. A rem is the root font size, usually 16px unless the reader changes it. An em is the parent font size, so it changes with context. Relative units let the page follow the reader instead of freezing one size."
+      "text": "A px is a CSS pixel, not a physical pixel on every screen. A rem is the root font size, usually 16px unless the reader changes it. On font-size, em uses the inherited font size. With a 16px parent, a child with font-size: 1.25em computes to 20px. On most other properties, em uses the element’s own font size, so padding: 1em on that child is 20px. Relative units let the page follow the reader instead of freezing one size."
     },
     {
       "type": "code",
@@ -56,7 +56,7 @@ export const lesson = {
       "Two percent of the parent element."
     ],
     "answer": 0,
-    "explanation": "Rem is relative to the root font size, so 2 times 16px is 32px. Em would follow the parent instead."
+    "explanation": "Rem is relative to the root font size, so 2 times 16px is 32px. On font-size, em would use the inherited size. On padding, em would use the element’s own computed size."
   },
   "challenge": {
     "prompt": "Set a serif body at 1rem with a 1.6 line height. Make h1 2rem and give paragraphs a 1rem bottom margin.",

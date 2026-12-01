@@ -22,7 +22,7 @@ export const lesson = {
   "title": "Draw with SVG",
   "minutes": 8,
   "xp": 25,
-  "objective": "Build an inline SVG labelled by its title and description, with one vermilion bar.",
+  "objective": "Draw a bar in inline SVG and give the image a separate accessible name and description.",
   "theory": [
     {
       "type": "p",
@@ -31,7 +31,7 @@ export const lesson = {
     {
       "type": "code",
       "lang": "html",
-      "code": "<svg viewBox=\"0 0 120 60\" role=\"img\" aria-labelledby=\"chart-title chart-desc\">\n  <title id=\"chart-title\">A vermilion bar</title>\n  <desc id=\"chart-desc\">A red rectangle on a paper background.</desc>\n  <rect x=\"20\" y=\"18\" width=\"80\" height=\"24\" fill=\"#b23a2f\"></rect>\n</svg>"
+      "code": "<svg viewBox=\"0 0 120 60\" role=\"img\"\n     aria-labelledby=\"chart-title\"\n     aria-describedby=\"chart-desc\">\n  <title id=\"chart-title\">A vermilion bar</title>\n  <desc id=\"chart-desc\">A red rectangle on a paper background.</desc>\n  <rect x=\"20\" y=\"18\" width=\"80\" height=\"24\" fill=\"#b23a2f\"></rect>\n</svg>"
     },
     {
       "type": "p",
@@ -39,7 +39,7 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "The title gives the drawing its accessible name. The desc holds a longer description, and aria-labelledby points at both ids so a screen reader can read the name and then the description. They are separate roles, not two copies of one label."
+      "text": "Use aria-labelledby to point to the title for the accessible name. Use aria-describedby to point to the desc for a separate description. Each ID must be unique on the page."
     },
     {
       "type": "note",
@@ -63,12 +63,12 @@ export const lesson = {
       "Give the svg role=\"img\".",
       "Add a title with id=\"chart-title\" and the text \"A vermilion bar\".",
       "Add a desc with id=\"chart-desc\" and the text \"A red rectangle on a paper background.\".",
-      "Connect both with aria-labelledby.",
+      "Connect the title with aria-labelledby and the desc with aria-describedby.",
       "Add a rect with x=\"20\", y=\"18\", width=\"80\", height=\"24\", and fill=\"#b23a2f\"."
     ],
     "starter": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Field notes</title>\n  </head>\n  <body>\n    <h1>Field notes</h1>\n  </body>\n</html>",
-    "solution": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Field notes</title>\n  </head>\n  <body>\n    <h1>Field notes</h1>\n    <svg viewBox=\"0 0 120 60\" role=\"img\" aria-labelledby=\"chart-title chart-desc\">\n      <title id=\"chart-title\">A vermilion bar</title>\n      <desc id=\"chart-desc\">A red rectangle on a paper background.</desc>\n      <rect x=\"20\" y=\"18\" width=\"80\" height=\"24\" fill=\"#b23a2f\"></rect>\n    </svg>\n  </body>\n</html>",
-    "hint": "The title and desc go first inside the svg. The rect draws after them. Keep the ids matched to aria-labelledby.",
+    "solution": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Field notes</title>\n  </head>\n  <body>\n    <h1>Field notes</h1>\n    <svg viewBox=\"0 0 120 60\" role=\"img\" aria-labelledby=\"chart-title\" aria-describedby=\"chart-desc\">\n      <title id=\"chart-title\">A vermilion bar</title>\n      <desc id=\"chart-desc\">A red rectangle on a paper background.</desc>\n      <rect x=\"20\" y=\"18\" width=\"80\" height=\"24\" fill=\"#b23a2f\"></rect>\n    </svg>\n  </body>\n</html>",
+    "hint": "The title and desc go first inside the svg. The rect draws after them. Match the title ID to the naming attribute and the desc ID to the description attribute.",
     "tests": [
       {
         "label": "The page contains an SVG drawing.",
@@ -103,12 +103,14 @@ export const lesson = {
         "label": "The title and description are linked to the SVG.",
         "run": ({ doc }) => {
               const svg = doc.querySelector('svg');
-              const labelledBy = svg?.getAttribute('aria-labelledby') || '';
               return (
-                labelledBy.includes('chart-title') &&
-                labelledBy.includes('chart-desc') &&
-                Boolean(doc.querySelector('svg #chart-title')) &&
-                Boolean(doc.querySelector('svg #chart-desc'))
+                svg?.getAttribute('role') === 'img' &&
+                svg.getAttribute('aria-labelledby')?.trim() === 'chart-title' &&
+                svg.getAttribute('aria-describedby')?.trim() === 'chart-desc' &&
+                Boolean(svg.querySelector(':scope > title#chart-title')) &&
+                Boolean(svg.querySelector(':scope > desc#chart-desc')) &&
+                doc.querySelectorAll('#chart-title').length === 1 &&
+                doc.querySelectorAll('#chart-desc').length === 1
               );
             }
       }

@@ -35,11 +35,11 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "The required attribute stops an empty submission. Autocomplete helps a browser fill the field with the right saved value. None of these attributes sends anything: a form needs an action and a submit control before it can submit."
+      "text": "The required attribute stops an empty submission. Autocomplete helps a browser fill the field with the right saved value. Submitting a form with an omitted or empty action uses the current document URL. The default method is GET, which puts named values in the URL query."
     },
     {
       "type": "p",
-      "text": "The browser reports validity before submission. An empty required field fails, and an address that does not look like an email fails too. You can see both states with the submit button, without sending data anywhere."
+      "text": "The browser ordinarily checks constraints on submission. An empty required field fails, and an address with the wrong shape fails too. The Kodingu preview restricts submission. To try normal submission, save the complete form from this exercise as email.html and open it directly from your computer. Submit it empty, then enter ada@example.com and submit again. The valid submission adds ?email=ada%40example.com to the local file URL. Use only the fake address."
     },
     {
       "type": "note",
@@ -57,7 +57,7 @@ export const lesson = {
     "explanation": "Type email checks the shape and required rejects an empty value. Autocomplete helps filling but requires nothing."
   },
   "challenge": {
-    "prompt": "Build a subscribe form with a labelled email field, a required value, email autocomplete, and a submit button. The form should not send anything; the browser should show the constraint states.",
+    "prompt": "Build a subscribe form with a labelled email field, a required value, email autocomplete, and a submit button. Check verifies the markup and input validity. Use the standalone file to observe normal submission.",
     "requirements": [
       "Use one form.",
       "Use a label with for=\"email\" and the text \"Email\".",

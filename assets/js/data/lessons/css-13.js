@@ -41,7 +41,7 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "A fallback is the second argument: var(--accent, #275da8). It is used when the property is missing, or when its value is not valid at the point of substitution. A fallback does not repair a typo in the property name."
+      "text": "A fallback is the second argument: var(--accent, #275da8). It is used when the property is missing, or when it has no usable custom-property value, such as when a reference cycle makes it invalid. If --accent is 12px, var(--accent, blue) supplies 12px even to color, which cannot use it. Check the token name and the value separately."
     },
     {
       "type": "note",

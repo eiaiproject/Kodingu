@@ -24,16 +24,16 @@ export const lesson = {
   "xp": 25,
   "language": "css",
   "preview": "<header>\n  <h1>Field notes</h1>\n  <p id=\"intro\" class=\"note\">A quiet page about structure and style.</p>\n</header>\n<main>\n  <p>Read the <span class=\"term\">notes</span> first.</p>\n  <p class=\"note\">Style comes after structure.</p>\n  <p class=\"tag\">Style comes last.</p>\n  <p><a href=\"#intro\">Back to the intro</a></p>\n</main>",
-  "objective": "Use specificity and order to decide which color wins.",
+  "objective": "Predict when specificity wins over a later rule and when source order breaks a tie.",
   "theory": [
     {
       "type": "p",
-      "text": "When two rules set the same property on the same element, the browser has to choose. The cascade compares origin and importance first: a browser default loses to an author rule, and an author rule loses to an author !important rule. Cascade layers come next. Only then does specificity matter: an id beats a class, and a class beats an element. If specificity ties, the later rule wins."
+      "text": "When two rules set the same property on the same element, the browser has to choose. For both experiments, use matching normal, unlayered author rules. Layered rules can take precedence at a different step of the cascade. Once those conditions are equal, specificity decides. Compare ID, class, and element counts in that order. If specificity ties, the later rule wins."
     },
     {
       "type": "code",
       "lang": "css",
-      "code": "/* Specificity: p.badge beats .badge */\n.badge {\n  color: #2f5d50;\n}\n\np.badge {\n  color: #8a3b2f;\n}\n\n/* Equal specificity: the later rule wins */\n.link {\n  color: #1f1d1a;\n}\n\n.link {\n  color: #2f5d50;\n}"
+      "code": "/* Specificity: p.badge beats .badge */\np.badge {\n  color: #8a3b2f;\n}\n\n.badge {\n  color: #2f5d50;\n}\n\n/* Equal specificity: the later rule wins */\n.link {\n  color: #1f1d1a;\n}\n\n.link {\n  color: #2f5d50;\n}"
     },
     {
       "type": "p",
@@ -45,7 +45,7 @@ export const lesson = {
     }
   ],
   "quiz": {
-    "question": "Two author rules have equal specificity and set the same property. Which one wins?",
+    "question": "Two matching normal author rules in the same layer have equal specificity and set the same property. Which one wins?",
     "options": [
       "The rule with more declarations.",
       "The later rule in the stylesheet.",
@@ -55,19 +55,19 @@ export const lesson = {
     "explanation": "With equal origin, importance, layer, and specificity, source order decides: the later rule wins."
   },
   "challenge": {
-    "prompt": "Run two experiments. First set .note to #275da8 and p.note to #b23a2f, so the more specific selector wins. Then set .tag to #1f1d1a and later to #275da8, so the later rule wins at equal specificity.",
+    "prompt": "Write two pairs of normal rules outside any layer. Put the blue .note rule after the vermilion p.note rule. Then write two .tag rules, dark first and blue second. Predict both rendered colors before selecting Run.",
     "requirements": [
       "Set .note color to #275da8.",
       "Set p.note color to #b23a2f.",
-      "Put the .note rule before the p.note rule.",
-      "Write two .tag rules with different colors, the later one #275da8."
+      "Put p.note before .note.",
+      "Write two .tag rules with colors #1f1d1a then #275da8."
     ],
     "starter": "/* Run the specificity experiment, then the order experiment. */\n\n",
-    "solution": ".note {\n  color: #275da8;\n}\n\np.note {\n  color: #b23a2f;\n}\n\n.tag {\n  color: #1f1d1a;\n}\n\n.tag {\n  color: #275da8;\n}",
-    "hint": "The more specific selector is p.note. For the second experiment, keep both selectors identical and change only the color in the later rule.",
+    "solution": "p.note {\n  color: #b23a2f;\n}\n\n.note {\n  color: #275da8;\n}\n\n.tag {\n  color: #1f1d1a;\n}\n\n.tag {\n  color: #275da8;\n}",
+    "hint": "Count the classes in each note selector. If they tie, count the element names. For the second experiment, keep both selectors identical and change only the color in the later rule.",
     "tests": [
       {
-        "label": "The note class starts at #275da8.",
+        "label": "The later .note rule sets color to #275da8.",
         "run": ({ css }) => cssHas(css, '.note', 'color', '#275da8')
       },
       {
@@ -75,8 +75,15 @@ export const lesson = {
         "run": ({ css }) => cssHas(css, 'p.note', 'color', '#b23a2f')
       },
       {
-        "label": "The .note rule comes before p.note.",
-        "run": ({ css }) => cssOrder(css, ['.note', 'p.note'])
+        "label": "The p.note rule comes before .note, with neither color marked important.",
+        "run": ({ css }) => {
+                const selectors = ['p.note', '.note'];
+                const usesImportant = parseCss(css).some((rule) =>
+                  rule.selectorText.split(',').some((part) => selectors.includes(part.trim())) &&
+                  rule.style.getPropertyPriority('color') === 'important'
+                );
+                return cssOrder(css, selectors) && !usesImportant;
+              }
       },
       {
         "label": "The rendered note is vermilion, so specificity won.",
@@ -87,14 +94,18 @@ export const lesson = {
         "run": ({ computed }) => computed('.tag').getPropertyValue('color') === 'rgb(39, 93, 168)'
       },
       {
-        "label": "Two .tag rules declare different colors.",
+        "label": "The two .tag rules set dark ink first and blue second.",
         "run": ({ css }) => {
                 const rules = parseCss(css).filter((rule) =>
                   rule.selectorText.split(',').some((part) => part.trim() === '.tag')
                 );
-                if (rules.length < 2) return false;
-                const colors = rules.map((rule) => rule.style.getPropertyValue('color').trim());
-                return colors[0] !== colors.at(-1);
+                const reference = document.createElement('span').style;
+                reference.color = '#1f1d1a';
+                const darkInk = reference.color;
+                reference.color = '#275da8';
+                return rules.length === 2 && rules[0].style.color === darkInk &&
+                  rules[1].style.color === reference.color &&
+                  rules.every((rule) => !rule.style.getPropertyPriority('color'));
               }
       }
     ]

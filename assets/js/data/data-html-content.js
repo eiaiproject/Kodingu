@@ -577,11 +577,11 @@ export const htmlModulesContent = [
           },
           {
             type: 'p',
-            text: 'The required attribute stops an empty submission. Autocomplete helps a browser fill the field with the right saved value. None of these attributes sends anything: a form needs an action and a submit control before it can submit.'
+            text: 'The required attribute stops an empty submission. Autocomplete helps a browser fill the field with the right saved value. Submitting a form with an omitted or empty action uses the current document URL. The default method is GET, which puts named values in the URL query.'
           },
           {
             type: 'p',
-            text: 'The browser reports validity before submission. An empty required field fails, and an address that does not look like an email fails too. You can see both states with the submit button, without sending data anywhere.'
+            text: 'The browser ordinarily checks constraints on submission. An empty required field fails, and an address with the wrong shape fails too. The Kodingu preview restricts submission. To try normal submission, save the complete form from this exercise as email.html and open it directly from your computer. Submit it empty, then enter ada@example.com and submit again. The valid submission adds ?email=ada%40example.com to the local file URL. Use only the fake address.'
           },
           {
             type: 'note',
@@ -600,7 +600,7 @@ export const htmlModulesContent = [
         },
         challenge: {
           prompt:
-            'Build a subscribe form with a labelled email field, a required value, email autocomplete, and a submit button. The form should not send anything; the browser should show the constraint states.',
+            'Build a subscribe form with a labelled email field, a required value, email autocomplete, and a submit button. Check verifies the markup and input validity. Use the standalone file to observe normal submission.',
           requirements: [
             'Use one form.',
             'Use a label with for="email" and the text "Email".',
@@ -712,7 +712,7 @@ export const htmlModulesContent = [
         },
         challenge: {
           prompt:
-            'Build a form with a labelled topic menu and a submit button. The menu should offer HTML and CSS.',
+            'Build a form with a labelled topic menu and a submit button. The menu should offer HTML and CSS. Before checking, predict the visible label and the submitted value when a reader selects CSS. For extra practice in a separate copy, change the visible label to Stylesheets and keep its submitted value css.',
           requirements: [
             'Use one form.',
             'Use a label with for="topic" and the text "Topic".',
@@ -1458,7 +1458,7 @@ export const htmlModulesContent = [
             'The list has two items: Structure and Style.',
             'Use one footer with the text "Kodingu".'
           ],
-          starter: page('Field notes', ''),
+          starter: page('Field notes', `    <!-- Seal image source: ${seal} -->`),
           solution: page(
             'Field notes',
             `    <header>
@@ -1483,7 +1483,7 @@ export const htmlModulesContent = [
       <p>Kodingu</p>
     </footer>`
           ),
-                      hint: 'Start with the regions: header, main with id="notes", footer. Then the nav link, then the article. The seal source is the same data URI from the image lesson; copy it from the reference card in that lesson if you need it again.',
+          hint: 'Start with the regions: header, main with id="notes", footer. Then the nav link, then the article. Copy the seal image source from the starter comment into src.',
           tests: [
             {
               label: 'The title is "Field notes".',

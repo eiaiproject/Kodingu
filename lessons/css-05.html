@@ -79,7 +79,7 @@
 
         <section class="theory" aria-label="Lesson notes">
           <p>Font-family takes a list. The browser uses the first font it can find, so end the list with a generic family like serif or sans-serif. Font-size sets the scale. Line-height sets the space between lines.</p>
-          <p>A px is a CSS pixel, not a physical pixel on every screen. A rem is the root font size, usually 16px unless the reader changes it. An em is the parent font size, so it changes with context. Relative units let the page follow the reader instead of freezing one size.</p>
+          <p>A px is a CSS pixel, not a physical pixel on every screen. A rem is the root font size, usually 16px unless the reader changes it. On font-size, em uses the inherited font size. With a 16px parent, a child with font-size: 1.25em computes to 20px. On most other properties, em uses the element’s own font size, so padding: 1em on that child is 20px. Relative units let the page follow the reader instead of freezing one size.</p>
           <div class="code-block">
           <div class="code-head"><span class="code-lang">css</span></div>
           <pre><code>article {

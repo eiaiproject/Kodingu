@@ -68,7 +68,7 @@ export const lesson = {
     ],
     "starter": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Subscribe</title>\n  </head>\n  <body>\n    <form>\n\n    </form>\n  </body>\n</html>",
     "solution": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Subscribe</title>\n  </head>\n  <body>\n    <form>\n      <label for=\"email\">Email</label>\n      <input id=\"email\" name=\"email\" type=\"email\" required>\n      <label for=\"name\">Name</label>\n      <input id=\"name\" name=\"name\" type=\"text\" minlength=\"2\" required>\n      <button type=\"submit\">Subscribe</button>\n    </form>\n  </body>\n</html>",
-    "hint": "The browser needs the input type and the constraint attributes. The labels use the same values as the input ids. The submit button is what lets you observe the constraints; the form still sends nothing in the preview.",
+    "hint": "The browser needs the input type and the constraint attributes. The labels use the same values as the input ids. Use the submit button in a local file with fake values to observe the browser messages, as in the email input lesson. The preview restricts form submission.",
     "tests": [
       {
         "label": "The email field is a required email input.",

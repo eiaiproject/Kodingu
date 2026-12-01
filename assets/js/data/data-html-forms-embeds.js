@@ -158,7 +158,7 @@ export const htmlModulesFormsEmbeds = [
       <button type="submit">Subscribe</button>
     </form>`
           ),
-          'The browser needs the input type and the constraint attributes. The labels use the same values as the input ids. The submit button is what lets you observe the constraints; the form still sends nothing in the preview.',
+          'The browser needs the input type and the constraint attributes. The labels use the same values as the input ids. Use the submit button in a local file with fake values to observe the browser messages, as in the email input lesson. The preview restricts form submission.',
           [
             check('The email field is a required email input.', ({ doc }) => {
               const input = doc.querySelector('#email');
@@ -329,19 +329,21 @@ export const htmlModulesFormsEmbeds = [
         'html-31',
         'Draw with SVG',
         8,
-        'Build an inline SVG labelled by its title and description, with one vermilion bar.',
+        'Draw a bar in inline SVG and give the image a separate accessible name and description.',
         [
           p('SVG is markup for shapes. An inline svg element becomes part of the page, so CSS can style it and a screen reader can read its title. Shapes keep their edges when the page scales.'),
           code(
             'html',
-            `<svg viewBox="0 0 120 60" role="img" aria-labelledby="chart-title chart-desc">
+            `<svg viewBox="0 0 120 60" role="img"
+     aria-labelledby="chart-title"
+     aria-describedby="chart-desc">
   <title id="chart-title">A vermilion bar</title>
   <desc id="chart-desc">A red rectangle on a paper background.</desc>
   <rect x="20" y="18" width="80" height="24" fill="#b23a2f"></rect>
 </svg>`
           ),
           p('The viewBox sets the coordinate system: x, y, width, and height. The rect then draws inside those coordinates, and the drawing scales with the viewport instead of turning into pixels.'),
-          p('The title gives the drawing its accessible name. The desc holds a longer description, and aria-labelledby points at both ids so a screen reader can read the name and then the description. They are separate roles, not two copies of one label.'),
+          p('Use aria-labelledby to point to the title for the accessible name. Use aria-describedby to point to the desc for a separate description. Each ID must be unique on the page.'),
           note('A title element inside SVG is not the page title. It names the drawing. If an SVG is decorative, hide it with aria-hidden="true" and no title instead.')
         ],
         quiz(
@@ -357,20 +359,20 @@ export const htmlModulesFormsEmbeds = [
             'Give the svg role="img".',
             'Add a title with id="chart-title" and the text "A vermilion bar".',
             'Add a desc with id="chart-desc" and the text "A red rectangle on a paper background.".',
-            'Connect both with aria-labelledby.',
+            'Connect the title with aria-labelledby and the desc with aria-describedby.',
             'Add a rect with x="20", y="18", width="80", height="24", and fill="#b23a2f".'
           ],
           page('Field notes', `    <h1>Field notes</h1>`),
           page(
             'Field notes',
             `    <h1>Field notes</h1>
-    <svg viewBox="0 0 120 60" role="img" aria-labelledby="chart-title chart-desc">
+    <svg viewBox="0 0 120 60" role="img" aria-labelledby="chart-title" aria-describedby="chart-desc">
       <title id="chart-title">A vermilion bar</title>
       <desc id="chart-desc">A red rectangle on a paper background.</desc>
       <rect x="20" y="18" width="80" height="24" fill="#b23a2f"></rect>
     </svg>`
           ),
-          'The title and desc go first inside the svg. The rect draws after them. Keep the ids matched to aria-labelledby.',
+          'The title and desc go first inside the svg. The rect draws after them. Match the title ID to the naming attribute and the desc ID to the description attribute.',
           [
             exists('The page contains an SVG drawing.', 'svg'),
             attr('The SVG defines a coordinate system.', 'svg', 'viewBox', '0 0 120 60'),
@@ -392,12 +394,14 @@ export const htmlModulesFormsEmbeds = [
             }),
             check('The title and description are linked to the SVG.', ({ doc }) => {
               const svg = doc.querySelector('svg');
-              const labelledBy = svg?.getAttribute('aria-labelledby') || '';
               return (
-                labelledBy.includes('chart-title') &&
-                labelledBy.includes('chart-desc') &&
-                Boolean(doc.querySelector('svg #chart-title')) &&
-                Boolean(doc.querySelector('svg #chart-desc'))
+                svg?.getAttribute('role') === 'img' &&
+                svg.getAttribute('aria-labelledby')?.trim() === 'chart-title' &&
+                svg.getAttribute('aria-describedby')?.trim() === 'chart-desc' &&
+                Boolean(svg.querySelector(':scope > title#chart-title')) &&
+                Boolean(svg.querySelector(':scope > desc#chart-desc')) &&
+                doc.querySelectorAll('#chart-title').length === 1 &&
+                doc.querySelectorAll('#chart-desc').length === 1
               );
             })
           ]

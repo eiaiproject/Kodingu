@@ -317,7 +317,7 @@ export const htmlModulesMetaMedia = [
           ),
           p('Each candidate carries its real width: 480w or 960w. The sizes attribute estimates how wide the image slot will be, so the browser can weigh that estimate against the screen density. A 2x phone may still choose the 960w file at a narrow width, because it needs more pixels for the same slot.'),
           p('Sizes does not size the image. The rendered width comes from CSS or from the width and height attributes. If the layout gives the image a 40rem slot, the sizes rule should describe that slot, not a wish for a smaller box.'),
-          p('The three field-notes files are supplied at the site root, so the preview can load them without a network request. Open the image in a new tab to see its real dimensions.'),
+          p('The supplied image paths refer to files on the same site. The browser can request them or reuse a cached response. In offline preview, Kodingu can embed the supplied files as data URLs from its cache. This is a markup-only example. The slot estimate shows what you would use with a matching layout, which would give the image the full viewport width on small screens and half on larger ones.'),
           note('Width and height on the image reserve space before the file loads. Without them the text below jumps when the image arrives. The browser chooses a candidate; you cannot force one file from the markup alone.')
         ],
         quiz(
@@ -335,10 +335,10 @@ export const htmlModulesMetaMedia = [
           [
             'Use an img element with src="field-notes.jpg".',
             'Offer both field-notes-480.jpg 480w and field-notes-960.jpg 960w in srcset.',
-            'Include a sizes rule with max-width: 600px.',
+            'Set sizes to 100vw through 600px, then 50vw.',
             'Set alt to "Open field notes on a desk".',
             'Set width="960" and height="640".',
-            'Leave the rendered size to the HTML attributes; do not add a style or a CSS width.'
+            'Use the supplied slot estimate as markup practice. The exercise does not implement that CSS layout.'
           ],
           `<body>
     <h1>Field notes</h1>
@@ -363,11 +363,10 @@ export const htmlModulesMetaMedia = [
               const candidates = new Set(srcset.split(',').map((item) => item.trim().replace(/\s+/g, ' ')));
               return candidates.has('field-notes-480.jpg 480w') && candidates.has('field-notes-960.jpg 960w');
             }),
-            attrIncludes(
-              'sizes includes a narrow-screen rule at 600px.',
-              'img',
-              'sizes',
-              'max-width: 600px'
+            check('sizes estimates 100vw through 600px and 50vw otherwise.', ({ doc }) =>
+              /^\s*\(\s*max-width\s*:\s*600px\s*\)\s+100vw\s*,\s*50vw\s*$/i.test(
+                doc.querySelector('img')?.getAttribute('sizes') || ''
+              )
             ),
             check('The image reserves its space with width and height.', ({ doc }) => {
               const image = doc.querySelector('img');

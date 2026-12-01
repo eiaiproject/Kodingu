@@ -33,7 +33,7 @@ export const lesson = {
     {
       "type": "code",
       "lang": "js",
-      "code": "const course = 'HTML';\nconst lesson = 2;\n\ndocument.querySelector('#greeting').textContent = `${course} lesson ${lesson}`;\ndocument.querySelector('#path').textContent =\n  `/course/${course.toLowerCase()}/lesson-0${lesson}`;"
+      "code": "const course = 'HTML';\nconst lesson = 2;\n\ndocument.querySelector('#greeting').textContent = `${course} lesson ${lesson}`;\ndocument.querySelector('#path').textContent =\n  `/course/${course.toLowerCase()}/lesson-${lesson}`;"
     },
     {
       "type": "p",
@@ -41,7 +41,7 @@ export const lesson = {
     },
     {
       "type": "note",
-      "text": "Use a template literal when a sentence mixes values. Use a plain string when nothing is inserted. Do not pad a number by hand with a leading zero; use a two-digit value or teach padStart when the format is the point."
+      "text": "Use a template literal when a sentence mixes values. Use a plain string when nothing is inserted. This example uses unpadded lesson numbers, such as lesson-2 and lesson-12."
     }
   ],
   "quiz": {

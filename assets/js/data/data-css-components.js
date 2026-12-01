@@ -261,7 +261,7 @@ export const cssComponents = [
         'css-19',
         'Type that scales',
         8,
-        'Set a fluid heading with clamp and cap a paragraph at 60 characters per line.',
+        'Set a fluid heading with clamp and limit the reading measure to 60ch.',
         [
           p('A fixed font size cannot suit every screen. Clamp() takes a minimum, a preferred value, and a maximum. The browser picks the preferred value but keeps it inside the two limits.'),
           code(
@@ -274,7 +274,7 @@ export const cssComponents = [
   max-width: 55ch;
 }`
           ),
-          p('Vw is one percent of the viewport width, so 4vw grows on a wider screen. Ch is the width of the zero glyph, which makes it a useful estimate for a line of text, not a count of characters: a line of narrow letters fits more than 60, and a line of wide ones fits fewer. A 55ch cap keeps a paragraph from becoming too wide to read.'),
+          p('Vw is one percent of the viewport width, so 4vw grows on a wider screen. Ch is the width of the zero glyph, which makes it a useful estimate for a line of text, not a count of characters: a line of narrow letters fits more than 60, and a line of wide ones fits fewer. A 60ch cap keeps the reading measure from getting too wide.'),
           p('Check the typography at text zoom as well as at different window widths. A clamp that works at 320px can still crowd the page at 200 percent zoom, and a line cap that ignores zoom can leave a very short measure. This is the last CSS lesson: apply it in the guided project A reading room, then adapt the page in your own files.'),
           note('Clamp is not a substitute for every breakpoint. Use it when one value can move smoothly between a sensible minimum and maximum.')
         ],

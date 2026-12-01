@@ -87,7 +87,7 @@
   &lt;button type=&quot;submit&quot;&gt;Save&lt;/button&gt;
 &lt;/form&gt;</code></pre>
         </div>
-          <p>Object.fromEntries turns the pairs into a plain object. Call event.preventDefault() in a submit listener to read the data without reloading the page. The submitter is the button that triggered the submit; it is included only for the button that was used.</p>
+          <p>Object.fromEntries turns the pairs into a plain object. Call event.preventDefault() in a submit listener to read the data without reloading the page. The submitter is the button that triggered submission. new FormData(form) leaves submit buttons out. In a submit listener, new FormData(form, event.submitter) can include the valid named button that was used.</p>
           <div class="code-block">
           <div class="code-head"><span class="code-lang">js</span></div>
           <pre><code>const form = document.querySelector(&#39;#signup&#39;);
@@ -98,7 +98,7 @@ form.addEventListener(&#39;submit&#39;, (event) =&gt; {
   console.log(data.name);
 });</code></pre>
         </div>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>A checkbox appears in FormData only when it is checked. A repeated name keeps every value, so use getAll to collect them; Object.fromEntries keeps only the last one. A submit button is included only when that button submitted the form.</p></aside>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>A checkbox appears in FormData only when it is checked. A repeated name keeps every value, so use getAll to collect them; Object.fromEntries keeps only the last one. To include a named submit button, pass it as the second argument when collecting the data.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">

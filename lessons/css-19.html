@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>Type that scales · CSS · Kodingu</title>
-  <meta name="description" content="Set a fluid heading with clamp and cap a paragraph at 60 characters per line. 8 min · CSS lesson from Kodingu.">
+  <meta name="description" content="Set a fluid heading with clamp and limit the reading measure to 60ch. 8 min · CSS lesson from Kodingu.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://kodingu.pages.dev/lessons/css-19">
   <meta property="og:site_name" content="Kodingu">
@@ -13,14 +13,14 @@
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://kodingu.pages.dev/lessons/css-19">
   <meta property="og:title" content="Type that scales · CSS · Kodingu">
-  <meta property="og:description" content="Set a fluid heading with clamp and cap a paragraph at 60 characters per line. 8 min · CSS lesson from Kodingu.">
+  <meta property="og:description" content="Set a fluid heading with clamp and limit the reading measure to 60ch. 8 min · CSS lesson from Kodingu.">
   <meta property="og:image" content="https://kodingu.pages.dev/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Kodingu, a quiet place to learn HTML, CSS, and JavaScript.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Type that scales · CSS · Kodingu">
-  <meta name="twitter:description" content="Set a fluid heading with clamp and cap a paragraph at 60 characters per line. 8 min · CSS lesson from Kodingu.">
+  <meta name="twitter:description" content="Set a fluid heading with clamp and limit the reading measure to 60ch. 8 min · CSS lesson from Kodingu.">
   <meta name="twitter:image" content="https://kodingu.pages.dev/assets/og-image.png">
   <meta name="theme-color" content="#F8F7F4" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#181918" media="(prefers-color-scheme: dark)">
@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="../assets/css/base.css">
   <link rel="stylesheet" href="../assets/css/app.css">
   <link rel="stylesheet" href="../assets/css/static.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Type that scales","description":"Set a fluid heading with clamp and cap a paragraph at 60 characters per line. 8 min · CSS lesson from Kodingu.","url":"https://kodingu.pages.dev/lessons/css-19","learningResourceType":"Lesson","educationalLevel":"Beginner","teaches":"Set a fluid heading with clamp and cap a paragraph at 60 characters per line.","timeRequired":"PT8M","inLanguage":"en","isPartOf":{"@type":"Course","name":"CSS","url":"https://kodingu.pages.dev/course-css"},"provider":{"@type":"Organization","name":"Kodingu","url":"https://kodingu.pages.dev/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Type that scales","description":"Set a fluid heading with clamp and limit the reading measure to 60ch. 8 min · CSS lesson from Kodingu.","url":"https://kodingu.pages.dev/lessons/css-19","learningResourceType":"Lesson","educationalLevel":"Beginner","teaches":"Set a fluid heading with clamp and limit the reading measure to 60ch.","timeRequired":"PT8M","inLanguage":"en","isPartOf":{"@type":"Course","name":"CSS","url":"https://kodingu.pages.dev/course-css"},"provider":{"@type":"Organization","name":"Kodingu","url":"https://kodingu.pages.dev/"}}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -73,7 +73,7 @@
           </div>
           <div class="goal">
             <span class="goal-label">Goal</span>
-            <p>Set a fluid heading with clamp and cap a paragraph at 60 characters per line.</p>
+            <p>Set a fluid heading with clamp and limit the reading measure to 60ch.</p>
           </div>
         </header>
 
@@ -89,7 +89,7 @@
   max-width: 55ch;
 }</code></pre>
         </div>
-          <p>Vw is one percent of the viewport width, so 4vw grows on a wider screen. Ch is the width of the zero glyph, which makes it a useful estimate for a line of text, not a count of characters: a line of narrow letters fits more than 60, and a line of wide ones fits fewer. A 55ch cap keeps a paragraph from becoming too wide to read.</p>
+          <p>Vw is one percent of the viewport width, so 4vw grows on a wider screen. Ch is the width of the zero glyph, which makes it a useful estimate for a line of text, not a count of characters: a line of narrow letters fits more than 60, and a line of wide ones fits fewer. A 60ch cap keeps the reading measure from getting too wide.</p>
           <p>Check the typography at text zoom as well as at different window widths. A clamp that works at 320px can still crowd the page at 200 percent zoom, and a line cap that ignores zoom can leave a very short measure. This is the last CSS lesson: apply it in the guided project A reading room, then adapt the page in your own files.</p>
           <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Clamp is not a substitute for every breakpoint. Use it when one value can move smoothly between a sensible minimum and maximum.</p></aside>
         </section>

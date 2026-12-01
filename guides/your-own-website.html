@@ -72,7 +72,7 @@
 
         <section class="theory" aria-label="Guide">
           <p>Every Kodingu exercise runs inside a restricted preview. That preview is useful for checking one idea, but it is not a website you own. This guide turns one complete page, a notes counter, into three files on your computer. The same steps apply to the projects you write later.</p>
-          <p>You do not need a framework, a package manager, or an account. You need a text editor and a browser. The example works when you open the file directly; a local server is only needed for features such as <code>fetch</code> or JavaScript modules, which this page does not use.</p>
+          <p>You do not need a framework, a package manager, or an account. You need a text editor and a browser. The example works when you open the file directly; use a local HTTP server when you try fetching local files or loading JavaScript modules.</p>
 
           <h2>The three files</h2>
           <p>Make a folder named <code>field-notes</code>. Inside it, create three files with these exact names:</p>
@@ -81,10 +81,10 @@
   styles.css
   script.js</code></pre>
           <p>Each file has one job. <code>index.html</code> holds the content and its structure. <code>styles.css</code> decides how that content looks. <code>script.js</code> changes the page when someone interacts with it.</p>
-          <p>The HTML connects the other two files. A <code>link</code> in the head loads the stylesheet. A <code>script</code> with <code>defer</code> loads the script after the HTML has been parsed, so the elements the script looks for already exist.</p>
+          <p>The HTML connects the other two files. A <code>link</code> in the head loads the stylesheet. A <code>script</code> with <code>defer</code> runs the script after the HTML has been parsed, so the elements the script looks for already exist.</p>
 
           <h2>index.html</h2>
-          <pre><code>&lt;!DOCTYPE html&gt;
+          <pre><code data-example-file="index.html">&lt;!DOCTYPE html&gt;
 &lt;html lang="en"&gt;
 &lt;head&gt;
   &lt;meta charset="UTF-8"&gt;
@@ -113,7 +113,7 @@
 &lt;/html&gt;</code></pre>
 
           <h2>styles.css</h2>
-          <pre><code>:root {
+          <pre><code data-example-file="styles.css">:root {
   --paper: #f8f7f4;
   --ink: #22231f;
   --muted: #5c5e56;
@@ -194,7 +194,7 @@ button:focus-visible {
 }</code></pre>
 
           <h2>script.js</h2>
-          <pre><code>const count = document.querySelector('#count');
+          <pre><code data-example-file="script.js">const count = document.querySelector('#count');
 const add = document.querySelector('#add');
 const reset = document.querySelector('#reset');
 
@@ -228,8 +228,9 @@ render();</code></pre>
           <p>When you later add <code>fetch</code>, ES modules, or a service worker, the browser may refuse to run the page from <code>file://</code>. Start a local server in the folder instead. If you have Python, run <code>python3 -m http.server 8000</code> and open <code>http://localhost:8000</code>. If you have Node.js, <code>npx serve</code> is another option. A server is not required for the example above.</p>
 
           <h2>Copy your Kodingu work</h2>
-          <p>The Kodingu editor holds one document with HTML, CSS, and JavaScript together. When you move an exercise out, split it by language: the markup goes into <code>index.html</code>, the rules go into <code>styles.css</code>, and the script goes into <code>script.js</code>.</p>
+          <p>Each lesson editor works in one language. CSS and JavaScript lessons supply the HTML they need in the preview. Recreate that markup in <code>index.html</code> before copying the rules into <code>styles.css</code> or the script into <code>script.js</code>. A guided project may already combine all three languages in one document. Its code download may be a single file.</p>
           <p>Keep the same ids and classes in the markup and the same selectors in the CSS and JavaScript. A selector such as <code>#count</code> only works while an element with <code>id="count"</code> exists. Renaming one side without the other is the most common reason a copied page does nothing.</p>
+          <p>The JavaScript lesson preview shows a snapshot. Kodingu can check clicks in its runner, while your own standalone page responds as you click or use the keyboard.</p>
           <p>Your drafts stay in this browser. Copy the code you want to keep into your own files before you clear site data, use a different browser, or delete learning data on the Progress page. The Progress page can back up learning progress and restore it, but that backup is not a copy of your drafts.</p>
           <p>Do not paste a script you do not understand into a page that holds real data. A standalone page has no Kodingu sandbox and no content security policy to limit it.</p>
 

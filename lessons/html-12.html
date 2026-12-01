@@ -84,8 +84,8 @@
           <pre><code>&lt;label for=&quot;email&quot;&gt;Email&lt;/label&gt;
 &lt;input id=&quot;email&quot; name=&quot;email&quot; type=&quot;email&quot; autocomplete=&quot;email&quot; required&gt;</code></pre>
         </div>
-          <p>The required attribute stops an empty submission. Autocomplete helps a browser fill the field with the right saved value. None of these attributes sends anything: a form needs an action and a submit control before it can submit.</p>
-          <p>The browser reports validity before submission. An empty required field fails, and an address that does not look like an email fails too. You can see both states with the submit button, without sending data anywhere.</p>
+          <p>The required attribute stops an empty submission. Autocomplete helps a browser fill the field with the right saved value. Submitting a form with an omitted or empty action uses the current document URL. The default method is GET, which puts named values in the URL query.</p>
+          <p>The browser ordinarily checks constraints on submission. An empty required field fails, and an address with the wrong shape fails too. The Kodingu preview restricts submission. To try normal submission, save the complete form from this exercise as email.html and open it directly from your computer. Submit it empty, then enter ada@example.com and submit again. The valid submission adds ?email=ada%40example.com to the local file URL. Use only the fake address.</p>
           <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>The browser check is a convenience, not a guarantee. A real form still checks every value on the server.</p></aside>
         </section>
 
@@ -94,7 +94,7 @@
             <h2 id="practice-heading">Your turn</h2>
             <span class="exercise-kicker">Challenge</span>
           </div>
-          <p class="challenge-prompt">Build a subscribe form with a labelled email field, a required value, email autocomplete, and a submit button. The form should not send anything; the browser should show the constraint states.</p>
+          <p class="challenge-prompt">Build a subscribe form with a labelled email field, a required value, email autocomplete, and a submit button. Check verifies the markup and input validity. Use the standalone file to observe normal submission.</p>
           <ul class="requirements">
             <li>Use one form.</li>
             <li>Use a label with for=&quot;email&quot; and the text &quot;Email&quot;.</li>

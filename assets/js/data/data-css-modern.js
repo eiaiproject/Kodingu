@@ -53,7 +53,7 @@ body {
 }`
           ),
           p('Custom properties start with two dashes. The var() function reads one. The name is case sensitive, so --ink and --Ink are different properties. A local declaration of --ink on .note wins for that element and its children, while body keeps the inherited :root value.'),
-          p('A fallback is the second argument: var(--accent, #275da8). It is used when the property is missing, or when its value is not valid at the point of substitution. A fallback does not repair a typo in the property name.'),
+          p('A fallback is the second argument: var(--accent, #275da8). It is used when the property is missing, or when it has no usable custom-property value, such as when a reference cycle makes it invalid. If --accent is 12px, var(--accent, blue) supplies 12px even to color, which cannot use it. Check the token name and the value separately.'),
           note('Use a fallback when a token is optional. Do not use it to hide a token that should always exist; a missing design token is usually a bug.')
         ],
         quiz(
@@ -190,7 +190,7 @@ body {
         'css-15',
         'Motion that respects the reader',
         9,
-        'Add a short hover transition and remove it for people who ask for less motion.',
+        'Ease a 2px hover lift over 150ms and disable both the transition and the lift for reduced motion.',
         [
           p('A transition moves a property from one value to another over time. A transform moves or scales the element without changing the layout of its neighbours. One hundred and fifty milliseconds is enough to feel smooth without delaying the reader.'),
           code(
@@ -207,9 +207,12 @@ body {
   .card {
     transition: none;
   }
+  .card:hover {
+    transform: none;
+  }
 }`
           ),
-          p('The hover rule only applies while the pointer is over the card, so a touch reader may never see it. The media query applies when the operating system reports that the reader prefers less motion. Removing only the transition leaves the jump; the reduced-motion rule should also remove the movement.'),
+          p('The hover rule only applies while the pointer is over the card, so a touch reader may never see it. The media query applies when the operating system reports that the reader prefers less motion. Removing only the transition leaves the jump; the reduced-motion rule should also remove the movement. The media query decides when the rule applies. It leaves specificity unchanged, so use .card:hover again to tie the original selector and win by coming later.'),
           note('Transition the property that changes, not all of them. transition: all hides which properties are animating and can surprise the reader. Never put essential information only in a hover state.')
         ],
         quiz(
@@ -228,7 +231,7 @@ body {
             'Give .card a transition on transform of 150ms.',
             'Lift .card:hover with translateY(-2px).',
             'Inside a prefers-reduced-motion: reduce query, set .card transition to none.',
-            'In the same query, set .card transform to none so it does not move.'
+            'In the same query, set .card:hover transform to none so it does not move.'
           ],
           `.card {
   padding: 1rem;
@@ -251,14 +254,17 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .card {
     transition: none;
+  }
+  .card:hover {
     transform: none;
   }
 }`,
-          'The transition belongs on the base rule. The media query wraps a second .card rule that removes both the transition and the transform.',
+          'The transition belongs on the base rule. Inside the query, match the selector that introduced each effect. Which selector actually lifts the card?',
           [
             check('The card transitions transform over 150ms.', ({ css }) =>
               cssHas(css, '.card', 'transition-property', 'transform') &&
-              cssHas(css, '.card', 'transition-duration', '150ms')
+              (cssHas(css, '.card', 'transition-duration', '150ms') ||
+                cssHas(css, '.card', 'transition-duration', '0.15s'))
             ),
             css('The hover state lifts the card by 2px.', '.card:hover', 'transform', 'translateY(-2px)'),
             css(
@@ -270,7 +276,7 @@ body {
             ),
             css(
               'Reduced motion removes the movement as well.',
-              '.card',
+              '.card:hover',
               'transform',
               'none',
               'prefers-reduced-motion: reduce'
@@ -283,7 +289,7 @@ body {
     {
       review: {
         prompt: 'Without scrolling back: where does a custom property inherit from, and what two things should a reduced-motion rule remove?',
-        answer: 'Custom properties inherit through the tree and follow the cascade, so a local declaration overrides the inherited one. A reduced-motion rule removes the transition and the movement itself.'
+        answer: 'Custom properties inherit through the tree and follow the cascade, so a local declaration overrides the inherited one. A reduced-motion rule removes the transition and the movement itself. Match the hover selector’s specificity so it can override the lift.'
       }
     }
   )

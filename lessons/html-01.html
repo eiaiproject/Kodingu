@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>A page is a tree · HTML · Kodingu</title>
-  <meta name="description" content="Write a complete HTML document with a language, an encoding, a title, and a heading. 8 min · HTML lesson from Kodingu.">
+  <meta name="description" content="Write a complete HTML document with a language, an encoding, viewport metadata, a title, and a heading. 8 min · HTML lesson from Kodingu.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://kodingu.pages.dev/lessons/html-01">
   <meta property="og:site_name" content="Kodingu">
@@ -13,14 +13,14 @@
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://kodingu.pages.dev/lessons/html-01">
   <meta property="og:title" content="A page is a tree · HTML · Kodingu">
-  <meta property="og:description" content="Write a complete HTML document with a language, an encoding, a title, and a heading. 8 min · HTML lesson from Kodingu.">
+  <meta property="og:description" content="Write a complete HTML document with a language, an encoding, viewport metadata, a title, and a heading. 8 min · HTML lesson from Kodingu.">
   <meta property="og:image" content="https://kodingu.pages.dev/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Kodingu, a quiet place to learn HTML, CSS, and JavaScript.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="A page is a tree · HTML · Kodingu">
-  <meta name="twitter:description" content="Write a complete HTML document with a language, an encoding, a title, and a heading. 8 min · HTML lesson from Kodingu.">
+  <meta name="twitter:description" content="Write a complete HTML document with a language, an encoding, viewport metadata, a title, and a heading. 8 min · HTML lesson from Kodingu.">
   <meta name="twitter:image" content="https://kodingu.pages.dev/assets/og-image.png">
   <meta name="theme-color" content="#F8F7F4" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#181918" media="(prefers-color-scheme: dark)">
@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="../assets/css/base.css">
   <link rel="stylesheet" href="../assets/css/app.css">
   <link rel="stylesheet" href="../assets/css/static.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"A page is a tree","description":"Write a complete HTML document with a language, an encoding, a title, and a heading. 8 min · HTML lesson from Kodingu.","url":"https://kodingu.pages.dev/lessons/html-01","learningResourceType":"Lesson","educationalLevel":"Beginner","teaches":"Write a complete HTML document with a language, an encoding, a title, and a heading.","timeRequired":"PT8M","inLanguage":"en","isPartOf":{"@type":"Course","name":"HTML","url":"https://kodingu.pages.dev/course-html"},"provider":{"@type":"Organization","name":"Kodingu","url":"https://kodingu.pages.dev/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"A page is a tree","description":"Write a complete HTML document with a language, an encoding, viewport metadata, a title, and a heading. 8 min · HTML lesson from Kodingu.","url":"https://kodingu.pages.dev/lessons/html-01","learningResourceType":"Lesson","educationalLevel":"Beginner","teaches":"Write a complete HTML document with a language, an encoding, viewport metadata, a title, and a heading.","timeRequired":"PT8M","inLanguage":"en","isPartOf":{"@type":"Course","name":"HTML","url":"https://kodingu.pages.dev/course-html"},"provider":{"@type":"Organization","name":"Kodingu","url":"https://kodingu.pages.dev/"}}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -73,7 +73,7 @@
           </div>
           <div class="goal">
             <span class="goal-label">Goal</span>
-            <p>Write a complete HTML document with a language, an encoding, a title, and a heading.</p>
+            <p>Write a complete HTML document with a language, an encoding, viewport metadata, a title, and a heading.</p>
           </div>
         </header>
 
@@ -102,6 +102,7 @@
 &lt;html lang=&quot;en&quot;&gt;
   &lt;head&gt;
     &lt;meta charset=&quot;UTF-8&quot;&gt;
+    &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
     &lt;title&gt;Reading plan&lt;/title&gt;
   &lt;/head&gt;
   &lt;body&gt;
@@ -109,7 +110,7 @@
   &lt;/body&gt;
 &lt;/html&gt;</code></pre>
         </div>
-          <p>Nested elements are children of the element that contains them. In the example, head and body are children of html, and h1 is a child of body. The head holds information about the page, like its title and character set. The body holds what people see.</p>
+          <p>Nested elements are children of the element that contains them. In the example, head and body are children of html, and h1 is a child of body. The head holds information about the page, like its title and character set. The viewport tag tells mobile browsers to use the device width as the page width and start at normal zoom. The body holds what people see.</p>
           <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Indentation is for humans. The browser collapses extra spaces in most text, but not inside pre. If a tag does not close where you intended, the browser repairs the tree silently, so tidy nesting is still your job.</p></aside>
         </section>
 
