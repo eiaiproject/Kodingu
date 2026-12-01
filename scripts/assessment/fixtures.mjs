@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs';
 const missing = {
   'html-01': [' initial-scale=1', ''],
   'html-02': ['</h3>', '</h3><h3>Extra</h3>'],
@@ -108,92 +109,7 @@ export function alternativeCounts() {
   return import('./alternatives.mjs').then(({ alternativeKindCounts }) => alternativeKindCounts());
 }
 
-const edgeCases = {
-  'html-01': [
-    ['charset', ['<meta charset="UTF-8">', '']],
-    ['conflicting-viewport', ['</head>', '<meta name="viewport" content="width=320"></head>']]
-  ],
-  'html-04': [
-    ['duplicate-target', ['</body>', '<p id="details">Extra</p></body>']]
-  ],
-  'html-07': [
-    ['non-quote-content', ['</blockquote>', '<p>Unrelated.</p></blockquote>']]
-  ],
-  'extra-html-01': [
-    ['separate-time-targets', ['<time datetime="2026-11-14">November 14</time>', '<time datetime="2026-11-15">November 14</time><time datetime="2026-11-14">November 15</time>']]
-  ],
-  'extra-html-02': [
-    ['split-column-headers', ['<th scope="col">Lessons</th>', '</tr><tr><th scope="col">Lessons</th>']]
-  ],
-  'html-06': [
-    ['invalid-svg', ["%3Crect width='160'", "%3Crect width='1'"]]
-  ],
-  'html-14': [
-    ['extra-header-row', ['</thead>', '<tr><td>Unexpected</td></tr></thead>']]
-  ],
-  'html-22': [
-    ['duplicate-title', ['</head>', '<meta property="og:title" content="Wrong title"></head>']],
-    ['invalid-image-url', ['https://example.com/field-notes.png', 'https://']]
-  ],
-  'html-23': [
-    ['invalid-context', ['https://schema.org', 'https://example.com/schema.org']],
-    ['duplicate-block', ['</head>', '<script type="application/ld+json">{"@type":"Event"}</script></head>']]
-  ],
-  'css-06': [
-    ['effective-border-color', ['.card {', 'main .card { border-color: red; }\n.card {']]
-  ],
-  'html-26': [
-    ['hidden-skip', ['href="#main"', 'href="#main" hidden']],
-    ['earlier-button', ['<body>', '<body><button type="button">Early control</button>']]
-  ],
-  'html-27': [
-    ['two-defaults', ['value="phone"', 'value="phone" checked']]
-  ],
-  'html-28': [
-    ['name-field', ['name="name"', 'name="alias"']]
-  ],
-  'html-29': [
-    ['heading-instead-of-paragraph', ['&lt;p&gt;Field notes&lt;/p&gt;', '&lt;h1&gt;Field notes&lt;/h1&gt;']]
-  ],
-  'html-21': [
-    ['conflict', ['content="index, follow"', 'content="index, noindex"']],
-    ['none', ['content="index, follow"', 'content="none"']],
-    ['substring', ['content="index, follow"', 'content="reindex"']],
-    ['second-tag', ['</head>', '<meta name="ROBOTS" content="noindex"></head>']],
-    ['duplicate-canonical', ['</head>', '<link rel="canonical" href="https://example.com/other"></head>']]
-  ],
-  'css-12': [
-    ['cards-display', ['.cards {\n  display: grid;', '.cards {\n  display: block;']],
-    ['padding', ['padding: 1.5rem;', 'padding: 0;']],
-    ['alignment', ['align-items: center;', 'align-items: start;']],
-    ['gap', ['gap: 1.5rem;', 'gap: 0;']],
-    ['breakpoint', ['min-width: 720px', 'min-width: 721px']],
-    ['override', ['@media', 'main .layout { display: block; }\n@media']]
-  ],
-  'css-18': [
-    ['padding', ['padding: 1rem;', '']],
-    ['height', ['height: 8rem;', '']],
-    ['cap', ['max-width: 100%;', 'max-width: 110%;']],
-    ['overflow', ['overflow: auto;', 'overflow: hidden;']],
-    ['fit', ['object-fit: cover;', 'object-fit: contain;']]
-  ],
-  'js-12': [
-    ['different-input-number', ['const count = 3;', 'const count = 4;']]
-  ],
-  'js-17': [
-    ['no-prevention', ['  event.preventDefault();', '']],
-    ['only-first-value', [".getAll('topics')", ".getAll('topics').slice(0, 1)"]]
-  ],
-  'extra-css-02': [
-    ['default-padding', ['padding: 1.5rem;', '']],
-    ['breakpoint', ['max-width: 640px', 'max-width: 641px']]
-  ],
-  'extra-css-01': [
-    ['border-color', ['4px solid #b23a2f', '4px solid #275da8']],
-    ['display-override', ['@media', '.ticket { display: block; }\n@media']],
-    ['breakpoint', ['max-width: 480px', 'max-width: 481px']]
-  ]
-};
+const edgeCases = JSON.parse(readFileSync(new URL('./edge-cases.json', import.meta.url), 'utf8'));
 
 export function criticalFixtures(exercise) {
   const cases = assessmentFixtures(exercise);

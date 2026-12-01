@@ -17,6 +17,13 @@ const rewrite = (...pairs) => (source) => {
   return output;
 };
 
+const alt = (kind, note, build) => ({
+  kind,
+  note,
+  build: Array.isArray(build) ? rewrite(...build) : build
+});
+const semantic = (note, build) => alt('semantic', note, build);
+
 const wrapBody = (source) =>
   source.replace('<body>', '<body>\n    <main>').replace('</body>', '    </main>\n  </body>');
 
@@ -248,95 +255,20 @@ const cases = {
     build: (source) =>
       source.replaceAll('#b23a2f', 'rgb(178, 58, 47)').replaceAll('#275da8', 'rgb(39, 93, 168)').replaceAll('#1f1d1a', 'rgb(31, 29, 26)')
   },
-  'css-04': {
-    kind: 'semantic',
-    note: 'Uses rgb() values for the text, surface and link colors.',
-    build: (source) =>
-      source.replace('#1f1d1a', 'rgb(31, 29, 26)').replace('#f3efe6', 'rgb(243, 239, 230)').replace('#b23a2f', 'rgb(178, 58, 47)')
-  },
-  'css-05': {
-    kind: 'semantic',
-    note: 'Uses the logical margin-block-end longhand for the paragraph spacing.',
-    build: swap('  margin-bottom: 1rem;', '  margin-block-end: 1rem;')
-  },
-  'css-06': {
-    kind: 'semantic',
-    note: 'Splits the border into longhands and the margin into logical block and inline values.',
-    build: rewrite(
-      ['  border: 1px solid #1f1d1a;', '  border-width: 1px;\n  border-style: solid;\n  border-color: #1f1d1a;'],
-      ['  margin: 1rem 0;', '  margin-block: 1rem;\n  margin-inline: 0;']
-    )
-  },
-  'css-07': {
-    kind: 'semantic',
-    note: 'Writes the flex shorthand as its three longhands.',
-    build: swap('  flex: 1 1 6rem;', '  flex-grow: 1;\n  flex-shrink: 1;\n  flex-basis: 6rem;')
-  },
-  'css-08': {
-    kind: 'semantic',
-    note: 'Uses the logical min-block-size property for the same 12rem floor.',
-    build: swap('  min-height: 12rem;', '  min-block-size: 12rem;')
-  },
-  'css-09': {
-    kind: 'semantic',
-    note: 'Writes both shrinkable tracks explicitly instead of using repeat().',
-    build: rewrite(
-      ['repeat(2, minmax(0, 1fr))', 'minmax(0, 1fr) minmax(0, 1fr)'],
-      ['gap: 1rem;', 'gap: 16px;']
-    )
-  },
-  'css-10': {
-    kind: 'semantic',
-    note: 'Splits the wide span into grid-column-start and grid-column-end.',
-    build: swap('  grid-column: 1 / -1;', '  grid-column-start: 1;\n  grid-column-end: -1;')
-  },
-  'css-11': {
-    kind: 'semantic',
-    note: 'Adds the screen media type to the required min-width query.',
-    build: swap('@media (min-width: 640px)', '@media screen and (min-width: 640px)')
-  },
-  'css-12': {
-    kind: 'semantic',
-    note: 'Uses explicit equal tracks and logical padding longhands.',
-    build: rewrite(
-      ['  padding: 1.5rem;', '  padding-block: 1.5rem;\n  padding-inline: 1.5rem;'],
-      ['grid-template-columns: repeat(2, 1fr);', 'grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);']
-    )
-  },
-  'css-13': {
-    kind: 'semantic',
-    note: 'Uses the background-color longhand and an equivalent rgb() fallback color.',
-    build: rewrite(
-      ['  background: var(--paper);', '  background-color: var(--paper);'],
-      ['var(--accent, #275da8)', 'var(--accent, rgb(39, 93, 168))']
-    )
-  },
-  'css-14': {
-    kind: 'semantic',
-    note: 'Uses logical inset properties that resolve to the same top and right edges.',
-    build: swap('  top: 0;\n  right: 0;', '  inset-block-start: 0;\n  inset-inline-end: 0;')
-  },
-  'css-15': {
-    kind: 'semantic',
-    note: 'Uses transition-property and transition-duration longhands plus the accepted 0.15s duration.',
-    build: swap('  transition: transform 150ms ease;', '  transition-property: transform;\n  transition-duration: 0.15s;')
-  },
-  'css-16': {
-    kind: 'semantic',
-    note: 'Uses rgb() values for the border and surface; CSSOM resolves them to the required colors.',
-    build: rewrite(
-      ['1px solid #d6cfc2', '1px solid rgb(214, 207, 194)'],
-      ['background: #ffffff', 'background: rgb(255, 255, 255)']
-    )
-  },
-  'css-17': {
-    kind: 'semantic',
-    note: 'Uses an rgb() outline color and single-quoted generated content.',
-    build: rewrite(
-      ['outline: 2px solid #b23a2f', 'outline: 2px solid rgb(178, 58, 47)'],
-      ['content: "New"', "content: 'New'"]
-    )
-  },
+  'css-04': semantic('Uses rgb() values for the text, surface and link colors.', [['#1f1d1a', 'rgb(31, 29, 26)'], ['#f3efe6', 'rgb(243, 239, 230)'], ['#b23a2f', 'rgb(178, 58, 47)']]),
+  'css-05': semantic('Uses the logical margin-block-end longhand for the paragraph spacing.', swap('  margin-bottom: 1rem;', '  margin-block-end: 1rem;')),
+  'css-06': semantic('Splits the border into longhands and the margin into logical block and inline values.', [['  border: 1px solid #1f1d1a;', '  border-width: 1px;\n  border-style: solid;\n  border-color: #1f1d1a;'], ['  margin: 1rem 0;', '  margin-block: 1rem;\n  margin-inline: 0;']]),
+  'css-07': semantic('Writes the flex shorthand as its three longhands.', swap('  flex: 1 1 6rem;', '  flex-grow: 1;\n  flex-shrink: 1;\n  flex-basis: 6rem;')),
+  'css-08': semantic('Uses the logical min-block-size property for the same 12rem floor.', swap('  min-height: 12rem;', '  min-block-size: 12rem;')),
+  'css-09': semantic('Writes both shrinkable tracks explicitly instead of using repeat().', [['repeat(2, minmax(0, 1fr))', 'minmax(0, 1fr) minmax(0, 1fr)'], ['gap: 1rem;', 'gap: 16px;']]),
+  'css-10': semantic('Splits the wide span into grid-column-start and grid-column-end.', swap('  grid-column: 1 / -1;', '  grid-column-start: 1;\n  grid-column-end: -1;')),
+  'css-11': semantic('Adds the screen media type to the required min-width query.', swap('@media (min-width: 640px)', '@media screen and (min-width: 640px)')),
+  'css-12': semantic('Uses explicit equal tracks and logical padding longhands.', [['  padding: 1.5rem;', '  padding-block: 1.5rem;\n  padding-inline: 1.5rem;'], ['grid-template-columns: repeat(2, 1fr);', 'grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);']]),
+  'css-13': semantic('Uses the background-color longhand and an equivalent rgb() fallback color.', [['  background: var(--paper);', '  background-color: var(--paper);'], ['var(--accent, #275da8)', 'var(--accent, rgb(39, 93, 168))']]),
+  'css-14': semantic('Uses logical inset properties that resolve to the same top and right edges.', swap('  top: 0;\n  right: 0;', '  inset-block-start: 0;\n  inset-inline-end: 0;')),
+  'css-15': semantic('Uses transition-property and transition-duration longhands plus the accepted 0.15s duration.', swap('  transition: transform 150ms ease;', '  transition-property: transform;\n  transition-duration: 0.15s;')),
+  'css-16': semantic('Uses rgb() values for the border and surface; CSSOM resolves them to the required colors.', [['1px solid #d6cfc2', '1px solid rgb(214, 207, 194)'], ['background: #ffffff', 'background: rgb(255, 255, 255)']]),
+  'css-17': semantic('Uses an rgb() outline color and single-quoted generated content.', [['outline: 2px solid #b23a2f', 'outline: 2px solid rgb(178, 58, 47)'], ['content: "New"', "content: 'New'"]]),
   'css-18': {
     kind: 'semantic',
     note: 'Uses logical padding longhands for the required 1rem on every side.',
