@@ -111,7 +111,8 @@ function runnerDocument(source, preview, requestId, tests) {
     targetOrigin: window.location.origin,
     tests: tests.map((test, index) => ({
       id: index,
-      run: test.source || (test.run || test).toString(),
+      run: test.probe ? null : (test.run || test).toString(),
+      probe: test.probe || null,
       async: test.async === true
     }))
   }).replaceAll('<', String.raw`\u003c`);

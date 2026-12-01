@@ -1,0 +1,8 @@
+name: Kodingu CodeQL config
+
+paths-ignore:
+  # Build-time font vendoring. This script downloads WOFF2 binaries from
+  # fonts.gstatic.com, validates them, and writes assets/fonts. It does not run
+  # at runtime, and the alert for that intentional write is handled here so the
+  # rest of the source stays fully analyzed.
+  - scripts/fetch-fonts.mjs

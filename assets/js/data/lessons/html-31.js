@@ -14,7 +14,8 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf
+  textsOf,
+  evaluateProbe
 } = dataHelpers;
 
 export const lesson = {
@@ -76,7 +77,11 @@ export const lesson = {
           "kind": "exists",
           "selector": "svg"
         },
-        "run": (({ doc }) => Boolean(doc.querySelector("svg")))
+        "probe": {
+          "kind": "exists",
+          "selector": "svg"
+        },
+        "run": (context) => evaluateProbe({"kind":"exists","selector":"svg"}, context)
       },
       {
         "label": "The SVG defines a coordinate system.",
@@ -86,7 +91,13 @@ export const lesson = {
           "name": "viewBox",
           "expected": "0 0 120 60"
         },
-        "run": (({ doc }) => doc.querySelector("svg")?.getAttribute("viewBox") === "0 0 120 60")
+        "probe": {
+          "kind": "attr",
+          "selector": "svg",
+          "name": "viewBox",
+          "expected": "0 0 120 60"
+        },
+        "run": (context) => evaluateProbe({"kind":"attr","selector":"svg","name":"viewBox","expected":"0 0 120 60"}, context)
       },
       {
         "label": "The SVG title names the drawing.",
@@ -95,7 +106,12 @@ export const lesson = {
           "selector": "svg title",
           "expected": "A vermilion bar"
         },
-        "run": (({ doc }) => textOf(doc, "svg title") === "A vermilion bar")
+        "probe": {
+          "kind": "text",
+          "selector": "svg title",
+          "expected": "A vermilion bar"
+        },
+        "run": (context) => evaluateProbe({"kind":"text","selector":"svg title","expected":"A vermilion bar"}, context)
       },
       {
         "label": "The SVG description explains the drawing.",
@@ -104,7 +120,12 @@ export const lesson = {
           "selector": "svg desc",
           "expected": "A red rectangle on a paper background."
         },
-        "run": (({ doc }) => textOf(doc, "svg desc") === "A red rectangle on a paper background.")
+        "probe": {
+          "kind": "text",
+          "selector": "svg desc",
+          "expected": "A red rectangle on a paper background."
+        },
+        "run": (context) => evaluateProbe({"kind":"text","selector":"svg desc","expected":"A red rectangle on a paper background."}, context)
       },
       {
         "label": "The rectangle has the expected size and position.",

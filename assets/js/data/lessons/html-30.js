@@ -14,7 +14,8 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf
+  textsOf,
+  evaluateProbe
 } = dataHelpers;
 
 export const lesson = {
@@ -75,7 +76,11 @@ export const lesson = {
           "kind": "exists",
           "selector": "canvas#chart"
         },
-        "run": (({ doc }) => Boolean(doc.querySelector("canvas#chart")))
+        "probe": {
+          "kind": "exists",
+          "selector": "canvas#chart"
+        },
+        "run": (context) => evaluateProbe({"kind":"exists","selector":"canvas#chart"}, context)
       },
       {
         "label": "The canvas has a drawing size.",
@@ -92,7 +97,13 @@ export const lesson = {
           "name": "role",
           "expected": "img"
         },
-        "run": (({ doc }) => doc.querySelector("canvas")?.getAttribute("role") === "img")
+        "probe": {
+          "kind": "attr",
+          "selector": "canvas",
+          "name": "role",
+          "expected": "img"
+        },
+        "run": (context) => evaluateProbe({"kind":"attr","selector":"canvas","name":"role","expected":"img"}, context)
       },
       {
         "label": "The canvas has an accessible label.",
@@ -102,7 +113,13 @@ export const lesson = {
           "name": "aria-label",
           "expected": "A simple bar chart"
         },
-        "run": (({ doc }) => doc.querySelector("canvas")?.getAttribute("aria-label") === "A simple bar chart")
+        "probe": {
+          "kind": "attr",
+          "selector": "canvas",
+          "name": "aria-label",
+          "expected": "A simple bar chart"
+        },
+        "run": (context) => evaluateProbe({"kind":"attr","selector":"canvas","name":"aria-label","expected":"A simple bar chart"}, context)
       },
       {
         "label": "The canvas contains fallback text.",

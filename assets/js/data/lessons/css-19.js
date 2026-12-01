@@ -14,7 +14,8 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf
+  textsOf,
+  evaluateProbe
 } = dataHelpers;
 
 export const lesson = {
@@ -76,7 +77,13 @@ export const lesson = {
           "property": "font-size",
           "expected": "clamp(1.75rem, 4vw, 2.5rem)"
         },
-        "run": (({ css: source }) => cssHas(source, ".title", "font-size", "clamp(1.75rem, 4vw, 2.5rem)"))
+        "probe": {
+          "kind": "css",
+          "selector": ".title",
+          "property": "font-size",
+          "expected": "clamp(1.75rem, 4vw, 2.5rem)"
+        },
+        "run": (context) => evaluateProbe({"kind":"css","selector":".title","property":"font-size","expected":"clamp(1.75rem, 4vw, 2.5rem)"}, context)
       },
       {
         "label": "The paragraph is capped at 60ch.",
@@ -86,7 +93,13 @@ export const lesson = {
           "property": "max-width",
           "expected": "60ch"
         },
-        "run": (({ css: source }) => cssHas(source, ".lede", "max-width", "60ch"))
+        "probe": {
+          "kind": "css",
+          "selector": ".lede",
+          "property": "max-width",
+          "expected": "60ch"
+        },
+        "run": (context) => evaluateProbe({"kind":"css","selector":".lede","property":"max-width","expected":"60ch"}, context)
       }
     ]
   }

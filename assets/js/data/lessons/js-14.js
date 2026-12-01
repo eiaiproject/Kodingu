@@ -14,7 +14,8 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf
+  textsOf,
+  evaluateProbe
 } = dataHelpers;
 
 export const lesson = {
@@ -76,7 +77,12 @@ export const lesson = {
           "selector": "#title",
           "expected": "Classes"
         },
-        "run": (({ doc }) => textOf(doc, "#title") === "Classes")
+        "probe": {
+          "kind": "text",
+          "selector": "#title",
+          "expected": "Classes"
+        },
+        "run": (context) => evaluateProbe({"kind":"text","selector":"#title","expected":"Classes"}, context)
       },
       {
         "label": "The label combines the title and minutes.",
@@ -85,7 +91,12 @@ export const lesson = {
           "selector": "#label",
           "expected": "Classes (9 min)"
         },
-        "run": (({ doc }) => textOf(doc, "#label") === "Classes (9 min)")
+        "probe": {
+          "kind": "text",
+          "selector": "#label",
+          "expected": "Classes (9 min)"
+        },
+        "run": (context) => evaluateProbe({"kind":"text","selector":"#label","expected":"Classes (9 min)"}, context)
       },
       {
         "label": "A second instance keeps its own title.",
@@ -94,7 +105,12 @@ export const lesson = {
           "selector": "#second",
           "expected": "Objects"
         },
-        "run": (({ doc }) => textOf(doc, "#second") === "Objects")
+        "probe": {
+          "kind": "text",
+          "selector": "#second",
+          "expected": "Objects"
+        },
+        "run": (context) => evaluateProbe({"kind":"text","selector":"#second","expected":"Objects"}, context)
       },
       {
         "label": "The source declares a Note class.",

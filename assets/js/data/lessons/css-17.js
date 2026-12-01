@@ -14,7 +14,8 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf
+  textsOf,
+  evaluateProbe
 } = dataHelpers;
 
 export const lesson = {
@@ -78,7 +79,13 @@ export const lesson = {
           "property": "color",
           "expected": "#b23a2f"
         },
-        "run": (({ css: source }) => cssHas(source, ".link:hover", "color", "#b23a2f"))
+        "probe": {
+          "kind": "css",
+          "selector": ".link:hover",
+          "property": "color",
+          "expected": "#b23a2f"
+        },
+        "run": (context) => evaluateProbe({"kind":"css","selector":".link:hover","property":"color","expected":"#b23a2f"}, context)
       },
       {
         "label": "The keyboard focus ring is visible.",
@@ -88,7 +95,13 @@ export const lesson = {
           "property": "outline",
           "expected": "2px solid #b23a2f"
         },
-        "run": (({ css: source }) => cssHas(source, ".link:focus-visible", "outline", "2px solid #b23a2f"))
+        "probe": {
+          "kind": "css",
+          "selector": ".link:focus-visible",
+          "property": "outline",
+          "expected": "2px solid #b23a2f"
+        },
+        "run": (context) => evaluateProbe({"kind":"css","selector":".link:focus-visible","property":"outline","expected":"2px solid #b23a2f"}, context)
       },
       {
         "label": "The focus ring sits away from the text.",
@@ -98,7 +111,13 @@ export const lesson = {
           "property": "outline-offset",
           "expected": "2px"
         },
-        "run": (({ css: source }) => cssHas(source, ".link:focus-visible", "outline-offset", "2px"))
+        "probe": {
+          "kind": "css",
+          "selector": ".link:focus-visible",
+          "property": "outline-offset",
+          "expected": "2px"
+        },
+        "run": (context) => evaluateProbe({"kind":"css","selector":".link:focus-visible","property":"outline-offset","expected":"2px"}, context)
       },
       {
         "label": "The note has a generated New label.",

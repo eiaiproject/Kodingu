@@ -14,7 +14,8 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf
+  textsOf,
+  evaluateProbe
 } = dataHelpers;
 
 export const lesson = {
@@ -77,7 +78,12 @@ export const lesson = {
           "selector": "iframe",
           "expected": 1
         },
-        "run": (({ doc }) => doc.querySelectorAll("iframe").length === 1)
+        "probe": {
+          "kind": "count",
+          "selector": "iframe",
+          "expected": 1
+        },
+        "run": (context) => evaluateProbe({"kind":"count","selector":"iframe","expected":1}, context)
       },
       {
         "label": "The iframe has a descriptive title.",
@@ -87,7 +93,13 @@ export const lesson = {
           "name": "title",
           "expected": "Field notes preview"
         },
-        "run": (({ doc }) => doc.querySelector("iframe")?.getAttribute("title") === "Field notes preview")
+        "probe": {
+          "kind": "attr",
+          "selector": "iframe",
+          "name": "title",
+          "expected": "Field notes preview"
+        },
+        "run": (context) => evaluateProbe({"kind":"attr","selector":"iframe","name":"title","expected":"Field notes preview"}, context)
       },
       {
         "label": "The frame embeds the field notes paragraph.",
@@ -105,7 +117,13 @@ export const lesson = {
           "name": "loading",
           "expected": "lazy"
         },
-        "run": (({ doc }) => doc.querySelector("iframe")?.getAttribute("loading") === "lazy")
+        "probe": {
+          "kind": "attr",
+          "selector": "iframe",
+          "name": "loading",
+          "expected": "lazy"
+        },
+        "run": (context) => evaluateProbe({"kind":"attr","selector":"iframe","name":"loading","expected":"lazy"}, context)
       },
       {
         "label": "The frame reserves its size.",

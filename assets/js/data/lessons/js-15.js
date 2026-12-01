@@ -14,7 +14,8 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf
+  textsOf,
+  evaluateProbe
 } = dataHelpers;
 
 export const lesson = {
@@ -77,7 +78,12 @@ export const lesson = {
           "selector": "#title",
           "expected": "Field notes"
         },
-        "run": (({ doc }) => textOf(doc, "#title") === "Field notes")
+        "probe": {
+          "kind": "text",
+          "selector": "#title",
+          "expected": "Field notes"
+        },
+        "run": (context) => evaluateProbe({"kind":"text","selector":"#title","expected":"Field notes"}, context)
       },
       {
         "label": "The page shows the parsed count.",
@@ -86,7 +92,12 @@ export const lesson = {
           "selector": "#summary",
           "expected": "3 notes"
         },
-        "run": (({ doc }) => textOf(doc, "#summary") === "3 notes")
+        "probe": {
+          "kind": "text",
+          "selector": "#summary",
+          "expected": "3 notes"
+        },
+        "run": (context) => evaluateProbe({"kind":"text","selector":"#summary","expected":"3 notes"}, context)
       },
       {
         "label": "A fulfilled valid payload ends as loaded.",
@@ -95,7 +106,12 @@ export const lesson = {
           "selector": "#status",
           "expected": "Loaded."
         },
-        "run": (({ doc }) => textOf(doc, "#status") === "Loaded.")
+        "probe": {
+          "kind": "text",
+          "selector": "#status",
+          "expected": "Loaded."
+        },
+        "run": (context) => evaluateProbe({"kind":"text","selector":"#status","expected":"Loaded."}, context)
       },
       {
         "label": "A rejected promise shows the failure message.",

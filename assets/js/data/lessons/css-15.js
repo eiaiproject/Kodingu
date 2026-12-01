@@ -14,7 +14,8 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf
+  textsOf,
+  evaluateProbe
 } = dataHelpers;
 
 export const lesson = {
@@ -81,7 +82,13 @@ export const lesson = {
           "property": "transform",
           "expected": "translateY(-2px)"
         },
-        "run": (({ css: source }) => cssHas(source, ".card:hover", "transform", "translateY(-2px)"))
+        "probe": {
+          "kind": "css",
+          "selector": ".card:hover",
+          "property": "transform",
+          "expected": "translateY(-2px)"
+        },
+        "run": (context) => evaluateProbe({"kind":"css","selector":".card:hover","property":"transform","expected":"translateY(-2px)"}, context)
       },
       {
         "label": "Reduced motion removes the transition.",
@@ -92,7 +99,14 @@ export const lesson = {
           "expected": "none",
           "media": "prefers-reduced-motion: reduce"
         },
-        "run": (({ css: source }) => cssHas(source, ".card", "transition", "none", "prefers-reduced-motion: reduce"))
+        "probe": {
+          "kind": "css",
+          "selector": ".card",
+          "property": "transition",
+          "expected": "none",
+          "media": "prefers-reduced-motion: reduce"
+        },
+        "run": (context) => evaluateProbe({"kind":"css","selector":".card","property":"transition","expected":"none","media":"prefers-reduced-motion: reduce"}, context)
       },
       {
         "label": "Reduced motion removes the movement as well.",
@@ -103,7 +117,14 @@ export const lesson = {
           "expected": "none",
           "media": "prefers-reduced-motion: reduce"
         },
-        "run": (({ css: source }) => cssHas(source, ".card:hover", "transform", "none", "prefers-reduced-motion: reduce"))
+        "probe": {
+          "kind": "css",
+          "selector": ".card:hover",
+          "property": "transform",
+          "expected": "none",
+          "media": "prefers-reduced-motion: reduce"
+        },
+        "run": (context) => evaluateProbe({"kind":"css","selector":".card:hover","property":"transform","expected":"none","media":"prefers-reduced-motion: reduce"}, context)
       }
     ]
   }

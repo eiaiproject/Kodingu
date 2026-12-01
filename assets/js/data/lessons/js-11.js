@@ -14,7 +14,8 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf
+  textsOf,
+  evaluateProbe
 } = dataHelpers;
 
 export const lesson = {
@@ -77,7 +78,12 @@ export const lesson = {
           "selector": "#result",
           "expected": "Field notes: 3 notes"
         },
-        "run": (({ doc }) => textOf(doc, "#result") === "Field notes: 3 notes")
+        "probe": {
+          "kind": "text",
+          "selector": "#result",
+          "expected": "Field notes: 3 notes"
+        },
+        "run": (context) => evaluateProbe({"kind":"text","selector":"#result","expected":"Field notes: 3 notes"}, context)
       },
       {
         "label": "The failure shows the error name.",
@@ -86,7 +92,12 @@ export const lesson = {
           "selector": "#fallback",
           "expected": "Fallback used: SyntaxError"
         },
-        "run": (({ doc }) => textOf(doc, "#fallback") === "Fallback used: SyntaxError")
+        "probe": {
+          "kind": "text",
+          "selector": "#fallback",
+          "expected": "Fallback used: SyntaxError"
+        },
+        "run": (context) => evaluateProbe({"kind":"text","selector":"#fallback","expected":"Fallback used: SyntaxError"}, context)
       },
       {
         "label": "The script handles both paths with try and catch.",

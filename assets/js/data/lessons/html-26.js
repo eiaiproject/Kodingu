@@ -14,7 +14,8 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf
+  textsOf,
+  evaluateProbe
 } = dataHelpers;
 
 export const lesson = {
@@ -91,7 +92,11 @@ export const lesson = {
           "kind": "exists",
           "selector": "header"
         },
-        "run": (({ doc }) => Boolean(doc.querySelector("header")))
+        "probe": {
+          "kind": "exists",
+          "selector": "header"
+        },
+        "run": (context) => evaluateProbe({"kind":"exists","selector":"header"}, context)
       },
       {
         "label": "The navigation is labelled and contains a link.",
@@ -108,7 +113,11 @@ export const lesson = {
           "kind": "exists",
           "selector": "main#main h1"
         },
-        "run": (({ doc }) => Boolean(doc.querySelector("main#main h1")))
+        "probe": {
+          "kind": "exists",
+          "selector": "main#main h1"
+        },
+        "run": (context) => evaluateProbe({"kind":"exists","selector":"main#main h1"}, context)
       },
       {
         "label": "The page has a footer.",
@@ -116,7 +125,11 @@ export const lesson = {
           "kind": "exists",
           "selector": "footer"
         },
-        "run": (({ doc }) => Boolean(doc.querySelector("footer")))
+        "probe": {
+          "kind": "exists",
+          "selector": "footer"
+        },
+        "run": (context) => evaluateProbe({"kind":"exists","selector":"footer"}, context)
       }
     ]
   }

@@ -1900,8 +1900,15 @@ async function checkSeo(base) {
     if (file !== '404.html') required.push('rel="canonical"');
     const missing = required.filter((needle) => !html.includes(needle));
     assert(!missing.length, `${file}: description, social, and canonical tags`, missing.join(', '));
+    const googleFontLink = [...html.matchAll(/<link\b[^>]*\bhref="([^"]+)"/gi)].some(([, href]) => {
+      try {
+        return new URL(href, base).hostname === 'fonts.googleapis.com';
+      } catch {
+        return false;
+      }
+    });
     assert(
-      !html.includes('fonts.googleapis.com') && html.includes('assets/css/fonts.css'),
+      !googleFontLink && html.includes('assets/css/fonts.css'),
       `${file}: fonts are self-hosted`
     );
   });

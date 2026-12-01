@@ -48,85 +48,99 @@ export const lessonModule = (id, title, description, lessons, extra = {}) => ({
   lessons
 });
 
-const makeTest = (label, run, source, evidence) => ({
+const makeTest = (label, run, probe, evidence) => ({
   label,
   run,
-  ...(source ? { source } : {}),
+  ...(probe ? { probe } : {}),
   ...(evidence ? { evidence } : {})
 });
 
-export const check = makeTest;
+export const check = (label, run) => makeTest(label, run);
 export const raw = (label, pattern) =>
   makeTest(
     label,
     ({ raw: source }) => pattern.test(source),
-    `({ raw: source }) => ${pattern.toString()}.test(source)`
+    { kind: 'raw', pattern: pattern.source, flags: pattern.flags }
   );
-export const exists = (label, selector) =>
-  makeTest(
+export const exists = (label, selector) => {
+  const probe = { kind: 'exists', selector };
+  return makeTest(
     label,
     ({ doc }) => Boolean(doc.querySelector(selector)),
-    `({ doc }) => Boolean(doc.querySelector(${JSON.stringify(selector)}))`,
-    { kind: 'exists', selector }
+    probe,
+    probe
   );
-export const text = (label, selector, expected) =>
-  makeTest(
+};
+export const text = (label, selector, expected) => {
+  const probe = { kind: 'text', selector, expected };
+  return makeTest(
     label,
     ({ doc }) => textOf(doc, selector) === expected,
-    `({ doc }) => textOf(doc, ${JSON.stringify(selector)}) === ${JSON.stringify(expected)}`,
-    { kind: 'text', selector, expected }
+    probe,
+    probe
   );
-export const texts = (label, selector, expected) =>
-  makeTest(
+};
+export const texts = (label, selector, expected) => {
+  const probe = { kind: 'texts', selector, expected };
+  return makeTest(
     label,
     ({ doc }) => textsOf(doc, selector).join('|') === expected.join('|'),
-    `({ doc }) => textsOf(doc, ${JSON.stringify(selector)}).join('|') === ${JSON.stringify(expected.join('|'))}`,
-    { kind: 'texts', selector, expected }
+    probe,
+    probe
   );
-export const attr = (label, selector, name, expected) =>
-  makeTest(
+};
+export const attr = (label, selector, name, expected) => {
+  const probe = { kind: 'attr', selector, name, expected };
+  return makeTest(
     label,
     ({ doc }) => doc.querySelector(selector)?.getAttribute(name) === expected,
-    `({ doc }) => doc.querySelector(${JSON.stringify(selector)})?.getAttribute(${JSON.stringify(name)}) === ${JSON.stringify(expected)}`,
-    { kind: 'attr', selector, name, expected }
+    probe,
+    probe
   );
-export const attrIncludes = (label, selector, name, expected) =>
-  makeTest(
+};
+export const attrIncludes = (label, selector, name, expected) => {
+  const probe = { kind: 'attrIncludes', selector, name, expected };
+  return makeTest(
     label,
     ({ doc }) => (doc.querySelector(selector)?.getAttribute(name) || '').includes(expected),
-    `({ doc }) => (doc.querySelector(${JSON.stringify(selector)})?.getAttribute(${JSON.stringify(name)}) || '').includes(${JSON.stringify(expected)})`,
-    { kind: 'attrIncludes', selector, name, expected }
+    probe,
+    probe
   );
-export const attrStarts = (label, selector, name, expected) =>
-  makeTest(
+};
+export const attrStarts = (label, selector, name, expected) => {
+  const probe = { kind: 'attrStarts', selector, name, expected };
+  return makeTest(
     label,
     ({ doc }) => (doc.querySelector(selector)?.getAttribute(name) || '').startsWith(expected),
-    `({ doc }) => (doc.querySelector(${JSON.stringify(selector)})?.getAttribute(${JSON.stringify(name)}) || '').startsWith(${JSON.stringify(expected)})`,
-    { kind: 'attrStarts', selector, name, expected }
+    probe,
+    probe
   );
-export const count = (label, selector, expected) =>
-  makeTest(
+};
+export const count = (label, selector, expected) => {
+  const probe = { kind: 'count', selector, expected };
+  return makeTest(
     label,
     ({ doc }) => doc.querySelectorAll(selector).length === expected,
-    `({ doc }) => doc.querySelectorAll(${JSON.stringify(selector)}).length === ${expected}`,
-    { kind: 'count', selector, expected }
+    probe,
+    probe
   );
-const cssSource = (helper, selector, property, expected, media) => {
-  const mediaArgument = media === undefined ? '' : `, ${JSON.stringify(media)}`;
-  return `({ css: source }) => ${helper}(source, ${JSON.stringify(selector)}, ${JSON.stringify(property)}, ${JSON.stringify(expected)}${mediaArgument})`;
 };
 
-export const css = (label, selector, property, expected, media) =>
-  makeTest(
+export const css = (label, selector, property, expected, media) => {
+  const probe = { kind: 'css', selector, property, expected, media };
+  return makeTest(
     label,
     ({ css: source }) => cssHasRule(source, selector, property, expected, media),
-    cssSource('cssHas', selector, property, expected, media),
-    { kind: 'css', selector, property, expected, media }
+    probe,
+    probe
   );
-export const cssIncludes = (label, selector, property, expected) =>
-  makeTest(
+};
+export const cssIncludes = (label, selector, property, expected) => {
+  const probe = { kind: 'cssIncludes', selector, property, expected };
+  return makeTest(
     label,
     ({ css: source }) => cssIncludesRule(source, selector, property, expected),
-    cssSource('cssIncludes', selector, property, expected),
-    { kind: 'cssIncludes', selector, property, expected }
+    probe,
+    probe
   );
+};

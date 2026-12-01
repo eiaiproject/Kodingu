@@ -14,7 +14,8 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf
+  textsOf,
+  evaluateProbe
 } = dataHelpers;
 
 export const lesson = {
@@ -87,7 +88,12 @@ export const lesson = {
           "selector": "form fieldset > legend",
           "expected": "Contact preference"
         },
-        "run": (({ doc }) => textOf(doc, "form fieldset > legend") === "Contact preference")
+        "probe": {
+          "kind": "text",
+          "selector": "form fieldset > legend",
+          "expected": "Contact preference"
+        },
+        "run": (context) => evaluateProbe({"kind":"text","selector":"form fieldset > legend","expected":"Contact preference"}, context)
       },
       {
         "label": "There are two contact choices.",
@@ -96,7 +102,12 @@ export const lesson = {
           "selector": "input[type=\"radio\"][name=\"contact\"]",
           "expected": 2
         },
-        "run": (({ doc }) => doc.querySelectorAll("input[type=\"radio\"][name=\"contact\"]").length === 2)
+        "probe": {
+          "kind": "count",
+          "selector": "input[type=\"radio\"][name=\"contact\"]",
+          "expected": 2
+        },
+        "run": (context) => evaluateProbe({"kind":"count","selector":"input[type=\"radio\"][name=\"contact\"]","expected":2}, context)
       },
       {
         "label": "Both labels point at their inputs.",

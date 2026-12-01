@@ -14,7 +14,8 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf
+  textsOf,
+  evaluateProbe
 } = dataHelpers;
 
 export const lesson = {
@@ -85,7 +86,11 @@ export const lesson = {
           "kind": "exists",
           "selector": "img[src=\"field-notes.jpg\"]"
         },
-        "run": (({ doc }) => Boolean(doc.querySelector("img[src=\"field-notes.jpg\"]")))
+        "probe": {
+          "kind": "exists",
+          "selector": "img[src=\"field-notes.jpg\"]"
+        },
+        "run": (context) => evaluateProbe({"kind":"exists","selector":"img[src=\"field-notes.jpg\"]"}, context)
       },
       {
         "label": "The image has descriptive alt text.",
@@ -95,7 +100,13 @@ export const lesson = {
           "name": "alt",
           "expected": "Open field notes on a desk"
         },
-        "run": (({ doc }) => doc.querySelector("img[src=\"field-notes.jpg\"]")?.getAttribute("alt") === "Open field notes on a desk")
+        "probe": {
+          "kind": "attr",
+          "selector": "img[src=\"field-notes.jpg\"]",
+          "name": "alt",
+          "expected": "Open field notes on a desk"
+        },
+        "run": (context) => evaluateProbe({"kind":"attr","selector":"img[src=\"field-notes.jpg\"]","name":"alt","expected":"Open field notes on a desk"}, context)
       },
       {
         "label": "srcset offers both the 480w and 960w candidates.",

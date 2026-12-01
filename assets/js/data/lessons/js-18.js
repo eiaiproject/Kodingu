@@ -14,7 +14,8 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf
+  textsOf,
+  evaluateProbe
 } = dataHelpers;
 
 export const lesson = {
@@ -80,7 +81,12 @@ export const lesson = {
           "selector": "#name",
           "expected": "Ada"
         },
-        "run": (({ doc }) => textOf(doc, "#name") === "Ada")
+        "probe": {
+          "kind": "text",
+          "selector": "#name",
+          "expected": "Ada"
+        },
+        "run": (context) => evaluateProbe({"kind":"text","selector":"#name","expected":"Ada"}, context)
       },
       {
         "label": "The lesson count comes from the saved object.",
@@ -89,7 +95,12 @@ export const lesson = {
           "selector": "#count",
           "expected": "3 lessons"
         },
-        "run": (({ doc }) => textOf(doc, "#count") === "3 lessons")
+        "probe": {
+          "kind": "text",
+          "selector": "#count",
+          "expected": "3 lessons"
+        },
+        "run": (context) => evaluateProbe({"kind":"text","selector":"#count","expected":"3 lessons"}, context)
       },
       {
         "label": "The missing key is handled before it is used.",
@@ -98,7 +109,12 @@ export const lesson = {
           "selector": "#draft",
           "expected": "No draft saved."
         },
-        "run": (({ doc }) => textOf(doc, "#draft") === "No draft saved.")
+        "probe": {
+          "kind": "text",
+          "selector": "#draft",
+          "expected": "No draft saved."
+        },
+        "run": (context) => evaluateProbe({"kind":"text","selector":"#draft","expected":"No draft saved."}, context)
       },
       {
         "label": "The expected key contains the profile as JSON.",
@@ -115,7 +131,12 @@ export const lesson = {
       },
       {
         "label": "The script reads the saved value with JSON.parse.",
-        "run": (({ raw: source }) => /JSON\.parse\(localStorage\.getItem\(/.test(source))
+        "probe": {
+          "kind": "raw",
+          "pattern": "JSON\\.parse\\(localStorage\\.getItem\\(",
+          "flags": ""
+        },
+        "run": (context) => evaluateProbe({"kind":"raw","pattern":"JSON\\.parse\\(localStorage\\.getItem\\(","flags":""}, context)
       }
     ]
   }

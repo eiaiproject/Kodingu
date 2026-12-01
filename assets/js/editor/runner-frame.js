@@ -75,20 +75,49 @@
       finish();
       return;
     }
+    // Built-in checks travel as data and run through the fixed evaluator below.
+    // Only custom checks need their function source evaluated.
     const serializedTests = testSources.map((test) =>
-      `{ id: ${test.id}, async: ${test.async}, run: (${test.run}) }`
+      test.run
+        ? `{ id: ${test.id}, async: ${test.async}, run: (${test.run}) }`
+        : `{ id: ${test.id}, async: false, probe: window.__kodinguProbes[${test.id}] }`
     ).join(',');
-    const serializedSource = JSON.stringify(source);
+    window.__kodinguProbes = testSources.map((test) => test.probe);
+    window.__kodinguRaw = source;
+    window.__kodinguError = state.error;
     const helpers = String.raw`
       (() => {
         const normalize = (value) => (value || '').replace(/\s+/g, ' ').trim();
         const textOf = (doc, selector) => normalize(doc.querySelector(selector)?.textContent);
         const textsOf = (doc, selector) => Array.from(doc.querySelectorAll(selector)).map((node) => normalize(node.textContent));
+        const attribute = (selector, name) => document.querySelector(selector)?.getAttribute(name);
+        const evaluateProbe = (probe) => {
+          switch (probe.kind) {
+            case 'raw':
+              return new RegExp(probe.pattern, probe.flags).test(window.__kodinguRaw);
+            case 'exists':
+              return Boolean(document.querySelector(probe.selector));
+            case 'text':
+              return textOf(document, probe.selector) === probe.expected;
+            case 'texts':
+              return textsOf(document, probe.selector).join('|') === probe.expected.join('|');
+            case 'attr':
+              return attribute(probe.selector, probe.name) === probe.expected;
+            case 'attrIncludes':
+              return (attribute(probe.selector, probe.name) || '').includes(probe.expected);
+            case 'attrStarts':
+              return (attribute(probe.selector, probe.name) || '').startsWith(probe.expected);
+            case 'count':
+              return document.querySelectorAll(probe.selector).length === probe.expected;
+            default:
+              return false;
+          }
+        };
         const tests = [${serializedTests}];
-        const raw = ${serializedSource};
-        const error = ${JSON.stringify(state.error)};
-        const check = async ({ id, async, run }) => {
-          const result = run({ doc: document, raw, css: '', error });
+        const check = async ({ id, async, run, probe }) => {
+          const result = probe
+            ? evaluateProbe(probe)
+            : run({ doc: document, raw: window.__kodinguRaw, css: '', error: window.__kodinguError });
           const passed = async ? await result : result;
           if (typeof passed !== 'boolean') throw new TypeError('Invalid assessment result');
           return { id, passed };

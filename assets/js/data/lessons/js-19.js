@@ -14,7 +14,8 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf
+  textsOf,
+  evaluateProbe
 } = dataHelpers;
 
 export const lesson = {
@@ -78,23 +79,48 @@ export const lesson = {
           "selector": "#result",
           "expected": "Ada finished 3 lessons"
         },
-        "run": (({ doc }) => textOf(doc, "#result") === "Ada finished 3 lessons")
+        "probe": {
+          "kind": "text",
+          "selector": "#result",
+          "expected": "Ada finished 3 lessons"
+        },
+        "run": (context) => evaluateProbe({"kind":"text","selector":"#result","expected":"Ada finished 3 lessons"}, context)
       },
       {
         "label": "The script logs the profile.",
-        "run": (({ raw: source }) => /console\.log\(/.test(source))
+        "probe": {
+          "kind": "raw",
+          "pattern": "console\\.log\\(",
+          "flags": ""
+        },
+        "run": (context) => evaluateProbe({"kind":"raw","pattern":"console\\.log\\(","flags":""}, context)
       },
       {
         "label": "The script warns about the type.",
-        "run": (({ raw: source }) => /console\.warn\(/.test(source))
+        "probe": {
+          "kind": "raw",
+          "pattern": "console\\.warn\\(",
+          "flags": ""
+        },
+        "run": (context) => evaluateProbe({"kind":"raw","pattern":"console\\.warn\\(","flags":""}, context)
       },
       {
         "label": "The script checks the type with typeof.",
-        "run": (({ raw: source }) => /typeof/.test(source))
+        "probe": {
+          "kind": "raw",
+          "pattern": "typeof",
+          "flags": ""
+        },
+        "run": (context) => evaluateProbe({"kind":"raw","pattern":"typeof","flags":""}, context)
       },
       {
         "label": "The script converts the value with Number().",
-        "run": (({ raw: source }) => /Number\(/.test(source))
+        "probe": {
+          "kind": "raw",
+          "pattern": "Number\\(",
+          "flags": ""
+        },
+        "run": (context) => evaluateProbe({"kind":"raw","pattern":"Number\\(","flags":""}, context)
       }
     ]
   }

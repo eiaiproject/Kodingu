@@ -15,6 +15,7 @@ const {
   parseJsonLd,
   textOf,
   textsOf,
+  evaluateProbe,
   uniqueMetadata
 } = dataHelpers;
 
@@ -81,7 +82,12 @@ export const lesson = {
     "tests": [
       {
         "label": "The document starts with <!DOCTYPE html>.",
-        "run": (({ raw: source }) => /^\s*<!doctype html>/i.test(source))
+        "probe": {
+          "kind": "raw",
+          "pattern": "^\\s*<!doctype html>",
+          "flags": "i"
+        },
+        "run": (context) => evaluateProbe({"kind":"raw","pattern":"^\\s*<!doctype html>","flags":"i"}, context)
       },
       {
         "label": "The html element declares lang=\"en\".",
@@ -91,7 +97,13 @@ export const lesson = {
           "name": "lang",
           "expected": "en"
         },
-        "run": (({ doc }) => doc.querySelector("html")?.getAttribute("lang") === "en")
+        "probe": {
+          "kind": "attr",
+          "selector": "html",
+          "name": "lang",
+          "expected": "en"
+        },
+        "run": (context) => evaluateProbe({"kind":"attr","selector":"html","name":"lang","expected":"en"}, context)
       },
       {
         "label": "The title is \"Kodingu field notes\".",
@@ -100,7 +112,12 @@ export const lesson = {
           "selector": "head > title",
           "expected": "Kodingu field notes"
         },
-        "run": (({ doc }) => textOf(doc, "head > title") === "Kodingu field notes")
+        "probe": {
+          "kind": "text",
+          "selector": "head > title",
+          "expected": "Kodingu field notes"
+        },
+        "run": (context) => evaluateProbe({"kind":"text","selector":"head > title","expected":"Kodingu field notes"}, context)
       },
       {
         "label": "The head has one description with the expected sentence.",

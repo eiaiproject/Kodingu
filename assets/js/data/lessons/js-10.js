@@ -14,7 +14,8 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf
+  textsOf,
+  evaluateProbe
 } = dataHelpers;
 
 export const lesson = {
@@ -82,7 +83,16 @@ export const lesson = {
             "landmarks"
           ]
         },
-        "run": (({ doc }) => textsOf(doc, "#list li").join('|') === "metadata|<em>media</em>|landmarks")
+        "probe": {
+          "kind": "texts",
+          "selector": "#list li",
+          "expected": [
+            "metadata",
+            "<em>media</em>",
+            "landmarks"
+          ]
+        },
+        "run": (context) => evaluateProbe({"kind":"texts","selector":"#list li","expected":["metadata","<em>media</em>","landmarks"]}, context)
       },
       {
         "label": "The markup-like topic stays text instead of becoming an element.",
@@ -95,7 +105,12 @@ export const lesson = {
           "selector": "#count",
           "expected": "3 items"
         },
-        "run": (({ doc }) => textOf(doc, "#count") === "3 items")
+        "probe": {
+          "kind": "text",
+          "selector": "#count",
+          "expected": "3 items"
+        },
+        "run": (context) => evaluateProbe({"kind":"text","selector":"#count","expected":"3 items"}, context)
       },
       {
         "label": "The script maps the array and sets text with textContent.",

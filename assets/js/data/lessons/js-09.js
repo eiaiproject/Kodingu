@@ -14,7 +14,8 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf
+  textsOf,
+  evaluateProbe
 } = dataHelpers;
 
 export const lesson = {
@@ -83,7 +84,12 @@ export const lesson = {
           "selector": "#title",
           "expected": "Objects"
         },
-        "run": (({ doc }) => textOf(doc, "#title") === "Objects")
+        "probe": {
+          "kind": "text",
+          "selector": "#title",
+          "expected": "Objects"
+        },
+        "run": (context) => evaluateProbe({"kind":"text","selector":"#title","expected":"Objects"}, context)
       },
       {
         "label": "The summary shows \"9 minutes\".",
@@ -92,7 +98,12 @@ export const lesson = {
           "selector": "#summary",
           "expected": "9 minutes"
         },
-        "run": (({ doc }) => textOf(doc, "#summary") === "9 minutes")
+        "probe": {
+          "kind": "text",
+          "selector": "#summary",
+          "expected": "9 minutes"
+        },
+        "run": (context) => evaluateProbe({"kind":"text","selector":"#summary","expected":"9 minutes"}, context)
       },
       {
         "label": "The script reads a property with a dot.",

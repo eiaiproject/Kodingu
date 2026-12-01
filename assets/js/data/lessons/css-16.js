@@ -14,7 +14,8 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf
+  textsOf,
+  evaluateProbe
 } = dataHelpers;
 
 export const lesson = {
@@ -78,7 +79,13 @@ export const lesson = {
           "property": "border",
           "expected": "1px solid #d6cfc2"
         },
-        "run": (({ css: source }) => cssHas(source, ".card", "border", "1px solid #d6cfc2"))
+        "probe": {
+          "kind": "css",
+          "selector": ".card",
+          "property": "border",
+          "expected": "1px solid #d6cfc2"
+        },
+        "run": (context) => evaluateProbe({"kind":"css","selector":".card","property":"border","expected":"1px solid #d6cfc2"}, context)
       },
       {
         "label": "The corners are rounded.",
@@ -88,7 +95,13 @@ export const lesson = {
           "property": "border-radius",
           "expected": "0.75rem"
         },
-        "run": (({ css: source }) => cssHas(source, ".card", "border-radius", "0.75rem"))
+        "probe": {
+          "kind": "css",
+          "selector": ".card",
+          "property": "border-radius",
+          "expected": "0.75rem"
+        },
+        "run": (context) => evaluateProbe({"kind":"css","selector":".card","property":"border-radius","expected":"0.75rem"}, context)
       },
       {
         "label": "The card has a white surface.",
@@ -98,7 +111,13 @@ export const lesson = {
           "property": "background",
           "expected": "#ffffff"
         },
-        "run": (({ css: source }) => cssHas(source, ".card", "background", "#ffffff"))
+        "probe": {
+          "kind": "css",
+          "selector": ".card",
+          "property": "background",
+          "expected": "#ffffff"
+        },
+        "run": (context) => evaluateProbe({"kind":"css","selector":".card","property":"background","expected":"#ffffff"}, context)
       },
       {
         "label": "The card has one quiet shadow.",
@@ -108,7 +127,13 @@ export const lesson = {
           "property": "box-shadow",
           "expected": "0 2px 8px rgba(31, 29, 26, 0.12)"
         },
-        "run": (({ css: source }) => cssHas(source, ".card", "box-shadow", "0 2px 8px rgba(31, 29, 26, 0.12)"))
+        "probe": {
+          "kind": "css",
+          "selector": ".card",
+          "property": "box-shadow",
+          "expected": "0 2px 8px rgba(31, 29, 26, 0.12)"
+        },
+        "run": (context) => evaluateProbe({"kind":"css","selector":".card","property":"box-shadow","expected":"0 2px 8px rgba(31, 29, 26, 0.12)"}, context)
       }
     ]
   }

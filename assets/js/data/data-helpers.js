@@ -102,6 +102,33 @@ export function cssIncludes(css, selector, property, needle, media = null) {
   return cssValue(css, selector, property, media).toLowerCase().includes(needle.toLowerCase());
 }
 
+export function evaluateProbe(probe, { doc, raw = '', css = '' }) {
+  switch (probe.kind) {
+    case 'raw':
+      return new RegExp(probe.pattern, probe.flags).test(raw);
+    case 'exists':
+      return Boolean(doc.querySelector(probe.selector));
+    case 'text':
+      return textOf(doc, probe.selector) === probe.expected;
+    case 'texts':
+      return textsOf(doc, probe.selector).join('|') === probe.expected.join('|');
+    case 'attr':
+      return doc.querySelector(probe.selector)?.getAttribute(probe.name) === probe.expected;
+    case 'attrIncludes':
+      return (doc.querySelector(probe.selector)?.getAttribute(probe.name) || '').includes(probe.expected);
+    case 'attrStarts':
+      return (doc.querySelector(probe.selector)?.getAttribute(probe.name) || '').startsWith(probe.expected);
+    case 'count':
+      return doc.querySelectorAll(probe.selector).length === probe.expected;
+    case 'css':
+      return cssHas(css, probe.selector, probe.property, probe.expected, probe.media);
+    case 'cssIncludes':
+      return cssIncludes(css, probe.selector, probe.property, probe.expected, probe.media);
+    default:
+      throw new TypeError(`Unknown check kind: ${probe.kind}`);
+  }
+}
+
 export function cssOrder(css, selectors, media = null) {
   const rules = parseCss(css, media);
   const positions = selectors.map((selector) => rules.findIndex((rule) => hasSelector(rule, selector)));
