@@ -6,7 +6,12 @@ import { preflightError, runJavaScriptLesson } from './js-runner.js';
 export function renderScriptError(mount, error) {
   if (!mount) return;
   mount.hidden = !error;
-  mount.textContent = error ? `${error.name === 'AssessmentError' ? 'Check interrupted' : 'Script error'}: ${error.message}` : '';
+  if (!error) {
+    mount.textContent = '';
+    return;
+  }
+  const label = error.name === 'AssessmentError' ? 'Check interrupted' : 'Script error';
+  mount.textContent = `${label}: ${error.message}`;
 }
 
 function setCheckGuidance(text) {
@@ -130,7 +135,9 @@ function evidenceDetail(test, context) {
     }
     if (evidence.kind === 'attr' || evidence.kind === 'attrIncludes' || evidence.kind === 'attrStarts') {
       const actual = context.doc.querySelector(evidence.selector)?.getAttribute(evidence.name);
-      const expected = evidence.kind === 'attr' ? evidence.expected : `${evidence.kind === 'attrIncludes' ? 'to include ' : 'to start with '}${evidence.expected}`;
+      let expected = evidence.expected;
+      if (evidence.kind === 'attrIncludes') expected = `to include ${expected}`;
+      if (evidence.kind === 'attrStarts') expected = `to start with ${expected}`;
       return `Found ${JSON.stringify(actual ?? null)}; expected ${expected}.`;
     }
   } catch {

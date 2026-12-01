@@ -49,11 +49,25 @@ const fixtureResults = new Map(corpus.results.map((fixture) => [fixture.id, fixt
 const fixturesByExercise = new Map(exercises.map((exercise) => [exercise.id, criticalFixtures(exercise)]));
 const authoredResult = (exerciseId) => fixtureResults.get(exerciseId + '.authored');
 const moduleLines = new Map();
-for (const exercise of exercises) {
+await Promise.all(exercises.map(async (exercise) => {
   const file = join(ROOT, 'assets/js/data/lessons', exercise.id + '.js');
   if (existsSync(file)) moduleLines.set(exercise.id, await readFile(file, 'utf8'));
-}
+}));
 const challengeSource = await readFile(join(ROOT, 'assets/js/data/data-challenges.js'), 'utf8');
+
+function dispositionFor(baselineTest, labelChanged, sourceChanged) {
+  if (!baselineAvailable) return 'baseline-unavailable';
+  if (!baselineTest) return 'added';
+  if (labelChanged) return 'replaced';
+  if (sourceChanged) return 'corrected';
+  return 'retained';
+}
+
+function currentResult(actual) {
+  if (actual === true) return 'pass';
+  if (actual === false) return 'fail';
+  return 'not-run';
+}
 
 function evidenceKind(source = '') {
   if (/\braw\b/.test(source)) return 'source';
@@ -163,15 +177,13 @@ for (const exercise of current) {
     const baselineTest = old?.tests[index];
     const labelChanged = Boolean(baselineTest) && baselineTest.label !== test.label;
     const sourceChanged = Boolean(baselineTest) && baselineTest.run !== test.run;
-    const disposition = !baselineAvailable ? 'baseline-unavailable'
-      : !baselineTest ? 'added' : labelChanged ? 'replaced'
-        : sourceChanged ? 'corrected' : 'retained';
+    const disposition = dispositionFor(baselineTest, labelChanged, sourceChanged);
     const mapped = mapRequirement(exercise, test.label);
     const actual = authored?.checks?.[index]?.passed;
     const checkId = `${exercise.id}.check-${String(index + 1).padStart(2, '0')}`;
     const moduleSource = moduleLines.get(exercise.id) || '';
     const sourceLines = (moduleSource || challengeSource).split('\n');
-    const line = sourceLines.findIndex((text) => text.replace(/\\/g, '').includes(test.label)) + 1;
+    const line = sourceLines.findIndex((text) => text.replaceAll('\\', '').includes(test.label)) + 1;
     const locatorFile = moduleSource ? `assets/js/data/lessons/${exercise.id}.js` : 'assets/js/data/data-challenges.js';
     const row = {
       baselineCheckId: `${exercise.id}:${String(index + 1).padStart(2, '0')}`,
@@ -187,7 +199,7 @@ for (const exercise of current) {
       currentCheckId: checkId,
       fixtureIds: fixtures.map((fixture) => fixture.id),
       negativeFixtureIds: fixtures.filter((fixture) => fixture.expected === 'fail').map((fixture) => fixture.id),
-      currentAuthoredResult: actual === true ? 'pass' : actual === false ? 'fail' : 'not-run',
+      currentAuthoredResult: currentResult(actual),
       baselineAuthoredResult: 'not-run',
       baselineResultNote: baselineAvailable
         ? 'The pinned baseline corpus harness and labelled fixtures were not shipped at the pinned SHA; baseline results are reported as not run rather than guessed.'
@@ -596,12 +608,11 @@ const files = [
   'results/commands-and-logs.md', 'results/browser-parity.md', 'results/performance.md',
   'results/compatibility.md', 'results/security-and-scope.md'
 ];
-const manifest = [];
-for (const file of files) {
+const manifest = await Promise.all(files.map(async (file) => {
   const path = join(OUT, file);
   const bytes = await readFile(path);
-  manifest.push({ path: file, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') });
-}
+  return { path: file, bytes: bytes.length, sha256: createHash('sha256').update(bytes).digest('hex') };
+}));
 await writeFile(join(OUT, 'evidence-manifest.json'), JSON.stringify({
   generatedAt: new Date().toISOString(),
   baseline: '2aa245e2e4aca4c98d8a9d3d7d0f2ce9e014c81e',

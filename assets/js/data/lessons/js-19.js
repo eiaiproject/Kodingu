@@ -88,7 +88,7 @@ export const lesson = {
         "label": "The script logs the profile.",
         "probe": {
           "kind": "raw",
-          "pattern": "console\\.log\\(",
+          "pattern": String.raw`console\.log\(`,
           "flags": ""
         }
       },
@@ -96,7 +96,7 @@ export const lesson = {
         "label": "The script warns about the type.",
         "probe": {
           "kind": "raw",
-          "pattern": "console\\.warn\\(",
+          "pattern": String.raw`console\.warn\(`,
           "flags": ""
         }
       },
@@ -104,7 +104,7 @@ export const lesson = {
         "label": "The script checks the type with typeof.",
         "probe": {
           "kind": "raw",
-          "pattern": "typeof",
+          "pattern": String.raw`typeof`,
           "flags": ""
         }
       },
@@ -112,7 +112,7 @@ export const lesson = {
         "label": "The script converts the value with Number().",
         "probe": {
           "kind": "raw",
-          "pattern": "Number\\(",
+          "pattern": String.raw`Number\(`,
           "flags": ""
         }
       }

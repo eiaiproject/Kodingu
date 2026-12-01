@@ -129,7 +129,7 @@ export const lesson = {
         "label": "The script destructures the lesson object.",
         "probe": {
           "kind": "raw",
-          "pattern": "\\b(?:const|let)\\s*\\{(?=[^}]*\\btitle\\b)(?=[^}]*\\bminutes\\b)[^}]*\\}\\s*=\\s*lesson\\b",
+          "pattern": String.raw`\b(?:const|let)\s*\{(?=[^}]*\btitle\b)(?=[^}]*\bminutes\b)[^}]*\}\s*=\s*lesson\b`,
           "flags": ""
         }
       },
@@ -137,7 +137,7 @@ export const lesson = {
         "label": "The script collects the rest of the topics.",
         "probe": {
           "kind": "raw",
-          "pattern": "\\.\\.\\.rest",
+          "pattern": String.raw`\.\.\.rest`,
           "flags": ""
         }
       }

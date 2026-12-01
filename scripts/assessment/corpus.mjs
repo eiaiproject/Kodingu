@@ -20,10 +20,11 @@ try {
   await runSeries(fixtures, async (fixture) => {
     const started = performance.now();
     const observation = await page.evaluate(async ({ exerciseId, source }) => {
-      const { runChecks } = await import('/assets/js/editor/workspace.js');
-      const { extraChallenges: challenges } = await import('/assets/js/data/data-challenges.js');
+      const moduleUrl = (path) => new URL(path, document.baseURI).href;
+      const { runChecks } = await import(moduleUrl('assets/js/editor/workspace.js'));
+      const { extraChallenges: challenges } = await import(moduleUrl('assets/js/data/data-challenges.js'));
       const entry = challenges.find((item) => item.id === exerciseId) ||
-        (await import('/assets/js/data/lessons/' + exerciseId + '.js')).lesson;
+        (await import(moduleUrl('assets/js/data/lessons/' + exerciseId + '.js'))).lesson;
       const { tests } = entry.challenge || entry;
       const result = await runChecks({
         language: entry.language || 'html',
@@ -31,8 +32,11 @@ try {
         tests,
         raw: source
       });
+      let status = 'fail';
+      if (result.error) status = 'interrupted';
+      else if (result.results.every((value) => value === true)) status = 'pass';
       return {
-        result: result.error ? 'interrupted' : result.results.every((value) => value === true) ? 'pass' : 'fail',
+        result: status,
         error: result.error ? { name: result.error.name, message: result.error.message } : null,
         checks: tests.map((test, index) => ({ label: test.label, passed: result.results[index] === true }))
       };

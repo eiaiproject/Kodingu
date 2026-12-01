@@ -123,7 +123,7 @@ export const lesson = {
         "label": "The source writes the ampersand as an entity.",
         "probe": {
           "kind": "raw",
-          "pattern": "&amp;",
+          "pattern": String.raw`&amp;`,
           "flags": ""
         }
       }

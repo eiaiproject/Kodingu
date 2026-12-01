@@ -29,7 +29,7 @@ const cases = {
   'html-02': {
     kind: 'structural',
     note: 'Drops the optional prose paragraphs that the heading contract never requires.',
-    build: (source) => source.replace(/\n\s*<p>[^<]*<\/p>/g, '')
+    build: (source) => source.replace(/\n[ \t]*<p>[^<]*<\/p>/g, '')
   },
   'html-03': {
     kind: 'structural',
@@ -503,7 +503,7 @@ const cases = {
     kind: 'semantic',
     note: 'Uses a Unicode-aware whitespace split and an explicit non-empty filter.',
     build: rewrite(
-      ['split(/\\s+/)', 'split(/\\s+/u)'],
+      [String.raw`split(/\s+/)`, String.raw`split(/\s+/u)`],
       ['.filter(Boolean)', '.filter((word) => word !== \'\')']
     )
   }

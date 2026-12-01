@@ -36,6 +36,11 @@ function testSource(test) {
   return test.run.toString();
 }
 
+function rawPattern(pattern) {
+  const escaped = pattern.replaceAll('`', '\\`').replaceAll('${', '\\${');
+  return new RawSource(`String.raw\`${escaped}\``);
+}
+
 function serializeLesson(lesson) {
   const { tests, ...challenge } = lesson.challenge;
   return serialize({
@@ -49,7 +54,10 @@ function serializeLesson(lesson) {
         preflight: test.preflight,
         observe: test.observe,
         evidence: test.evidence,
-        probe: test.probe,
+        probe: test.probe ? {
+          ...test.probe,
+          ...(typeof test.probe.pattern === 'string' ? { pattern: rawPattern(test.probe.pattern) } : {})
+        } : undefined,
         run: test.probe ? undefined : new RawSource(testSource(test))
       }))
     }

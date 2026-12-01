@@ -103,7 +103,7 @@ export const lesson = {
         "label": "The script reads the form with FormData.",
         "probe": {
           "kind": "raw",
-          "pattern": "new FormData\\(",
+          "pattern": String.raw`new FormData\(`,
           "flags": ""
         }
       },
@@ -111,7 +111,7 @@ export const lesson = {
         "label": "The script turns the entries into an object.",
         "probe": {
           "kind": "raw",
-          "pattern": "Object\\.fromEntries\\(",
+          "pattern": String.raw`Object\.fromEntries\(`,
           "flags": ""
         }
       },
@@ -119,7 +119,7 @@ export const lesson = {
         "label": "The script collects repeated values with getAll.",
         "probe": {
           "kind": "raw",
-          "pattern": "getAll\\(",
+          "pattern": String.raw`getAll\(`,
           "flags": ""
         }
       },

@@ -12,8 +12,7 @@ import {
   raw,
   text
 } from './lesson-builder.js';
-import { uniqueMetadata } from './data-helpers.js';
-import { parseJsonLd } from './data-helpers.js';
+import { parseJsonLd, uniqueMetadata } from './data-helpers.js';
 
 const documentSkeleton = `<!DOCTYPE html>
 <html lang="en">

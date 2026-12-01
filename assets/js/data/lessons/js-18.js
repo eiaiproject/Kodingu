@@ -129,7 +129,7 @@ export const lesson = {
         "label": "The script reads the saved value with JSON.parse.",
         "probe": {
           "kind": "raw",
-          "pattern": "JSON\\.parse\\(localStorage\\.getItem\\(",
+          "pattern": String.raw`JSON\.parse\(localStorage\.getItem\(`,
           "flags": ""
         }
       }

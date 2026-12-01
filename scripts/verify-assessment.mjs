@@ -4,14 +4,15 @@ export async function verifyAssessment(browser, base, assert) {
     const page = await context.newPage();
     await page.goto(base);
     const results = await page.evaluate(async () => {
-      const { runChecks } = await import('/assets/js/editor/workspace.js');
-      const { validateRunnerResult } = await import('/assets/js/editor/js-runner.js');
-      const { cssHas } = await import('/assets/js/data/data-helpers.js');
+      const moduleUrl = (path) => new URL(path, document.baseURI).href;
+      const { runChecks } = await import(moduleUrl('assets/js/editor/workspace.js'));
+      const { validateRunnerResult } = await import(moduleUrl('assets/js/editor/js-runner.js'));
+      const { cssHas } = await import(moduleUrl('assets/js/data/data-helpers.js'));
       const declarations = cssHas('[aria-label="one, .note, two"], .real { color: blue }', '.real', 'color', 'blue') &&
         !cssHas('[aria-label="one, .note, two"], .real { color: blue }', '.note', 'color', 'blue') &&
         cssHas(':is(.one, .two), .real { color: blue }', '.real', 'color', 'blue') &&
         cssHas('.real { color: red !important } .real { color: blue }', '.real', 'color', 'red');
-      const { migrateProgress, completeLesson, completeProject, resetProgress } = await import('/assets/js/core/storage.js');
+      const { migrateProgress, completeLesson, completeProject, resetProgress } = await import(moduleUrl('assets/js/core/storage.js'));
       const test = (language, run) => runChecks({
         language, tests: [{ label: 'Synthetic protocol test', run }],
         raw: language === 'js' ? 'const assessmentFixture = 1;' : '<p>fixture</p>'
@@ -28,7 +29,7 @@ export async function verifyAssessment(browser, base, assert) {
       const valid = [{ id: 0, passed: true }, { id: 1, passed: false }];
       const rejected = [
         envelope(valid.slice(0, 1)),
-        envelope(Array(2)),
+        envelope(new Array(2)),
         envelope([...valid].reverse()),
         envelope([valid[0], valid[0]]),
         envelope([...valid, { id: 2, passed: true }]),
@@ -93,7 +94,10 @@ export async function verifyAssessment(browser, base, assert) {
       'completion: a dispatched challenge Finish without a settled Check cannot award XP');
 
     await page.goto(base + '/lesson.html?course=css&lesson=css-12#code');
-    const solution = await page.evaluate(async () => (await import('/assets/js/data/lessons/css-12.js')).lesson.challenge.solution);
+    const solution = await page.evaluate(async () => {
+      const moduleUrl = (path) => new URL(path, document.baseURI).href;
+      return (await import(moduleUrl('assets/js/data/lessons/css-12.js'))).lesson.challenge.solution;
+    });
     const editor = page.locator('#editor-code');
     await editor.fill(solution.replace('align-items: center;', 'align-items: start;'));
     await page.locator('#check-code').click();

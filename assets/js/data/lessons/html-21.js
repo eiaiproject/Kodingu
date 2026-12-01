@@ -83,7 +83,7 @@ export const lesson = {
         "label": "The document starts with <!DOCTYPE html>.",
         "probe": {
           "kind": "raw",
-          "pattern": "^\\s*<!doctype html>",
+          "pattern": String.raw`^\s*<!doctype html>`,
           "flags": "i"
         }
       },
