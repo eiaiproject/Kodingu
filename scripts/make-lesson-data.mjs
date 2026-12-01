@@ -37,6 +37,7 @@ function testSource(test) {
 }
 
 function rawPattern(pattern) {
+  if (!pattern.includes('\\')) return pattern;
   const escaped = pattern.replaceAll('`', '\\`').replaceAll('${', '\\${');
   return new RawSource(`String.raw\`${escaped}\``);
 }

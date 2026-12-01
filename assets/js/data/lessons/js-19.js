@@ -104,7 +104,7 @@ export const lesson = {
         "label": "The script checks the type with typeof.",
         "probe": {
           "kind": "raw",
-          "pattern": String.raw`typeof`,
+          "pattern": "typeof",
           "flags": ""
         }
       },
