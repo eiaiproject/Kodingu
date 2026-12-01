@@ -1,5 +1,7 @@
+/* global rest, profile */
 import {
   challenge,
+  check,
   code,
   lesson,
   lessonModule,
@@ -119,8 +121,19 @@ document.querySelector('#copy').textContent =
             text('The meta line shows the destructured minutes.', '#meta', '8 minutes'),
             text('The topics line keeps the first topic and the rest.', '#topics', 'html then css, js'),
             text('The copy overrides minutes without changing the original.', '#copy', 'copy 9 min, original 8 min'),
-            raw('The script destructures the lesson object.', /\b(?:const|let)\s*\{(?=[^}]*\btitle\b)(?=[^}]*\bminutes\b)[^}]*\}\s*=\s*lesson\b/),
-            raw('The script collects the rest of the topics.', /\.\.\.rest/)
+            check('The script destructures title and minutes from lesson.', ({ code }) =>
+              /\b(?:const|let)\s*\{(?=[^}]*\btitle\b)(?=[^}]*\bminutes\b)[^}]*\}\s*=\s*lesson\b/.test(code)),
+            check('The script destructures topics and collects the rest array.', ({ code }) =>
+              /\b(?:const|let)\s*\[\s*[\w$]+\s*,\s*\.\.\.\s*rest\s*\]\s*=\s*topics\b/.test(code) &&
+              typeof rest !== 'undefined' && Array.isArray(rest) && rest.join('|') === 'css|js'),
+            check('The source spreads lesson before overriding minutes.', ({ code }) => {
+              if (!/\{\s*\.\.\.\s*lesson\s*,\s*minutes\s*:/.test(code)) return false;
+              try {
+                return lesson?.minutes === 8;
+              } catch {
+                return false;
+              }
+            })
           ]
         ),
         { language: 'js', preview: destructurePreview }
@@ -295,23 +308,32 @@ document.querySelector('#name').textContent = saved.name;
 document.querySelector('#count').textContent = \`\${saved.lessons} lessons\`;`,
           'A missing key returns null, not the string "null". Check it before parsing. JSON.stringify turns the object into a string before storage, and JSON.parse turns that string back into an object with name and lessons.',
           [
-            text('The name comes from the saved object.', '#name', 'Ada'),
-            text('The lesson count comes from the saved object.', '#count', '3 lessons'),
-            text('The missing key is handled before it is used.', '#draft', 'No draft saved.'),
+            text('The name reads "Ada".', '#name', 'Ada'),
+            text('The lesson count reads "3 lessons".', '#count', '3 lessons'),
+            text('The missing draft message reads "No draft saved.".', '#draft', 'No draft saved.'),
             {
-              label: 'The expected key contains the profile as JSON.',
-              run: () => {
-                const value = localStorage.getItem('kodingu.profile');
-                if (value === null) return false;
-                try {
-                  const profile = JSON.parse(value);
-                  return profile?.name === 'Ada' && profile?.lessons === 3;
-                } catch {
-                  return false;
-                }
-              }
+              label: 'The profile is stringified and saved under kodingu.profile.',
+              observation: 'storage',
+              run: ({ observed }) => typeof profile !== 'undefined' &&
+                observed.stringified.some(({ value, result }) =>
+                  value === profile && value.name === 'Ada' && value.lessons === 3 && result === observed.saved)
             },
-            raw('The script reads the saved value with JSON.parse.', /JSON\.parse\(localStorage\.getItem\(/)
+            {
+              label: 'The name and count follow the value read from storage and parsed.',
+              observation: 'storage',
+              run: ({ observed, doc }) => observed.parsed === true &&
+                textOf(doc, '#name') === 'Grace' && textOf(doc, '#count') === '7 lessons'
+            },
+            {
+              label: 'The script reads the missing draft key.',
+              observation: 'storage',
+              run: ({ observed }) => observed.readMissing === true
+            },
+            {
+              label: 'The missing-draft message is skipped when the draft exists.',
+              observation: 'saved-draft',
+              run: ({ doc }) => textOf(doc, '#draft') !== 'No draft saved.'
+            }
           ]
         ),
         { language: 'js', preview: storagePreview }
@@ -367,10 +389,25 @@ document.querySelector('#result').textContent = \`\${profile.name} finished \${l
           'Run the starter first: + joins the string "3" with 1 and shows 31 lessons. Log the object before changing it. typeof profile.lessons reports "string", and Number("3") gives the number 3.',
           [
             text('The result uses the converted lesson count.', '#result', 'Ada finished 3 lessons'),
-            raw('The script logs the profile.', /console\.log\(/),
-            raw('The script warns about the type.', /console\.warn\(/),
-            raw('The script checks the type with typeof.', /typeof/),
-            raw('The script converts the value with Number().', /Number\(/)
+            {
+              label: 'console.log receives the profile with its original string count.',
+              observation: 'diagnostics',
+              run: ({ observed }) => observed.logs.some((args) =>
+                args.some((value) => value?.name === 'Ada' && value.lessons === '3'))
+            },
+            {
+              label: 'console.warn reports that the lesson count is a string.',
+              observation: 'diagnostics',
+              run: ({ observed }) => observed.warnings.some((args) => /\bstring\b/i.test(args.join(' ')))
+            },
+            check('The source checks the type of profile.lessons with typeof.', ({ code }) =>
+              /\btypeof(?:\s+|\s*\(\s*)profile\s*\.\s*lessons\b/.test(code)),
+            {
+              label: 'Number() converts the string count and the result uses that conversion.',
+              observation: 'diagnostics',
+              run: ({ observed, doc }) => observed.converted === true &&
+                textOf(doc, '#result') === 'Ada finished 7 lessons'
+            }
           ]
         ),
         { language: 'js', preview: consolePreview }

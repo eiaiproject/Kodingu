@@ -113,11 +113,13 @@
               return false;
           }
         };
+        const codeOnly = (raw) => raw.replace(/"(?:\\.|[^"\\])*"|'(?:\\.|[^'\\])*'|\`(?:\\.|[^\`\\])*\`|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,
+          (token) => token.replace(/[^\n]/g, ' '));
         const tests = [${serializedTests}];
         const check = async ({ id, async, run, probe }) => {
           const result = probe
             ? evaluateProbe(probe)
-            : run({ doc: document, raw: window.__kodinguRaw, css: '', error: window.__kodinguError });
+            : run({ doc: document, raw: window.__kodinguRaw, code: codeOnly(window.__kodinguRaw), css: '', error: window.__kodinguError, observed: window.__kodinguObserved });
           const passed = async ? await result : result;
           if (typeof passed !== 'boolean') throw new TypeError('Invalid assessment result');
           return { id, passed };
@@ -180,6 +182,108 @@
   };
 
   installStorage();
+  const observed = {};
+  window.__kodinguObserved = observed;
+  const watch = (object, method, record) => {
+    const original = object[method];
+    object[method] = function (...args) {
+      return record(this, args, Reflect.apply(original, this, args));
+    };
+  };
+  switch (testSources[0]?.observation) {
+    case 'notes': {
+      const notes = Array.from(document.querySelectorAll('.note'));
+      const recordSelection = (_, _args, result) => {
+        if (result.length === notes.length && notes.every((node, index) => result[index] === node)) {
+          observed.selected = true;
+        }
+        return result;
+      };
+      watch(Document.prototype, 'querySelectorAll', recordSelection);
+      watch(Element.prototype, 'querySelectorAll', recordSelection);
+      break;
+    }
+    case 'topic-map': {
+      observed.maps = [];
+      observed.createdItems = new WeakSet();
+      watch(Document.prototype, 'createElement', (_, _args, element) => {
+        if (element.localName === 'li') observed.createdItems.add(element);
+        return element;
+      });
+      observed.textNodes = new WeakSet();
+      observed.htmlNodes = new WeakSet();
+      const innerHTML = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
+      Object.defineProperty(Element.prototype, 'innerHTML', {
+        ...innerHTML,
+        set(value) {
+          observed.htmlNodes.add(this);
+          innerHTML.set.call(this, value);
+        }
+      });
+      const textContent = Object.getOwnPropertyDescriptor(Node.prototype, 'textContent');
+      Object.defineProperty(Node.prototype, 'textContent', {
+        ...textContent,
+        set(value) {
+          observed.textNodes.add(this);
+          textContent.set.call(this, value);
+        }
+      });
+      watch(Array.prototype, 'map', (array, _args, result) => {
+        observed.maps.push({ array, result });
+        return result;
+      });
+      break;
+    }
+    case 'storage': {
+      const replacement = '{"name":"Grace","lessons":7}';
+      observed.stringified = [];
+      watch(JSON, 'stringify', (_, [value], result) => {
+        observed.stringified.push({ value, result });
+        return result;
+      });
+      watch(JSON, 'parse', (_, [value], result) => {
+        if (value === replacement) observed.parsed = true;
+        return result;
+      });
+      watch(localStorage, 'getItem', (_, [key], result) => {
+        if (key === 'kodingu.draft' && result === null) observed.readMissing = true;
+        if (key === 'kodingu.profile' && result !== null) return replacement;
+        return result;
+      });
+      watch(localStorage, 'setItem', (_, [key, value], result) => {
+        if (key === 'kodingu.profile') observed.saved = value;
+        return result;
+      });
+      break;
+    }
+    case 'saved-draft':
+      localStorage.setItem('kodingu.draft', 'Saved draft');
+      break;
+    case 'diagnostics':
+      observed.logs = [];
+      observed.warnings = [];
+      watch(console, 'log', (_, args, result) => {
+        observed.logs.push(args.map((value) => value && typeof value === 'object'
+          ? { name: value.name, lessons: value.lessons }
+          : value));
+        return result;
+      });
+      watch(console, 'warn', (_, args, result) => {
+        observed.warnings.push(args.map(String));
+        return result;
+      });
+      window.Number = new Proxy(Number, {
+        apply(target, receiver, args) {
+          const result = Reflect.apply(target, receiver, args);
+          if (args[0] === '3' && result === 3) {
+            observed.converted = true;
+            return 7;
+          }
+          return result;
+        }
+      });
+      break;
+  }
   execute(source, runTests);
   window.setTimeout(() => {
     if (finished) return;

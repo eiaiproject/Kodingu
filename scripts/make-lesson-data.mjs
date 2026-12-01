@@ -54,6 +54,7 @@ function serializeLesson(lesson) {
         async: test.async,
         preflight: test.preflight,
         observe: test.observe,
+        observation: test.observation,
         evidence: test.evidence,
         probe: test.probe ? {
           ...test.probe,

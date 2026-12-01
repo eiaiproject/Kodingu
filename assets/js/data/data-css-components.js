@@ -170,14 +170,14 @@ export const cssComponents = [
 }`,
           'Write a separate rule for each state. The generated content belongs in a ::before rule on .note.',
           [
-            css('The link changes color on hover.', '.link:hover', 'color', '#b23a2f'),
+            css('.link:hover declares the color #b23a2f.', '.link:hover', 'color', '#b23a2f'),
             css(
-              'The keyboard focus ring is visible.',
+              '.link:focus-visible declares a 2px solid #b23a2f outline.',
               '.link:focus-visible',
               'outline',
               '2px solid #b23a2f'
             ),
-            css('The focus ring sits away from the text.', '.link:focus-visible', 'outline-offset', '2px'),
+            css('.link:focus-visible declares a 2px outline offset.', '.link:focus-visible', 'outline-offset', '2px'),
             {
               label: 'The note has a generated New label.',
               run: ({ computed }) => computed('.note', '::before').content === '"New"'

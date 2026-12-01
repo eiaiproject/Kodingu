@@ -1,0 +1,1440 @@
+{
+  "html-01": {
+    "Start with <!DOCTYPE html>.": [
+      "The document starts with <!DOCTYPE html>."
+    ],
+    "Set lang=\"en\" on the html element.": [
+      "There is an html element.",
+      "The document declares English."
+    ],
+    "Keep the meta charset=\"UTF-8\" tag.": [
+      "The head declares UTF-8."
+    ],
+    "Add a viewport meta tag with width=device-width and initial-scale=1.": [
+      "The page declares a viewport width."
+    ],
+    "Set the title to \"My first page\".": [
+      "The title is \"My first page\"."
+    ],
+    "Put an h1 in the body with the text \"Hello, Kodingu\".": [
+      "The body contains an h1 that says \"Hello, Kodingu\"."
+    ]
+  },
+  "html-02": {
+    "Use exactly one h1 with the text \"Kodingu field notes\".": [
+      "There is exactly one h1.",
+      "The h1 says \"Kodingu field notes\"."
+    ],
+    "Use exactly two h2 elements with the texts \"HTML\" and \"CSS\", in that order.": [
+      "There are exactly two h2 elements.",
+      "The h2 texts are \"HTML\" and \"CSS\", in that order."
+    ],
+    "Use one h3 with the text \"Nesting\" after the CSS h2.": [
+      "The h3 is \"Nesting\" and appears after the CSS h2."
+    ],
+    "Do not use h4, h5, or h6.": [
+      "No heading skips below rank 3."
+    ]
+  },
+  "html-03": {
+    "Use one p element with the sentence \"Do not open the case before the seal is broken.\"": [
+      "There is a paragraph.",
+      "The paragraph keeps the full sentence."
+    ],
+    "The words \"Do not\" are inside strong.": [
+      "\"Do not\" is inside strong."
+    ],
+    "The word \"before\" is inside em.": [
+      "\"before\" is inside em."
+    ],
+    "Read the sentence aloud: importance and stress should both make sense.": null
+  },
+  "html-04": {
+    "The external link points to https://example.com with the text \"Read the example page\".": [
+      "The external link points to https://example.com.",
+      "The external link says \"Read the example page\"."
+    ],
+    "The relative link points to notes/field-notes.html with the text \"Field notes\".": [
+      "The relative link points into the notes folder."
+    ],
+    "The jump link points to #details with the text \"Skip to details\".": [
+      "The same-page link points to #details.",
+      "The same-page link says \"Skip to details\"."
+    ],
+    "Exactly one element has id=\"details\".": [
+      "Exactly one element has id=\"details\"."
+    ],
+    "Each link text names its destination.": [
+      "The external link says \"Read the example page\".",
+      "The same-page link says \"Skip to details\".",
+      "The relative link points into the notes folder.",
+      "The link text does not say \"Click here\"."
+    ]
+  },
+  "html-05": {
+    "Use one ul with exactly three li children for the supplies.": [
+      "The supplies use one unordered list with three items."
+    ],
+    "The supplies are \"Flour\", \"Salt\", and \"Water\".": [
+      "The supplies are \"Flour\", \"Salt\", and \"Water\"."
+    ],
+    "Use one ol with exactly three li children for the steps.": [
+      "The steps use one ordered list with three items."
+    ],
+    "The steps are \"Whisk\", \"Bake\", and \"Cool\", in that order.": [
+      "The steps are \"Whisk\", \"Bake\", and \"Cool\", in order."
+    ]
+  },
+  "html-06": {
+    "Use exactly one img element.": [
+      "There is exactly one image, inside the body."
+    ],
+    "Set src to the supplied data URI.": [
+      "The image uses the supplied vermilion seal."
+    ],
+    "Set alt to \"A vermilion square\".": [
+      "The alt text is \"A vermilion square\".",
+      "The alt text is not empty."
+    ],
+    "Keep the img inside the body.": [
+      "There is exactly one image, inside the body."
+    ]
+  },
+  "html-07": {
+    "Use one blockquote.": [
+      "There is one blockquote."
+    ],
+    "Put the sentence in a p inside the blockquote.": [
+      "The quotation text is exact.",
+      "The blockquote holds only the quotation."
+    ],
+    "Put the source in a cite element outside the blockquote.": [
+      "The source is in a cite element outside the blockquote."
+    ],
+    "Place the attribution after the quotation.": [
+      "The attribution follows the quotation."
+    ]
+  },
+  "html-08": {
+    "Use one pre element.": [
+      "There is one pre element."
+    ],
+    "Put one code element inside the pre.": [
+      "The code element is inside the pre."
+    ],
+    "The visible text is <p class=\"note\">Field notes</p>.": [
+      "The visible text is <p class=\"note\">Field notes</p>.",
+      "The browser did not create a real paragraph with that class."
+    ],
+    "The raw source uses &lt; and &gt; for the angle brackets.": [
+      "The angle brackets are escaped in the source."
+    ]
+  },
+  "html-09": {
+    "Use one figure.": [
+      "There is one figure."
+    ],
+    "Put one img inside the figure with the provided src and alt.": [
+      "The image is inside the figure with alt text.",
+      "The image uses the supplied vermilion seal."
+    ],
+    "Put one figcaption inside the figure.": [
+      "The caption is inside the figure."
+    ],
+    "The caption text is \"The Kodingu seal\".": [
+      "The caption text is \"The Kodingu seal\"."
+    ]
+  },
+  "html-10": {
+    "Use one header with an h1 that says \"Reading room\".": [
+      "The header contains the h1 \"Reading room\"."
+    ],
+    "Use one main with one article inside it.": [
+      "There is exactly one main element.",
+      "The article is inside main."
+    ],
+    "Put an h2 and a p inside the article.": [
+      "The article contains the h2 \"A quiet page\".",
+      "The article contains a paragraph."
+    ],
+    "Use one footer with the text \"Kodingu\".": [
+      "The footer says \"Kodingu\"."
+    ],
+    "Do not wrap the page in a div when a semantic element fits.": [
+      "The page does not wrap its regions in a div."
+    ]
+  },
+  "html-11": {
+    "Use one form element.": [
+      "There is one form."
+    ],
+    "Use a label with for=\"name\" and the text \"Name\".": [
+      "The label points to name.",
+      "The label says \"Name\".",
+      "The label controls the input."
+    ],
+    "Use an input with id=\"name\" and name=\"name\".": [
+      "The input has id=\"name\".",
+      "The input has name=\"name\"."
+    ],
+    "Set the input type to text.": [
+      "The input type is text."
+    ],
+    "Do not use a placeholder instead of the label.": [
+      "The label says \"Name\".",
+      "The label controls the input."
+    ]
+  },
+  "html-12": {
+    "Use one form.": [
+      "There is one form."
+    ],
+    "Use a label with for=\"email\" and the text \"Email\".": [
+      "The label points to email and says \"Email\"."
+    ],
+    "Use an input with id=\"email\" and name=\"email\".": [
+      "The input has id=\"email\" and name=\"email\"."
+    ],
+    "Set type to email, add required, and set autocomplete to email.": [
+      "The input type is email.",
+      "The input is required.",
+      "Autocomplete is set to email.",
+      "An empty or malformed email address is invalid.",
+      "A filled email address makes the form valid."
+    ],
+    "Add a button with type=\"submit\".": [
+      "The form has a submit button."
+    ]
+  },
+  "html-13": {
+    "Use one form.": [
+      "There is one form."
+    ],
+    "Use a label with for=\"topic\" and the text \"Topic\".": [
+      "The label points to topic and says \"Topic\"."
+    ],
+    "Use a select with id=\"topic\" and name=\"topic\".": [
+      "The select has id and name set to topic."
+    ],
+    "Add two options with values html and css and the text HTML and CSS.": [
+      "There are two options.",
+      "The option values are html and css.",
+      "The option labels are HTML and CSS."
+    ],
+    "Add a button with type=\"submit\" and the text \"Send\".": [
+      "The button is a submit button that says \"Send\"."
+    ]
+  },
+  "html-14": {
+    "Use one table with the caption \"Study log\".": [
+      "There is one table.",
+      "The caption says \"Study log\"."
+    ],
+    "Put one header row in thead with th scope=\"col\" cells Day and Minutes.": [
+      "The header row has two column headers.",
+      "The headers are Day and Minutes."
+    ],
+    "Put one data row in tbody with the cells Tuesday and 40.": [
+      "The body has one row with two data cells.",
+      "The row says Tuesday and 40."
+    ],
+    "Use td for the data cells.": [
+      "The body has one row with two data cells."
+    ]
+  },
+  "html-15": {
+    "Use one table with the caption \"Temperature log\".": [
+      "The caption says \"Temperature log\"."
+    ],
+    "Put column headers Time and Celsius in thead with scope=\"col\".": [
+      "The column headers are Time and Celsius."
+    ],
+    "Put two rows in tbody.": [
+      "The body has two rows."
+    ],
+    "Start each row with th scope=\"row\": 08:00 and 12:00.": [
+      "Every row starts with a row header.",
+      "The row headers are 08:00 and 12:00."
+    ],
+    "Put the readings 18 and 23 in td cells.": [
+      "The readings are 18 and 23."
+    ]
+  },
+  "html-16": {
+    "Start with <!DOCTYPE html>.": [
+      "The document starts with <!DOCTYPE html>."
+    ],
+    "Set lang=\"en\" on the html element.": [
+      "The html element declares lang=\"en\"."
+    ],
+    "Include meta charset=\"UTF-8\" and a viewport with width=device-width and initial-scale=1.": [
+      "The charset is UTF-8.",
+      "The viewport meta tag is present."
+    ],
+    "Set the title to \"Field notes\".": [
+      "The title is \"Field notes\"."
+    ],
+    "Add a description that says \"Notes on building pages.\"": [
+      "The description is \"Notes on building pages.\""
+    ],
+    "Put an h1 in the body that says \"Field notes\".": [
+      "The body has an h1 that says \"Field notes\"."
+    ]
+  },
+  "html-17": {
+    "Use an h2 with id=\"summary\" and the text \"Summary\".": [
+      "The summary heading has id=\"summary\" and says \"Summary\".",
+      "Every id on the page is unique."
+    ],
+    "Use exactly two p elements with class=\"note\".": [
+      "There are exactly two notes with class=\"note\"."
+    ],
+    "The notes say \"First note.\" and \"Second note.\".": [
+      "The notes say \"First note.\" and \"Second note.\"."
+    ],
+    "Add a link with href=\"#summary\" and the text \"Jump to summary\".": [
+      "The link points to #summary and says \"Jump to summary\"."
+    ]
+  },
+  "html-18": {
+    "Use one div with class=\"notes\".": [
+      "There is one div with class=\"notes\"."
+    ],
+    "Put exactly two p elements inside the div.": [
+      "The div holds exactly two paragraphs."
+    ],
+    "The notes say \"First note.\" and \"Second note.\".": [
+      "The notes say \"First note.\" and \"Second note.\"."
+    ],
+    "Use a p outside the div with a span class=\"term\" around \"field notes\".": [
+      "A span with class=\"term\" wraps \"field notes\".",
+      "The span is inside a paragraph."
+    ]
+  },
+  "html-19": {
+    "Add exactly one HTML comment with the text \"Field notes\".": [
+      "The source has exactly one comment.",
+      "The comment says \"Field notes\"."
+    ],
+    "Use one main element.": [
+      "There is one main element."
+    ],
+    "Put one ul inside main.": [
+      "The list is inside main."
+    ],
+    "The list has three li elements: Read, Write, Check.": [
+      "The list has the three steps in order."
+    ],
+    "Remove the stray closing div so every tag is balanced.": [
+      "Every div is opened and closed."
+    ]
+  },
+  "html-20": {
+    "Set the title to \"Field notes\".": [
+      "The title is \"Field notes\"."
+    ],
+    "Use one header with an h1 \"Field notes\" and a nav link to #notes that says \"Notes\".": [
+      "The header has an h1 \"Field notes\" and a nav link \"Notes\".",
+      "The page has one h1 and one main."
+    ],
+    "Use one main with id=\"notes\" containing one article.": [
+      "There is one main with id=\"notes\".",
+      "The article is inside main.",
+      "The page has one h1 and one main."
+    ],
+    "Put an h2 \"A page is a tree\", a paragraph, a figure, and a ul inside the article.": [
+      "The article starts with the h2 \"A page is a tree\" and a paragraph.",
+      "The figure has the supplied seal image with alt text.",
+      "The figure caption says \"The Kodingu seal\".",
+      "The list has the items Structure and Style."
+    ],
+    "The figure needs the supplied seal image with alt \"A vermilion square\" and the caption \"The Kodingu seal\".": [
+      "The figure has the supplied seal image with alt text.",
+      "The figure caption says \"The Kodingu seal\"."
+    ],
+    "The list has two items: Structure and Style.": [
+      "The list has the items Structure and Style."
+    ],
+    "Use one footer with the text \"Kodingu\".": [
+      "The footer says \"Kodingu\"."
+    ]
+  },
+  "html-21": {
+    "Start with <!DOCTYPE html>.": [
+      "The document starts with <!DOCTYPE html>."
+    ],
+    "Set lang=\"en\" on the html element.": [
+      "The html element declares lang=\"en\"."
+    ],
+    "Set the title to \"Kodingu field notes\".": [
+      "The title is \"Kodingu field notes\"."
+    ],
+    "Add one description meta tag with the text \"Short notes about the web.\".": [
+      "The head has one description with the expected sentence."
+    ],
+    "Add one canonical link to https://example.com/notes.": [
+      "The head has one canonical link to https://example.com/notes."
+    ],
+    "In head, use a robots meta tag with index, optionally followed by follow. Use the same allowed directives if you add another robots tag.": [
+      "Head robots metadata explicitly allows indexing and contains no conflicting directive."
+    ]
+  },
+  "html-22": {
+    "Add og:title with the value \"Field notes from Kodingu\".": [
+      "The Open Graph title is \"Field notes from Kodingu\"."
+    ],
+    "Add og:description with the value \"Short notes about the web.\".": [
+      "The Open Graph description matches the page description."
+    ],
+    "Add og:type with the value \"article\".": [
+      "The Open Graph type is \"article\"."
+    ],
+    "Add og:url with the value https://example.com/notes.": [
+      "The Open Graph URL is the page address."
+    ],
+    "Add og:image with an absolute https URL.": [
+      "The Open Graph image is an absolute HTTPS URL."
+    ],
+    "Add twitter:card with the value \"summary_large_image\".": [
+      "The Twitter card is a large image card."
+    ]
+  },
+  "html-23": {
+    "Use a script element with type=\"application/ld+json\".": [
+      "A JSON-LD script element exists."
+    ],
+    "The block parses as valid JSON.": [
+      "The block is valid JSON."
+    ],
+    "Set @context to https://schema.org and @type to Course.": [
+      "The type is Course and the context is schema.org."
+    ],
+    "Set name to \"Kodingu HTML\" and description to \"Learn the structure of a web page.\".": [
+      "The name and description match the course."
+    ],
+    "Give the provider the name \"Kodingu\".": [
+      "The provider is named Kodingu."
+    ]
+  },
+  "html-24": {
+    "Use an img element with src=\"field-notes.jpg\".": [
+      "The image uses the field notes file."
+    ],
+    "Offer both field-notes-480.jpg 480w and field-notes-960.jpg 960w in srcset.": [
+      "srcset offers both the 480w and 960w candidates."
+    ],
+    "Set sizes to 100vw through 600px, then 50vw.": [
+      "sizes estimates 100vw through 600px and 50vw otherwise."
+    ],
+    "Set alt to \"Open field notes on a desk\".": [
+      "The image has descriptive alt text."
+    ],
+    "Set width=\"960\" and height=\"640\".": [
+      "The image reserves its space with width and height."
+    ],
+    "Use the supplied slot estimate as markup practice. The exercise does not implement that CSS layout.": null
+  },
+  "html-25": {
+    "Use controls and crossorigin=\"anonymous\" so the preview can load the captions.": [
+      "The video has player controls."
+    ],
+    "Add a source with src=\"tour.mp4\" and type=\"video/mp4\".": [
+      "The MP4 source is declared with its type."
+    ],
+    "Add a track with kind=\"captions\", src=\"tour-en.vtt\", srclang=\"en\", and label=\"English\".": [
+      "The captions track is English and labelled."
+    ],
+    "Set a poster image.": [
+      "The video has a poster image."
+    ],
+    "Add a fallback link to tour.mp4. Place it after the player so readers can always reach it.": [
+      "The fallback links to the video file."
+    ]
+  },
+  "html-26": {
+    "Make the skip link to #main the first keyboard-reachable link or control. Its text is \"Skip to content\".": [
+      "The skip link is available before the other links and controls."
+    ],
+    "Include a header element.": [
+      "The page has a header."
+    ],
+    "Include a nav element with aria-label=\"Main\" and at least one link.": [
+      "The navigation is labelled and contains a link."
+    ],
+    "Include a main element with id=\"main\" and an h1 inside it.": [
+      "The main region has the unique id \"main\".",
+      "The h1 lives inside the main region."
+    ],
+    "Include a footer element.": [
+      "The page has a footer."
+    ]
+  },
+  "html-27": {
+    "Use a form element.": [
+      "Both choices share the same form and fieldset."
+    ],
+    "Wrap the choices in a fieldset with the legend \"Contact preference\".": [
+      "Both choices share the same form and fieldset.",
+      "The legend names the group."
+    ],
+    "Add two radio inputs with name=\"contact\".": [
+      "Both choices share the same form and fieldset.",
+      "There are two contact choices."
+    ],
+    "Connect labels to the email and phone inputs.": [
+      "Both labels point at their inputs."
+    ],
+    "Check the email choice by default.": [
+      "Only the email choice is checked by default."
+    ],
+    "Add a button with type=\"submit\".": [
+      "The form owns a submit button."
+    ]
+  },
+  "html-28": {
+    "Use an email input with id and name set to \"email\".": [
+      "The email field is a required email input."
+    ],
+    "Make the email input required.": [
+      "The email field is a required email input.",
+      "The empty form is invalid."
+    ],
+    "Use a text input with id and name set to \"name\".": [
+      "The name field is required and at least two characters long."
+    ],
+    "Set minlength=\"2\" and required on the name input.": [
+      "The name field is required and at least two characters long.",
+      "The empty form is invalid."
+    ],
+    "Connect a label to each input.": [
+      "Both fields have connected labels."
+    ],
+    "Add a button with type=\"submit\".": [
+      "The form owns a submit button."
+    ]
+  },
+  "html-29": {
+    "Use one iframe.": [
+      "The page contains one iframe."
+    ],
+    "Add a title attribute with \"Field notes preview\".": [
+      "The iframe has a descriptive title."
+    ],
+    "Put a paragraph that says \"Field notes\" in srcdoc.": [
+      "The frame embeds the field notes paragraph."
+    ],
+    "Set loading to lazy.": [
+      "The iframe waits until it is needed."
+    ],
+    "Set width=\"320\" and height=\"180\".": [
+      "The frame reserves its size."
+    ],
+    "Add an empty sandbox attribute so the frame has no extra powers.": [
+      "The frame is sandboxed with no extra permissions."
+    ]
+  },
+  "html-30": {
+    "Use a canvas with id=\"chart\".": [
+      "The page has a canvas with id chart."
+    ],
+    "Set width=\"320\" and height=\"180\".": [
+      "The canvas has a drawing size."
+    ],
+    "Give it role=\"img\".": [
+      "The canvas exposes an image role."
+    ],
+    "Set aria-label to \"A simple bar chart\".": [
+      "The canvas has an accessible label."
+    ],
+    "Include the fallback text \"A bar chart of three notes.\"": [
+      "The canvas contains fallback text."
+    ]
+  },
+  "html-31": {
+    "Use an inline svg with viewBox=\"0 0 120 60\".": [
+      "The page contains an SVG drawing.",
+      "The SVG defines a coordinate system."
+    ],
+    "Give the svg role=\"img\".": [
+      "The page contains an SVG drawing."
+    ],
+    "Add a title with id=\"chart-title\" and the text \"A vermilion bar\".": [
+      "The SVG title names the drawing.",
+      "The title and description are linked to the SVG."
+    ],
+    "Add a desc with id=\"chart-desc\" and the text \"A red rectangle on a paper background.\".": [
+      "The SVG description explains the drawing.",
+      "The title and description are linked to the SVG."
+    ],
+    "Connect the title with aria-labelledby and the desc with aria-describedby.": [
+      "The title and description are linked to the SVG."
+    ],
+    "Add a rect with x=\"20\", y=\"18\", width=\"80\", height=\"24\", and fill=\"#b23a2f\".": [
+      "The rectangle has the expected size and position."
+    ]
+  },
+  "html-32": {
+    "Keep the document in UTF-8.": [
+      "The page declares UTF-8."
+    ],
+    "Write Tom & Jerry with the ampersand entity.": [
+      "The paragraph reads \"Tom & Jerry\".",
+      "The source writes the ampersand as an entity."
+    ],
+    "Link to notes/field-notes.html with the text \"Field notes\".": [
+      "The relative link points at the field notes page."
+    ],
+    "Add a mailto link to hello@example.com with the text \"Email\".": [
+      "The email link uses mailto."
+    ],
+    "Add an image with src=\"images/seal.svg\" and alt=\"A vermilion seal\".": [
+      "The image has a relative source and useful alt text."
+    ]
+  },
+  "css-01": {
+    "Keep the p.note selector.": [
+      "There is a rule for p.note."
+    ],
+    "Set color to #275da8.": [
+      "The note color is #275da8.",
+      "No malformed color declaration remains."
+    ],
+    "Use a colon between the property and the value.": [
+      "The declaration has a colon and a closing semicolon.",
+      "No malformed color declaration remains."
+    ],
+    "End the declaration with a semicolon.": [
+      "The declaration has a colon and a closing semicolon."
+    ]
+  },
+  "css-02": {
+    "Set p color to #1f1d1a.": [
+      "Paragraphs are set to #1f1d1a."
+    ],
+    "Set .note color to #b23a2f.": [
+      "The note class is set to #b23a2f."
+    ],
+    "Set #intro font-weight to 600.": [
+      "The intro id has a font weight of 600."
+    ]
+  },
+  "css-03": {
+    "Set .note color to #275da8.": [
+      "The later .note rule sets color to #275da8."
+    ],
+    "Set p.note color to #b23a2f.": [
+      "The p.note rule sets color to #b23a2f."
+    ],
+    "Put p.note before .note.": [
+      "The p.note rule comes before .note, with neither color marked important.",
+      "The rendered note is vermilion, so specificity won."
+    ],
+    "Write two .tag rules with colors #1f1d1a then #275da8.": [
+      "The rendered tag is blue, so the later equal rule won.",
+      "The two .tag rules set dark ink first and blue second."
+    ]
+  },
+  "css-04": {
+    "Set body color to #1f1d1a.": [
+      "The body text is #1f1d1a."
+    ],
+    "Set body background-color to #f3efe6.": [
+      "The body background is #f3efe6."
+    ],
+    "Set a color to #b23a2f.": [
+      "Links are #b23a2f."
+    ],
+    "Both text pairs must reach 4.5:1 contrast.": [
+      "Body text reaches 4.5:1 against the background.",
+      "Link text reaches 4.5:1 against the background."
+    ]
+  },
+  "css-05": {
+    "Set body font-family to Georgia with a serif fallback.": [
+      "The body uses a Georgia stack with a serif fallback."
+    ],
+    "Set body font-size to 1rem and line-height to 1.6.": [
+      "The body font size is 1rem.",
+      "The body line height is 1.6."
+    ],
+    "Set h1 font-size to 2rem.": [
+      "The h1 font size is 2rem."
+    ],
+    "Use a unitless line-height, not a fixed pixel value.": [
+      "The body line height is 1.6."
+    ],
+    "Set p margin-bottom to 1rem.": [
+      "Paragraphs have a 1rem bottom margin."
+    ]
+  },
+  "css-06": {
+    "Set .card box-sizing to border-box.": [
+      "The card uses border-box sizing."
+    ],
+    "Set width to 240px.": [
+      "The declared width is 240px."
+    ],
+    "Set padding to 1rem.": [
+      "The card has 1rem of padding."
+    ],
+    "Set border to 1px solid #1f1d1a.": [
+      "The card has a 1px solid ink border."
+    ],
+    "Set margin to 1rem 0.": [
+      "The card has 1rem vertical margin."
+    ],
+    "The rendered card measures 240px across.": [
+      "The card measures 240px across in the browser."
+    ]
+  },
+  "css-07": {
+    "Target the .row container.": [
+      "There is a rule for .row."
+    ],
+    "Set display to flex.": [
+      "The row is a flex container."
+    ],
+    "Set gap to 0.75rem.": [
+      "The gap is 0.75rem."
+    ],
+    "Set flex-wrap to wrap.": [
+      "The items can wrap."
+    ],
+    "Give .chip a flex-grow of 1 and a flex-basis of 6rem.": [
+      "The chips can grow.",
+      "The chips start at 6rem."
+    ]
+  },
+  "css-08": {
+    "Target the .board container.": [
+      "The board is a flex container."
+    ],
+    "Set display to flex and flex-direction to column.": [
+      "The board is a flex container.",
+      "The board runs top to bottom."
+    ],
+    "Set min-height to 12rem.": [
+      "The board is at least 12rem tall."
+    ],
+    "Set justify-content to center.": [
+      "Items are centered on the main axis."
+    ],
+    "Set align-items to center.": [
+      "Items are centered on the cross axis."
+    ]
+  },
+  "css-09": {
+    "Target the .grid container.": [
+      "The grid is a grid container."
+    ],
+    "Set display to grid.": [
+      "The grid is a grid container."
+    ],
+    "Use two equal, shrinkable tracks with minmax(0, 1fr), written separately or using repeat(2, …).": [
+      "There are two shrinkable equal columns."
+    ],
+    "Set gap to 1rem.": [
+      "The gap is 1rem."
+    ]
+  },
+  "css-10": {
+    "Target the .grid container.": [
+      "The grid is a grid container."
+    ],
+    "Set display to grid.": [
+      "The grid is a grid container."
+    ],
+    "Set grid-template-columns to 1fr 2fr.": [
+      "The columns are 1fr and 2fr."
+    ],
+    "Set gap to 1rem.": [
+      "The gap is 1rem."
+    ],
+    "Make .wide span from the first line to the last line.": [
+      "The wide item spans every column."
+    ]
+  },
+  "css-11": {
+    "Set .layout display to grid.": [
+      "The layout is a grid container."
+    ],
+    "Set the base grid-template-columns to 1fr.": [
+      "The small screen uses one column."
+    ],
+    "Set the gap to 1.5rem.": [
+      "The gap is 1.5rem."
+    ],
+    "Add a media query for min-width: 640px.": [
+      "There is a min-width 640px media query."
+    ],
+    "Inside the media query, set .layout grid-template-columns to 2fr 1fr.": [
+      "The wider screen gets two columns."
+    ]
+  },
+  "css-12": {
+    "Cap .page at 60rem, center it with auto side margins, and add 1.5rem padding.": [
+      "The page is capped at 60rem.",
+      "The page is centered with auto side margins.",
+      "The page has 1.5rem of padding on every side."
+    ],
+    "Set .top display to flex, flex-wrap to wrap, gap to 1rem, align-items to center, and justify-content to space-between.": [
+      "The header is a wrapping flex row.",
+      "The header has a 1rem gap, aligns to center, and spreads items apart."
+    ],
+    "Set .layout display to grid, grid-template-columns to 1fr, and gap to 1.5rem.": [
+      "The body uses grid with a 1.5rem gap at every assessed width.",
+      "Below 720px both grids stack without horizontal overflow."
+    ],
+    "Set .cards display to grid, grid-template-columns to 1fr, and gap to 1rem.": [
+      "The cards use grid with a 1rem gap at every assessed width.",
+      "Below 720px both grids stack without horizontal overflow."
+    ],
+    "At min-width 720px, set .layout to 2fr 1fr and .cards to repeat(2, 1fr).": [
+      "From 720px, the body uses a 2:1 split and the cards have equal columns."
+    ]
+  },
+  "css-13": {
+    "Declare --ink: #1f1d1a on :root.": [
+      ":root declares --ink as #1f1d1a."
+    ],
+    "Declare --paper: #f3efe6 on :root.": [
+      ":root declares --paper as #f3efe6."
+    ],
+    "Set the body color to var(--ink).": [
+      "The body color reads var(--ink)."
+    ],
+    "Set the body background to var(--paper).": [
+      "The body background reads var(--paper)."
+    ],
+    "Set --ink to #b23a2f on .note and read it with var(--ink).": [
+      "The note overrides --ink.",
+      "The rendered note uses the local override."
+    ],
+    "Set .tag color to var(--accent, #275da8).": [
+      "The tag has a fallback color.",
+      "The rendered tag uses the fallback."
+    ]
+  },
+  "css-14": {
+    "Set .wrap to position: relative.": [
+      ".wrap is a positioning reference."
+    ],
+    "Set .badge to position: absolute.": [
+      ".badge is absolutely positioned."
+    ],
+    "Set the badge top to 0.": [
+      "The badge sits at the top edge."
+    ],
+    "Set the badge right to 0.": [
+      "The badge sits at the right edge."
+    ]
+  },
+  "css-15": {
+    "Give .card a transition on transform of 150ms.": [
+      ".card declares a 150ms transform transition."
+    ],
+    "Lift .card:hover with translateY(-2px).": [
+      ".card:hover declares translateY(-2px)."
+    ],
+    "Inside a prefers-reduced-motion: reduce query, set .card transition to none.": [
+      "The reduced-motion query declares transition: none on .card."
+    ],
+    "In the same query, set .card:hover transform to none so it does not move.": [
+      "The reduced-motion query declares transform: none on .card:hover."
+    ]
+  },
+  "css-16": {
+    "Set border to 1px solid #d6cfc2.": [
+      "The card has a thin border."
+    ],
+    "Set border-radius to 0.75rem.": [
+      "The corners are rounded."
+    ],
+    "Set background to #ffffff.": [
+      "The card has a white surface."
+    ],
+    "Set box-shadow to 0 2px 8px rgba(31, 29, 26, 0.12).": [
+      "The card has one quiet shadow."
+    ]
+  },
+  "css-17": {
+    "Set .link:hover color to #b23a2f.": [
+      ".link:hover declares the color #b23a2f."
+    ],
+    "Set .link:focus-visible outline to 2px solid #b23a2f.": [
+      ".link:focus-visible declares a 2px solid #b23a2f outline."
+    ],
+    "Set .link:focus-visible outline-offset to 2px.": [
+      ".link:focus-visible declares a 2px outline offset."
+    ],
+    "Add content: \"New\" to .note::before.": [
+      "The note has a generated New label."
+    ]
+  },
+  "css-18": {
+    "Set .frame box-sizing to border-box.": [
+      "The frame includes 1rem of padding on every side in its border-box width."
+    ],
+    "Set .frame width to 20rem and max-width to 100%.": [
+      "The frame never exceeds its container."
+    ],
+    "Set .frame padding to 1rem.": [
+      "The frame includes 1rem of padding on every side in its border-box width."
+    ],
+    "Set .frame overflow to auto.": [
+      "The frame scrolls only when it needs to."
+    ],
+    "Set .cover width to 100% and height to 8rem.": [
+      "The image fills the content width and stands 8rem tall."
+    ],
+    "Set .cover object-fit to cover.": [
+      "The supplied image uses object-fit cover."
+    ]
+  },
+  "css-19": {
+    "Set .title font-size to clamp(1.75rem, 4vw, 2.5rem).": [
+      "The heading scales between a floor and a ceiling."
+    ],
+    "Set .lede max-width to 60ch.": [
+      "The paragraph is capped at 60ch."
+    ]
+  },
+  "js-01": {
+    "Declare const topic as \"Field notes\".": [
+      "The const binding topic holds \"Field notes\"."
+    ],
+    "Declare let count as 3.": [
+      "The let binding count is initialized to 3."
+    ],
+    "Reassign count so it becomes 4.": [
+      "The count binding ends at 4."
+    ],
+    "Set #title to \"Field notes\".": [
+      "The title says \"Field notes\"."
+    ],
+    "Set #summary to \"4 notes\".": [
+      "The summary says \"4 notes\"."
+    ]
+  },
+  "js-02": {
+    "Keep const course as \"HTML\" and pass it to showLesson.": [
+      "The supplied course and lesson values are available.",
+      "The greeting says \"HTML lesson 12\".",
+      "The path is \"/course/html/lesson-12\".",
+      "Another course and lesson number update both lines correctly."
+    ],
+    "Keep const lesson as 12 and pass it to showLesson.": [
+      "The supplied course and lesson values are available.",
+      "The greeting says \"HTML lesson 12\".",
+      "The path is \"/course/html/lesson-12\".",
+      "Another course and lesson number update both lines correctly."
+    ],
+    "Set #greeting with a template literal.": [
+      "The greeting says \"HTML lesson 12\".",
+      "The source uses a template literal.",
+      "Another course and lesson number update both lines correctly."
+    ],
+    "Set #path with a lowercase course name.": [
+      "The path is \"/course/html/lesson-12\".",
+      "Another course and lesson number update both lines correctly."
+    ],
+    "Use toLowerCase for the course part of the path.": [
+      "The path is \"/course/html/lesson-12\".",
+      "Another course and lesson number update both lines correctly."
+    ]
+  },
+  "js-03": {
+    "Declare const completed as 3 and const draft as 0.": [
+      "The count says \"3 lessons\".",
+      "The status says \"Keep going.\"",
+      "The draft message takes its false branch.",
+      "The conditions use >= and &&."
+    ],
+    "Use an if and an else for #status.": [
+      "The status says \"Keep going.\"",
+      "The source uses an if and an else for each message."
+    ],
+    "Use a second if and else with && for #draft.": [
+      "The draft message takes its false branch.",
+      "The source uses an if and an else for each message.",
+      "The conditions use >= and &&."
+    ],
+    "Set #status to \"Keep going.\" when the first condition is true.": [
+      "The status says \"Keep going.\""
+    ],
+    "Set #draft to \"No drafts.\" when the second condition is false.": [
+      "The draft message takes its false branch."
+    ],
+    "Set #count to \"3 lessons\".": [
+      "The count says \"3 lessons\"."
+    ]
+  },
+  "js-04": {
+    "Create an array named steps with two strings.": [
+      "The list has two items.",
+      "The items are Plan and Write.",
+      "The source uses for...of."
+    ],
+    "Use a for...of loop over the array.": [
+      "The source uses for...of."
+    ],
+    "Create one li per step with createElement.": [
+      "The list has two items.",
+      "The source creates each item and sets its text."
+    ],
+    "Set each item text with textContent.": [
+      "The items are Plan and Write.",
+      "The source creates each item and sets its text."
+    ],
+    "Append each li to #list.": [
+      "The list has two items.",
+      "The source creates each item and sets its text."
+    ],
+    "The list shows Plan, Write.": [
+      "The items are Plan and Write."
+    ]
+  },
+  "js-05": {
+    "Declare a function named withTax with one parameter.": [
+      "withTax returns the correct numeric result for several amounts."
+    ],
+    "Return the amount including 20 percent tax as a number.": [
+      "withTax returns the correct numeric result for several amounts."
+    ],
+    "In showTotals, call the supplied calculate function for both prices. Keep the provided showTotals(25, 40, withTax) call.": [
+      "The price says \"Total: $30.00\".",
+      "The tax says \"Tax: $5.00\".",
+      "A second input produces \"Total: $48.00\".",
+      "The totals and tax use the supplied calculator results."
+    ],
+    "Set #price to \"Total: $30.00\".": [
+      "The price says \"Total: $30.00\"."
+    ],
+    "Set #tax to \"Tax: $5.00\".": [
+      "The tax says \"Tax: $5.00\"."
+    ],
+    "Set #second to \"Total: $48.00\".": [
+      "A second input produces \"Total: $48.00\"."
+    ]
+  },
+  "js-06": {
+    "Set #page-title to \"Field notes\".": [
+      "The title says \"Field notes\"."
+    ],
+    "Select every .note with querySelectorAll.": [
+      "querySelectorAll selects both note elements."
+    ],
+    "Set the notes to \"Note 1\" and \"Note 2\".": [
+      "The notes say \"Note 1\" and \"Note 2\"."
+    ],
+    "Add the class is-set to both notes.": [
+      "Both notes have the class is-set."
+    ]
+  },
+  "js-07": {
+    "Declare a count that starts at 0.": [
+      "The count starts at 0."
+    ],
+    "Select #count and #add.": [
+      "One click sets the count to 1.",
+      "The counter increases by one on each of four clicks."
+    ],
+    "Listen for a click on the button.": [
+      "The source listens for a click.",
+      "One click sets the count to 1.",
+      "The counter increases by one on each of four clicks."
+    ],
+    "Increase count and write it into #count.": [
+      "One click sets the count to 1.",
+      "The counter increases by one on each of four clicks."
+    ]
+  },
+  "js-08": {
+    "Start with count at 0 and show \"0 notes\".": [
+      "The page starts at \"0 notes\" with an empty list."
+    ],
+    "On Add note, increase count and show \"1 note\" or \"2 notes\".": [
+      "One add shows \"1 note\" and one item.",
+      "Two adds show \"2 notes\" and two items."
+    ],
+    "Append an li that says \"Note 1\", \"Note 2\", and so on.": [
+      "One add shows \"1 note\" and one item.",
+      "Two adds show \"2 notes\" and two items.",
+      "Adding after reset starts again at one note."
+    ],
+    "On Reset, show \"0 notes\" and remove every list item.": [
+      "Reset clears the count and the list.",
+      "Adding after reset starts again at one note."
+    ],
+    "Use one click listener for each button.": [
+      "Both buttons have a click listener."
+    ]
+  },
+  "js-09": {
+    "Declare a const named lesson with a title property of \"Objects\".": [
+      "The heading shows the object title.",
+      "The script reads a property with a dot."
+    ],
+    "Give the object a minutes property of 9.": [
+      "The summary shows \"9 minutes\".",
+      "The script reads a property through a variable key."
+    ],
+    "Declare a const named field with the value \"minutes\".": [
+      "The summary shows \"9 minutes\".",
+      "The script reads a property through a variable key."
+    ],
+    "Set #title to lesson.title.": [
+      "The heading shows the object title.",
+      "The script reads a property with a dot."
+    ],
+    "Set #summary to \"9 minutes\" using lesson[field].": [
+      "The summary shows \"9 minutes\".",
+      "The script reads a property through a variable key."
+    ]
+  },
+  "js-10": {
+    "Declare an array named topics with \"metadata\", \"<em>media</em>\", and \"landmarks\".": [
+      "The topics array contains the three assigned values."
+    ],
+    "Use topics.map() to create one li per topic.": [
+      "Mapping topics returns the list items added to #list."
+    ],
+    "Set each item with textContent, not innerHTML.": [
+      "The markup-like topic stays text instead of becoming an element.",
+      "Each list item receives its text through textContent."
+    ],
+    "Append each item to #list.": [
+      "The list shows all three topics in order.",
+      "Mapping topics returns the list items added to #list."
+    ],
+    "Set #count to \"3 items\".": [
+      "The count reads \"3 items\"."
+    ]
+  },
+  "js-11": {
+    "Use a try and catch around JSON.parse(good).": [
+      "The good payload shows its title and count.",
+      "The script handles both paths with try and catch.",
+      "The script parses both payloads."
+    ],
+    "Read the title and count from the parsed object.": [
+      "The good payload shows its title and count."
+    ],
+    "Use a second try and catch around JSON.parse(bad).": [
+      "The failure shows the error name.",
+      "The script handles both paths with try and catch.",
+      "The script parses both payloads."
+    ],
+    "On failure, include error.name in the fallback message.": [
+      "The failure shows the error name."
+    ]
+  },
+  "js-12": {
+    "Declare const count as 3.": [
+      "The script keeps the given number and string and reads the type with typeof."
+    ],
+    "Declare const label as \"3\".": [
+      "The script keeps the given number and string and reads the type with typeof."
+    ],
+    "Write typeof count into #type.": [
+      "The page reports the type as number.",
+      "The script keeps the given number and string and reads the type with typeof."
+    ],
+    "Convert label with Number().": [
+      "The source uses strict equality and an explicit conversion."
+    ],
+    "Use === to compare the two numbers and write \"same number\" into #value.": [
+      "The values compare as the same number.",
+      "The source uses strict equality and an explicit conversion."
+    ],
+    "Use Number.isNaN to write \"not a number\" into #check.": [
+      "The failed conversion is reported as not a number.",
+      "The source tests the conversion with Number.isNaN."
+    ]
+  },
+  "js-13": {
+    "Declare a function named makeCounter.": [
+      "Fresh counters advance independently on alternating calls.",
+      "The count is declared with let inside the factory."
+    ],
+    "Declare let count inside makeCounter.": [
+      "The count is declared with let inside the factory."
+    ],
+    "Return an arrow function.": [
+      "Fresh counters advance independently on alternating calls."
+    ],
+    "Increase count and return it from the arrow function.": [
+      "The first call returns 1.",
+      "The second call returns 2.",
+      "Fresh counters advance independently on alternating calls."
+    ],
+    "Create next with makeCounter() and other with a second makeCounter().": [
+      "A separate counter starts again at 1.",
+      "Fresh counters advance independently on alternating calls."
+    ],
+    "Write the first two next calls to #first and #second, and the other call to #third.": [
+      "The first call returns 1.",
+      "The second call returns 2.",
+      "A separate counter starts again at 1."
+    ]
+  },
+  "js-14": {
+    "Declare a class named Note.": [
+      "The source declares a Note class.",
+      "New notes use their own title and duration in the label."
+    ],
+    "Add a constructor with title and minutes parameters.": [
+      "New notes use their own title and duration in the label."
+    ],
+    "Store both values on this.": [
+      "New notes use their own title and duration in the label."
+    ],
+    "Add a label method that uses this.title and this.minutes.": [
+      "The label combines the title and minutes.",
+      "New notes use their own title and duration in the label."
+    ],
+    "Create an instance with new Note(\"Classes\", 9).": [
+      "The heading shows the note title.",
+      "The label combines the title and minutes.",
+      "New notes use their own title and duration in the label."
+    ],
+    "Create a second instance with new Note(\"Objects\", 8).": [
+      "A second instance keeps its own title.",
+      "New notes use their own title and duration in the label."
+    ],
+    "Write the first title, its label, and the second title to the page.": [
+      "The heading shows the note title.",
+      "The label combines the title and minutes.",
+      "A second instance keeps its own title."
+    ]
+  },
+  "js-15": {
+    "Write Loading... to the status selected by statusSelector before awaiting.": [
+      "A fulfilled valid payload ends as loaded.",
+      "A rejected promise shows the failure message."
+    ],
+    "Inside try, await load(scenario), then parse the returned text with JSON.parse.": [
+      "The page shows the parsed title.",
+      "The page shows the parsed count.",
+      "A fulfilled valid payload ends as loaded.",
+      "A rejected promise shows the failure message.",
+      "A fulfilled invalid payload shows the failure message."
+    ],
+    "On success, show the parsed title in #title and the parsed count followed by \" notes\" in #summary. Set the selected status to \"Loaded.\".": [
+      "The page shows the parsed title.",
+      "The page shows the parsed count.",
+      "A fulfilled valid payload ends as loaded."
+    ],
+    "In catch, set the selected status to \"Could not load the notes.\" for either failure. Leave title and summary updates in the success path.": [
+      "A rejected promise shows the failure message.",
+      "A fulfilled invalid payload shows the failure message."
+    ]
+  },
+  "js-16": {
+    "Read title and minutes from lesson with object destructuring.": [
+      "The script destructures title and minutes from lesson."
+    ],
+    "Read the first topic and an array named rest with array destructuring.": [
+      "The script destructures topics and collects the rest array."
+    ],
+    "Write title into #title.": [
+      "The heading shows the destructured title."
+    ],
+    "Write \"8 minutes\" into #meta.": [
+      "The meta line shows the destructured minutes."
+    ],
+    "Write \"html then css, js\" into #topics.": [
+      "The topics line keeps the first topic and the rest."
+    ],
+    "Copy lesson with spread, override minutes to 9, and write \"copy 9 min, original 8 min\" into #copy.": [
+      "The copy overrides minutes without changing the original.",
+      "The source spreads lesson before overriding minutes."
+    ]
+  },
+  "js-17": {
+    "Select the form with #signup.": [
+      "The result shows the named fields.",
+      "Submitting changed data prevents navigation and shows the latest values."
+    ],
+    "Create FormData from the form and pass it to Object.fromEntries for name and email.": [
+      "The result shows the named fields.",
+      "The script reads the form with FormData.",
+      "The script turns the entries into an object.",
+      "Submitting changed data prevents navigation and shows the latest values."
+    ],
+    "Read the name and email properties from the result.": [
+      "The result shows the named fields.",
+      "Submitting changed data prevents navigation and shows the latest values."
+    ],
+    "Write \"Ada (ada@example.com)\" into #result.": [
+      "The result shows the named fields."
+    ],
+    "Use getAll(\"topics\") to collect the checked boxes and join them with \" + \".": [
+      "The checked topics are collected, not overwritten.",
+      "The script collects repeated values with getAll.",
+      "Submitting changed data prevents navigation and shows the latest values.",
+      "Resubmission updates one selected topic and then clears an empty selection."
+    ],
+    "On each submit, prevent the default and show the current fields and checked topics. An empty selection shows no topics.": [
+      "Submitting changed data prevents navigation and shows the latest values.",
+      "Resubmission updates one selected topic and then clears an empty selection."
+    ]
+  },
+  "js-18": {
+    "Read \"kodingu.draft\" and check for null before using it.": [
+      "The script reads the missing draft key.",
+      "The missing-draft message is skipped when the draft exists."
+    ],
+    "Write \"No draft saved.\" into #draft when it is missing.": [
+      "The missing draft message reads \"No draft saved.\".",
+      "The missing-draft message is skipped when the draft exists."
+    ],
+    "Save the profile with localStorage.setItem and JSON.stringify.": [
+      "The profile is stringified and saved under kodingu.profile."
+    ],
+    "Use the key \"kodingu.profile\".": [
+      "The profile is stringified and saved under kodingu.profile."
+    ],
+    "Read the value with localStorage.getItem and JSON.parse.": [
+      "The name and count follow the value read from storage and parsed."
+    ],
+    "Write the saved name into #name and \"3 lessons\" into #count.": [
+      "The name reads \"Ada\".",
+      "The lesson count reads \"3 lessons\".",
+      "The name and count follow the value read from storage and parsed."
+    ]
+  },
+  "js-19": {
+    "Log the profile with console.log.": [
+      "console.log receives the profile with its original string count."
+    ],
+    "Warn about the string type with console.warn and typeof.": [
+      "console.warn reports that the lesson count is a string.",
+      "The source checks the type of profile.lessons with typeof."
+    ],
+    "Convert profile.lessons with Number().": [
+      "Number() converts the string count and the result uses that conversion."
+    ],
+    "Write \"Ada finished 3 lessons\" into #result.": [
+      "The result uses the converted lesson count.",
+      "Number() converts the string count and the result uses that conversion."
+    ]
+  },
+  "extra-html-01": {
+    "Use an article element.": [
+      "There is an article element."
+    ],
+    "The card has an h2 that says \"A quieter web\".": [
+      "The card heading says \"A quieter web\"."
+    ],
+    "Use a time element with datetime=\"2026-11-14\" and the text \"November 14\".": [
+      "The time element has datetime=\"2026-11-14\".",
+      "The time element says \"November 14\"."
+    ],
+    "Include the text \"Room 2\".": [
+      "The card mentions Room 2."
+    ],
+    "Add a link to #schedule with the text \"See the schedule\".": [
+      "The link points to #schedule and says \"See the schedule\"."
+    ]
+  },
+  "extra-html-02": {
+    "Use one table element.": [
+      "There is one table."
+    ],
+    "Add a caption that says \"Lessons by course\".": [
+      "The caption says \"Lessons by course\"."
+    ],
+    "Add two column headers with scope=\"col\": \"Course\" and \"Lessons\".": [
+      "The column headers are \"Course\" and \"Lessons\"."
+    ],
+    "Add three body rows.": [
+      "There are three body rows."
+    ],
+    "Use row headers with scope=\"row\" for HTML, CSS, and JavaScript.": [
+      "The row headers are HTML, CSS, and JavaScript."
+    ],
+    "The lesson counts are 32, 19, and 19.": [
+      "The lesson counts are 32, 19, and 19."
+    ]
+  },
+  "extra-css-01": {
+    "Set --ticket-ink to #1f1d1a on .ticket.": [
+      "The ticket declares --ticket-ink as #1f1d1a."
+    ],
+    "Make .ticket a grid with two columns.": [
+      "The ticket uses a two-column grid above 480px, with the code to the right."
+    ],
+    "Add a 4px solid #b23a2f left border.": [
+      "The ticket has a 4px solid vermilion left border."
+    ],
+    "Set .ticket-code letter spacing to 0.2em.": [
+      "The ticket code has 0.2em letter spacing."
+    ],
+    "Inside a max-width 480px media query, make .ticket one column.": [
+      "At 480px and below, the ticket uses one grid column and the code follows the text."
+    ]
+  },
+  "extra-css-02": {
+    "Set .quote max-width to 34rem and margin-inline to auto.": [
+      "The quote has a maximum width of 34rem.",
+      "The quote is centered with margin-inline: auto."
+    ],
+    "Give .quote 1.5rem padding and a top and bottom border.": [
+      "The quote has visible top and bottom borders and 1.5rem padding above 640px."
+    ],
+    "Set the blockquote margin to 0.": [
+      "The blockquote margin is 0."
+    ],
+    "Set the figcaption color to #6b655b.": [
+      "The caption color is #6b655b."
+    ],
+    "Inside a max-width 640px media query, set .quote padding to 1rem.": [
+      "At 640px and below, the quote has 1rem padding on every side."
+    ]
+  },
+  "extra-js-01": {
+    "Select every element with role=\"tab\".": [
+      "Clicking List selects it and hides the notes panel.",
+      "Clicking Notes switches back."
+    ],
+    "Select every element with role=\"tabpanel\".": [
+      "Clicking List selects it and hides the notes panel.",
+      "Clicking Notes switches back."
+    ],
+    "On click, set aria-selected to true on the clicked tab and false on the other.": [
+      "Clicking List selects it and hides the notes panel.",
+      "Clicking Notes switches back."
+    ],
+    "Show the matching panel and hide the other one with the hidden property.": [
+      "Clicking List selects it and hides the notes panel.",
+      "Clicking Notes switches back."
+    ],
+    "Keep the Notes tab selected on first load.": [
+      "The Notes tab starts selected."
+    ]
+  },
+  "extra-js-02": {
+    "Select the textarea and the count paragraph.": [
+      "Typing three words shows \"3 words\".",
+      "One word shows \"1 word\"."
+    ],
+    "Listen for the input event on the textarea.": [
+      "Typing three words shows \"3 words\".",
+      "The source listens for the input event."
+    ],
+    "Split the trimmed value on whitespace.": [
+      "Typing three words shows \"3 words\".",
+      "One word shows \"1 word\".",
+      "An empty note shows \"0 words\"."
+    ],
+    "Show \"1 word\" for one word and \"3 words\" for three.": [
+      "Typing three words shows \"3 words\".",
+      "One word shows \"1 word\"."
+    ],
+    "Show \"0 words\" when the textarea is empty.": [
+      "The count starts at \"0 words\".",
+      "An empty note shows \"0 words\"."
+    ]
+  }
+}

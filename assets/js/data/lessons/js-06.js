@@ -90,8 +90,9 @@ export const lesson = {
         "run": ({ doc }) => doc.querySelectorAll('.note.is-set').length === 2
       },
       {
-        "label": "The source uses querySelectorAll.",
-        "run": ({ raw }) => raw.includes('querySelectorAll')
+        "label": "querySelectorAll selects both note elements.",
+        "observation": "notes",
+        "run": ({ observed }) => observed.selected === true
       }
     ]
   }

@@ -113,6 +113,7 @@ function runnerDocument(source, preview, requestId, tests) {
       id: index,
       run: test.probe ? null : (test.run || test).toString(),
       probe: test.probe || null,
+      observation: test.observation || null,
       async: test.async === true
     }))
   }).replaceAll('<', String.raw`\u003c`);

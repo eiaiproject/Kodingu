@@ -84,17 +84,17 @@ export const lesson = {
         "run": ({ doc }) => textOf(doc, '#summary') === '4 notes'
       },
       {
-        "label": "The source declares const topic.",
-        "run": ({ raw }) => /\bconst\s+topic\b/.test(raw)
+        "label": "The const binding topic holds \"Field notes\".",
+        "run": ({ code }) => /\bconst\s+topic\s*=/.test(code) &&
+                typeof topic === 'string' && topic === 'Field notes'
       },
       {
-        "label": "The source declares let count.",
-        "run": ({ raw }) => /\blet\s+count\b/.test(raw)
+        "label": "The let binding count is initialized to 3.",
+        "run": ({ code }) => /\blet\s+count\s*=\s*3\s*(?:;|$)/m.test(code)
       },
       {
-        "label": "The count starts at 3 and ends at 4.",
-        "run": ({ raw }) => typeof count === 'number' && count === 4 &&
-                /\blet\s+count\s*=\s*3\b/.test(raw)
+        "label": "The count binding ends at 4.",
+        "run": () => typeof count === 'number' && count === 4
       }
     ]
   }

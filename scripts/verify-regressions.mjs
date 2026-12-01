@@ -364,7 +364,7 @@ async function checkCurriculumUpgrade(browser, base, assert) {
     await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
     assert(await page.evaluate(async () => {
       const keys = await caches.keys();
-      return keys.includes('kodingu-v55') && !keys.includes('kodingu-v53') &&
+      return keys.includes('kodingu-v56') && !keys.includes('kodingu-v53') &&
         Boolean(await caches.match('/assets/js/data/lessons/js-15.js'));
     }), 'curriculum upgrade: v53 visited JS-15 is migrated to the new cache');
     await openLesson(page, base, 'js-15');
