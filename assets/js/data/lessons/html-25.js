@@ -14,8 +14,7 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf,
-  evaluateProbe
+  textsOf
 } = dataHelpers;
 
 export const lesson = {
@@ -89,8 +88,7 @@ export const lesson = {
         "probe": {
           "kind": "exists",
           "selector": "video[controls]"
-        },
-        "run": (context) => evaluateProbe({"kind":"exists","selector":"video[controls]"}, context)
+        }
       },
       {
         "label": "The MP4 source is declared with its type.",

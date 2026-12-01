@@ -14,8 +14,7 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf,
-  evaluateProbe
+  textsOf
 } = dataHelpers;
 
 export const lesson = {
@@ -83,8 +82,7 @@ export const lesson = {
           "kind": "text",
           "selector": "#result",
           "expected": "Ada finished 3 lessons"
-        },
-        "run": (context) => evaluateProbe({"kind":"text","selector":"#result","expected":"Ada finished 3 lessons"}, context)
+        }
       },
       {
         "label": "The script logs the profile.",
@@ -92,8 +90,7 @@ export const lesson = {
           "kind": "raw",
           "pattern": "console\\.log\\(",
           "flags": ""
-        },
-        "run": (context) => evaluateProbe({"kind":"raw","pattern":"console\\.log\\(","flags":""}, context)
+        }
       },
       {
         "label": "The script warns about the type.",
@@ -101,8 +98,7 @@ export const lesson = {
           "kind": "raw",
           "pattern": "console\\.warn\\(",
           "flags": ""
-        },
-        "run": (context) => evaluateProbe({"kind":"raw","pattern":"console\\.warn\\(","flags":""}, context)
+        }
       },
       {
         "label": "The script checks the type with typeof.",
@@ -110,8 +106,7 @@ export const lesson = {
           "kind": "raw",
           "pattern": "typeof",
           "flags": ""
-        },
-        "run": (context) => evaluateProbe({"kind":"raw","pattern":"typeof","flags":""}, context)
+        }
       },
       {
         "label": "The script converts the value with Number().",
@@ -119,8 +114,7 @@ export const lesson = {
           "kind": "raw",
           "pattern": "Number\\(",
           "flags": ""
-        },
-        "run": (context) => evaluateProbe({"kind":"raw","pattern":"Number\\(","flags":""}, context)
+        }
       }
     ]
   }

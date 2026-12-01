@@ -14,8 +14,7 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf,
-  evaluateProbe
+  textsOf
 } = dataHelpers;
 
 export const lesson = {
@@ -86,8 +85,7 @@ export const lesson = {
           "selector": ":root",
           "property": "--ink",
           "expected": "#1f1d1a"
-        },
-        "run": (context) => evaluateProbe({"kind":"css","selector":":root","property":"--ink","expected":"#1f1d1a"}, context)
+        }
       },
       {
         "label": ":root declares --paper as #f3efe6.",
@@ -102,8 +100,7 @@ export const lesson = {
           "selector": ":root",
           "property": "--paper",
           "expected": "#f3efe6"
-        },
-        "run": (context) => evaluateProbe({"kind":"css","selector":":root","property":"--paper","expected":"#f3efe6"}, context)
+        }
       },
       {
         "label": "The body color reads var(--ink).",
@@ -118,8 +115,7 @@ export const lesson = {
           "selector": "body",
           "property": "color",
           "expected": "var(--ink)"
-        },
-        "run": (context) => evaluateProbe({"kind":"css","selector":"body","property":"color","expected":"var(--ink)"}, context)
+        }
       },
       {
         "label": "The body background reads var(--paper).",
@@ -140,8 +136,7 @@ export const lesson = {
           "selector": ".note",
           "property": "--ink",
           "expected": "#b23a2f"
-        },
-        "run": (context) => evaluateProbe({"kind":"css","selector":".note","property":"--ink","expected":"#b23a2f"}, context)
+        }
       },
       {
         "label": "The tag has a fallback color.",

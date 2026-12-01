@@ -14,8 +14,7 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf,
-  evaluateProbe
+  textsOf
 } = dataHelpers;
 
 export const lesson = {
@@ -85,8 +84,7 @@ export const lesson = {
           "kind": "text",
           "selector": "#name",
           "expected": "Ada"
-        },
-        "run": (context) => evaluateProbe({"kind":"text","selector":"#name","expected":"Ada"}, context)
+        }
       },
       {
         "label": "The lesson count comes from the saved object.",
@@ -99,8 +97,7 @@ export const lesson = {
           "kind": "text",
           "selector": "#count",
           "expected": "3 lessons"
-        },
-        "run": (context) => evaluateProbe({"kind":"text","selector":"#count","expected":"3 lessons"}, context)
+        }
       },
       {
         "label": "The missing key is handled before it is used.",
@@ -113,8 +110,7 @@ export const lesson = {
           "kind": "text",
           "selector": "#draft",
           "expected": "No draft saved."
-        },
-        "run": (context) => evaluateProbe({"kind":"text","selector":"#draft","expected":"No draft saved."}, context)
+        }
       },
       {
         "label": "The expected key contains the profile as JSON.",
@@ -135,8 +131,7 @@ export const lesson = {
           "kind": "raw",
           "pattern": "JSON\\.parse\\(localStorage\\.getItem\\(",
           "flags": ""
-        },
-        "run": (context) => evaluateProbe({"kind":"raw","pattern":"JSON\\.parse\\(localStorage\\.getItem\\(","flags":""}, context)
+        }
       }
     ]
   }

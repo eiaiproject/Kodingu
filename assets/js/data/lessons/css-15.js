@@ -14,8 +14,7 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf,
-  evaluateProbe
+  textsOf
 } = dataHelpers;
 
 export const lesson = {
@@ -87,8 +86,7 @@ export const lesson = {
           "selector": ".card:hover",
           "property": "transform",
           "expected": "translateY(-2px)"
-        },
-        "run": (context) => evaluateProbe({"kind":"css","selector":".card:hover","property":"transform","expected":"translateY(-2px)"}, context)
+        }
       },
       {
         "label": "Reduced motion removes the transition.",
@@ -105,8 +103,7 @@ export const lesson = {
           "property": "transition",
           "expected": "none",
           "media": "prefers-reduced-motion: reduce"
-        },
-        "run": (context) => evaluateProbe({"kind":"css","selector":".card","property":"transition","expected":"none","media":"prefers-reduced-motion: reduce"}, context)
+        }
       },
       {
         "label": "Reduced motion removes the movement as well.",
@@ -123,8 +120,7 @@ export const lesson = {
           "property": "transform",
           "expected": "none",
           "media": "prefers-reduced-motion: reduce"
-        },
-        "run": (context) => evaluateProbe({"kind":"css","selector":".card:hover","property":"transform","expected":"none","media":"prefers-reduced-motion: reduce"}, context)
+        }
       }
     ]
   }

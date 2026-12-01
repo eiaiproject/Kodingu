@@ -1,5 +1,5 @@
 import { buildPreviewDocument, escapeHtml, icon, toast } from '../core/app.js';
-import { cssValue, textContrast, textOf } from '../data/data-helpers.js';
+import { cssValue, evaluateProbe, textContrast, textOf } from '../data/data-helpers.js';
 import { wireEditorHistory } from './editor-history.js';
 import { preflightError, runJavaScriptLesson } from './js-runner.js';
 
@@ -178,7 +178,7 @@ async function runDomChecks(language, preview, tests, raw) {
     const context = { ...at(1024), raw, css, at };
     const details = [];
     const results = tests.map((test, index) => {
-      const result = test.run(context);
+      const result = test.run ? test.run(context) : evaluateProbe(test.probe, context);
       if (typeof result !== 'boolean') {
         throw assessmentError('An assessment check returned an invalid result.');
       }

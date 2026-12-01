@@ -15,7 +15,6 @@ const {
   parseJsonLd,
   textOf,
   textsOf,
-  evaluateProbe,
   uniqueMetadata
 } = dataHelpers;
 
@@ -86,8 +85,7 @@ export const lesson = {
           "kind": "raw",
           "pattern": "^\\s*<!doctype html>",
           "flags": "i"
-        },
-        "run": (context) => evaluateProbe({"kind":"raw","pattern":"^\\s*<!doctype html>","flags":"i"}, context)
+        }
       },
       {
         "label": "The html element declares lang=\"en\".",
@@ -102,8 +100,7 @@ export const lesson = {
           "selector": "html",
           "name": "lang",
           "expected": "en"
-        },
-        "run": (context) => evaluateProbe({"kind":"attr","selector":"html","name":"lang","expected":"en"}, context)
+        }
       },
       {
         "label": "The title is \"Kodingu field notes\".",
@@ -116,8 +113,7 @@ export const lesson = {
           "kind": "text",
           "selector": "head > title",
           "expected": "Kodingu field notes"
-        },
-        "run": (context) => evaluateProbe({"kind":"text","selector":"head > title","expected":"Kodingu field notes"}, context)
+        }
       },
       {
         "label": "The head has one description with the expected sentence.",

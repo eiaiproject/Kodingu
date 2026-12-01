@@ -14,8 +14,7 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf,
-  evaluateProbe
+  textsOf
 } = dataHelpers;
 
 export const lesson = {
@@ -82,8 +81,7 @@ export const lesson = {
           "kind": "text",
           "selector": "#title",
           "expected": "Field notes"
-        },
-        "run": (context) => evaluateProbe({"kind":"text","selector":"#title","expected":"Field notes"}, context)
+        }
       },
       {
         "label": "The page shows the parsed count.",
@@ -96,8 +94,7 @@ export const lesson = {
           "kind": "text",
           "selector": "#summary",
           "expected": "3 notes"
-        },
-        "run": (context) => evaluateProbe({"kind":"text","selector":"#summary","expected":"3 notes"}, context)
+        }
       },
       {
         "label": "A fulfilled valid payload ends as loaded.",
@@ -110,8 +107,7 @@ export const lesson = {
           "kind": "text",
           "selector": "#status",
           "expected": "Loaded."
-        },
-        "run": (context) => evaluateProbe({"kind":"text","selector":"#status","expected":"Loaded."}, context)
+        }
       },
       {
         "label": "A rejected promise shows the failure message.",

@@ -14,8 +14,7 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf,
-  evaluateProbe
+  textsOf
 } = dataHelpers;
 
 export const lesson = {
@@ -83,8 +82,7 @@ export const lesson = {
         "probe": {
           "kind": "exists",
           "selector": "script[type=\"application/ld+json\"]"
-        },
-        "run": (context) => evaluateProbe({"kind":"exists","selector":"script[type=\"application/ld+json\"]"}, context)
+        }
       },
       {
         "label": "The block is valid JSON.",

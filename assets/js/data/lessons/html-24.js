@@ -14,8 +14,7 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf,
-  evaluateProbe
+  textsOf
 } = dataHelpers;
 
 export const lesson = {
@@ -89,8 +88,7 @@ export const lesson = {
         "probe": {
           "kind": "exists",
           "selector": "img[src=\"field-notes.jpg\"]"
-        },
-        "run": (context) => evaluateProbe({"kind":"exists","selector":"img[src=\"field-notes.jpg\"]"}, context)
+        }
       },
       {
         "label": "The image has descriptive alt text.",
@@ -105,8 +103,7 @@ export const lesson = {
           "selector": "img[src=\"field-notes.jpg\"]",
           "name": "alt",
           "expected": "Open field notes on a desk"
-        },
-        "run": (context) => evaluateProbe({"kind":"attr","selector":"img[src=\"field-notes.jpg\"]","name":"alt","expected":"Open field notes on a desk"}, context)
+        }
       },
       {
         "label": "srcset offers both the 480w and 960w candidates.",

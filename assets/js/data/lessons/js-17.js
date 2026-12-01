@@ -14,8 +14,7 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf,
-  evaluateProbe
+  textsOf
 } = dataHelpers;
 
 export const lesson = {
@@ -85,8 +84,7 @@ export const lesson = {
           "kind": "text",
           "selector": "#result",
           "expected": "Ada (ada@example.com)"
-        },
-        "run": (context) => evaluateProbe({"kind":"text","selector":"#result","expected":"Ada (ada@example.com)"}, context)
+        }
       },
       {
         "label": "The checked topics are collected, not overwritten.",
@@ -99,8 +97,7 @@ export const lesson = {
           "kind": "text",
           "selector": "#topics",
           "expected": "html + css"
-        },
-        "run": (context) => evaluateProbe({"kind":"text","selector":"#topics","expected":"html + css"}, context)
+        }
       },
       {
         "label": "The script reads the form with FormData.",
@@ -108,8 +105,7 @@ export const lesson = {
           "kind": "raw",
           "pattern": "new FormData\\(",
           "flags": ""
-        },
-        "run": (context) => evaluateProbe({"kind":"raw","pattern":"new FormData\\(","flags":""}, context)
+        }
       },
       {
         "label": "The script turns the entries into an object.",
@@ -117,8 +113,7 @@ export const lesson = {
           "kind": "raw",
           "pattern": "Object\\.fromEntries\\(",
           "flags": ""
-        },
-        "run": (context) => evaluateProbe({"kind":"raw","pattern":"Object\\.fromEntries\\(","flags":""}, context)
+        }
       },
       {
         "label": "The script collects repeated values with getAll.",
@@ -126,8 +121,7 @@ export const lesson = {
           "kind": "raw",
           "pattern": "getAll\\(",
           "flags": ""
-        },
-        "run": (context) => evaluateProbe({"kind":"raw","pattern":"getAll\\(","flags":""}, context)
+        }
       },
       {
         "label": "Submitting changed data prevents navigation and shows the latest values.",

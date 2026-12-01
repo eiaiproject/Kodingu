@@ -14,8 +14,7 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf,
-  evaluateProbe
+  textsOf
 } = dataHelpers;
 
 export const lesson = {
@@ -82,8 +81,7 @@ export const lesson = {
           "kind": "count",
           "selector": "iframe",
           "expected": 1
-        },
-        "run": (context) => evaluateProbe({"kind":"count","selector":"iframe","expected":1}, context)
+        }
       },
       {
         "label": "The iframe has a descriptive title.",
@@ -98,8 +96,7 @@ export const lesson = {
           "selector": "iframe",
           "name": "title",
           "expected": "Field notes preview"
-        },
-        "run": (context) => evaluateProbe({"kind":"attr","selector":"iframe","name":"title","expected":"Field notes preview"}, context)
+        }
       },
       {
         "label": "The frame embeds the field notes paragraph.",
@@ -122,8 +119,7 @@ export const lesson = {
           "selector": "iframe",
           "name": "loading",
           "expected": "lazy"
-        },
-        "run": (context) => evaluateProbe({"kind":"attr","selector":"iframe","name":"loading","expected":"lazy"}, context)
+        }
       },
       {
         "label": "The frame reserves its size.",

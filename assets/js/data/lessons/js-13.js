@@ -14,8 +14,7 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf,
-  evaluateProbe
+  textsOf
 } = dataHelpers;
 
 export const lesson = {
@@ -80,8 +79,7 @@ export const lesson = {
           "kind": "text",
           "selector": "#first",
           "expected": "1"
-        },
-        "run": (context) => evaluateProbe({"kind":"text","selector":"#first","expected":"1"}, context)
+        }
       },
       {
         "label": "The second call returns 2.",
@@ -94,8 +92,7 @@ export const lesson = {
           "kind": "text",
           "selector": "#second",
           "expected": "2"
-        },
-        "run": (context) => evaluateProbe({"kind":"text","selector":"#second","expected":"2"}, context)
+        }
       },
       {
         "label": "A separate counter starts again at 1.",
@@ -108,8 +105,7 @@ export const lesson = {
           "kind": "text",
           "selector": "#third",
           "expected": "1"
-        },
-        "run": (context) => evaluateProbe({"kind":"text","selector":"#third","expected":"1"}, context)
+        }
       },
       {
         "label": "Fresh counters advance independently on alternating calls.",

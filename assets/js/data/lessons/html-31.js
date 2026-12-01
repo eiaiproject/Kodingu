@@ -14,8 +14,7 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf,
-  evaluateProbe
+  textsOf
 } = dataHelpers;
 
 export const lesson = {
@@ -80,8 +79,7 @@ export const lesson = {
         "probe": {
           "kind": "exists",
           "selector": "svg"
-        },
-        "run": (context) => evaluateProbe({"kind":"exists","selector":"svg"}, context)
+        }
       },
       {
         "label": "The SVG defines a coordinate system.",
@@ -96,8 +94,7 @@ export const lesson = {
           "selector": "svg",
           "name": "viewBox",
           "expected": "0 0 120 60"
-        },
-        "run": (context) => evaluateProbe({"kind":"attr","selector":"svg","name":"viewBox","expected":"0 0 120 60"}, context)
+        }
       },
       {
         "label": "The SVG title names the drawing.",
@@ -110,8 +107,7 @@ export const lesson = {
           "kind": "text",
           "selector": "svg title",
           "expected": "A vermilion bar"
-        },
-        "run": (context) => evaluateProbe({"kind":"text","selector":"svg title","expected":"A vermilion bar"}, context)
+        }
       },
       {
         "label": "The SVG description explains the drawing.",
@@ -124,8 +120,7 @@ export const lesson = {
           "kind": "text",
           "selector": "svg desc",
           "expected": "A red rectangle on a paper background."
-        },
-        "run": (context) => evaluateProbe({"kind":"text","selector":"svg desc","expected":"A red rectangle on a paper background."}, context)
+        }
       },
       {
         "label": "The rectangle has the expected size and position.",

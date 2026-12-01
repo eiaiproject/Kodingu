@@ -14,8 +14,7 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf,
-  evaluateProbe
+  textsOf
 } = dataHelpers;
 
 export const lesson = {
@@ -91,8 +90,7 @@ export const lesson = {
             "<em>media</em>",
             "landmarks"
           ]
-        },
-        "run": (context) => evaluateProbe({"kind":"texts","selector":"#list li","expected":["metadata","<em>media</em>","landmarks"]}, context)
+        }
       },
       {
         "label": "The markup-like topic stays text instead of becoming an element.",
@@ -109,8 +107,7 @@ export const lesson = {
           "kind": "text",
           "selector": "#count",
           "expected": "3 items"
-        },
-        "run": (context) => evaluateProbe({"kind":"text","selector":"#count","expected":"3 items"}, context)
+        }
       },
       {
         "label": "The script maps the array and sets text with textContent.",

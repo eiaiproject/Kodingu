@@ -14,8 +14,7 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf,
-  evaluateProbe
+  textsOf
 } = dataHelpers;
 
 export const lesson = {
@@ -85,8 +84,7 @@ export const lesson = {
           "kind": "text",
           "selector": "#title",
           "expected": "Destructuring"
-        },
-        "run": (context) => evaluateProbe({"kind":"text","selector":"#title","expected":"Destructuring"}, context)
+        }
       },
       {
         "label": "The meta line shows the destructured minutes.",
@@ -99,8 +97,7 @@ export const lesson = {
           "kind": "text",
           "selector": "#meta",
           "expected": "8 minutes"
-        },
-        "run": (context) => evaluateProbe({"kind":"text","selector":"#meta","expected":"8 minutes"}, context)
+        }
       },
       {
         "label": "The topics line keeps the first topic and the rest.",
@@ -113,8 +110,7 @@ export const lesson = {
           "kind": "text",
           "selector": "#topics",
           "expected": "html then css, js"
-        },
-        "run": (context) => evaluateProbe({"kind":"text","selector":"#topics","expected":"html then css, js"}, context)
+        }
       },
       {
         "label": "The copy overrides minutes without changing the original.",
@@ -127,8 +123,7 @@ export const lesson = {
           "kind": "text",
           "selector": "#copy",
           "expected": "copy 9 min, original 8 min"
-        },
-        "run": (context) => evaluateProbe({"kind":"text","selector":"#copy","expected":"copy 9 min, original 8 min"}, context)
+        }
       },
       {
         "label": "The script destructures the lesson object.",
@@ -136,8 +131,7 @@ export const lesson = {
           "kind": "raw",
           "pattern": "\\b(?:const|let)\\s*\\{(?=[^}]*\\btitle\\b)(?=[^}]*\\bminutes\\b)[^}]*\\}\\s*=\\s*lesson\\b",
           "flags": ""
-        },
-        "run": (context) => evaluateProbe({"kind":"raw","pattern":"\\b(?:const|let)\\s*\\{(?=[^}]*\\btitle\\b)(?=[^}]*\\bminutes\\b)[^}]*\\}\\s*=\\s*lesson\\b","flags":""}, context)
+        }
       },
       {
         "label": "The script collects the rest of the topics.",
@@ -145,8 +139,7 @@ export const lesson = {
           "kind": "raw",
           "pattern": "\\.\\.\\.rest",
           "flags": ""
-        },
-        "run": (context) => evaluateProbe({"kind":"raw","pattern":"\\.\\.\\.rest","flags":""}, context)
+        }
       }
     ]
   }

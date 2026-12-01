@@ -14,8 +14,7 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf,
-  evaluateProbe
+  textsOf
 } = dataHelpers;
 
 export const lesson = {
@@ -79,8 +78,7 @@ export const lesson = {
         "probe": {
           "kind": "exists",
           "selector": "canvas#chart"
-        },
-        "run": (context) => evaluateProbe({"kind":"exists","selector":"canvas#chart"}, context)
+        }
       },
       {
         "label": "The canvas has a drawing size.",
@@ -102,8 +100,7 @@ export const lesson = {
           "selector": "canvas",
           "name": "role",
           "expected": "img"
-        },
-        "run": (context) => evaluateProbe({"kind":"attr","selector":"canvas","name":"role","expected":"img"}, context)
+        }
       },
       {
         "label": "The canvas has an accessible label.",
@@ -118,8 +115,7 @@ export const lesson = {
           "selector": "canvas",
           "name": "aria-label",
           "expected": "A simple bar chart"
-        },
-        "run": (context) => evaluateProbe({"kind":"attr","selector":"canvas","name":"aria-label","expected":"A simple bar chart"}, context)
+        }
       },
       {
         "label": "The canvas contains fallback text.",

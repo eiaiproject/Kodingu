@@ -14,8 +14,7 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf,
-  evaluateProbe
+  textsOf
 } = dataHelpers;
 
 export const lesson = {
@@ -90,8 +89,7 @@ export const lesson = {
           "kind": "text",
           "selector": "p",
           "expected": "Tom & Jerry"
-        },
-        "run": (context) => evaluateProbe({"kind":"text","selector":"p","expected":"Tom & Jerry"}, context)
+        }
       },
       {
         "label": "The relative link points at the field notes page.",
@@ -109,8 +107,7 @@ export const lesson = {
         "probe": {
           "kind": "exists",
           "selector": "a[href=\"mailto:hello@example.com\"]"
-        },
-        "run": (context) => evaluateProbe({"kind":"exists","selector":"a[href=\"mailto:hello@example.com\"]"}, context)
+        }
       },
       {
         "label": "The image has a relative source and useful alt text.",
@@ -128,8 +125,7 @@ export const lesson = {
           "kind": "raw",
           "pattern": "&amp;",
           "flags": ""
-        },
-        "run": (context) => evaluateProbe({"kind":"raw","pattern":"&amp;","flags":""}, context)
+        }
       }
     ]
   }

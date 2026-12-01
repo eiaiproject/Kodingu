@@ -14,8 +14,7 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf,
-  evaluateProbe
+  textsOf
 } = dataHelpers;
 
 export const lesson = {
@@ -84,8 +83,7 @@ export const lesson = {
           "kind": "text",
           "selector": "#type",
           "expected": "number"
-        },
-        "run": (context) => evaluateProbe({"kind":"text","selector":"#type","expected":"number"}, context)
+        }
       },
       {
         "label": "The values compare as the same number.",
@@ -98,8 +96,7 @@ export const lesson = {
           "kind": "text",
           "selector": "#value",
           "expected": "same number"
-        },
-        "run": (context) => evaluateProbe({"kind":"text","selector":"#value","expected":"same number"}, context)
+        }
       },
       {
         "label": "The failed conversion is reported as not a number.",
@@ -112,8 +109,7 @@ export const lesson = {
           "kind": "text",
           "selector": "#check",
           "expected": "not a number"
-        },
-        "run": (context) => evaluateProbe({"kind":"text","selector":"#check","expected":"not a number"}, context)
+        }
       },
       {
         "label": "The script keeps the given number and string and reads the type with typeof.",

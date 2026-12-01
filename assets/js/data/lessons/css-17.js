@@ -14,8 +14,7 @@ const {
   parseCss,
   parseJsonLd,
   textOf,
-  textsOf,
-  evaluateProbe
+  textsOf
 } = dataHelpers;
 
 export const lesson = {
@@ -84,8 +83,7 @@ export const lesson = {
           "selector": ".link:hover",
           "property": "color",
           "expected": "#b23a2f"
-        },
-        "run": (context) => evaluateProbe({"kind":"css","selector":".link:hover","property":"color","expected":"#b23a2f"}, context)
+        }
       },
       {
         "label": "The keyboard focus ring is visible.",
@@ -100,8 +98,7 @@ export const lesson = {
           "selector": ".link:focus-visible",
           "property": "outline",
           "expected": "2px solid #b23a2f"
-        },
-        "run": (context) => evaluateProbe({"kind":"css","selector":".link:focus-visible","property":"outline","expected":"2px solid #b23a2f"}, context)
+        }
       },
       {
         "label": "The focus ring sits away from the text.",
@@ -116,8 +113,7 @@ export const lesson = {
           "selector": ".link:focus-visible",
           "property": "outline-offset",
           "expected": "2px"
-        },
-        "run": (context) => evaluateProbe({"kind":"css","selector":".link:focus-visible","property":"outline-offset","expected":"2px"}, context)
+        }
       },
       {
         "label": "The note has a generated New label.",
