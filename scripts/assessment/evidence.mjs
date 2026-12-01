@@ -138,8 +138,12 @@ function reconcile(contract) {
       'js-02': 'Script health is handled by the runner and has no successor rubric predicate.',
       'js-13': 'The original arrow check was removed. The callable test does not establish arrow syntax.'
     };
-    const disposition = !current.length ? 'removed' : renamed[test.label] ? 'replaced' :
-      test.run === current[0].run ? 'same label and predicate source' : 'same criterion, revised predicate';
+    let disposition = 'removed';
+    if (renamed[test.label]) {
+      disposition = 'replaced';
+    } else if (current.length) {
+      disposition = test.run === current[0].run ? 'same label and predicate source' : 'same criterion, revised predicate';
+    }
     return {
       exerciseId: id,
       baselineCheckId: id + ':' + String(index + 1).padStart(2, '0'),

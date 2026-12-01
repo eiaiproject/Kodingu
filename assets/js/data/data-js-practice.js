@@ -126,9 +126,14 @@ document.querySelector('#copy').textContent =
             check('The script destructures topics and collects the rest array.', ({ code }) =>
               /\b(?:const|let)\s*\[\s*[\w$]+\s*,\s*\.\.\.\s*rest\s*\]\s*=\s*topics\b/.test(code) &&
               typeof rest !== 'undefined' && Array.isArray(rest) && rest.join('|') === 'css|js'),
-            check('The source spreads lesson before overriding minutes.', ({ code }) =>
-              /\{\s*\.\.\.\s*lesson\s*,\s*minutes\s*:/.test(code) &&
-              typeof lesson !== 'undefined' && lesson?.minutes === 8)
+            check('The source spreads lesson before overriding minutes.', ({ code }) => {
+              if (!/\{\s*\.\.\.\s*lesson\s*,\s*minutes\s*:/.test(code)) return false;
+              try {
+                return lesson?.minutes === 8;
+              } catch {
+                return false;
+              }
+            })
           ]
         ),
         { language: 'js', preview: destructurePreview }
@@ -396,7 +401,7 @@ document.querySelector('#result').textContent = \`\${profile.name} finished \${l
               run: ({ observed }) => observed.warnings.some((args) => /\bstring\b/i.test(args.join(' ')))
             },
             check('The source checks the type of profile.lessons with typeof.', ({ code }) =>
-              /\btypeof\s*\(?\s*profile\s*\.\s*lessons\b/.test(code)),
+              /\btypeof(?:\s+|\s*\(\s*)profile\s*\.\s*lessons\b/.test(code)),
             {
               label: 'Number() converts the string count and the result uses that conversion.',
               observation: 'diagnostics',

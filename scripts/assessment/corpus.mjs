@@ -17,7 +17,10 @@ const fixtures = exercises.flatMap((exercise) => criticalFixtures(exercise));
 const baselineSha = '2aa245e2e4aca4c98d8a9d3d7d0f2ce9e014c81e';
 let serve = startServer;
 if (baselineRoot) {
-  const git = (...args) => execFileSync('git', ['-C', baselineRoot, ...args], { encoding: 'utf8' }).trim();
+  const git = (...args) => execFileSync('/usr/bin/git', ['-C', baselineRoot, ...args], {
+    encoding: 'utf8',
+    env: { ...process.env, PATH: '/usr/bin:/bin' }
+  }).trim();
   if (git('rev-parse', 'HEAD') !== baselineSha || git('status', '--porcelain')) {
     throw new Error('Use a clean checkout of the pinned baseline.');
   }

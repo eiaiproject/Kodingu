@@ -98,7 +98,7 @@ export const lesson = {
       {
         "label": "The source checks the type of profile.lessons with typeof.",
         "run": ({ code }) =>
-              /\btypeof\s*\(?\s*profile\s*\.\s*lessons\b/.test(code)
+              /\btypeof(?:\s+|\s*\(\s*)profile\s*\.\s*lessons\b/.test(code)
       },
       {
         "label": "Number() converts the string count and the result uses that conversion.",

@@ -467,10 +467,10 @@ async function checkCriticalExercise(page, entry, editor, button) {
     const summary = await page.evaluate(waitForSummary);
     const accepted = summary === `All ${(entry.challenge || entry).tests.length} passed`;
     assert(accepted === (fixture.expected === 'pass'), `assessment: ${fixture.id} via Check UI`, summary);
-    for (const label of fixture.expectedFailedChecks || []) {
+    await runSeries(fixture.expectedFailedChecks || [], async (label) => {
       const state = await page.locator('.check-item').filter({ hasText: label }).locator('.check-state').textContent();
       assert(state === 'Needs work', `assessment: ${fixture.id} flags ${label}`, state);
-    }
+    });
   });
 }
 

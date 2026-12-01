@@ -138,9 +138,14 @@ export const lesson = {
       },
       {
         "label": "The source spreads lesson before overriding minutes.",
-        "run": ({ code }) =>
-              /\{\s*\.\.\.\s*lesson\s*,\s*minutes\s*:/.test(code) &&
-              typeof lesson !== 'undefined' && lesson?.minutes === 8
+        "run": ({ code }) => {
+              if (!/\{\s*\.\.\.\s*lesson\s*,\s*minutes\s*:/.test(code)) return false;
+              try {
+                return lesson?.minutes === 8;
+              } catch {
+                return false;
+              }
+            }
       }
     ]
   }
