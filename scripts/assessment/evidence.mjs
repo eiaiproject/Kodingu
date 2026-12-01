@@ -17,11 +17,12 @@ const arg = (name, fallback) => {
   return process.argv.find((value) => value.startsWith(prefix))?.slice(prefix.length) || fallback;
 };
 
-const corpusPath = arg('corpus', '/tmp/current-corpus.json');
-const baselinePath = arg('baseline', '/tmp/baseline-exercises.json');
-const firefoxPath = arg('firefox', '/tmp/assessment-firefox.json');
-const webkitPath = arg('webkit', '/tmp/assessment-webkit.json');
-const commandsPath = arg('commands', '/tmp/kodingu-commands.json');
+const inputs = join(OUT, 'inputs');
+const corpusPath = arg('corpus', join(inputs, 'current-corpus.json'));
+const baselinePath = arg('baseline', join(inputs, 'baseline-exercises.json'));
+const firefoxPath = arg('firefox', join(inputs, 'assessment-firefox.json'));
+const webkitPath = arg('webkit', join(inputs, 'assessment-webkit.json'));
+const commandsPath = arg('commands', join(inputs, 'commands.json'));
 
 const lessons = courses.flatMap(getAllLessons);
 const exercises = [...lessons, ...extraChallenges];
@@ -610,4 +611,4 @@ await writeFile(join(OUT, 'evidence-manifest.json'), JSON.stringify({
   files: manifest
 }, null, 2) + '\n');
 
-console.log(JSON.stringify({ out: OUT, ledger: ledger.length, contracts: contracts.length, quizzes: quizLedger.length, fixtures: fixtureManifest.length, metrics }));
+console.log(JSON.stringify({ out: '.assessment-evidence', ledger: ledger.length, contracts: contracts.length, quizzes: quizLedger.length, fixtures: fixtureManifest.length, metrics }));

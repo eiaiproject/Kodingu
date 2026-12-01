@@ -8,6 +8,15 @@ const swap = (from, to) => (source) => {
   return source.replace(from, to);
 };
 
+const rewrite = (...pairs) => (source) => {
+  let output = source;
+  for (const [from, to] of pairs) {
+    if (!output.includes(from)) throw new Error(`Alternative could not find ${JSON.stringify(from)}`);
+    output = output.replace(from, to);
+  }
+  return output;
+};
+
 const wrapBody = (source) =>
   source.replace('<body>', '<body>\n    <main>').replace('</body>', '    </main>\n  </body>');
 
@@ -59,18 +68,19 @@ const cases = {
   'html-09': {
     kind: 'structural',
     note: 'Places the caption before the image; figcaption may be the first child of figure.',
-    build: (source) => source
-      .replace('      <figcaption>The Kodingu seal</figcaption>\n', '')
-      .replace('      <img ', '      <figcaption>The Kodingu seal</figcaption>\n      <img ')
+    build: rewrite(
+      ['      <figcaption>The Kodingu seal</figcaption>\n', ''],
+      ['      <img ', '      <figcaption>The Kodingu seal</figcaption>\n      <img ']
+    )
   },
   'html-10': {
     kind: 'semantic',
     note: 'Adds explicit landmark roles to the already semantic regions.',
-    build: (source) =>
-      source
-        .replace('<header>', '<header role="banner">')
-        .replace('<main>', '<main role="main">')
-        .replace('<footer>', '<footer role="contentinfo">')
+    build: rewrite(
+      ['<header>', '<header role="banner">'],
+      ['<main>', '<main role="main">'],
+      ['<footer>', '<footer role="contentinfo">']
+    )
   },
   'html-11': {
     kind: 'structural',
@@ -81,20 +91,20 @@ const cases = {
   'html-12': {
     kind: 'structural',
     note: 'Groups the labelled control in a fieldset with a legend.',
-    build: (source) =>
-      source
-        .replace('<form>\n      <label for="email">', '<form>\n      <fieldset>\n        <legend>Subscribe</legend>\n        <label for="email">')
-        .replace('      <button type="submit">Subscribe</button>\n    </form>',
-          '        <button type="submit">Subscribe</button>\n      </fieldset>\n    </form>')
+    build: rewrite(
+      ['<form>\n      <label for="email">', '<form>\n      <fieldset>\n        <legend>Subscribe</legend>\n        <label for="email">'],
+      ['      <button type="submit">Subscribe</button>\n    </form>',
+        '        <button type="submit">Subscribe</button>\n      </fieldset>\n    </form>']
+    )
   },
   'html-13': {
     kind: 'structural',
     note: 'Places the submit button before the labelled control.',
-    build: (source) =>
-      source
-        .replace('      <label for="topic">Topic</label>',
-          '      <button type="submit">Send</button>\n      <label for="topic">Topic</label>')
-        .replace('      <button type="submit">Send</button>\n    </form>', '    </form>')
+    build: rewrite(
+      ['      <label for="topic">Topic</label>',
+        '      <button type="submit">Send</button>\n      <label for="topic">Topic</label>'],
+      ['      <button type="submit">Send</button>\n    </form>', '    </form>']
+    )
   },
   'html-14': {
     kind: 'structural',
@@ -126,18 +136,19 @@ const cases = {
   'html-19': {
     kind: 'structural',
     note: 'Moves the single comment after the list inside main and labels the landmark.',
-    build: (source) =>
-      source
-        .replace('    <!-- Field notes -->\n', '')
-        .replace('<main>', '<main aria-label="Field notes">')
-        .replace('    </main>', '    </main>\n    <!-- Field notes -->')
+    build: rewrite(
+      ['    <!-- Field notes -->\n', ''],
+      ['<main>', '<main aria-label="Field notes">'],
+      ['    </main>', '    </main>\n    <!-- Field notes -->']
+    )
   },
   'html-20': {
     kind: 'structural',
     note: 'Groups the required list in a navigation landmark inside the article.',
-    build: (source) => source
-      .replace('<ul>', '<nav aria-label="Sections">\n          <ul>')
-      .replace('        </ul>', '        </ul>\n        </nav>')
+    build: rewrite(
+      ['<ul>', '<nav aria-label="Sections">\n          <ul>'],
+      ['        </ul>', '        </ul>\n        </nav>']
+    )
   },
   'html-21': {
     kind: 'semantic',
@@ -147,10 +158,10 @@ const cases = {
   'html-22': {
     kind: 'semantic',
     note: 'Uses a different absolute HTTPS image host and adds a site name.',
-    build: (source) =>
-      source
-        .replace('https://example.com/field-notes.png', 'https://cdn.example.com/notes/cover.png')
-        .replace('    <meta name="twitter:card"', '    <meta property="og:site_name" content="Kodingu">\n    <meta name="twitter:card"')
+    build: rewrite(
+      ['https://example.com/field-notes.png', 'https://cdn.example.com/notes/cover.png'],
+      ['    <meta name="twitter:card"', '    <meta property="og:site_name" content="Kodingu">\n    <meta name="twitter:card"']
+    )
   },
   'html-23': {
     kind: 'semantic',
@@ -166,11 +177,11 @@ const cases = {
   'html-25': {
     kind: 'structural',
     note: 'Groups the video with a figure caption and marks the captions track as default.',
-    build: (source) =>
-      source
-        .replace('    <video', '    <figure>\n    <video')
-        .replace('    </video>', '    </video>\n    <figcaption>Field notes tour</figcaption>\n    </figure>')
-        .replace('<track kind="captions"', '<track default kind="captions"')
+    build: rewrite(
+      ['    <video', '    <figure>\n    <video'],
+      ['    </video>', '    </video>\n    <figcaption>Field notes tour</figcaption>\n    </figure>'],
+      ['<track kind="captions"', '<track default kind="captions"']
+    )
   },
   'html-26': {
     kind: 'structural',
@@ -181,22 +192,22 @@ const cases = {
   'html-27': {
     kind: 'structural',
     note: 'Wraps each radio in its label while keeping the required explicit for association.',
-    build: (source) =>
-      source
-        .replace('        <label for="contact-email">Email</label>\n        <input id="contact-email" type="radio" name="contact" value="email" checked>',
-          '        <label for="contact-email">Email\n          <input id="contact-email" type="radio" name="contact" value="email" checked>\n        </label>')
-        .replace('        <label for="contact-phone">Phone</label>\n        <input id="contact-phone" type="radio" name="contact" value="phone">',
-          '        <label for="contact-phone">Phone\n          <input id="contact-phone" type="radio" name="contact" value="phone">\n        </label>')
+    build: rewrite(
+      ['        <label for="contact-email">Email</label>\n        <input id="contact-email" type="radio" name="contact" value="email" checked>',
+        '        <label for="contact-email">Email\n          <input id="contact-email" type="radio" name="contact" value="email" checked>\n        </label>'],
+      ['        <label for="contact-phone">Phone</label>\n        <input id="contact-phone" type="radio" name="contact" value="phone">',
+        '        <label for="contact-phone">Phone\n          <input id="contact-phone" type="radio" name="contact" value="phone">\n        </label>']
+    )
   },
   'html-28': {
     kind: 'structural',
     note: 'Wraps each input in its label while keeping the explicit for association.',
-    build: (source) =>
-      source
-        .replace('      <label for="email">Email</label>\n      <input id="email" name="email" type="email" required>',
-          '      <label for="email">Email\n        <input id="email" name="email" type="email" required>\n      </label>')
-        .replace('      <label for="name">Name</label>\n      <input id="name" name="name" type="text" minlength="2" required>',
-          '      <label for="name">Name\n        <input id="name" name="name" type="text" minlength="2" required>\n      </label>')
+    build: rewrite(
+      ['      <label for="email">Email</label>\n      <input id="email" name="email" type="email" required>',
+        '      <label for="email">Email\n        <input id="email" name="email" type="email" required>\n      </label>'],
+      ['      <label for="name">Name</label>\n      <input id="name" name="name" type="text" minlength="2" required>',
+        '      <label for="name">Name\n        <input id="name" name="name" type="text" minlength="2" required>\n      </label>']
+    )
   },
   'html-29': {
     kind: 'semantic',
@@ -251,10 +262,10 @@ const cases = {
   'css-06': {
     kind: 'semantic',
     note: 'Splits the border into longhands and the margin into logical block and inline values.',
-    build: (source) =>
-      source
-        .replace('  border: 1px solid #1f1d1a;', '  border-width: 1px;\n  border-style: solid;\n  border-color: #1f1d1a;')
-        .replace('  margin: 1rem 0;', '  margin-block: 1rem;\n  margin-inline: 0;')
+    build: rewrite(
+      ['  border: 1px solid #1f1d1a;', '  border-width: 1px;\n  border-style: solid;\n  border-color: #1f1d1a;'],
+      ['  margin: 1rem 0;', '  margin-block: 1rem;\n  margin-inline: 0;']
+    )
   },
   'css-07': {
     kind: 'semantic',
@@ -269,8 +280,10 @@ const cases = {
   'css-09': {
     kind: 'semantic',
     note: 'Writes both shrinkable tracks explicitly instead of using repeat().',
-    build: (source) =>
-      source.replace('repeat(2, minmax(0, 1fr))', 'minmax(0, 1fr) minmax(0, 1fr)').replace('gap: 1rem;', 'gap: 16px;')
+    build: rewrite(
+      ['repeat(2, minmax(0, 1fr))', 'minmax(0, 1fr) minmax(0, 1fr)'],
+      ['gap: 1rem;', 'gap: 16px;']
+    )
   },
   'css-10': {
     kind: 'semantic',
@@ -285,17 +298,18 @@ const cases = {
   'css-12': {
     kind: 'semantic',
     note: 'Uses explicit equal tracks and logical padding longhands.',
-    build: (source) =>
-      source
-        .replace('  padding: 1.5rem;', '  padding-block: 1.5rem;\n  padding-inline: 1.5rem;')
-        .replace('grid-template-columns: repeat(2, 1fr);', 'grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);')
+    build: rewrite(
+      ['  padding: 1.5rem;', '  padding-block: 1.5rem;\n  padding-inline: 1.5rem;'],
+      ['grid-template-columns: repeat(2, 1fr);', 'grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);']
+    )
   },
   'css-13': {
     kind: 'semantic',
     note: 'Uses the background-color longhand and an equivalent rgb() fallback color.',
-    build: (source) => source
-      .replace('  background: var(--paper);', '  background-color: var(--paper);')
-      .replace('var(--accent, #275da8)', 'var(--accent, rgb(39, 93, 168))')
+    build: rewrite(
+      ['  background: var(--paper);', '  background-color: var(--paper);'],
+      ['var(--accent, #275da8)', 'var(--accent, rgb(39, 93, 168))']
+    )
   },
   'css-14': {
     kind: 'semantic',
@@ -310,14 +324,18 @@ const cases = {
   'css-16': {
     kind: 'semantic',
     note: 'Uses rgb() values for the border and surface; CSSOM resolves them to the required colors.',
-    build: (source) =>
-      source.replace('1px solid #d6cfc2', '1px solid rgb(214, 207, 194)').replace('background: #ffffff', 'background: rgb(255, 255, 255)')
+    build: rewrite(
+      ['1px solid #d6cfc2', '1px solid rgb(214, 207, 194)'],
+      ['background: #ffffff', 'background: rgb(255, 255, 255)']
+    )
   },
   'css-17': {
     kind: 'semantic',
     note: 'Uses an rgb() outline color and single-quoted generated content.',
-    build: (source) =>
-      source.replace('outline: 2px solid #b23a2f', 'outline: 2px solid rgb(178, 58, 47)').replace("content: \"New\"", "content: 'New'")
+    build: rewrite(
+      ['outline: 2px solid #b23a2f', 'outline: 2px solid rgb(178, 58, 47)'],
+      ['content: "New"', "content: 'New'"]
+    )
   },
   'css-18': {
     kind: 'semantic',
@@ -337,12 +355,12 @@ const cases = {
   'js-02': {
     kind: 'semantic',
     note: 'Builds the path with concatenation while keeping a template literal for the greeting.',
-    build: (source) =>
-      source
-        .replace('function showLesson(courseName, lessonNumber) {', 'function showLesson(name, number) {')
-        .replace('`${courseName} lesson ${lessonNumber}`', '`${name} lesson ${number}`')
-        .replace('`/course/${courseName.toLowerCase()}/lesson-${lessonNumber}`',
-          "'/course/' + name.toLowerCase() + '/lesson-' + number")
+    build: rewrite(
+      ['function showLesson(courseName, lessonNumber) {', 'function showLesson(name, number) {'],
+      ['`${courseName} lesson ${lessonNumber}`', '`${name} lesson ${number}`'],
+      ['`/course/${courseName.toLowerCase()}/lesson-${lessonNumber}`',
+        "'/course/' + name.toLowerCase() + '/lesson-' + number"]
+    )
   },
   'js-03': {
     kind: 'semantic',
@@ -370,16 +388,19 @@ const cases = {
   'js-07': {
     kind: 'semantic',
     note: 'Uses the postfix increment and lets textContent coerce the number.',
-    build: (source) => source.replace('count += 1;', 'count++;').replace('String(count)', 'count')
+    build: rewrite(
+      ['count += 1;', 'count++;'],
+      ['String(count)', 'count']
+    )
   },
   'js-08': {
     kind: 'semantic',
     note: 'Uses postfix increment and concatenation for the labels.',
-    build: (source) =>
-      source
-        .replace('count += 1;', 'count++;')
-        .replace('`${count} ${count === 1 ? \'note\' : \'notes\'}`', "count + ' ' + (count === 1 ? 'note' : 'notes')")
-        .replace('`Note ${count}`', "'Note ' + count")
+    build: rewrite(
+      ['count += 1;', 'count++;'],
+      ['`${count} ${count === 1 ? \'note\' : \'notes\'}`', "count + ' ' + (count === 1 ? 'note' : 'notes')"],
+      ['`Note ${count}`', "'Note ' + count"]
+    )
   },
   'js-09': {
     kind: 'semantic',
@@ -389,11 +410,11 @@ const cases = {
   'js-10': {
     kind: 'semantic',
     note: 'Renames the map binding and appends the finished items with spread.',
-    build: (source) =>
-      source
-        .replace('topics.map((topic) => {', 'topics.map((entry) => {')
-        .replace('item.textContent = topic;', 'item.textContent = entry;')
-        .replace('items.forEach((item) => list.append(item));', 'list.append(...items);')
+    build: rewrite(
+      ['topics.map((topic) => {', 'topics.map((entry) => {'],
+      ['item.textContent = topic;', 'item.textContent = entry;'],
+      ['items.forEach((item) => list.append(item));', 'list.append(...items);']
+    )
   },
   'js-11': {
     kind: 'semantic',
@@ -404,9 +425,10 @@ const cases = {
   'js-12': {
     kind: 'semantic',
     note: 'Stores the explicit conversion in a variable before the strict comparison.',
-    build: (source) =>
-      source.replace("document.querySelector('#value').textContent =\n  count === Number(label) ? 'same number' : 'different';",
-        "const converted = Number(label);\ndocument.querySelector('#value').textContent =\n  count === converted ? 'same number' : 'different';")
+    build: rewrite(
+      ["document.querySelector('#value').textContent =\n  count === Number(label) ? 'same number' : 'different';",
+        "const converted = Number(label);\ndocument.querySelector('#value').textContent =\n  count === converted ? 'same number' : 'different';"]
+    )
   },
   'js-13': {
     kind: 'semantic',
@@ -458,18 +480,18 @@ const cases = {
   'extra-css-01': {
     kind: 'semantic',
     note: 'Writes the two tracks explicitly and splits the left border into longhands.',
-    build: (source) =>
-      source
-        .replace('grid-template-columns: 1fr auto;', 'grid-template-columns: repeat(2, 1fr);')
-        .replace('border-left: 4px solid #b23a2f;', 'border-left-width: 4px;\n  border-left-style: solid;\n  border-left-color: #b23a2f;')
+    build: rewrite(
+      ['grid-template-columns: 1fr auto;', 'grid-template-columns: repeat(2, 1fr);'],
+      ['border-left: 4px solid #b23a2f;', 'border-left-width: 4px;\n  border-left-style: solid;\n  border-left-color: #b23a2f;']
+    )
   },
   'extra-css-02': {
     kind: 'semantic',
     note: 'Uses logical padding longhands and a logical block border.',
-    build: (source) =>
-      source
-        .replace('  padding: 1.5rem;', '  padding-block: 1.5rem;\n  padding-inline: 1.5rem;')
-        .replace('  border-top: 1px solid #b9b0a1;\n  border-bottom: 1px solid #b9b0a1;', '  border-block: 1px solid #b9b0a1;')
+    build: rewrite(
+      ['  padding: 1.5rem;', '  padding-block: 1.5rem;\n  padding-inline: 1.5rem;'],
+      ['  border-top: 1px solid #b9b0a1;\n  border-bottom: 1px solid #b9b0a1;', '  border-block: 1px solid #b9b0a1;']
+    )
   },
   'extra-js-01': {
     kind: 'semantic',
@@ -480,10 +502,10 @@ const cases = {
   'extra-js-02': {
     kind: 'semantic',
     note: 'Uses a Unicode-aware whitespace split and an explicit non-empty filter.',
-    build: (source) =>
-      source
-        .replace('split(/\\s+/)', 'split(/\\s+/u)')
-        .replace('.filter(Boolean)', '.filter((word) => word !== \'\')')
+    build: rewrite(
+      ['split(/\\s+/)', 'split(/\\s+/u)'],
+      ['.filter(Boolean)', '.filter((word) => word !== \'\')']
+    )
   }
 };
 
