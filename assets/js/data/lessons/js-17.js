@@ -23,12 +23,12 @@ export const lesson = {
   "minutes": 9,
   "xp": 25,
   "language": "js",
-  "preview": "<main>\n  <form id=\"signup\">\n    <label for=\"name\">Name</label>\n    <input id=\"name\" name=\"name\" value=\"Ada\">\n    <label for=\"email\">Email</label>\n    <input id=\"email\" name=\"email\" type=\"email\" value=\"ada@example.com\">\n    <button type=\"submit\">Save</button>\n  </form>\n  <p id=\"result\">No result.</p>\n</main>",
+  "preview": "<main>\n  <form id=\"signup\">\n    <label for=\"name\">Name</label>\n    <input id=\"name\" name=\"name\" value=\"Ada\">\n    <label for=\"email\">Email</label>\n    <input id=\"email\" name=\"email\" type=\"email\" value=\"ada@example.com\">\n    <label><input type=\"checkbox\" name=\"topics\" value=\"html\" checked> HTML</label>\n    <label><input type=\"checkbox\" name=\"topics\" value=\"css\" checked> CSS</label>\n    <label><input type=\"checkbox\" name=\"topics\" value=\"js\"> JavaScript</label>\n    <button type=\"submit\">Save</button>\n  </form>\n  <p id=\"result\">No result.</p>\n  <p id=\"topics\">No topics.</p>\n</main>",
   "objective": "Read named form fields into an object with FormData and Object.fromEntries.",
   "theory": [
     {
       "type": "p",
-      "text": "A form field only travels with the form when it has a name. FormData reads those names and values into pairs."
+      "text": "A form field only travels with the form when it has a name. FormData reads those names and values into pairs, in document order. A field with no name is skipped, and a disabled field is skipped too."
     },
     {
       "type": "code",
@@ -37,7 +37,7 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "Object.fromEntries turns the pairs into a plain object. Call event.preventDefault() in a submit listener to read the data without reloading the page."
+      "text": "Object.fromEntries turns the pairs into a plain object. Call event.preventDefault() in a submit listener to read the data without reloading the page. The submitter is the button that triggered the submit; it is included only for the button that was used."
     },
     {
       "type": "code",
@@ -46,35 +46,40 @@ export const lesson = {
     },
     {
       "type": "note",
-      "text": "A checkbox appears in FormData only when it is checked. A submit button is included only when that button submitted the form."
+      "text": "A checkbox appears in FormData only when it is checked. A repeated name keeps every value, so use getAll to collect them; Object.fromEntries keeps only the last one. A submit button is included only when that button submitted the form."
     }
   ],
   "quiz": {
-    "question": "Which attribute gives a field its name in FormData?",
+    "question": "An unchecked checkbox has a name and a value. What does FormData contain for it?",
     "options": [
-      "The id attribute",
-      "The name attribute",
-      "The placeholder attribute"
+      "No entry at all.",
+      "An entry with the value \"off\".",
+      "An entry with an empty string."
     ],
-    "answer": 1,
-    "explanation": "FormData pairs each field by its name attribute. The id is for labels and scripts, not for the submitted key."
+    "answer": 0,
+    "explanation": "Unchecked checkboxes are not successful controls, so they are omitted. That is why code that reads a checkbox must handle a missing key."
   },
   "challenge": {
-    "prompt": "Read the signup form with FormData, turn the entries into an object, and show \"Ada (ada@example.com)\" in #result. Update the result when the form is submitted.",
+    "prompt": "Read the signup form with FormData and Object.fromEntries, and show \"Ada (ada@example.com)\" in #result. Collect the checked topics with getAll and show \"html + css\" in #topics. Update both when the form is submitted.",
     "requirements": [
       "Select the form with #signup.",
-      "Create FormData from the form and pass it to Object.fromEntries.",
+      "Create FormData from the form and pass it to Object.fromEntries for name and email.",
       "Read the name and email properties from the result.",
       "Write \"Ada (ada@example.com)\" into #result.",
-      "Listen for submit and call event.preventDefault() before reading the form again."
+      "Use getAll(\"topics\") to collect the checked boxes and join them with \" + \".",
+      "Listen for submit, call event.preventDefault(), then read the form again."
     ],
-    "starter": "const form = document.querySelector('#signup');\nconst result = document.querySelector('#result');\n\nresult.textContent = 'No result.';",
-    "solution": "const form = document.querySelector('#signup');\nconst result = document.querySelector('#result');\n\nfunction showData() {\n  const data = Object.fromEntries(new FormData(form));\n  result.textContent = `${data.name} (${data.email})`;\n}\n\nform.addEventListener('submit', (event) => {\n  event.preventDefault();\n  showData();\n});\n\nshowData();",
-    "hint": "FormData takes the form element. Object.fromEntries gives you data.name and data.email. Call showData once so the page has a result before anyone submits.",
+    "starter": "const form = document.querySelector('#signup');\nconst result = document.querySelector('#result');\nconst topics = document.querySelector('#topics');\n\nresult.textContent = 'No result.';\ntopics.textContent = 'No topics.';",
+    "solution": "const form = document.querySelector('#signup');\nconst result = document.querySelector('#result');\nconst topics = document.querySelector('#topics');\n\nfunction showData() {\n  const data = Object.fromEntries(new FormData(form));\n  const checked = new FormData(form).getAll('topics');\n  result.textContent = `${data.name} (${data.email})`;\n  topics.textContent = checked.join(' + ');\n}\n\nform.addEventListener('submit', (event) => {\n  event.preventDefault();\n  showData();\n});\n\nshowData();",
+    "hint": "FormData takes the form element. Object.fromEntries gives you data.name and data.email, but it cannot keep repeated keys. Create a second FormData or reuse the first to call getAll(\"topics\"). Call showData once so the page has a result before anyone submits.",
     "tests": [
       {
         "label": "The result shows the named fields.",
         "run": (({ doc }) => textOf(doc, "#result") === "Ada (ada@example.com)")
+      },
+      {
+        "label": "The checked topics are collected, not overwritten.",
+        "run": (({ doc }) => textOf(doc, "#topics") === "html + css")
       },
       {
         "label": "The script reads the form with FormData.",
@@ -83,6 +88,10 @@ export const lesson = {
       {
         "label": "The script turns the entries into an object.",
         "run": (({ raw: source }) => /Object\.fromEntries\(/.test(source))
+      },
+      {
+        "label": "The script collects repeated values with getAll.",
+        "run": (({ raw: source }) => /getAll\(/.test(source))
       },
       {
         "label": "The script prevents the default submit.",

@@ -78,9 +78,8 @@
         </header>
 
         <section class="theory" aria-label="Lesson notes">
-          <p>Normal flow places one block under the next. Positioning takes an element out of that flow when it needs to sit on top of something, like a badge on a card.</p>
-          
-        <div class="code-block">
+          <p>Normal flow places one block under the next. Position: relative keeps the element in flow and lets you offset it. Position: absolute removes it from flow and places it against a containing block, which is usually the nearest positioned ancestor.</p>
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">css</span></div>
           <pre><code>.wrap {
   position: relative;
@@ -92,8 +91,8 @@
   right: 0;
 }</code></pre>
         </div>
-          <p>An absolutely positioned element is placed against its nearest positioned ancestor. Without position: relative on the container, the badge escapes to the page itself.</p>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Absolute positioning removes the element from flow, so reserve space for it another way. A badge in a corner is safe because it sits over the padding.</p></aside>
+          <p>The nearest positioned ancestor is the common case, not the only one. A transformed ancestor, a grid area, or the initial containing block can also define the box. Without position: relative on the container, the badge can escape to the page itself.</p>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Absolute positioning removes the element from flow, so reserve space for it another way. A corner badge can overlap text at a narrow width, so check it with a long label and a small screen.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -108,6 +107,10 @@
             <li>Set the badge top to 0.</li>
             <li>Set the badge right to 0.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>The container needs relative and the badge needs absolute, then top and right place it in the corner.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

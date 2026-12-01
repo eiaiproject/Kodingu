@@ -79,8 +79,7 @@
 
         <section class="theory" aria-label="Lesson notes">
           <p>SVG is markup for shapes. An inline svg element becomes part of the page, so CSS can style it and a screen reader can read its title. Shapes keep their edges when the page scales.</p>
-          
-        <div class="code-block">
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">html</span></div>
           <pre><code>&lt;svg viewBox=&quot;0 0 120 60&quot; role=&quot;img&quot; aria-labelledby=&quot;chart-title chart-desc&quot;&gt;
   &lt;title id=&quot;chart-title&quot;&gt;A vermilion bar&lt;/title&gt;
@@ -88,8 +87,9 @@
   &lt;rect x=&quot;20&quot; y=&quot;18&quot; width=&quot;80&quot; height=&quot;24&quot; fill=&quot;#b23a2f&quot;&gt;&lt;/rect&gt;
 &lt;/svg&gt;</code></pre>
         </div>
-          <p>The viewBox sets the coordinate system: x, y, width, and height. The rect then draws inside those coordinates. The title and desc elements describe the drawing, and aria-labelledby connects both to the svg.</p>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>A title element inside SVG is not the page title. It names the drawing. If an SVG is decorative, hide it from assistive technology instead.</p></aside>
+          <p>The viewBox sets the coordinate system: x, y, width, and height. The rect then draws inside those coordinates, and the drawing scales with the viewport instead of turning into pixels.</p>
+          <p>The title gives the drawing its accessible name. The desc holds a longer description, and aria-labelledby points at both ids so a screen reader can read the name and then the description. They are separate roles, not two copies of one label.</p>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>A title element inside SVG is not the page title. It names the drawing. If an SVG is decorative, hide it with aria-hidden=&quot;true&quot; and no title instead.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -106,6 +106,10 @@
             <li>Connect both with aria-labelledby.</li>
             <li>Add a rect with x=&quot;20&quot;, y=&quot;18&quot;, width=&quot;80&quot;, height=&quot;24&quot;, and fill=&quot;#b23a2f&quot;.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>The title and desc go first inside the svg. The rect draws after them. Keep the ids matched to aria-labelledby.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>
@@ -116,7 +120,7 @@
         </section>
 
         <nav class="lesson-nav" aria-label="Lesson navigation">
-          <a href="./html-30.html"><span class="lesson-nav-label">Previous</span><span>Draw with canvas</span></a>
+          <a href="./html-30.html"><span class="lesson-nav-label">Previous</span><span>A canvas is a drawing surface</span></a>
           <a class="lesson-nav-next" href="./html-32.html"><span class="lesson-nav-label">Next</span><span>Characters, paths, and URLs</span></a>
         </nav>
       </article>

@@ -35,7 +35,11 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "Both radio inputs share the name contact, so the browser treats them as one choice. Only one can be checked at a time. The value is the answer that would be sent with the form."
+      "text": "Both radio inputs share the name contact, so the browser treats them as one group. Only one can be checked at a time. The value is the answer that would be sent with the form."
+    },
+    {
+      "type": "p",
+      "text": "Checkboxes are the opposite case. Each checkbox is an independent on or off choice, even when several share a name. Use radios for one answer from a set and checkboxes for zero or more answers."
     },
     {
       "type": "note",
@@ -43,14 +47,14 @@ export const lesson = {
     }
   ],
   "quiz": {
-    "question": "Which element names a group of related form controls?",
+    "question": "A form asks for one contact preference: email, phone, or none. Which control set fits?",
     "options": [
-      "<label>",
-      "<legend>",
-      "<option>"
+      "Three checkboxes that share one name.",
+      "Three radio inputs that share one name.",
+      "Three submit buttons that share one name."
     ],
     "answer": 1,
-    "explanation": "The legend names the fieldset. A label names one control, and an option belongs to a select list."
+    "explanation": "Radios with a shared name allow one choice. Checkboxes allow several, and a submit button does not collect an answer."
   },
   "challenge": {
     "prompt": "Build a contact preference form. Group two radio choices under the legend \"Contact preference\". Both choices use the name \"contact\". Offer Email and Phone, with Email checked. Add a submit button.",
@@ -64,7 +68,7 @@ export const lesson = {
     ],
     "starter": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Contact preference</title>\n  </head>\n  <body>\n    <form>\n\n    </form>\n  </body>\n</html>",
     "solution": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Contact preference</title>\n  </head>\n  <body>\n    <form>\n      <fieldset>\n        <legend>Contact preference</legend>\n        <label for=\"contact-email\">Email</label>\n        <input id=\"contact-email\" type=\"radio\" name=\"contact\" value=\"email\" checked>\n        <label for=\"contact-phone\">Phone</label>\n        <input id=\"contact-phone\" type=\"radio\" name=\"contact\" value=\"phone\">\n      </fieldset>\n      <button type=\"submit\">Save preference</button>\n    </form>\n  </body>\n</html>",
-    "hint": "The fieldset surrounds the two labels and inputs. Both radios share the same name. Put checked on the email input.",
+    "hint": "The fieldset surrounds the two labels and inputs. Both radios share the same name, which is what makes them one group. Put checked on the email input. The legend names the group, not either choice.",
     "tests": [
       {
         "label": "The choices sit inside a fieldset.",

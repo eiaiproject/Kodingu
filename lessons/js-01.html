@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>Values and variables · JavaScript · Kodingu</title>
-  <meta name="description" content="Store text and a number in variables, then write them into the page. 8 min · JavaScript lesson from Kodingu.">
+  <meta name="description" content="Store text and a number in variables, reassign the number, and write both into the page. 8 min · JavaScript lesson from Kodingu.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://kodingu.pages.dev/lessons/js-01">
   <meta property="og:site_name" content="Kodingu">
@@ -13,14 +13,14 @@
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://kodingu.pages.dev/lessons/js-01">
   <meta property="og:title" content="Values and variables · JavaScript · Kodingu">
-  <meta property="og:description" content="Store text and a number in variables, then write them into the page. 8 min · JavaScript lesson from Kodingu.">
+  <meta property="og:description" content="Store text and a number in variables, reassign the number, and write both into the page. 8 min · JavaScript lesson from Kodingu.">
   <meta property="og:image" content="https://kodingu.pages.dev/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Kodingu, a quiet place to learn HTML, CSS, and JavaScript.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Values and variables · JavaScript · Kodingu">
-  <meta name="twitter:description" content="Store text and a number in variables, then write them into the page. 8 min · JavaScript lesson from Kodingu.">
+  <meta name="twitter:description" content="Store text and a number in variables, reassign the number, and write both into the page. 8 min · JavaScript lesson from Kodingu.">
   <meta name="twitter:image" content="https://kodingu.pages.dev/assets/og-image.png">
   <meta name="theme-color" content="#F8F7F4" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#181918" media="(prefers-color-scheme: dark)">
@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="../assets/css/base.css">
   <link rel="stylesheet" href="../assets/css/app.css">
   <link rel="stylesheet" href="../assets/css/static.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Values and variables","description":"Store text and a number in variables, then write them into the page. 8 min · JavaScript lesson from Kodingu.","url":"https://kodingu.pages.dev/lessons/js-01","learningResourceType":"Lesson","educationalLevel":"Beginner","teaches":"Store text and a number in variables, then write them into the page.","timeRequired":"PT8M","inLanguage":"en","isPartOf":{"@type":"Course","name":"JavaScript","url":"https://kodingu.pages.dev/course-js"},"provider":{"@type":"Organization","name":"Kodingu","url":"https://kodingu.pages.dev/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Values and variables","description":"Store text and a number in variables, reassign the number, and write both into the page. 8 min · JavaScript lesson from Kodingu.","url":"https://kodingu.pages.dev/lessons/js-01","learningResourceType":"Lesson","educationalLevel":"Beginner","teaches":"Store text and a number in variables, reassign the number, and write both into the page.","timeRequired":"PT8M","inLanguage":"en","isPartOf":{"@type":"Course","name":"JavaScript","url":"https://kodingu.pages.dev/course-js"},"provider":{"@type":"Organization","name":"Kodingu","url":"https://kodingu.pages.dev/"}}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -73,23 +73,25 @@
           </div>
           <div class="goal">
             <span class="goal-label">Goal</span>
-            <p>Store text and a number in variables, then write them into the page.</p>
+            <p>Store text and a number in variables, reassign the number, and write both into the page.</p>
           </div>
         </header>
 
         <section class="theory" aria-label="Lesson notes">
-          <p>JavaScript runs in the browser after the page is parsed. It can read the page, change it, and respond to a click. A variable is a name for a value you want to use more than once.</p>
-          
-        <div class="code-block">
+          <p>JavaScript runs in the browser after the page is parsed. It can read the page, change it, and respond to a click. A variable is a name for a value you want to use more than once. Assignment puts a value into that name; reassignment replaces it later.</p>
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">js</span></div>
-          <pre><code>const topic = &#39;Field notes&#39;;
-let count = 3;
+          <pre><code>const label = &#39;Reading list&#39;;
+let total = 1;
 
-document.querySelector(&#39;#title&#39;).textContent = topic;
-document.querySelector(&#39;#summary&#39;).textContent = `${count} notes`;</code></pre>
+total = total + 3;
+
+document.querySelector(&#39;#title&#39;).textContent = label;
+document.querySelector(&#39;#summary&#39;).textContent = `${total} saved`;</code></pre>
         </div>
-          <p>Use const for a value that will not be reassigned, and let for one that will change. The textContent property replaces the text inside an element. A template literal uses backticks and inserts a value with ${}.</p>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>JavaScript is case-sensitive. topic and Topic are two different names.</p></aside>
+          <p>Use const for a binding that will not be reassigned, and let for one that will. total moves from 1 to 4; the same line would throw with const. The last two lines write into the page: document.querySelector(&#39;#title&#39;) finds the element with id title, and textContent replaces its text. Selectors get their own lesson later, so read those two lines as find the element, then set its text.</p>
+          <p>A template literal uses backticks and inserts a value with ${}. The value can be a variable or a larger expression. It is one string, not a piece of HTML.</p>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>JavaScript is case-sensitive. label and Label are two different names. Declare a variable once, then assign to it without repeating the keyword.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -97,13 +99,18 @@ document.querySelector(&#39;#summary&#39;).textContent = `${count} notes`;</code
             <h2 id="practice-heading">Your turn</h2>
             <span class="exercise-kicker">Challenge</span>
           </div>
-          <p class="challenge-prompt">Create a const named topic with the value &quot;Field notes&quot; and a let named count with the value 3. Write them into the page.</p>
+          <p class="challenge-prompt">Create a const named topic with the value &quot;Field notes&quot; and a let named count with the value 3. Reassign count to 4, then write both values into the page.</p>
           <ul class="requirements">
             <li>Declare const topic as &quot;Field notes&quot;.</li>
             <li>Declare let count as 3.</li>
+            <li>Reassign count so it becomes 4.</li>
             <li>Set #title to &quot;Field notes&quot;.</li>
-            <li>Set #summary to &quot;3 notes&quot;.</li>
+            <li>Set #summary to &quot;4 notes&quot;.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>Declare both variables first. Then assign a new value to count without the let keyword. Use textContent on the h1 and the paragraph; the summary combines count and the word notes.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

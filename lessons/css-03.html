@@ -78,19 +78,28 @@
         </header>
 
         <section class="theory" aria-label="Lesson notes">
-          <p>When two rules set the same property on the same element, the browser has to choose. Specificity decides first. An id beats a class, and a class beats an element. If specificity ties, the later rule wins.</p>
-          
-        <div class="code-block">
+          <p>When two rules set the same property on the same element, the browser has to choose. The cascade compares origin and importance first: a browser default loses to an author rule, and an author rule loses to an author !important rule. Cascade layers come next. Only then does specificity matter: an id beats a class, and a class beats an element. If specificity ties, the later rule wins.</p>
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">css</span></div>
-          <pre><code>.note {
+          <pre><code>/* Specificity: p.badge beats .badge */
+.badge {
+  color: #2f5d50;
+}
+
+p.badge {
+  color: #8a3b2f;
+}
+
+/* Equal specificity: the later rule wins */
+.link {
   color: #1f1d1a;
 }
 
-p.note {
-  color: #b23a2f;
+.link {
+  color: #2f5d50;
 }</code></pre>
         </div>
-          <p>The second selector is an element and a class. It is more specific than the class alone, so the vermilion wins even though both rules match the same paragraph.</p>
+          <p>The first pair separates specificity from order. The second pair keeps both selectors equal, so only order decides. Inheritance is a third idea: an element with no matching declaration can take an inherited value from its parent, which is not a cascade winner at all.</p>
           <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Do not fight the cascade with !important. Fix the selector instead. Important is for rare cases like third-party overrides.</p></aside>
         </section>
 
@@ -99,12 +108,17 @@ p.note {
             <h2 id="practice-heading">Your turn</h2>
             <span class="exercise-kicker">Challenge</span>
           </div>
-          <p class="challenge-prompt">Write a class rule that sets notes to ink, then a more specific rule that sets notes inside a paragraph to vermilion.</p>
+          <p class="challenge-prompt">Run two experiments. First set .note to #275da8 and p.note to #b23a2f, so the more specific selector wins. Then set .tag to #1f1d1a and later to #275da8, so the later rule wins at equal specificity.</p>
           <ul class="requirements">
-            <li>Set .note color to #1f1d1a.</li>
+            <li>Set .note color to #275da8.</li>
             <li>Set p.note color to #b23a2f.</li>
             <li>Put the .note rule before the p.note rule.</li>
+            <li>Write two .tag rules with different colors, the later one #275da8.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>The more specific selector is p.note. For the second experiment, keep both selectors identical and change only the color in the later rule.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

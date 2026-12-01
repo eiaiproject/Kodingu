@@ -24,11 +24,35 @@ body > .site-header {
 }
 
 .static-article .theory {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
   padding-block: var(--space-8) var(--space-9);
 }
 
 .static-article .theory > :first-child {
   margin-top: 0;
+}
+
+.static-article .theory pre {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+.static-hint {
+  margin-top: var(--space-5);
+  padding: var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-surface);
+}
+
+.static-hint summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.static-hint p {
+  margin-top: var(--space-2);
+  color: var(--ink-soft);
 }
 
 .static-article .theory > ul,

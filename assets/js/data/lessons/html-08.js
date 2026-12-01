@@ -35,34 +35,34 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "To show a tag as text, escape the angle brackets. Write &lt; for < and &gt; for >. If you write a real tag inside pre, the browser parses it instead of showing it."
+      "text": "To show a tag as text, escape the angle brackets. Write &lt; for < and &gt; for >. An ampersand starts an entity, so write &amp; for a literal ampersand. If you write a real tag inside pre, the browser still parses it as an element; pre preserves layout, not markup."
     },
     {
       "type": "note",
-      "text": "Use kbd for a key and samp for program output. Use code for code."
+      "text": "Use kbd for a key and samp for program output. Use code for code. Escaping &gt; is optional in text, but many authors escape both brackets for symmetry."
     }
   ],
   "quiz": {
-    "question": "Which element keeps line breaks and spaces?",
+    "question": "Which line shows a literal <h1> tag as text?",
     "options": [
-      "<code>",
-      "<pre>",
-      "<p>"
+      "<pre><code>&lt;h1&gt;Field notes&lt;/h1&gt;</code></pre>",
+      "<pre><code><h1>Field notes</h1></code></pre>",
+      "<code><h1>Field notes</h1></code>"
     ],
-    "answer": 1,
-    "explanation": "Pre preserves whitespace. Code marks the text as code but does not preserve the layout."
+    "answer": 0,
+    "explanation": "Only the first line escapes the brackets. The other two create a real heading, whether or not they sit inside pre or code."
   },
   "challenge": {
-    "prompt": "Write a pre element containing a code element with the visible text <h1>Hello</h1>. Escape the angle brackets.",
+    "prompt": "Write a pre element containing a code element with the visible text <p class=\"note\">Field notes</p>. Escape the angle brackets.",
     "requirements": [
       "Use one pre element.",
       "Put one code element inside the pre.",
-      "The visible text is <h1>Hello</h1>.",
-      "The raw source uses &lt; and &gt;."
+      "The visible text is <p class=\"note\">Field notes</p>.",
+      "The raw source uses &lt; and &gt; for the angle brackets."
     ],
     "starter": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Code</title>\n  </head>\n  <body>\n\n  </body>\n</html>",
-    "solution": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Code</title>\n  </head>\n  <body>\n    <pre><code>&lt;h1&gt;Hello&lt;/h1&gt;</code></pre>\n  </body>\n</html>",
-    "hint": "Write &lt; for < and &gt; for >. Put the code element inside pre.",
+    "solution": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Code</title>\n  </head>\n  <body>\n    <pre><code>&lt;p class=\"note\"&gt;Field notes&lt;/p&gt;</code></pre>\n  </body>\n</html>",
+    "hint": "Write &lt; for < and &gt; for >. The quotes inside the example stay as they are. Put the code element inside pre.",
     "tests": [
       {
         "label": "There is one pre element.",
@@ -73,16 +73,16 @@ export const lesson = {
         "run": ({ doc }) => doc.querySelectorAll('pre code').length === 1
       },
       {
-        "label": "The visible text is <h1>Hello</h1>.",
-        "run": ({ doc }) => textOf(doc, 'pre code') === '<h1>Hello</h1>'
+        "label": "The visible text is <p class=\"note\">Field notes</p>.",
+        "run": ({ doc }) => textOf(doc, 'pre code') === '<p class="note">Field notes</p>'
       },
       {
         "label": "The angle brackets are escaped in the source.",
-        "run": ({ raw }) => /&lt;h1&gt;/i.test(raw) && /&lt;\/h1&gt;/i.test(raw)
+        "run": ({ raw }) => /&lt;p class="note"&gt;/i.test(raw) && /&lt;\/p&gt;/i.test(raw)
       },
       {
-        "label": "The browser did not create a real h1.",
-        "run": ({ doc }) => doc.querySelector('h1') === null
+        "label": "The browser did not create a real paragraph with that class.",
+        "run": ({ doc }) => doc.querySelector('p.note') === null
       }
     ]
   }

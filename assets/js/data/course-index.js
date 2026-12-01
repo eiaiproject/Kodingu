@@ -12,6 +12,10 @@ export const courses = [
         "id": "html-m1",
         "title": "The shape of a page",
         "description": "Five short lessons on the parts of an HTML document, headings, paragraphs, links, and lists.",
+        "review": {
+          "prompt": "Without scrolling back: which element holds the visible page, what does the lang attribute describe, and when do you use ol instead of ul?",
+          "answer": "body holds the visible page. lang names the language of the text. ol is for a sequence whose order changes the meaning."
+        },
         "lessons": [
           {
             "id": "html-01",
@@ -49,6 +53,10 @@ export const courses = [
         "id": "html-m2",
         "title": "Content with meaning",
         "description": "Five lessons on images, quotations, code, figures, and the semantic elements that describe a page.",
+        "review": {
+          "prompt": "Without scrolling back: where does a blockquote attribution belong, why does a decorative image use alt=\"\", and which element marks a self-contained post?",
+          "answer": "Attribution goes outside the blockquote. An empty alt tells a screen reader to skip a decorative image. article marks a self-contained piece."
+        },
         "lessons": [
           {
             "id": "html-06",
@@ -86,6 +94,10 @@ export const courses = [
         "id": "html-m3",
         "title": "Forms and tables",
         "description": "Five lessons on labelled inputs, choices, buttons, and tables that hold real data.",
+        "review": {
+          "prompt": "Without scrolling back: which attributes connect a label to an input, which attribute supplies the submitted key, and which element names a table?",
+          "answer": "The label for attribute matches the input id. The name attribute is the submitted key. caption names the table."
+        },
         "lessons": [
           {
             "id": "html-11",
@@ -123,6 +135,10 @@ export const courses = [
         "id": "html-m4",
         "title": "A page that holds together",
         "description": "Five lessons on metadata, ids and classes, grouping, clean markup, and a page that uses all of it.",
+        "review": {
+          "prompt": "Without scrolling back: what does charset declare, what does lang declare, and why does a duplicate id break a fragment link?",
+          "answer": "charset declares the text encoding. lang declares the language of the text. A duplicate id makes the jump target ambiguous, so the browser picks one and the other is unreachable."
+        },
         "lessons": [
           {
             "id": "html-16",
@@ -150,7 +166,7 @@ export const courses = [
           },
           {
             "id": "html-20",
-            "title": "Capstone: a field notes page",
+            "title": "Milestone: a field notes page",
             "minutes": 12,
             "xp": 40
           }
@@ -160,6 +176,10 @@ export const courses = [
         "id": "html-m5",
         "title": "Metadata and sharing",
         "description": "Three lessons on the head of a document: search metadata, link previews, and structured data.",
+        "review": {
+          "prompt": "Without scrolling back: what does a canonical link do, why is noindex not privacy, and which Open Graph property holds the page address?",
+          "answer": "Canonical states a preferred URL. Noindex only asks a crawler not to index a page it can still fetch, so private content needs access control. og:url holds the page address."
+        },
         "lessons": [
           {
             "id": "html-21",
@@ -185,6 +205,10 @@ export const courses = [
         "id": "html-m6",
         "title": "Media and accessible content",
         "description": "Three lessons on responsive images, video with captions, and the landmarks every page needs.",
+        "review": {
+          "prompt": "Without scrolling back: what makes an image responsive in markup, and which region does a skip link jump to?",
+          "answer": "srcset offers candidates with their real widths and sizes estimates the slot, while CSS or width and height control the rendered box. A skip link jumps to the main region by its id."
+        },
         "lessons": [
           {
             "id": "html-24",
@@ -194,7 +218,7 @@ export const courses = [
           },
           {
             "id": "html-25",
-            "title": "Video, audio, and captions",
+            "title": "Video and captions",
             "minutes": 8,
             "xp": 25
           },
@@ -210,6 +234,10 @@ export const courses = [
         "id": "html-m7",
         "title": "Forms that guide input",
         "description": "Two lessons on grouping related controls and letting the browser validate an answer before submit.",
+        "review": {
+          "prompt": "Without scrolling back: when do you use a radio group instead of checkboxes, and what does client-side validation prove?",
+          "answer": "Use radios for one answer from a set and checkboxes for independent choices. Browser validation helps the person typing but proves nothing about the data, so the server validates again."
+        },
         "lessons": [
           {
             "id": "html-27",
@@ -229,6 +257,10 @@ export const courses = [
         "id": "html-m8",
         "title": "Embedded content and characters",
         "description": "Four lessons on iframes, canvas, SVG, and the characters and paths that hold a page together.",
+        "review": {
+          "prompt": "Without scrolling back: which iframe attribute applies the most restrictions, and what does a canvas width attribute control?",
+          "answer": "An empty sandbox attribute applies all sandbox restrictions. The canvas width and height attributes set the drawing buffer, while CSS sets the rendered size."
+        },
         "lessons": [
           {
             "id": "html-29",
@@ -238,7 +270,7 @@ export const courses = [
           },
           {
             "id": "html-30",
-            "title": "Draw with canvas",
+            "title": "A canvas is a drawing surface",
             "minutes": 7,
             "xp": 25
           },
@@ -271,6 +303,10 @@ export const courses = [
         "id": "css-m1",
         "title": "Foundations",
         "description": "Six lessons on rules, selectors, the cascade, color, type, and the box model.",
+        "review": {
+          "prompt": "Without scrolling back: when a selector matches an element, what decides which declaration wins, and which parts of a border-box width include padding?",
+          "answer": "Origin and importance come first, then cascade layers, then specificity, then source order. A border-box width includes content, padding, and border, but not margin."
+        },
         "lessons": [
           {
             "id": "css-01",
@@ -320,6 +356,10 @@ export const courses = [
         "id": "css-m2",
         "title": "Layout",
         "description": "Six lessons on flexbox, grid, and pages that reflow from one column to two.",
+        "review": {
+          "prompt": "Without scrolling back: which axis does justify-content follow in a column, why can a 1fr track overflow, and what does a base-first media query change?",
+          "answer": "Justify-content follows the main axis, which is vertical in a column. A 1fr track has an automatic minimum based on content, so minmax(0, 1fr) may be needed. A base-first query adds a wider layout on top of the small-screen rules."
+        },
         "lessons": [
           {
             "id": "css-07",
@@ -358,7 +398,7 @@ export const courses = [
           },
           {
             "id": "css-12",
-            "title": "Capstone: a responsive notes page",
+            "title": "Milestone: a responsive notes page",
             "minutes": 14,
             "xp": 40,
             "language": "css"
@@ -369,6 +409,10 @@ export const courses = [
         "id": "css-m3",
         "title": "Modern CSS",
         "description": "Three lessons on custom properties, positioning, and motion that respects the reader.",
+        "review": {
+          "prompt": "Without scrolling back: where does a custom property inherit from, and what two things should a reduced-motion rule remove?",
+          "answer": "Custom properties inherit through the tree and follow the cascade, so a local declaration overrides the inherited one. A reduced-motion rule removes the transition and the movement itself."
+        },
         "lessons": [
           {
             "id": "css-13",
@@ -397,6 +441,10 @@ export const courses = [
         "id": "css-m4",
         "title": "Surfaces and states",
         "description": "Four lessons on borders, shadows, interaction states, box sizing, and type that scales.",
+        "review": {
+          "prompt": "Without scrolling back: does a shadow take layout space, what does object-fit: cover do, and what does the ch unit measure?",
+          "answer": "A shadow is painted outside the box and takes no layout space. Cover fills the box and crops the image. ch is the width of the zero glyph, an estimate for line length."
+        },
         "lessons": [
           {
             "id": "css-16",
@@ -442,6 +490,10 @@ export const courses = [
         "id": "js-m1",
         "title": "Values and the page",
         "description": "Four lessons on variables, strings, conditionals, and lists that change the page.",
+        "review": {
+          "prompt": "Without scrolling back: what is the difference between let and const, and what happens when querySelector finds nothing?",
+          "answer": "Let allows reassignment and const does not. QuerySelector returns null, so changing it throws unless you guard the call."
+        },
         "lessons": [
           {
             "id": "js-01",
@@ -477,6 +529,10 @@ export const courses = [
         "id": "js-m2",
         "title": "The page responds",
         "description": "Four lessons on functions, selecting elements, events, and a small interactive page.",
+        "review": {
+          "prompt": "Without scrolling back: why does addEventListener take the handler without parentheses, and what does the preview not show?",
+          "answer": "You pass the function so the browser can call it later on each event. Calling it would register its return value. The preview is a snapshot, so it shows the starting state, not live clicks."
+        },
         "lessons": [
           {
             "id": "js-05",
@@ -501,7 +557,7 @@ export const courses = [
           },
           {
             "id": "js-08",
-            "title": "Capstone: a field notes counter",
+            "title": "Milestone: a field notes counter",
             "minutes": 12,
             "xp": 40,
             "language": "js"
@@ -511,7 +567,11 @@ export const courses = [
       {
         "id": "js-m3",
         "title": "Objects, arrays, and errors",
-        "description": "Three lessons on named values, list methods, and errors that explain themselves.",
+        "description": "Three lessons on named values, safe list building, and errors that explain themselves.",
+        "review": {
+          "prompt": "Without scrolling back: when does a catch block run, and why does this module use textContent instead of innerHTML for the list?",
+          "answer": "Catch runs only when a statement in try throws, and it receives the error. textContent treats input as characters, so markup-like text cannot become live elements."
+        },
         "lessons": [
           {
             "id": "js-09",
@@ -540,6 +600,10 @@ export const courses = [
         "id": "js-m4",
         "title": "Modern JavaScript",
         "description": "Four lessons on types, closures, classes, and data that arrives asynchronously.",
+        "review": {
+          "prompt": "Without scrolling back: why do two counters not share a count, and what does await pause?",
+          "answer": "Each makeCounter call creates a new scope, so each closure keeps its own count. Await pauses only the async function until the promise settles, not the page."
+        },
         "lessons": [
           {
             "id": "js-12",
@@ -575,6 +639,10 @@ export const courses = [
         "id": "js-m5",
         "title": "JavaScript in practice",
         "description": "Four lessons on destructuring, form data, local storage, and the console.",
+        "review": {
+          "prompt": "Without scrolling back: what is the difference between rest and spread, and what does getItem return for a key that was never saved?",
+          "answer": "Rest collects the remaining values into a new binding; spread expands a value into a new array or object. getItem returns null, so check before parsing."
+        },
         "lessons": [
           {
             "id": "js-16",

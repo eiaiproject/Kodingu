@@ -26,7 +26,7 @@ export const lesson = {
   "theory": [
     {
       "type": "p",
-      "text": "A form groups the controls that collect information. Each control needs a label. The label element connects to an input when its for attribute matches the input id."
+      "text": "A form groups the controls that collect information. Each control needs a label. The label element connects to a control when its for attribute matches the control id."
     },
     {
       "type": "code",
@@ -35,7 +35,11 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "The name attribute is the key sent with the form. The id is the page address for the control. They often match, but they do different jobs."
+      "text": "The name attribute is the key sent with the form. The id is the page address for the control. A placeholder is a hint inside the field, not a label: it disappears once someone types, and a screen reader may not treat it as the field name."
+    },
+    {
+      "type": "p",
+      "text": "The for and id pair works for labelable controls such as input, select, textarea, and button. They often match, but they do different jobs, and neither replaces name."
     },
     {
       "type": "note",
@@ -43,14 +47,14 @@ export const lesson = {
     }
   ],
   "quiz": {
-    "question": "Which attribute connects a label to an input?",
+    "question": "A field has placeholder=\"Email\" and no label. What is the accessibility problem?",
     "options": [
-      "for",
-      "name",
-      "type"
+      "The field has no label, and the placeholder disappears once someone types.",
+      "The placeholder is too short to be a field name.",
+      "There is no problem; a placeholder is a label."
     ],
     "answer": 0,
-    "explanation": "The label for attribute matches the input id. Name is the key sent with the form."
+    "explanation": "A placeholder is a hint, not a name. A label stays available to assistive technology and to anyone who loses their place."
   },
   "challenge": {
     "prompt": "Build a form with a label that says \"Name\" and a text input with id and name set to \"name\".",
@@ -58,7 +62,8 @@ export const lesson = {
       "Use one form element.",
       "Use a label with for=\"name\" and the text \"Name\".",
       "Use an input with id=\"name\" and name=\"name\".",
-      "Set the input type to text."
+      "Set the input type to text.",
+      "Do not use a placeholder instead of the label."
     ],
     "starter": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Forms</title>\n  </head>\n  <body>\n\n  </body>\n</html>",
     "solution": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Forms</title>\n  </head>\n  <body>\n    <form>\n      <label for=\"name\">Name</label>\n      <input id=\"name\" name=\"name\" type=\"text\">\n    </form>\n  </body>\n</html>",
@@ -87,6 +92,14 @@ export const lesson = {
       {
         "label": "The input type is text.",
         "run": ({ doc }) => doc.querySelector('input#name')?.getAttribute('type') === 'text'
+      },
+      {
+        "label": "The label controls the input.",
+        "run": ({ doc }) => {
+                const label = doc.querySelector('label[for="name"]');
+                const input = doc.querySelector('input#name');
+                return Boolean(label && input && label.control === input);
+              }
       }
     ]
   }

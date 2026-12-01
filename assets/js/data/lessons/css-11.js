@@ -33,26 +33,30 @@ export const lesson = {
     {
       "type": "code",
       "lang": "css",
-      "code": ".layout {\n  display: grid;\n  grid-template-columns: 1fr;\n  gap: 1.5rem;\n}\n\n@media (min-width: 640px) {\n  .layout {\n    grid-template-columns: 2fr 1fr;\n  }\n}"
+      "code": ".page {\n  display: grid;\n  grid-template-columns: 1fr;\n  gap: 1rem;\n}\n\n@media (min-width: 720px) {\n  .page {\n    grid-template-columns: 3fr 1fr;\n  }\n}"
     },
     {
       "type": "p",
-      "text": "A media query applies its rules only when the condition is true. Min-width: 640px means 640 pixels and wider. Below that, the single column stays in place."
+      "text": "A media query applies its rules only when the condition is true. Min-width: 720px means 720 pixels and wider. Below that, the single column stays in place. Test just below, at, and just above the breakpoint; a query that works at 728px can still fail at 719px."
+    },
+    {
+      "type": "p",
+      "text": "Choose the breakpoint where the content needs more room, not where a popular device happens to sit. In a media query, em and rem are based on the initial font size, not on a root font-size declaration later in your stylesheet, so a 40em query does not move when you style the page."
     },
     {
       "type": "note",
-      "text": "Use em or rem in breakpoints when you can. They follow the reader font size, while pixels stay fixed."
+      "text": "Use em or rem in breakpoints when you can. They follow the reader initial font size, while pixels stay fixed."
     }
   ],
   "quiz": {
-    "question": "When does a (min-width: 640px) media query apply?",
+    "question": "A media query says (min-width: 40em). What does 40em mean there?",
     "options": [
-      "Only at exactly 640px",
-      "At 640px and wider",
-      "At 640px and narrower"
+      "40 times your CSS root font-size declaration.",
+      "40 times the current element font size.",
+      "40 times the initial font size, before your CSS changes it."
     ],
-    "answer": 1,
-    "explanation": "Min-width is a lower bound. The rules apply at 640px and every wider viewport."
+    "answer": 2,
+    "explanation": "Media query em units use the initial font size. A later :root font-size rule does not change the breakpoint."
   },
   "challenge": {
     "prompt": "Start the layout as one column with a 1.5rem gap. At 640px and wider, change it to a 2fr and 1fr grid.",

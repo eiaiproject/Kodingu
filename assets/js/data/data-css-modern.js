@@ -14,6 +14,7 @@ import { cssHas } from './data-helpers.js';
 const notesPreview = `<main>
   <h1 id="title">Field notes</h1>
   <p class="note">A quiet page.</p>
+  <p class="tag">Style comes last.</p>
 </main>`;
 
 const badgePreview = `<div class="wrap">
@@ -38,7 +39,7 @@ export const cssModern = [
         8,
         'Store colors in custom properties and use them with var().',
         [
-          p('A custom property is a value with a name. Declare it on :root and every rule on the page can use it. Change it once and the whole page follows.'),
+          p('A custom property is a value with a name. Declare it on :root and every rule on the page can use it. Change it once and the whole page follows. Custom properties follow the cascade and inherit, so a rule on a child can override one value without touching the rest of the page.'),
           code(
             'css',
             `:root {
@@ -51,22 +52,29 @@ body {
   background: var(--paper);
 }`
           ),
-          p('Custom properties start with two dashes. The var() function reads one. The name is case sensitive, so --ink and --Ink are different properties.'),
-          note('A fallback is the second argument: var(--ink, black). It is used when the property has not been declared anywhere.')
+          p('Custom properties start with two dashes. The var() function reads one. The name is case sensitive, so --ink and --Ink are different properties. A local declaration of --ink on .note wins for that element and its children, while body keeps the inherited :root value.'),
+          p('A fallback is the second argument: var(--accent, #275da8). It is used when the property is missing, or when its value is not valid at the point of substitution. A fallback does not repair a typo in the property name.'),
+          note('Use a fallback when a token is optional. Do not use it to hide a token that should always exist; a missing design token is usually a bug.')
         ],
         quiz(
-          'Where should a page-wide custom property be declared?',
-          [':root', 'body', 'html:hover'],
-          0,
-          ':root matches the html element and inherits everywhere, so it is the usual home for shared tokens.'
+          'A custom property is declared on body, not on :root. Can a child element use var(--ink)?',
+          [
+            'No, custom properties only work when declared on :root.',
+            'Yes, because custom properties inherit.',
+            'Only if the child declares --ink again.'
+          ],
+          1,
+          'Custom properties inherit like other properties. :root is a convention for page-wide tokens, not a requirement.'
         ),
         challenge(
-          'Declare --ink as #1f1d1a and --paper as #f3efe6 on :root, then use them for the body color and background.',
+          'Declare --ink as #1f1d1a and --paper as #f3efe6 on :root, use them for the body, then override --ink on .note and add a fallback color on .tag.',
           [
             'Declare --ink: #1f1d1a on :root.',
             'Declare --paper: #f3efe6 on :root.',
             'Set the body color to var(--ink).',
-            'Set the body background to var(--paper).'
+            'Set the body background to var(--paper).',
+            'Set --ink to #b23a2f on .note and read it with var(--ink).',
+            'Set .tag color to var(--accent, #275da8).'
           ],
           `body {
   color: #1f1d1a;
@@ -80,13 +88,30 @@ body {
 body {
   color: var(--ink);
   background: var(--paper);
+}
+
+.note {
+  --ink: #b23a2f;
+  color: var(--ink);
+}
+
+.tag {
+  color: var(--accent, #275da8);
 }`,
-          'Declare both tokens in a :root rule, then replace the hex values in body with var().',
+          'Declare both tokens in a :root rule, then replace the hex values in body with var(). The local --ink on .note is a cascade override, and the .tag rule has no declared --accent, so its fallback is used.',
           [
             css(':root declares --ink as #1f1d1a.', ':root', '--ink', '#1f1d1a'),
             css(':root declares --paper as #f3efe6.', ':root', '--paper', '#f3efe6'),
             css('The body color reads var(--ink).', 'body', 'color', 'var(--ink)'),
-            css('The body background reads var(--paper).', 'body', 'background', 'var(--paper)')
+            css('The body background reads var(--paper).', 'body', 'background', 'var(--paper)'),
+            css('The note overrides --ink.', '.note', '--ink', '#b23a2f'),
+            css('The tag has a fallback color.', '.tag', 'color', 'var(--accent, #275da8)'),
+            check('The rendered note uses the local override.', ({ computed }) =>
+              computed('.note').getPropertyValue('color') === 'rgb(178, 58, 47)'
+            ),
+            check('The rendered tag uses the fallback.', ({ computed }) =>
+              computed('.tag').getPropertyValue('color') === 'rgb(39, 93, 168)'
+            )
           ]
         ),
         { language: 'css', preview: notesPreview }
@@ -97,7 +122,7 @@ body {
         9,
         'Place a badge in the corner of a container with relative and absolute positioning.',
         [
-          p('Normal flow places one block under the next. Positioning takes an element out of that flow when it needs to sit on top of something, like a badge on a card.'),
+          p('Normal flow places one block under the next. Position: relative keeps the element in flow and lets you offset it. Position: absolute removes it from flow and places it against a containing block, which is usually the nearest positioned ancestor.'),
           code(
             'css',
             `.wrap {
@@ -110,14 +135,18 @@ body {
   right: 0;
 }`
           ),
-          p('An absolutely positioned element is placed against its nearest positioned ancestor. Without position: relative on the container, the badge escapes to the page itself.'),
-          note('Absolute positioning removes the element from flow, so reserve space for it another way. A badge in a corner is safe because it sits over the padding.')
+          p('The nearest positioned ancestor is the common case, not the only one. A transformed ancestor, a grid area, or the initial containing block can also define the box. Without position: relative on the container, the badge can escape to the page itself.'),
+          note('Absolute positioning removes the element from flow, so reserve space for it another way. A corner badge can overlap text at a narrow width, so check it with a long label and a small screen.')
         ],
         quiz(
-          'Which position value makes a container the reference for an absolute child?',
-          ['static', 'relative', 'absolute'],
-          1,
-          'A positioned ancestor is the reference. relative keeps the element in flow and makes it that reference.'
+          'An absolutely positioned badge has no positioned ancestor. What is its containing block?',
+          [
+            'The initial containing block, usually the viewport.',
+            'The nearest article element, whatever its position.',
+            'The body element, but only if it has a class.'
+          ],
+          0,
+          'Without a positioned ancestor, the badge uses the initial containing block. The nearest positioned ancestor is the usual case, not a rule that always applies.'
         ),
         challenge(
           'Make .wrap the positioning reference, then place .badge in its top right corner with absolute positioning.',
@@ -163,7 +192,7 @@ body {
         9,
         'Add a short hover transition and remove it for people who ask for less motion.',
         [
-          p('A transition moves a property from one value to another over time. One hundred and fifty milliseconds is enough to feel smooth without delaying the reader.'),
+          p('A transition moves a property from one value to another over time. A transform moves or scales the element without changing the layout of its neighbours. One hundred and fifty milliseconds is enough to feel smooth without delaying the reader.'),
           code(
             'css',
             `.card {
@@ -180,25 +209,26 @@ body {
   }
 }`
           ),
-          p('The hover rule only applies while the pointer is over the card. The media query applies when the operating system reports that the reader prefers less motion.'),
-          note('Transition the property that changes, not all of them. transition: all hides which properties are animating and can surprise the reader.')
+          p('The hover rule only applies while the pointer is over the card, so a touch reader may never see it. The media query applies when the operating system reports that the reader prefers less motion. Removing only the transition leaves the jump; the reduced-motion rule should also remove the movement.'),
+          note('Transition the property that changes, not all of them. transition: all hides which properties are animating and can surprise the reader. Never put essential information only in a hover state.')
         ],
         quiz(
-          'What does prefers-reduced-motion: reduce report?',
+          'Beyond removing a transition, what should a prefers-reduced-motion rule do?',
           [
-            'The browser cannot animate',
-            'The reader asked the system for less motion',
-            'The page is on a slow connection'
+            'Nothing; removing the transition is enough.',
+            'Add a longer animation so the change is easier to follow.',
+            'Remove the movement itself, so the card does not jump without a transition.'
           ],
-          1,
-          'It reflects a system setting. Motion is still available; the page should offer a calmer version.'
+          2,
+          'The preference asks for less motion, not for the same movement at a different speed. Remove the transform as well as the transition.'
         ),
         challenge(
-          'Transition the transform of .card over 150ms, lift it 2px on hover, and remove the transition when the reader prefers reduced motion.',
+          'Transition the transform of .card over 150ms, lift it 2px on hover, and remove both the transition and the movement when the reader prefers reduced motion.',
           [
             'Give .card a transition on transform of 150ms.',
             'Lift .card:hover with translateY(-2px).',
-            'Inside a prefers-reduced-motion: reduce query, set .card transition to none.'
+            'Inside a prefers-reduced-motion: reduce query, set .card transition to none.',
+            'In the same query, set .card transform to none so it does not move.'
           ],
           `.card {
   padding: 1rem;
@@ -221,9 +251,10 @@ body {
 @media (prefers-reduced-motion: reduce) {
   .card {
     transition: none;
+    transform: none;
   }
 }`,
-          'The transition belongs on the base rule. The media query wraps a second .card rule that turns it off.',
+          'The transition belongs on the base rule. The media query wraps a second .card rule that removes both the transition and the transform.',
           [
             check('The card transitions transform over 150ms.', ({ css }) =>
               cssHas(css, '.card', 'transition-property', 'transform') &&
@@ -236,11 +267,24 @@ body {
               'transition',
               'none',
               'prefers-reduced-motion: reduce'
+            ),
+            css(
+              'Reduced motion removes the movement as well.',
+              '.card',
+              'transform',
+              'none',
+              'prefers-reduced-motion: reduce'
             )
           ]
         ),
         { language: 'css', preview: cardPreview }
       )
-    ]
+    ],
+    {
+      review: {
+        prompt: 'Without scrolling back: where does a custom property inherit from, and what two things should a reduced-motion rule remove?',
+        answer: 'Custom properties inherit through the tree and follow the cascade, so a local declaration overrides the inherited one. A reduced-motion rule removes the transition and the movement itself.'
+      }
+    }
   )
 ];

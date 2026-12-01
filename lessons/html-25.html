@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Video, audio, and captions · HTML · Kodingu</title>
+  <title>Video and captions · HTML · Kodingu</title>
   <meta name="description" content="Embed a video with controls, a poster, a captions track, and a fallback link. 8 min · HTML lesson from Kodingu.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://kodingu.pages.dev/lessons/html-25">
@@ -12,14 +12,14 @@
   <meta property="og:locale" content="en">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://kodingu.pages.dev/lessons/html-25">
-  <meta property="og:title" content="Video, audio, and captions · HTML · Kodingu">
+  <meta property="og:title" content="Video and captions · HTML · Kodingu">
   <meta property="og:description" content="Embed a video with controls, a poster, a captions track, and a fallback link. 8 min · HTML lesson from Kodingu.">
   <meta property="og:image" content="https://kodingu.pages.dev/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Kodingu, a quiet place to learn HTML, CSS, and JavaScript.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Video, audio, and captions · HTML · Kodingu">
+  <meta name="twitter:title" content="Video and captions · HTML · Kodingu">
   <meta name="twitter:description" content="Embed a video with controls, a poster, a captions track, and a fallback link. 8 min · HTML lesson from Kodingu.">
   <meta name="twitter:image" content="https://kodingu.pages.dev/assets/og-image.png">
   <meta name="theme-color" content="#F8F7F4" media="(prefers-color-scheme: light)">
@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="../assets/css/base.css">
   <link rel="stylesheet" href="../assets/css/app.css">
   <link rel="stylesheet" href="../assets/css/static.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Video, audio, and captions","description":"Embed a video with controls, a poster, a captions track, and a fallback link. 8 min · HTML lesson from Kodingu.","url":"https://kodingu.pages.dev/lessons/html-25","learningResourceType":"Lesson","educationalLevel":"Beginner","teaches":"Embed a video with controls, a poster, a captions track, and a fallback link.","timeRequired":"PT8M","inLanguage":"en","isPartOf":{"@type":"Course","name":"HTML","url":"https://kodingu.pages.dev/course-html"},"provider":{"@type":"Organization","name":"Kodingu","url":"https://kodingu.pages.dev/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Video and captions","description":"Embed a video with controls, a poster, a captions track, and a fallback link. 8 min · HTML lesson from Kodingu.","url":"https://kodingu.pages.dev/lessons/html-25","learningResourceType":"Lesson","educationalLevel":"Beginner","teaches":"Embed a video with controls, a poster, a captions track, and a fallback link.","timeRequired":"PT8M","inLanguage":"en","isPartOf":{"@type":"Course","name":"HTML","url":"https://kodingu.pages.dev/course-html"},"provider":{"@type":"Organization","name":"Kodingu","url":"https://kodingu.pages.dev/"}}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -64,7 +64,7 @@
 
         <header class="lesson-head">
           <p class="section-label">Media and accessible content</p>
-          <h1>Video, audio, and captions</h1>
+          <h1>Video and captions</h1>
           <div class="lesson-meta-row">
             <span><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v16" /> <path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z" /></svg> HTML</span>
             <span><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" /> <path d="M12 6v6l4 2" /></svg> 8 min</span>
@@ -79,8 +79,8 @@
 
         <section class="theory" aria-label="Lesson notes">
           <p>The video element plays a file inside the page. Controls give the viewer play, volume, and captions without any script. A poster image fills the frame before playback starts.</p>
-          
-        <div class="code-block">
+          <p>This lesson covers video only. Audio has its own element, and a page that offers audio should also provide a transcript. The supplied files here are a short MP4, a poster image, and a WebVTT caption file.</p>
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">html</span></div>
           <pre><code>&lt;video controls crossorigin=&quot;anonymous&quot; width=&quot;640&quot; poster=&quot;cover.jpg&quot;&gt;
   &lt;source src=&quot;tour.mp4&quot; type=&quot;video/mp4&quot;&gt;
@@ -88,8 +88,9 @@
 &lt;/video&gt;
 &lt;p&gt;&lt;a href=&quot;tour.mp4&quot; download&gt;Download the video&lt;/a&gt;.&lt;/p&gt;</code></pre>
         </div>
-          <p>The source element names the file and its type. A track with kind=&quot;captions&quot; carries the words for people who cannot hear the audio, and the srclang tells the browser which language it is.</p>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Older browsers that lack a video player show the content inside the video tags. Put a download link below the player so readers can also reach the file if playback fails.</p></aside>
+          <p>The source element names the file and its type. A track with kind=&quot;captions&quot; carries the words and the relevant sounds, such as a door closing, for people who cannot hear the audio. The srclang names the language, and the label is what the viewer sees in the captions menu.</p>
+          <p>Captions are not the same as subtitles. Subtitles translate dialogue for viewers who can hear it; captions also describe meaningful sounds. The crossorigin attribute is only needed here because the preview loads the track from the same site but the frame has an opaque origin.</p>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>A browser that cannot play the video shows a fallback only if it can use one. Put a download link below the player so readers can reach the file when playback fails.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -105,6 +106,10 @@
             <li>Set a poster image.</li>
             <li>Add a fallback link to tour.mp4. Place it after the player so readers can always reach it.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>Put the source and track inside the player. Put the download link after the closing video tag.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

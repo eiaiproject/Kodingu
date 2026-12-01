@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Capstone: a field notes counter · JavaScript · Kodingu</title>
+  <title>Milestone: a field notes counter · JavaScript · Kodingu</title>
   <meta name="description" content="Build a counter that adds notes and resets the list. 12 min · JavaScript lesson from Kodingu.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://kodingu.pages.dev/lessons/js-08">
@@ -12,14 +12,14 @@
   <meta property="og:locale" content="en">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://kodingu.pages.dev/lessons/js-08">
-  <meta property="og:title" content="Capstone: a field notes counter · JavaScript · Kodingu">
+  <meta property="og:title" content="Milestone: a field notes counter · JavaScript · Kodingu">
   <meta property="og:description" content="Build a counter that adds notes and resets the list. 12 min · JavaScript lesson from Kodingu.">
   <meta property="og:image" content="https://kodingu.pages.dev/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Kodingu, a quiet place to learn HTML, CSS, and JavaScript.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Capstone: a field notes counter · JavaScript · Kodingu">
+  <meta name="twitter:title" content="Milestone: a field notes counter · JavaScript · Kodingu">
   <meta name="twitter:description" content="Build a counter that adds notes and resets the list. 12 min · JavaScript lesson from Kodingu.">
   <meta name="twitter:image" content="https://kodingu.pages.dev/assets/og-image.png">
   <meta name="theme-color" content="#F8F7F4" media="(prefers-color-scheme: light)">
@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="../assets/css/base.css">
   <link rel="stylesheet" href="../assets/css/app.css">
   <link rel="stylesheet" href="../assets/css/static.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Capstone: a field notes counter","description":"Build a counter that adds notes and resets the list. 12 min · JavaScript lesson from Kodingu.","url":"https://kodingu.pages.dev/lessons/js-08","learningResourceType":"Lesson","educationalLevel":"Beginner","teaches":"Build a counter that adds notes and resets the list.","timeRequired":"PT12M","inLanguage":"en","isPartOf":{"@type":"Course","name":"JavaScript","url":"https://kodingu.pages.dev/course-js"},"provider":{"@type":"Organization","name":"Kodingu","url":"https://kodingu.pages.dev/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Milestone: a field notes counter","description":"Build a counter that adds notes and resets the list. 12 min · JavaScript lesson from Kodingu.","url":"https://kodingu.pages.dev/lessons/js-08","learningResourceType":"Lesson","educationalLevel":"Beginner","teaches":"Build a counter that adds notes and resets the list.","timeRequired":"PT12M","inLanguage":"en","isPartOf":{"@type":"Course","name":"JavaScript","url":"https://kodingu.pages.dev/course-js"},"provider":{"@type":"Organization","name":"Kodingu","url":"https://kodingu.pages.dev/"}}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -64,7 +64,7 @@
 
         <header class="lesson-head">
           <p class="section-label">The page responds</p>
-          <h1>Capstone: a field notes counter</h1>
+          <h1>Milestone: a field notes counter</h1>
           <div class="lesson-meta-row">
             <span><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v16" /> <path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z" /></svg> JavaScript</span>
             <span><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" /> <path d="M12 6v6l4 2" /></svg> 12 min</span>
@@ -78,9 +78,8 @@
         </header>
 
         <section class="theory" aria-label="Lesson notes">
-          <p>This page combines state, events, and DOM changes. A counter tracks how many notes exist. The Add note button writes the count and appends an item. The Reset button clears both.</p>
-          
-        <div class="code-block">
+          <p>This is the event and state milestone, not the end of the JavaScript course. A counter tracks how many notes exist. The Add note button writes the count and appends an item. The Reset button clears both.</p>
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">js</span></div>
           <pre><code>let count = 0;
 
@@ -96,7 +95,8 @@ resetButton.addEventListener(&#39;click&#39;, () =&gt; {
   list.replaceChildren();
 });</code></pre>
         </div>
-          <p>Use the count to decide between note and notes. ReplaceChildren removes every child in one step, which is cleaner than removing items one at a time.</p>
+          <p>Use the count to decide between note and notes. A ternary is a compact if/else that produces a value: `count === 1 ? &#39;note&#39; : &#39;notes&#39;`. Read it as condition, then the true value, then the false value. An if/else that assigns a variable works just as well.</p>
+          <p>replaceChildren removes every child in one step, which is cleaner than removing items one at a time. Work in stages: start state, add listener, reset listener, then the after-reset case. Check each stage with Check instead of guessing from the snapshot.</p>
           <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Keep the state and the page in sync in the same handler. If one changes without the other, the next click will show the mismatch. The preview is a snapshot, so use Check to exercise the buttons.</p></aside>
         </section>
 
@@ -113,6 +113,10 @@ resetButton.addEventListener(&#39;click&#39;, () =&gt; {
             <li>On Reset, show &quot;0 notes&quot; and remove every list item.</li>
             <li>Use one click listener for each button.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>Write the add listener first, then the reset listener. Use a ternary for the singular and plural label.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

@@ -19,7 +19,7 @@ const {
 
 export const lesson = {
   "id": "js-08",
-  "title": "Capstone: a field notes counter",
+  "title": "Milestone: a field notes counter",
   "minutes": 12,
   "xp": 40,
   "language": "js",
@@ -28,7 +28,7 @@ export const lesson = {
   "theory": [
     {
       "type": "p",
-      "text": "This page combines state, events, and DOM changes. A counter tracks how many notes exist. The Add note button writes the count and appends an item. The Reset button clears both."
+      "text": "This is the event and state milestone, not the end of the JavaScript course. A counter tracks how many notes exist. The Add note button writes the count and appends an item. The Reset button clears both."
     },
     {
       "type": "code",
@@ -37,7 +37,11 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "Use the count to decide between note and notes. ReplaceChildren removes every child in one step, which is cleaner than removing items one at a time."
+      "text": "Use the count to decide between note and notes. A ternary is a compact if/else that produces a value: `count === 1 ? 'note' : 'notes'`. Read it as condition, then the true value, then the false value. An if/else that assigns a variable works just as well."
+    },
+    {
+      "type": "p",
+      "text": "replaceChildren removes every child in one step, which is cleaner than removing items one at a time. Work in stages: start state, add listener, reset listener, then the after-reset case. Check each stage with Check instead of guessing from the snapshot."
     },
     {
       "type": "note",
@@ -45,14 +49,14 @@ export const lesson = {
     }
   ],
   "quiz": {
-    "question": "What does append do to a list?",
+    "question": "After Add, Add, Reset, Add, what should the page show?",
     "options": [
-      "It adds a node at the end.",
-      "It removes the first node.",
-      "It sorts the list."
+      "\"3 notes\" and three list items.",
+      "\"0 notes\" and no list items.",
+      "\"1 note\" and one list item."
     ],
-    "answer": 0,
-    "explanation": "Append adds a node after the last child of the parent."
+    "answer": 2,
+    "explanation": "Reset returns the state to zero and clears the list, so the next Add starts again at one note."
   },
   "challenge": {
     "prompt": "Build the field notes counter. Add note increases the count and appends a note. Reset clears the count and the list.",
@@ -100,6 +104,18 @@ export const lesson = {
                 doc.querySelector('#reset').click();
                 return textOf(doc, '#count') === '0 notes' &&
                   doc.querySelectorAll('#notes li').length === 0;
+              }
+      },
+      {
+        "label": "Adding after reset starts again at one note.",
+        "run": ({ doc }) => {
+                const add = doc.querySelector('#add');
+                add.click();
+                add.click();
+                doc.querySelector('#reset').click();
+                add.click();
+                return textOf(doc, '#count') === '1 note' &&
+                  textsOf(doc, '#notes li').join('|') === 'Note 1';
               }
       },
       {

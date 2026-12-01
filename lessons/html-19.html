@@ -79,8 +79,7 @@
 
         <section class="theory" aria-label="Lesson notes">
           <p>An HTML comment starts with &lt;!-- and ends with --&gt;. The browser ignores it. Comments are for the next person who reads the source, not for hiding content from visitors.</p>
-          
-        <div class="code-block">
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">html</span></div>
           <pre><code>&lt;!-- Field notes --&gt;
 &lt;main&gt;
@@ -91,8 +90,9 @@
   &lt;/ul&gt;
 &lt;/main&gt;</code></pre>
         </div>
-          <p>Tidy nesting means every element closes inside its parent. A list item belongs inside a list, and the list belongs inside main. The browser can recover from mistakes, but the tree may not be the one you meant.</p>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Do not put one comment inside another. The first --&gt; closes the comment, and the rest becomes visible text.</p></aside>
+          <p>Tidy nesting means every element closes inside its parent. A list item belongs inside a list, and the list belongs inside main. The browser can recover from mistakes, but the tree may not be the one you meant. Repairs hide the defect: the page looks fine while the source stays invalid.</p>
+          <p>Debugging markup starts with the source, not the pixels. Count opening and closing tags, check which element contains the next one, and look for a closing tag with no partner. A validator reports the same problems without guessing.</p>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Do not put one comment inside another. The first --&gt; closes the comment, and the rest becomes visible text. Comments are also not a place for secrets; anyone can read the source.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -100,13 +100,18 @@
             <h2 id="practice-heading">Your turn</h2>
             <span class="exercise-kicker">Challenge</span>
           </div>
-          <p class="challenge-prompt">Add a comment that says &quot;Field notes&quot; before a main element. Inside main, put a list of three steps: Read, Write, Check.</p>
+          <p class="challenge-prompt">Repair this page. Move the list inside main, remove the closing div that has no opening tag, and add a comment that says &quot;Field notes&quot; before main.</p>
           <ul class="requirements">
             <li>Add exactly one HTML comment with the text &quot;Field notes&quot;.</li>
             <li>Use one main element.</li>
             <li>Put one ul inside main.</li>
             <li>The list has three li elements: Read, Write, Check.</li>
+            <li>Remove the stray closing div so every tag is balanced.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>The ul is a sibling of main right now; move it inside. The closing div has no opening tag, so delete it. The comment goes before main.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>
@@ -118,7 +123,7 @@
 
         <nav class="lesson-nav" aria-label="Lesson navigation">
           <a href="./html-18.html"><span class="lesson-nav-label">Previous</span><span>Grouping with div and span</span></a>
-          <a class="lesson-nav-next" href="./html-20.html"><span class="lesson-nav-label">Next</span><span>Capstone: a field notes page</span></a>
+          <a class="lesson-nav-next" href="./html-20.html"><span class="lesson-nav-label">Next</span><span>Milestone: a field notes page</span></a>
         </nav>
       </article>
     </div>

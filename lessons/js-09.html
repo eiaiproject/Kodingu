@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>Objects hold named values · JavaScript · Kodingu</title>
-  <meta name="description" content="Group related values in an object and read them by name. 8 min · JavaScript lesson from Kodingu.">
+  <meta name="description" content="Group related values in an object and read them by name with a dot and a computed key. 8 min · JavaScript lesson from Kodingu.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://kodingu.pages.dev/lessons/js-09">
   <meta property="og:site_name" content="Kodingu">
@@ -13,14 +13,14 @@
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://kodingu.pages.dev/lessons/js-09">
   <meta property="og:title" content="Objects hold named values · JavaScript · Kodingu">
-  <meta property="og:description" content="Group related values in an object and read them by name. 8 min · JavaScript lesson from Kodingu.">
+  <meta property="og:description" content="Group related values in an object and read them by name with a dot and a computed key. 8 min · JavaScript lesson from Kodingu.">
   <meta property="og:image" content="https://kodingu.pages.dev/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Kodingu, a quiet place to learn HTML, CSS, and JavaScript.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Objects hold named values · JavaScript · Kodingu">
-  <meta name="twitter:description" content="Group related values in an object and read them by name. 8 min · JavaScript lesson from Kodingu.">
+  <meta name="twitter:description" content="Group related values in an object and read them by name with a dot and a computed key. 8 min · JavaScript lesson from Kodingu.">
   <meta name="twitter:image" content="https://kodingu.pages.dev/assets/og-image.png">
   <meta name="theme-color" content="#F8F7F4" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#181918" media="(prefers-color-scheme: dark)">
@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="../assets/css/base.css">
   <link rel="stylesheet" href="../assets/css/app.css">
   <link rel="stylesheet" href="../assets/css/static.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Objects hold named values","description":"Group related values in an object and read them by name. 8 min · JavaScript lesson from Kodingu.","url":"https://kodingu.pages.dev/lessons/js-09","learningResourceType":"Lesson","educationalLevel":"Beginner","teaches":"Group related values in an object and read them by name.","timeRequired":"PT8M","inLanguage":"en","isPartOf":{"@type":"Course","name":"JavaScript","url":"https://kodingu.pages.dev/course-js"},"provider":{"@type":"Organization","name":"Kodingu","url":"https://kodingu.pages.dev/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Objects hold named values","description":"Group related values in an object and read them by name with a dot and a computed key. 8 min · JavaScript lesson from Kodingu.","url":"https://kodingu.pages.dev/lessons/js-09","learningResourceType":"Lesson","educationalLevel":"Beginner","teaches":"Group related values in an object and read them by name with a dot and a computed key.","timeRequired":"PT8M","inLanguage":"en","isPartOf":{"@type":"Course","name":"JavaScript","url":"https://kodingu.pages.dev/course-js"},"provider":{"@type":"Organization","name":"Kodingu","url":"https://kodingu.pages.dev/"}}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -73,25 +73,37 @@
           </div>
           <div class="goal">
             <span class="goal-label">Goal</span>
-            <p>Group related values in an object and read them by name.</p>
+            <p>Group related values in an object and read them by name with a dot and a computed key.</p>
           </div>
         </header>
 
         <section class="theory" aria-label="Lesson notes">
-          <p>An object groups values under names. A lesson has a title, a length, and an address, and those three belong together. An array would make you remember the position of each one.</p>
-          
-        <div class="code-block">
+          <p>An object groups values under names. A book has a title and a page count, and those two belong together. An array would make you remember the position of each one.</p>
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">js</span></div>
-          <pre><code>const lesson = {
-  title: &#39;Objects&#39;,
-  minutes: 9
+          <pre><code>const book = {
+  title: &#39;CSS&#39;,
+  pages: 12
 };
 
-document.querySelector(&#39;#title&#39;).textContent = lesson.title;
-document.querySelector(&#39;#summary&#39;).textContent = `${lesson.minutes} minutes`;</code></pre>
+document.querySelector(&#39;#title&#39;).textContent = book.title;
+document.querySelector(&#39;#summary&#39;).textContent = `${book.pages} pages`;</code></pre>
         </div>
-          <p>The dot reads a property by name. A template literal inserts the value into a sentence. The object stays one value, so it can be passed to a function without losing the parts.</p>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Use a trailing comma after the last property. It makes the next change a one line diff instead of a two line one.</p></aside>
+          <p>The dot reads a property by its literal name. Brackets also read a property, but they evaluate the expression first, so a variable can hold the key. The object stays one value, so it can be passed to a function without losing the parts.</p>
+          <div class="code-block">
+          <div class="code-head"><span class="code-lang">js</span></div>
+          <pre><code>const book = {
+  title: &#39;CSS&#39;,
+  pages: 12
+};
+
+const field = &#39;pages&#39;;
+
+console.log(book.title);    // CSS
+console.log(book[field]);   // 12</code></pre>
+        </div>
+          <p>An object declared with const can still have its properties changed: book.pages = 14 is allowed. Const protects the binding, not the contents. Reading a missing property gives undefined, not an error.</p>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Use a trailing comma after the last property. It makes the next change a one line diff instead of a two line one. A template literal inserts the value into a sentence.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -99,13 +111,18 @@ document.querySelector(&#39;#summary&#39;).textContent = `${lesson.minutes} minu
             <h2 id="practice-heading">Your turn</h2>
             <span class="exercise-kicker">Challenge</span>
           </div>
-          <p class="challenge-prompt">Create an object named lesson with a title of &quot;Objects&quot; and minutes of 9, then write both values into the page.</p>
+          <p class="challenge-prompt">Create an object named lesson with a title of &quot;Objects&quot; and minutes of 9. Read the title with a dot and the minutes through a variable key, then write both values into the page.</p>
           <ul class="requirements">
             <li>Declare a const named lesson with a title property of &quot;Objects&quot;.</li>
             <li>Give the object a minutes property of 9.</li>
+            <li>Declare a const named field with the value &quot;minutes&quot;.</li>
             <li>Set #title to lesson.title.</li>
-            <li>Set #summary to &quot;9 minutes&quot; using lesson.minutes.</li>
+            <li>Set #summary to &quot;9 minutes&quot; using lesson[field].</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>Write the properties between the braces. Read the title with a dot, and put the variable field in brackets for the minutes.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>
@@ -116,7 +133,7 @@ document.querySelector(&#39;#summary&#39;).textContent = `${lesson.minutes} minu
         </section>
 
         <nav class="lesson-nav" aria-label="Lesson navigation">
-          <a href="./js-08.html"><span class="lesson-nav-label">Previous</span><span>Capstone: a field notes counter</span></a>
+          <a href="./js-08.html"><span class="lesson-nav-label">Previous</span><span>Milestone: a field notes counter</span></a>
           <a class="lesson-nav-next" href="./js-10.html"><span class="lesson-nav-label">Next</span><span>Arrays that do the work</span></a>
         </nav>
       </article>

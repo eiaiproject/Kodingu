@@ -79,12 +79,12 @@
 
         <section class="theory" aria-label="Lesson notes">
           <p>A paragraph is a block of running text. The p element keeps it separate from the blocks around it.</p>
-          
-        <div class="code-block">
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">html</span></div>
           <pre><code>&lt;p&gt;HTML gives a page &lt;strong&gt;structure&lt;/strong&gt;. CSS gives it &lt;em&gt;style&lt;/em&gt;.&lt;/p&gt;</code></pre>
         </div>
-          <p>The strong element marks text as important. The em element marks stress or emphasis. Both change meaning. Use them when the meaning changes, not when you only want bold or italic text.</p>
+          <p>The strong element marks text as important. The em element marks stress or emphasis. Both change meaning. Use them when the meaning changes, not when you only want bold or italic text. Breadth and stress are different: strong raises importance, em changes how the sentence is read aloud.</p>
+          <p>A safety note shows the difference. In &quot;Do not open the case before the seal is broken&quot;, strong marks the instruction that must not be missed, and em marks the condition that changes the order of the steps.</p>
           <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>If a word is bold only because it looks good, use CSS later. Keep strong for importance.</p></aside>
         </section>
 
@@ -93,13 +93,17 @@
             <h2 id="practice-heading">Your turn</h2>
             <span class="exercise-kicker">Challenge</span>
           </div>
-          <p class="challenge-prompt">Write a paragraph with the text &quot;HTML gives a page structure. CSS gives it style.&quot; Make the word &quot;structure&quot; strong and the word &quot;style&quot; emphasized.</p>
+          <p class="challenge-prompt">Write a safety note: &quot;Do not open the case before the seal is broken.&quot; Make &quot;Do not&quot; strong and &quot;before&quot; emphasized.</p>
           <ul class="requirements">
-            <li>Use a p element.</li>
-            <li>The paragraph text is &quot;HTML gives a page structure. CSS gives it style.&quot;</li>
-            <li>The word &quot;structure&quot; is inside strong.</li>
-            <li>The word &quot;style&quot; is inside em.</li>
+            <li>Use one p element with the sentence &quot;Do not open the case before the seal is broken.&quot;</li>
+            <li>The words &quot;Do not&quot; are inside strong.</li>
+            <li>The word &quot;before&quot; is inside em.</li>
+            <li>Read the sentence aloud: importance and stress should both make sense.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>Both elements go inside the paragraph, around the words they mark. Strong covers two words here, so the opening and closing tags wrap them together.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

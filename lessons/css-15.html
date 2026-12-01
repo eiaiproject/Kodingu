@@ -78,9 +78,8 @@
         </header>
 
         <section class="theory" aria-label="Lesson notes">
-          <p>A transition moves a property from one value to another over time. One hundred and fifty milliseconds is enough to feel smooth without delaying the reader.</p>
-          
-        <div class="code-block">
+          <p>A transition moves a property from one value to another over time. A transform moves or scales the element without changing the layout of its neighbours. One hundred and fifty milliseconds is enough to feel smooth without delaying the reader.</p>
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">css</span></div>
           <pre><code>.card {
   transition: transform 150ms ease;
@@ -96,8 +95,8 @@
   }
 }</code></pre>
         </div>
-          <p>The hover rule only applies while the pointer is over the card. The media query applies when the operating system reports that the reader prefers less motion.</p>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Transition the property that changes, not all of them. transition: all hides which properties are animating and can surprise the reader.</p></aside>
+          <p>The hover rule only applies while the pointer is over the card, so a touch reader may never see it. The media query applies when the operating system reports that the reader prefers less motion. Removing only the transition leaves the jump; the reduced-motion rule should also remove the movement.</p>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Transition the property that changes, not all of them. transition: all hides which properties are animating and can surprise the reader. Never put essential information only in a hover state.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -105,12 +104,17 @@
             <h2 id="practice-heading">Your turn</h2>
             <span class="exercise-kicker">Challenge</span>
           </div>
-          <p class="challenge-prompt">Transition the transform of .card over 150ms, lift it 2px on hover, and remove the transition when the reader prefers reduced motion.</p>
+          <p class="challenge-prompt">Transition the transform of .card over 150ms, lift it 2px on hover, and remove both the transition and the movement when the reader prefers reduced motion.</p>
           <ul class="requirements">
             <li>Give .card a transition on transform of 150ms.</li>
             <li>Lift .card:hover with translateY(-2px).</li>
             <li>Inside a prefers-reduced-motion: reduce query, set .card transition to none.</li>
+            <li>In the same query, set .card transform to none so it does not move.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>The transition belongs on the base rule. The media query wraps a second .card rule that removes both the transition and the transform.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

@@ -1,4 +1,4 @@
-import { cssHas, cssRule } from './data-helpers.js';
+import { cssHas, cssOrder, cssRule } from './data-helpers.js';
 
 const flexRowPreview = `<main>
   <div class="row">
@@ -58,6 +58,10 @@ export const cssLayout = [
     title: 'Layout',
     description:
       'Six lessons on flexbox, grid, and pages that reflow from one column to two.',
+    review: {
+      prompt: 'Without scrolling back: which axis does justify-content follow in a column, why can a 1fr track overflow, and what does a base-first media query change?',
+      answer: 'Justify-content follows the main axis, which is vertical in a column. A 1fr track has an automatic minimum based on content, so minmax(0, 1fr) may be needed. A base-first query adds a wider layout on top of the small-screen rules.'
+    },
     lessons: [
       {
         id: 'css-07',
@@ -66,11 +70,11 @@ export const cssLayout = [
         xp: 25,
         language: 'css',
         preview: flexRowPreview,
-        objective: 'Turn a block into a flex row with a gap between items.',
+                    objective: 'Turn a block into a wrapping flex row with a gap and let the chips share space.',
         theory: [
           {
             type: 'p',
-            text: 'A block element takes the full width and stacks above the next block. Set display to flex on the parent and its children sit in a row. The parent is the flex container. The children are flex items.'
+            text: 'A block element takes the full width and stacks above the next block. Set display: flex on the parent and its direct children sit in a row. The parent is the flex container; the children are flex items. Only direct children become items.'
           },
           {
             type: 'code',
@@ -86,32 +90,41 @@ export const cssLayout = [
             text: 'Gap sets the space between items. It does not add space at the start or end. Flex-wrap lets items move to a new line when the container is too narrow, which keeps a row readable on a phone.'
           },
           {
+            type: 'p',
+            text: 'Flex sizing belongs on the items, not the container. flex-grow decides how much of the leftover space an item takes, flex-shrink decides whether it may shrink, and flex-basis sets its starting size. The shorthand flex: 1 1 6rem means grow from 6rem, shrink if needed, and share the remaining space.'
+          },
+          {
             type: 'note',
-            text: 'Put display: flex on the container, not on each item. The container decides how its children sit.'
+            text: 'Put display: flex on the container, not on each item. The container decides how its children sit; the children decide how much space each one takes.'
           }
         ],
         quiz: {
-          question: 'Which property sets the space between flex items?',
-          options: ['margin', 'gap', 'padding'],
-          answer: 1,
-          explanation: 'Gap sets the space between items. Margin adds space around an item, including its outer edge.'
+          question: 'Which property lets one flex item take a share of the leftover space?',
+          options: ['flex-grow', 'gap', 'justify-content'],
+          answer: 0,
+          explanation: 'flex-grow is an item property. Gap and justify-content are set on the container and distribute space without changing how an item grows.'
         },
         challenge: {
           prompt:
-            'Make the row a flex container with a 0.75rem gap, and let the chips wrap onto a new line.',
+            'Make the row a flex container with a 0.75rem gap and wrapping. Then let each chip start at 6rem and share the leftover space.',
           requirements: [
             'Target the .row container.',
             'Set display to flex.',
             'Set gap to 0.75rem.',
-            'Set flex-wrap to wrap.'
+            'Set flex-wrap to wrap.',
+            'Give .chip a flex-grow of 1 and a flex-basis of 6rem.'
           ],
           starter: `/* Lay the chips out in a row. */\n\n`,
           solution: `.row {
   display: flex;
   gap: 0.75rem;
   flex-wrap: wrap;
+}
+
+.chip {
+  flex: 1 1 6rem;
 }`,
-          hint: 'All three declarations belong in one .row rule. The container is the div with class row.',
+          hint: 'The first three declarations belong on the container. The chip sizing belongs on the items, in its own .chip rule.',
           tests: [
             {
               label: 'There is a rule for .row.',
@@ -128,6 +141,14 @@ export const cssLayout = [
             {
               label: 'The items can wrap.',
               run: ({ css }) => cssHas(css, '.row', 'flex-wrap', 'wrap')
+            },
+            {
+              label: 'The chips can grow.',
+              run: ({ css }) => cssHas(css, '.chip', 'flex-grow', '1')
+            },
+            {
+              label: 'The chips start at 6rem.',
+              run: ({ css }) => cssHas(css, '.chip', 'flex-basis', '6rem')
             }
           ]
         }
@@ -143,7 +164,7 @@ export const cssLayout = [
         theory: [
           {
             type: 'p',
-            text: 'A flex container has a main axis and a cross axis. In a row, the main axis runs left to right. Justify-content moves items along the main axis. Align-items moves them along the cross axis.'
+            text: 'A flex container has a main axis and a cross axis. In a row, the main axis runs left to right. In a column, it runs top to bottom. Justify-content moves items along the main axis. Align-items moves them along the cross axis.'
           },
           {
             type: 'code',
@@ -157,41 +178,56 @@ export const cssLayout = [
           },
           {
             type: 'p',
-            text: 'Center on the main axis needs justify-content. Center on the cross axis needs align-items. The container needs some height before vertical centering is visible, which is why this board has a minimum height.'
+            text: 'Center on the main axis needs justify-content. Center on the cross axis needs align-items. The container needs room before centering is visible, which is why this board has a minimum height. In a column, the same two properties swap directions: justify-content now moves items vertically, and align-items moves them horizontally. Writing mode can change the axes again, but start with the direction in front of you.'
+          },
+          {
+            type: 'diagram',
+            name: 'flex-axes',
+            caption: 'Main and cross axes in a row and a column',
+            text: 'In a row, the main axis runs left to right, so justify-content acts horizontally. In a column, the main axis runs top to bottom, so justify-content acts vertically. align-items always follows the cross axis.'
           },
           {
             type: 'note',
-            text: 'Justify-content uses values like flex-start, center, and space-between. Align-items uses stretch, center, and flex-start.'
+            text: 'Justify-content uses values like flex-start, center, and space-between. Align-items uses stretch, center, and flex-start. Name the axis before choosing the property.'
           }
         ],
         quiz: {
-          question: 'Which property centers flex items along the main axis?',
-          options: ['align-items', 'justify-content', 'text-align'],
-          answer: 1,
-          explanation: 'Justify-content works on the main axis. Align-items works on the cross axis.'
+          question: 'A flex container has flex-direction: column and justify-content: center. Which direction does the centering act on?',
+          options: [
+            'Across the page, because justify-content is always horizontal.',
+            'Along the cross axis, which is horizontal here.',
+            'Along the main axis, which is vertical here.'
+          ],
+          answer: 2,
+          explanation: 'In a column, the main axis is vertical, so justify-content centers vertically. Align-items would handle the horizontal cross axis.'
         },
         challenge: {
           prompt:
-            'Center the card in the board. The board should be at least 12rem tall, justify its items in the center, and align them in the center.',
+            'Center the card in a column board. The board should run top to bottom, be at least 12rem tall, and center on both axes.',
           requirements: [
             'Target the .board container.',
-            'Set display to flex.',
+            'Set display to flex and flex-direction to column.',
             'Set min-height to 12rem.',
             'Set justify-content to center.',
             'Set align-items to center.'
           ],
-          starter: `/* Center the card on both axes. */\n\n`,
+          starter: `/* Center the card on both axes, in a column. */\n\n`,
           solution: `.board {
   display: flex;
+  flex-direction: column;
   min-height: 12rem;
   justify-content: center;
   align-items: center;
 }`,
-          hint: 'Justify-content handles the row. Align-items handles the cross axis.',
+          hint: 'Set the direction first. In a column, justify-content centers vertically and align-items centers horizontally.',
           tests: [
             {
               label: 'The board is a flex container.',
               run: ({ css }) => cssHas(css, '.board', 'display', 'flex')
+            },
+            {
+              label: 'The board runs top to bottom.',
+              run: ({ css }) => cssHas(css, '.board', 'flex-direction', 'column')
             },
             {
               label: 'The board is at least 12rem tall.',
@@ -235,40 +271,49 @@ export const cssLayout = [
             text: 'Repeat(2, 1fr) means two equal columns. It is shorter than writing 1fr 1fr and easier to change. Gap sets the space between rows and columns.'
           },
           {
+            type: 'p',
+            text: 'A fraction is not a fixed width. A 1fr track also has an automatic minimum size based on its content, so one long word can push a column wider than its neighbour. minmax(0, 1fr) removes that automatic minimum and lets the track shrink.'
+          },
+          {
             type: 'note',
-            text: 'A grid item can be smaller than its track, but the track still keeps its share of the row. Use minmax(0, 1fr) when long content needs to shrink.'
+            text: 'A grid item can be smaller than its track, but the track still keeps its share of the row. Use minmax(0, 1fr) when long content needs to shrink instead of expanding the grid.'
           }
         ],
         quiz: {
-          question: 'What does 1fr mean in a grid track?',
-          options: ['One fixed row', 'One share of the free space', 'One pixel'],
+          question: 'Two columns are 1fr 1fr. One cell holds a long unbreakable word. Why can the columns become unequal?',
+          options: [
+            'Because 1fr ignores the content of its track.',
+            'Because each track has an automatic minimum size based on its content.',
+            'Because gap is not counted in the free space.'
+          ],
           answer: 1,
-          explanation: 'A fraction unit takes one share of the space left after fixed tracks and gaps.'
+          explanation: 'The content minimum can make one track wider. minmax(0, 1fr) lets it shrink below that minimum.'
         },
         challenge: {
           prompt:
-            'Turn the grid into a two-column layout with equal tracks and a 1rem gap.',
+            'Turn the grid into a two-column layout with equal tracks that can shrink past long content, and a 1rem gap.',
           requirements: [
             'Target the .grid container.',
             'Set display to grid.',
-            'Set grid-template-columns to repeat(2, 1fr).',
+            'Set grid-template-columns to repeat(2, minmax(0, 1fr)).',
             'Set gap to 1rem.'
           ],
-          starter: `/* Two equal columns. */\n\n`,
+          starter: `/* Two equal columns that can shrink. */\n\n`,
           solution: `.grid {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1rem;
 }`,
-          hint: 'The track list goes on the container. Repeat(2, 1fr) and 1fr 1fr describe the same two columns.',
+          hint: 'The track list goes on the container. minmax(0, 1fr) keeps the two tracks equal while allowing their content minimum to be ignored.',
           tests: [
             {
               label: 'The grid is a grid container.',
               run: ({ css }) => cssHas(css, '.grid', 'display', 'grid')
             },
             {
-              label: 'There are two equal columns.',
-              run: ({ css }) => cssHas(css, '.grid', 'grid-template-columns', 'repeat(2, 1fr)')
+              label: 'There are two shrinkable equal columns.',
+              run: ({ css }) =>
+                cssHas(css, '.grid', 'grid-template-columns', 'repeat(2, minmax(0, 1fr))')
             },
             {
               label: 'The gap is 1rem.',
@@ -288,39 +333,39 @@ export const cssLayout = [
         theory: [
           {
             type: 'p',
-            text: 'Grid items land in the next open cell, row by row. You can place one item by hand. Grid-column: 1 / -1 starts at the first column line and ends at the last one, so the item spans the full row.'
+            text: 'Grid items land in the next open cell, row by row. You can place one item by hand. Grid-column: 1 / -1 starts at the first column line and ends at the last one, so the item spans the full explicit grid. Lines are not tracks: a two-column grid has three column lines.'
           },
           {
             type: 'code',
             lang: 'css',
-            code: `.grid {
+            code: `.panel {
   display: grid;
-  grid-template-columns: 1fr 2fr;
-  gap: 1rem;
+  grid-template-columns: 1fr 3fr;
+  gap: 0.5rem;
 }
 
-.wide {
+.banner {
   grid-column: 1 / -1;
 }`
           },
           {
             type: 'p',
-            text: 'The first column takes one share and the second takes two. The header spans both, then the side and main sections fill the next row in that order.'
+            text: 'The first column takes one share and the second takes three. The banner spans both, then the side and main sections fill the next row in that order. Items beyond the explicit rows land in implicit rows, which the grid creates as needed.'
           },
           {
             type: 'note',
-            text: 'Line numbers start at 1. The last line is -1. Spanning 1 / -1 works even when the number of columns changes later.'
+            text: 'Line numbers start at 1. The last line is -1. Spanning 1 / -1 works even when the number of columns changes later, but it only covers the explicit grid.'
           }
         ],
         quiz: {
-          question: 'What does grid-column: 1 / -1 do?',
+          question: 'What does grid-column: 1 / -1 do in a three-column explicit grid?',
           options: [
-            'Places the item in the first cell only.',
-            'Spans the item from the first line to the last line.',
-            'Moves the item one column to the left.'
+            'Spans from the first line to the last, covering all three columns.',
+            'Places the item in column 1 only.',
+            'Creates a new implicit column at the end.'
           ],
-          answer: 1,
-          explanation: 'Line 1 is the start, and -1 is the last line, so the item covers every column.'
+          answer: 0,
+          explanation: 'Line 1 is the start and -1 is the last explicit line, so the item covers every explicit column.'
         },
         challenge: {
           prompt:
@@ -379,32 +424,40 @@ export const cssLayout = [
           {
             type: 'code',
             lang: 'css',
-            code: `.layout {
+            code: `.page {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 1.5rem;
+  gap: 1rem;
 }
 
-@media (min-width: 640px) {
-  .layout {
-    grid-template-columns: 2fr 1fr;
+@media (min-width: 720px) {
+  .page {
+    grid-template-columns: 3fr 1fr;
   }
 }`
           },
           {
             type: 'p',
-            text: 'A media query applies its rules only when the condition is true. Min-width: 640px means 640 pixels and wider. Below that, the single column stays in place.'
+            text: 'A media query applies its rules only when the condition is true. Min-width: 720px means 720 pixels and wider. Below that, the single column stays in place. Test just below, at, and just above the breakpoint; a query that works at 728px can still fail at 719px.'
+          },
+          {
+            type: 'p',
+            text: 'Choose the breakpoint where the content needs more room, not where a popular device happens to sit. In a media query, em and rem are based on the initial font size, not on a root font-size declaration later in your stylesheet, so a 40em query does not move when you style the page.'
           },
           {
             type: 'note',
-            text: 'Use em or rem in breakpoints when you can. They follow the reader font size, while pixels stay fixed.'
+            text: 'Use em or rem in breakpoints when you can. They follow the reader initial font size, while pixels stay fixed.'
           }
         ],
         quiz: {
-          question: 'When does a (min-width: 640px) media query apply?',
-          options: ['Only at exactly 640px', 'At 640px and wider', 'At 640px and narrower'],
-          answer: 1,
-          explanation: 'Min-width is a lower bound. The rules apply at 640px and every wider viewport.'
+          question: 'A media query says (min-width: 40em). What does 40em mean there?',
+          options: [
+            '40 times your CSS root font-size declaration.',
+            '40 times the current element font size.',
+            '40 times the initial font size, before your CSS changes it.'
+          ],
+          answer: 2,
+          explanation: 'Media query em units use the initial font size. A later :root font-size rule does not change the breakpoint.'
         },
         challenge: {
           prompt:
@@ -455,7 +508,7 @@ export const cssLayout = [
       },
       {
         id: 'css-12',
-        title: 'Capstone: a responsive notes page',
+        title: 'Milestone: a responsive notes page',
         minutes: 14,
         xp: 40,
         language: 'css',
@@ -464,7 +517,7 @@ export const cssLayout = [
         theory: [
           {
             type: 'p',
-            text: 'This page brings the layout module together. The page is centered and capped at a readable width. The header is a flex row that wraps. The body starts as one column, then splits into content and an index at 720 pixels.'
+            text: 'This is the layout milestone, not the end of the CSS course. The page is centered and capped at a readable width. The header is a flex row that wraps. The body starts as one column, then splits into content and an index at 720 pixels.'
           },
           {
             type: 'code',
@@ -485,7 +538,11 @@ export const cssLayout = [
           },
           {
             type: 'p',
-            text: 'The cards use their own grid. One column on a phone, two equal columns from 720 pixels. The outer layout can change at the same breakpoint or a different one.'
+            text: 'The cards use their own grid. One column on a phone, two equal columns from 720 pixels. The outer layout can change at the same breakpoint or a different one. Work in stages: shell, header, outer layout, cards, then verification at narrow and wide widths.'
+          },
+          {
+            type: 'p',
+            text: 'The starter already holds the page shell, so you can spend attention on the header and the two grids. Passing this milestone means the layout holds at both widths; it does not mean every CSS topic is finished. The guided project A reading room is the next place to apply it.'
           },
           {
             type: 'note',
@@ -500,7 +557,7 @@ export const cssLayout = [
         },
         challenge: {
           prompt:
-            'Style the field notes page: a centered page, a wrapping header, a one-column body that becomes two columns at 720px, and a one-column card grid that becomes two columns at the same breakpoint.',
+            'Complete the milestone page. The shell is provided; add the wrapping header, the one-column body that becomes two columns at 720px, and the one-column card grid that becomes two columns at the same breakpoint.',
           requirements: [
             'Set .page max-width to 60rem, margin to 0 auto, and padding to 1.5rem.',
             'Set .top display to flex, flex-wrap to wrap, gap to 1rem, align-items to center, and justify-content to space-between.',
@@ -508,7 +565,15 @@ export const cssLayout = [
             'Set .cards display to grid, grid-template-columns to 1fr, and gap to 1rem.',
             'At min-width 720px, set .layout to 2fr 1fr and .cards to repeat(2, 1fr).'
           ],
-          starter: `/* Build the page from the outside in. */\n\n`,
+          starter: `.page {
+  max-width: 60rem;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+/* Add the header and the two grids below. */
+`,
+          hint: 'Write the small screen layout first. Then the 720px media query changes only the two grid-template-columns values. Check the page at 719px and 720px before you finish.',
           solution: `.page {
   max-width: 60rem;
   margin: 0 auto;
@@ -544,7 +609,6 @@ export const cssLayout = [
     grid-template-columns: repeat(2, 1fr);
   }
 }`,
-          hint: 'Write the small screen layout first. The 720px media query changes only the two grid-template-columns values.',
           tests: [
             {
               label: 'The page is capped at 60rem.',
@@ -579,6 +643,10 @@ export const cssLayout = [
             {
               label: 'At 720px the cards get two equal columns.',
               run: ({ css }) => cssHas(css, '.cards', 'grid-template-columns', 'repeat(2, 1fr)', 'min-width: 720px')
+            },
+            {
+              label: 'The base layout is written before the media query.',
+              run: ({ css }) => cssOrder(css, ['.layout', '.cards'])
             }
           ]
         }

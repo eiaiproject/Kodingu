@@ -31,26 +31,26 @@ export const lesson = {
     {
       "type": "code",
       "lang": "html",
-      "code": "<figure>\n  <img src=\"seal.svg\" alt=\"A vermilion square\">\n  <figcaption>The Kodingu seal.</figcaption>\n</figure>"
+      "code": "<figure>\n  <img src=\"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='100'%3E%3Crect width='160' height='100' fill='%23B23A2F'/%3E%3C/svg%3E\" alt=\"A vermilion square\">\n  <figcaption>The Kodingu seal.</figcaption>\n</figure>"
     },
     {
       "type": "p",
-      "text": "The figcaption must be the first or last child of the figure. It belongs to the figure, not to the whole page."
+      "text": "The figcaption must be the first or last child of the figure when it is present. It belongs to the figure, not to the whole page. One figure holds one caption."
     },
     {
       "type": "note",
-      "text": "Do not repeat the alt text in the caption. The alt describes the image; the caption adds context."
+      "text": "Do not repeat the alt text in the caption. The alt describes the image; the caption adds context. The source above is the supplied local data URI."
     }
   ],
   "quiz": {
-    "question": "Which element adds a caption to a figure?",
+    "question": "A figure shows the seal and the caption \"The Kodingu seal\". The alt says \"A vermilion square\". Is the caption repeating the alt?",
     "options": [
-      "<caption>",
-      "<figcaption>",
-      "<footer>"
+      "No. The alt describes the image and the caption adds context.",
+      "Yes. The caption must match the alt exactly.",
+      "Yes. A figure with alt text needs no caption."
     ],
-    "answer": 1,
-    "explanation": "Figcaption is the caption for a figure. Caption belongs to a table."
+    "answer": 0,
+    "explanation": "Alt and caption do different jobs. Duplicating one in the other wastes the caption and can make the image sound twice to a screen reader."
   },
   "challenge": {
     "prompt": "Create a figure with the seal image, alt \"A vermilion square\", and the caption \"The Kodingu seal\".",
@@ -82,9 +82,13 @@ export const lesson = {
         "run": ({ doc }) => textOf(doc, 'figure figcaption') === 'The Kodingu seal'
       },
       {
-        "label": "The image uses the provided data URI.",
-        "run": ({ doc }) =>
-                (doc.querySelector('figure img')?.getAttribute('src') || '').startsWith('data:image/svg+xml')
+        "label": "The image uses the supplied vermilion seal.",
+        "run": ({ doc }) => {
+                const src = doc.querySelector('figure img')?.getAttribute('src') || '';
+                if (!src.startsWith('data:image/svg+xml')) return false;
+                const markup = decodeURIComponent(src).toLowerCase();
+                return markup.includes('<rect') && markup.includes('#b23a2f');
+              }
       }
     ]
   }

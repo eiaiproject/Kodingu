@@ -1,4 +1,4 @@
-const CACHE = 'kodingu-v50';
+const CACHE = 'kodingu-v52';
 
 const SHELL = [
   'index.html',
@@ -14,6 +14,7 @@ const SHELL = [
   'project.html',
   'progress.html',
   'certificate.html',
+  'guides/your-own-website.html',
   'offline.html',
   '404.html',
   'favicon.svg',
@@ -28,6 +29,7 @@ const SHELL = [
   'assets/fonts/shippori-mincho-600.woff2',
   'assets/js/core/app.js',
   'assets/js/core/chrome.js',
+  'assets/js/core/diagram.js',
   'assets/js/core/html.js',
   'assets/js/core/offline.js',
   'assets/js/core/preview.js',

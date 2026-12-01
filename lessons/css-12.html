@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
-  <title>Capstone: a responsive notes page · CSS · Kodingu</title>
+  <title>Milestone: a responsive notes page · CSS · Kodingu</title>
   <meta name="description" content="Build a full page with a flexible header, a responsive layout, and a card grid. 14 min · CSS lesson from Kodingu.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://kodingu.pages.dev/lessons/css-12">
@@ -12,14 +12,14 @@
   <meta property="og:locale" content="en">
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://kodingu.pages.dev/lessons/css-12">
-  <meta property="og:title" content="Capstone: a responsive notes page · CSS · Kodingu">
+  <meta property="og:title" content="Milestone: a responsive notes page · CSS · Kodingu">
   <meta property="og:description" content="Build a full page with a flexible header, a responsive layout, and a card grid. 14 min · CSS lesson from Kodingu.">
   <meta property="og:image" content="https://kodingu.pages.dev/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Kodingu, a quiet place to learn HTML, CSS, and JavaScript.">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Capstone: a responsive notes page · CSS · Kodingu">
+  <meta name="twitter:title" content="Milestone: a responsive notes page · CSS · Kodingu">
   <meta name="twitter:description" content="Build a full page with a flexible header, a responsive layout, and a card grid. 14 min · CSS lesson from Kodingu.">
   <meta name="twitter:image" content="https://kodingu.pages.dev/assets/og-image.png">
   <meta name="theme-color" content="#F8F7F4" media="(prefers-color-scheme: light)">
@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="../assets/css/base.css">
   <link rel="stylesheet" href="../assets/css/app.css">
   <link rel="stylesheet" href="../assets/css/static.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Capstone: a responsive notes page","description":"Build a full page with a flexible header, a responsive layout, and a card grid. 14 min · CSS lesson from Kodingu.","url":"https://kodingu.pages.dev/lessons/css-12","learningResourceType":"Lesson","educationalLevel":"Beginner","teaches":"Build a full page with a flexible header, a responsive layout, and a card grid.","timeRequired":"PT14M","inLanguage":"en","isPartOf":{"@type":"Course","name":"CSS","url":"https://kodingu.pages.dev/course-css"},"provider":{"@type":"Organization","name":"Kodingu","url":"https://kodingu.pages.dev/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Milestone: a responsive notes page","description":"Build a full page with a flexible header, a responsive layout, and a card grid. 14 min · CSS lesson from Kodingu.","url":"https://kodingu.pages.dev/lessons/css-12","learningResourceType":"Lesson","educationalLevel":"Beginner","teaches":"Build a full page with a flexible header, a responsive layout, and a card grid.","timeRequired":"PT14M","inLanguage":"en","isPartOf":{"@type":"Course","name":"CSS","url":"https://kodingu.pages.dev/course-css"},"provider":{"@type":"Organization","name":"Kodingu","url":"https://kodingu.pages.dev/"}}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -64,7 +64,7 @@
 
         <header class="lesson-head">
           <p class="section-label">Layout</p>
-          <h1>Capstone: a responsive notes page</h1>
+          <h1>Milestone: a responsive notes page</h1>
           <div class="lesson-meta-row">
             <span><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 5v16" /> <path d="M20.001 19A2 2 0 0022 17V5a2 2 0 00-1.999-2L16 3.002A5 5 0 0012 5a5 5 0 00-4-2H4a2 2 0 00-2 2v12a2 2 0 001.999 2H8a5 5 0 014 2 5 5 0 014-2z" /></svg> CSS</span>
             <span><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="10" /> <path d="M12 6v6l4 2" /></svg> 14 min</span>
@@ -78,9 +78,8 @@
         </header>
 
         <section class="theory" aria-label="Lesson notes">
-          <p>This page brings the layout module together. The page is centered and capped at a readable width. The header is a flex row that wraps. The body starts as one column, then splits into content and an index at 720 pixels.</p>
-          
-        <div class="code-block">
+          <p>This is the layout milestone, not the end of the CSS course. The page is centered and capped at a readable width. The header is a flex row that wraps. The body starts as one column, then splits into content and an index at 720 pixels.</p>
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">css</span></div>
           <pre><code>.page {
   max-width: 60rem;
@@ -96,7 +95,8 @@
   justify-content: space-between;
 }</code></pre>
         </div>
-          <p>The cards use their own grid. One column on a phone, two equal columns from 720 pixels. The outer layout can change at the same breakpoint or a different one.</p>
+          <p>The cards use their own grid. One column on a phone, two equal columns from 720 pixels. The outer layout can change at the same breakpoint or a different one. Work in stages: shell, header, outer layout, cards, then verification at narrow and wide widths.</p>
+          <p>The starter already holds the page shell, so you can spend attention on the header and the two grids. Passing this milestone means the layout holds at both widths; it does not mean every CSS topic is finished. The guided project A reading room is the next place to apply it.</p>
           <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Keep the small screen rules outside the media query. The media query should add to the base layout, not repeat it.</p></aside>
         </section>
 
@@ -105,7 +105,7 @@
             <h2 id="practice-heading">Your turn</h2>
             <span class="exercise-kicker">Challenge</span>
           </div>
-          <p class="challenge-prompt">Style the field notes page: a centered page, a wrapping header, a one-column body that becomes two columns at 720px, and a one-column card grid that becomes two columns at the same breakpoint.</p>
+          <p class="challenge-prompt">Complete the milestone page. The shell is provided; add the wrapping header, the one-column body that becomes two columns at 720px, and the one-column card grid that becomes two columns at the same breakpoint.</p>
           <ul class="requirements">
             <li>Set .page max-width to 60rem, margin to 0 auto, and padding to 1.5rem.</li>
             <li>Set .top display to flex, flex-wrap to wrap, gap to 1rem, align-items to center, and justify-content to space-between.</li>
@@ -113,6 +113,10 @@
             <li>Set .cards display to grid, grid-template-columns to 1fr, and gap to 1rem.</li>
             <li>At min-width 720px, set .layout to 2fr 1fr and .cards to repeat(2, 1fr).</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>Write the small screen layout first. Then the 720px media query changes only the two grid-template-columns values. Check the page at 719px and 720px before you finish.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

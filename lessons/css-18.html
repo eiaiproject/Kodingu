@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>Boxes that keep their size · CSS · Kodingu</title>
-  <meta name="description" content="Build a fixed frame that keeps its width, scrolls its overflow, and crops an image with object-fit. 9 min · CSS lesson from Kodingu.">
+  <meta name="description" content="Build a frame that keeps its width, never exceeds its container, scrolls its overflow, and crops an image with object-fit. 9 min · CSS lesson from Kodingu.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://kodingu.pages.dev/lessons/css-18">
   <meta property="og:site_name" content="Kodingu">
@@ -13,14 +13,14 @@
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://kodingu.pages.dev/lessons/css-18">
   <meta property="og:title" content="Boxes that keep their size · CSS · Kodingu">
-  <meta property="og:description" content="Build a fixed frame that keeps its width, scrolls its overflow, and crops an image with object-fit. 9 min · CSS lesson from Kodingu.">
+  <meta property="og:description" content="Build a frame that keeps its width, never exceeds its container, scrolls its overflow, and crops an image with object-fit. 9 min · CSS lesson from Kodingu.">
   <meta property="og:image" content="https://kodingu.pages.dev/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Kodingu, a quiet place to learn HTML, CSS, and JavaScript.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Boxes that keep their size · CSS · Kodingu">
-  <meta name="twitter:description" content="Build a fixed frame that keeps its width, scrolls its overflow, and crops an image with object-fit. 9 min · CSS lesson from Kodingu.">
+  <meta name="twitter:description" content="Build a frame that keeps its width, never exceeds its container, scrolls its overflow, and crops an image with object-fit. 9 min · CSS lesson from Kodingu.">
   <meta name="twitter:image" content="https://kodingu.pages.dev/assets/og-image.png">
   <meta name="theme-color" content="#F8F7F4" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#181918" media="(prefers-color-scheme: dark)">
@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="../assets/css/base.css">
   <link rel="stylesheet" href="../assets/css/app.css">
   <link rel="stylesheet" href="../assets/css/static.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Boxes that keep their size","description":"Build a fixed frame that keeps its width, scrolls its overflow, and crops an image with object-fit. 9 min · CSS lesson from Kodingu.","url":"https://kodingu.pages.dev/lessons/css-18","learningResourceType":"Lesson","educationalLevel":"Beginner","teaches":"Build a fixed frame that keeps its width, scrolls its overflow, and crops an image with object-fit.","timeRequired":"PT9M","inLanguage":"en","isPartOf":{"@type":"Course","name":"CSS","url":"https://kodingu.pages.dev/course-css"},"provider":{"@type":"Organization","name":"Kodingu","url":"https://kodingu.pages.dev/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Boxes that keep their size","description":"Build a frame that keeps its width, never exceeds its container, scrolls its overflow, and crops an image with object-fit. 9 min · CSS lesson from Kodingu.","url":"https://kodingu.pages.dev/lessons/css-18","learningResourceType":"Lesson","educationalLevel":"Beginner","teaches":"Build a frame that keeps its width, never exceeds its container, scrolls its overflow, and crops an image with object-fit.","timeRequired":"PT9M","inLanguage":"en","isPartOf":{"@type":"Course","name":"CSS","url":"https://kodingu.pages.dev/course-css"},"provider":{"@type":"Organization","name":"Kodingu","url":"https://kodingu.pages.dev/"}}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -73,30 +73,30 @@
           </div>
           <div class="goal">
             <span class="goal-label">Goal</span>
-            <p>Build a fixed frame that keeps its width, scrolls its overflow, and crops an image with object-fit.</p>
+            <p>Build a frame that keeps its width, never exceeds its container, scrolls its overflow, and crops an image with object-fit.</p>
           </div>
         </header>
 
         <section class="theory" aria-label="Lesson notes">
-          <p>By default, width sets the content box. Padding and border are added outside it, so a 20rem box with 1rem padding becomes wider than 20rem. Box-sizing: border-box includes padding and border in the width.</p>
-          
-        <div class="code-block">
+          <p>This lesson builds on the box model. By default, width sets the content box, so a 24rem box with 1.5rem padding becomes wider than 24rem. Box-sizing: border-box includes padding and border in the width, and max-width: 100% stops the box from exceeding its container on a narrow screen.</p>
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">css</span></div>
-          <pre><code>.frame {
+          <pre><code>.panel {
   box-sizing: border-box;
-  width: 20rem;
-  padding: 1rem;
+  width: 24rem;
+  max-width: 100%;
+  padding: 1.5rem;
   overflow: auto;
 }
 
-.cover {
+.thumb {
   width: 100%;
-  height: 8rem;
+  height: 10rem;
   object-fit: cover;
 }</code></pre>
         </div>
-          <p>Overflow decides what happens when content is larger than its box. Auto adds a scrollbar only when it is needed. Object-fit decides how an image fills its box. Cover crops the edges instead of stretching the image.</p>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Border-box makes a width predictable. It does not make content smaller. Long words and large images still need overflow or a flexible width.</p></aside>
+          <p>Overflow decides what happens when content is larger than its box. Auto adds a scrollbar only when it is needed. Object-fit decides how an image fills its box: cover crops the edges to fill it, while contain fits the whole image inside and leaves empty space. The supplied image is not square, so the difference is visible.</p>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Border-box makes a width predictable. It does not make content smaller. Long words and large images still need overflow or a flexible width. Cropping with cover can hide important parts of an image, so check what the crop keeps.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -104,14 +104,19 @@
             <h2 id="practice-heading">Your turn</h2>
             <span class="exercise-kicker">Challenge</span>
           </div>
-          <p class="challenge-prompt">Make .frame use border-box, a 20rem width, 1rem padding, and auto overflow. Make .cover fill the width, stand 8rem tall, and cover its box.</p>
+          <p class="challenge-prompt">Make .frame use border-box, a 20rem width that never exceeds its container, 1rem padding, and auto overflow. Make .cover fill the width, stand 8rem tall, and cover its box.</p>
           <ul class="requirements">
             <li>Set .frame box-sizing to border-box.</li>
-            <li>Set .frame width to 20rem and padding to 1rem.</li>
+            <li>Set .frame width to 20rem and max-width to 100%.</li>
+            <li>Set .frame padding to 1rem.</li>
             <li>Set .frame overflow to auto.</li>
             <li>Set .cover width to 100% and height to 8rem.</li>
             <li>Set .cover object-fit to cover.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>Border-box belongs on the frame that has padding. Object-fit belongs on the image that has both a width and a height. Max-width keeps the frame inside a narrow screen.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

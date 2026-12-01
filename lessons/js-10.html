@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>Arrays that do the work · JavaScript · Kodingu</title>
-  <meta name="description" content="Turn an array into list items with map() and join(). 9 min · JavaScript lesson from Kodingu.">
+  <meta name="description" content="Turn an array into list items with map and safe text nodes. 9 min · JavaScript lesson from Kodingu.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://kodingu.pages.dev/lessons/js-10">
   <meta property="og:site_name" content="Kodingu">
@@ -13,14 +13,14 @@
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://kodingu.pages.dev/lessons/js-10">
   <meta property="og:title" content="Arrays that do the work · JavaScript · Kodingu">
-  <meta property="og:description" content="Turn an array into list items with map() and join(). 9 min · JavaScript lesson from Kodingu.">
+  <meta property="og:description" content="Turn an array into list items with map and safe text nodes. 9 min · JavaScript lesson from Kodingu.">
   <meta property="og:image" content="https://kodingu.pages.dev/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Kodingu, a quiet place to learn HTML, CSS, and JavaScript.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Arrays that do the work · JavaScript · Kodingu">
-  <meta name="twitter:description" content="Turn an array into list items with map() and join(). 9 min · JavaScript lesson from Kodingu.">
+  <meta name="twitter:description" content="Turn an array into list items with map and safe text nodes. 9 min · JavaScript lesson from Kodingu.">
   <meta name="twitter:image" content="https://kodingu.pages.dev/assets/og-image.png">
   <meta name="theme-color" content="#F8F7F4" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#181918" media="(prefers-color-scheme: dark)">
@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="../assets/css/base.css">
   <link rel="stylesheet" href="../assets/css/app.css">
   <link rel="stylesheet" href="../assets/css/static.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Arrays that do the work","description":"Turn an array into list items with map() and join(). 9 min · JavaScript lesson from Kodingu.","url":"https://kodingu.pages.dev/lessons/js-10","learningResourceType":"Lesson","educationalLevel":"Beginner","teaches":"Turn an array into list items with map() and join().","timeRequired":"PT9M","inLanguage":"en","isPartOf":{"@type":"Course","name":"JavaScript","url":"https://kodingu.pages.dev/course-js"},"provider":{"@type":"Organization","name":"Kodingu","url":"https://kodingu.pages.dev/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Arrays that do the work","description":"Turn an array into list items with map and safe text nodes. 9 min · JavaScript lesson from Kodingu.","url":"https://kodingu.pages.dev/lessons/js-10","learningResourceType":"Lesson","educationalLevel":"Beginner","teaches":"Turn an array into list items with map and safe text nodes.","timeRequired":"PT9M","inLanguage":"en","isPartOf":{"@type":"Course","name":"JavaScript","url":"https://kodingu.pages.dev/course-js"},"provider":{"@type":"Organization","name":"Kodingu","url":"https://kodingu.pages.dev/"}}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -73,23 +73,29 @@
           </div>
           <div class="goal">
             <span class="goal-label">Goal</span>
-            <p>Turn an array into list items with map() and join().</p>
+            <p>Turn an array into list items with map and safe text nodes.</p>
           </div>
         </header>
 
         <section class="theory" aria-label="Lesson notes">
-          <p>An array holds values in order. map() builds a new array by running a function on each item. join() glues the result into one string.</p>
-          
-        <div class="code-block">
+          <p>An array holds values in order. map() builds a new array by running a function on each item. It does not change the original array and it does not touch the page; it hands you a new list.</p>
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">js</span></div>
-          <pre><code>const topics = [&#39;metadata&#39;, &#39;media&#39;, &#39;landmarks&#39;];
+          <pre><code>const topics = [&#39;metadata&#39;, &#39;&lt;em&gt;media&lt;/em&gt;&#39;, &#39;landmarks&#39;];
 const list = document.querySelector(&#39;#list&#39;);
 
-list.innerHTML = topics.map((topic) =&gt; `&lt;li&gt;${topic}&lt;/li&gt;`).join(&#39;&#39;);
+const items = topics.map((topic) =&gt; {
+  const item = document.createElement(&#39;li&#39;);
+  item.textContent = topic;
+  return item;
+});
+
+items.forEach((item) =&gt; list.append(item));
 document.querySelector(&#39;#count&#39;).textContent = `${topics.length} items`;</code></pre>
         </div>
-          <p>The callback receives one topic at a time and returns a string. join(&quot;&quot;) turns the array of strings into one string with no separator, which is what innerHTML needs.</p>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Without join, the array is converted to a comma separated string. The commas end up between the list items in the page.</p></aside>
+          <p>The callback returns a node for each topic, so map gives back an array of nodes. The second loop appends them. Because the second topic is set with textContent, the angle brackets appear as text instead of becoming an em element.</p>
+          <p>innerHTML parses its string as HTML. That is fine for markup you wrote yourself and dangerous for text a visitor supplied, because a script tag or an event attribute becomes live. This lesson uses textContent on purpose. join(&quot;&quot;) is still useful for plain text, such as topics.join(&quot;, &quot;), but not for turning user text into HTML.</p>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>map is for transforming one array into another. forEach is for doing something with each value, like appending it. Mixing them up is a common source of a list of undefined values.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -97,13 +103,18 @@ document.querySelector(&#39;#count&#39;).textContent = `${topics.length} items`;
             <h2 id="practice-heading">Your turn</h2>
             <span class="exercise-kicker">Challenge</span>
           </div>
-          <p class="challenge-prompt">Build list items from the topics array with map() and join(&quot;&quot;), then write the number of topics into #count.</p>
+          <p class="challenge-prompt">Build one li per topic with map and createElement, set each item text with textContent, append them to #list, then write the number of topics into #count. One topic contains markup-like text and must stay literal.</p>
           <ul class="requirements">
-            <li>Declare an array named topics with &quot;metadata&quot;, &quot;media&quot;, and &quot;landmarks&quot;.</li>
-            <li>Build the list items with topics.map().</li>
-            <li>Join the result with an empty string before assigning to innerHTML.</li>
+            <li>Declare an array named topics with &quot;metadata&quot;, &quot;&lt;em&gt;media&lt;/em&gt;&quot;, and &quot;landmarks&quot;.</li>
+            <li>Use topics.map() to create one li per topic.</li>
+            <li>Set each item with textContent, not innerHTML.</li>
+            <li>Append each item to #list.</li>
             <li>Set #count to &quot;3 items&quot;.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>The map callback creates an li, sets its textContent, and returns it. After map, append each node. If you see a real em element, the text went through innerHTML.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

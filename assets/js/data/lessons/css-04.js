@@ -23,7 +23,7 @@ export const lesson = {
   "minutes": 9,
   "xp": 25,
   "language": "css",
-  "preview": "<header>\n  <h1>Field notes</h1>\n  <p id=\"intro\" class=\"note\">A quiet page about structure and style.</p>\n</header>\n<main>\n  <p>Read the <span class=\"term\">notes</span> first.</p>\n  <p class=\"note\">Style comes after structure.</p>\n  <p><a href=\"#intro\">Back to the intro</a></p>\n</main>",
+  "preview": "<header>\n  <h1>Field notes</h1>\n  <p id=\"intro\" class=\"note\">A quiet page about structure and style.</p>\n</header>\n<main>\n  <p>Read the <span class=\"term\">notes</span> first.</p>\n  <p class=\"note\">Style comes after structure.</p>\n  <p class=\"tag\">Style comes last.</p>\n  <p><a href=\"#intro\">Back to the intro</a></p>\n</main>",
   "objective": "Set readable text and background colors with enough contrast.",
   "theory": [
     {
@@ -33,11 +33,15 @@ export const lesson = {
     {
       "type": "code",
       "lang": "css",
-      "code": "body {\n  color: #1f1d1a;\n  background-color: #f3efe6;\n}\n\na {\n  color: #b23a2f;\n}"
+      "code": "main {\n  color: #1f1d1a;\n  background-color: #fffdf7;\n}\n\nnav a {\n  color: #8a3b2f;\n}"
     },
     {
       "type": "p",
-      "text": "Contrast is a ratio, not a feeling. Dark ink on warm paper is easy to read. A pale gray on white may look calm and still fail."
+      "text": "Contrast is a ratio, not a feeling. Dark ink on warm paper is easy to read. A pale gray on white may look calm and still fail. Color is inherited, so a link inside a paragraph takes its own color if one is set, or the inherited color if none is."
+    },
+    {
+      "type": "p",
+      "text": "Normal text needs 4.5:1. Large text needs at least 3:1, and the threshold applies to text around 24px, or 18.66px when bold. A pair that passes for a heading can still fail for body text. Color must also not be the only cue: a link needs more than a different hue if the words around it do not already say it is a link."
     },
     {
       "type": "note",
@@ -45,14 +49,14 @@ export const lesson = {
     }
   ],
   "quiz": {
-    "question": "What is the WCAG AA minimum for normal body text?",
+    "question": "What is the WCAG AA minimum for large text?",
     "options": [
-      "2:1",
+      "7:1",
       "3:1",
       "4.5:1"
     ],
-    "answer": 2,
-    "explanation": "Normal text needs at least 4.5:1. Large text needs at least 3:1."
+    "answer": 1,
+    "explanation": "Large text needs at least 3:1. Normal text needs 4.5:1, and 7:1 is the AAA level for normal text."
   },
   "challenge": {
     "prompt": "Set the page text to #1f1d1a on #f3efe6, and make links #b23a2f. Both pairs should pass 4.5:1.",

@@ -23,7 +23,7 @@ export const lesson = {
   "minutes": 9,
   "xp": 25,
   "language": "js",
-  "preview": "<main>\n  <h1 id=\"title\">Draft</h1>\n  <p id=\"label\">No label.</p>\n</main>",
+  "preview": "<main>\n  <h1 id=\"title\">Draft</h1>\n  <p id=\"label\">No label.</p>\n  <p id=\"second\">No second note.</p>\n</main>",
   "objective": "Write a Note class with a constructor and a label method, then show one instance.",
   "theory": [
     {
@@ -45,28 +45,29 @@ export const lesson = {
     }
   ],
   "quiz": {
-    "question": "What does new do when it is used with a class?",
+    "question": "What does this refer to inside a constructor?",
     "options": [
-      "It edits the class definition",
-      "It creates an instance and runs the constructor",
-      "It prints the class"
+      "The class definition.",
+      "The document object.",
+      "The instance being created."
     ],
-    "answer": 1,
-    "explanation": "New creates an object, sets its prototype, runs the constructor, and returns the instance."
+    "answer": 2,
+    "explanation": "New creates an object and calls the constructor with this bound to that new instance. The class definition is shared; the instance holds the values."
   },
   "challenge": {
-    "prompt": "Write a Note class with a constructor that stores title and minutes. Add a label() method that returns \"title (minutes min)\". Create a note for \"Classes\" and 9 minutes, then write its title and label.",
+    "prompt": "Write a Note class with a constructor that stores title and minutes. Add a label() method that returns \"title (minutes min)\". Create two notes, \"Classes\" at 9 minutes and \"Objects\" at 8 minutes, then write the first title, its label, and the second title.",
     "requirements": [
       "Declare a class named Note.",
       "Add a constructor with title and minutes parameters.",
       "Store both values on this.",
       "Add a label method that uses this.title and this.minutes.",
       "Create an instance with new Note(\"Classes\", 9).",
-      "Write the instance title and label to the page."
+      "Create a second instance with new Note(\"Objects\", 8).",
+      "Write the first title, its label, and the second title to the page."
     ],
-    "starter": "document.querySelector('#title').textContent = 'Draft';\ndocument.querySelector('#label').textContent = 'No label.';",
-    "solution": "class Note {\n  constructor(title, minutes) {\n    this.title = title;\n    this.minutes = minutes;\n  }\n\n  label() {\n    return `${this.title} (${this.minutes} min)`;\n  }\n}\n\nconst note = new Note('Classes', 9);\n\ndocument.querySelector('#title').textContent = note.title;\ndocument.querySelector('#label').textContent = note.label();",
-    "hint": "The class needs a constructor and one method. Use this inside both. Create the instance after the class declaration.",
+    "starter": "document.querySelector('#title').textContent = 'Draft';\ndocument.querySelector('#label').textContent = 'No label.';\ndocument.querySelector('#second').textContent = 'No second note.';",
+    "solution": "class Note {\n  constructor(title, minutes) {\n    this.title = title;\n    this.minutes = minutes;\n  }\n\n  label() {\n    return `${this.title} (${this.minutes} min)`;\n  }\n}\n\nconst note = new Note('Classes', 9);\nconst second = new Note('Objects', 8);\n\ndocument.querySelector('#title').textContent = note.title;\ndocument.querySelector('#label').textContent = note.label();\ndocument.querySelector('#second').textContent = second.title;",
+    "hint": "The class needs a constructor and one method. Use this inside both. Create both instances after the class declaration, then read the second instance separately so you can see it holds its own values.",
     "tests": [
       {
         "label": "The heading shows the note title.",
@@ -77,12 +78,16 @@ export const lesson = {
         "run": (({ doc }) => textOf(doc, "#label") === "Classes (9 min)")
       },
       {
+        "label": "A second instance keeps its own title.",
+        "run": (({ doc }) => textOf(doc, "#second") === "Objects")
+      },
+      {
         "label": "The source declares a Note class.",
         "run": ({ raw }) => /\bclass\s+Note\b/.test(raw)
       },
       {
-        "label": "The source creates an instance with new.",
-        "run": ({ raw }) => /\bnew\s+Note\s*\(/.test(raw)
+        "label": "The source creates two instances with new.",
+        "run": ({ raw }) => (raw.match(/\bnew\s+Note\s*\(/g) || []).length >= 2
       }
     ]
   }

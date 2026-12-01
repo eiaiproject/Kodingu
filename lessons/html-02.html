@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>Headings carry rank · HTML · Kodingu</title>
-  <meta name="description" content="Use one h1 and two h2 elements to give a page a clear outline. 7 min · HTML lesson from Kodingu.">
+  <meta name="description" content="Repair a heading outline with one h1, two h2 elements, and one h3. 7 min · HTML lesson from Kodingu.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://kodingu.pages.dev/lessons/html-02">
   <meta property="og:site_name" content="Kodingu">
@@ -13,14 +13,14 @@
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://kodingu.pages.dev/lessons/html-02">
   <meta property="og:title" content="Headings carry rank · HTML · Kodingu">
-  <meta property="og:description" content="Use one h1 and two h2 elements to give a page a clear outline. 7 min · HTML lesson from Kodingu.">
+  <meta property="og:description" content="Repair a heading outline with one h1, two h2 elements, and one h3. 7 min · HTML lesson from Kodingu.">
   <meta property="og:image" content="https://kodingu.pages.dev/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Kodingu, a quiet place to learn HTML, CSS, and JavaScript.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Headings carry rank · HTML · Kodingu">
-  <meta name="twitter:description" content="Use one h1 and two h2 elements to give a page a clear outline. 7 min · HTML lesson from Kodingu.">
+  <meta name="twitter:description" content="Repair a heading outline with one h1, two h2 elements, and one h3. 7 min · HTML lesson from Kodingu.">
   <meta name="twitter:image" content="https://kodingu.pages.dev/assets/og-image.png">
   <meta name="theme-color" content="#F8F7F4" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#181918" media="(prefers-color-scheme: dark)">
@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="../assets/css/base.css">
   <link rel="stylesheet" href="../assets/css/app.css">
   <link rel="stylesheet" href="../assets/css/static.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Headings carry rank","description":"Use one h1 and two h2 elements to give a page a clear outline. 7 min · HTML lesson from Kodingu.","url":"https://kodingu.pages.dev/lessons/html-02","learningResourceType":"Lesson","educationalLevel":"Beginner","teaches":"Use one h1 and two h2 elements to give a page a clear outline.","timeRequired":"PT7M","inLanguage":"en","isPartOf":{"@type":"Course","name":"HTML","url":"https://kodingu.pages.dev/course-html"},"provider":{"@type":"Organization","name":"Kodingu","url":"https://kodingu.pages.dev/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Headings carry rank","description":"Repair a heading outline with one h1, two h2 elements, and one h3. 7 min · HTML lesson from Kodingu.","url":"https://kodingu.pages.dev/lessons/html-02","learningResourceType":"Lesson","educationalLevel":"Beginner","teaches":"Repair a heading outline with one h1, two h2 elements, and one h3.","timeRequired":"PT7M","inLanguage":"en","isPartOf":{"@type":"Course","name":"HTML","url":"https://kodingu.pages.dev/course-html"},"provider":{"@type":"Organization","name":"Kodingu","url":"https://kodingu.pages.dev/"}}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -73,23 +73,23 @@
           </div>
           <div class="goal">
             <span class="goal-label">Goal</span>
-            <p>Use one h1 and two h2 elements to give a page a clear outline.</p>
+            <p>Repair a heading outline with one h1, two h2 elements, and one h3.</p>
           </div>
         </header>
 
         <section class="theory" aria-label="Lesson notes">
-          <p>Headings are labels for the content below them. HTML gives you six ranks, from h1 to h6. The rank is about importance, not font size.</p>
-          
-        <div class="code-block">
+          <p>Headings are labels for the content below them. HTML gives you six ranks, from h1 to h6. The rank describes importance and nesting, not font size. A browser makes h1 large by default, but a CSS rule can change that without changing the rank.</p>
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">html</span></div>
           <pre><code>&lt;h1&gt;Kodingu field notes&lt;/h1&gt;
 &lt;h2&gt;HTML&lt;/h2&gt;
 &lt;p&gt;Structure comes first.&lt;/p&gt;
 &lt;h2&gt;CSS&lt;/h2&gt;
-&lt;p&gt;Style comes next.&lt;/p&gt;</code></pre>
+&lt;h3&gt;Nesting&lt;/h3&gt;
+&lt;p&gt;A list belongs inside its item.&lt;/p&gt;</code></pre>
         </div>
-          <p>A page usually has one h1. It names the page. Sections inside the page use h2, and subsections use h3. Skipping a rank to make a heading look smaller makes the outline harder to follow.</p>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>A heading is a label for the content below it. Use CSS when you want to change how it looks.</p></aside>
+          <p>A page usually has one h1. It names the page. Sections inside the page use h2, and subsections use h3. Skipping a rank to make a heading look smaller makes the outline harder to follow. One h1 is a convention for a clear outline, not a validity rule: HTML allows more than one.</p>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Heading ranks are not a font-size menu. Choose the rank by what the content is, then use CSS if you want a different size.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -97,13 +97,17 @@
             <h2 id="practice-heading">Your turn</h2>
             <span class="exercise-kicker">Challenge</span>
           </div>
-          <p class="challenge-prompt">Build a page with one h1 that says &quot;Kodingu field notes&quot; and two h2 sections: &quot;HTML&quot; and &quot;CSS&quot;.</p>
+          <p class="challenge-prompt">Build an article outline for &quot;Kodingu field notes&quot;: an h1, two h2 sections called &quot;HTML&quot; and &quot;CSS&quot;, and an h3 called &quot;Nesting&quot; inside the CSS section.</p>
           <ul class="requirements">
-            <li>Use exactly one h1.</li>
-            <li>Use exactly two h2 elements.</li>
-            <li>The h1 text is &quot;Kodingu field notes&quot;.</li>
-            <li>The h2 texts are &quot;HTML&quot; and &quot;CSS&quot;, in that order.</li>
+            <li>Use exactly one h1 with the text &quot;Kodingu field notes&quot;.</li>
+            <li>Use exactly two h2 elements with the texts &quot;HTML&quot; and &quot;CSS&quot;, in that order.</li>
+            <li>Use one h3 with the text &quot;Nesting&quot; after the CSS h2.</li>
+            <li>Do not use h4, h5, or h6.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>The h3 belongs under the CSS h2, not beside it. Rank follows nesting, so do not jump from h1 straight to h3.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

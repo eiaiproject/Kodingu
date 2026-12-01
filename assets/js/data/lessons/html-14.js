@@ -35,42 +35,42 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "Use th for header cells and td for data cells. The scope attribute tells a screen reader whether a header belongs to a column or a row."
+      "text": "Use th for header cells and td for data cells. The scope attribute tells a screen reader whether a header belongs to a column or a row. A data cell that holds a number is still a td; the header cell is the one that names the value."
     },
     {
       "type": "note",
-      "text": "The caption is part of the table. Do not replace it with a heading above the table."
+      "text": "The caption is part of the table. Do not replace it with a heading above the table, and do not use a table to lay out a page."
     }
   ],
   "quiz": {
-    "question": "Which element names a table?",
+    "question": "In a table of study minutes, which cell names the \"Minutes\" column?",
     "options": [
-      "<caption>",
-      "<title>",
-      "<thead>"
+      "A td in the first data row.",
+      "A th in the header row with scope=\"col\".",
+      "A th in the first column of each row with scope=\"row\"."
     ],
-    "answer": 0,
-    "explanation": "Caption names the table. Thead groups the header row."
+    "answer": 1,
+    "explanation": "A column header is a th in the header row with scope=\"col\". A row header names the row instead, and a td holds data."
   },
   "challenge": {
-    "prompt": "Build a table titled \"Lesson plan\" with two column headers, Day and Topic, and one data row for Monday and HTML.",
+    "prompt": "Build a table titled \"Study log\" with two column headers, Day and Minutes, and one data row for Tuesday and 40.",
     "requirements": [
-      "Use one table with the caption \"Lesson plan\".",
-      "Put one header row in thead with th scope=\"col\" cells Day and Topic.",
-      "Put one data row in tbody with the cells Monday and HTML.",
+      "Use one table with the caption \"Study log\".",
+      "Put one header row in thead with th scope=\"col\" cells Day and Minutes.",
+      "Put one data row in tbody with the cells Tuesday and 40.",
       "Use td for the data cells."
     ],
     "starter": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Tables</title>\n  </head>\n  <body>\n\n  </body>\n</html>",
-    "solution": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Tables</title>\n  </head>\n  <body>\n    <table>\n      <caption>Lesson plan</caption>\n      <thead>\n        <tr><th scope=\"col\">Day</th><th scope=\"col\">Topic</th></tr>\n      </thead>\n      <tbody>\n        <tr><td>Monday</td><td>HTML</td></tr>\n      </tbody>\n    </table>\n  </body>\n</html>",
-    "hint": "The caption goes directly inside the table. Header cells use th; data cells use td.",
+    "solution": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Tables</title>\n  </head>\n  <body>\n    <table>\n      <caption>Study log</caption>\n      <thead>\n        <tr><th scope=\"col\">Day</th><th scope=\"col\">Minutes</th></tr>\n      </thead>\n      <tbody>\n        <tr><td>Tuesday</td><td>40</td></tr>\n      </tbody>\n    </table>\n  </body>\n</html>",
+    "hint": "The caption goes directly inside the table. Header cells use th; data cells use td, even when the value is a number.",
     "tests": [
       {
         "label": "There is one table.",
         "run": ({ doc }) => doc.querySelectorAll('table').length === 1
       },
       {
-        "label": "The caption says \"Lesson plan\".",
-        "run": ({ doc }) => textOf(doc, 'table caption') === 'Lesson plan'
+        "label": "The caption says \"Study log\".",
+        "run": ({ doc }) => textOf(doc, 'table caption') === 'Study log'
       },
       {
         "label": "The header row has two column headers.",
@@ -78,10 +78,10 @@ export const lesson = {
                 doc.querySelectorAll('table thead th[scope="col"]').length === 2
       },
       {
-        "label": "The headers are Day and Topic.",
+        "label": "The headers are Day and Minutes.",
         "run": ({ doc }) => {
                 const headers = textsOf(doc, 'table thead th');
-                return headers.length === 2 && headers[0] === 'Day' && headers[1] === 'Topic';
+                return headers.length === 2 && headers[0] === 'Day' && headers[1] === 'Minutes';
               }
       },
       {
@@ -91,10 +91,10 @@ export const lesson = {
                 doc.querySelectorAll('table tbody tr td').length === 2
       },
       {
-        "label": "The row says Monday and HTML.",
+        "label": "The row says Tuesday and 40.",
         "run": ({ doc }) => {
                 const cells = textsOf(doc, 'table tbody td');
-                return cells.length === 2 && cells[0] === 'Monday' && cells[1] === 'HTML';
+                return cells.length === 2 && cells[0] === 'Tuesday' && cells[1] === '40';
               }
       }
     ]

@@ -23,21 +23,21 @@ export const lesson = {
   "minutes": 9,
   "xp": 25,
   "language": "css",
-  "preview": "<header>\n  <h1>Field notes</h1>\n  <p id=\"intro\" class=\"note\">A quiet page about structure and style.</p>\n</header>\n<main>\n  <p>Read the <span class=\"term\">notes</span> first.</p>\n  <p class=\"note\">Style comes after structure.</p>\n  <p><a href=\"#intro\">Back to the intro</a></p>\n</main>",
+  "preview": "<header>\n  <h1>Field notes</h1>\n  <p id=\"intro\" class=\"note\">A quiet page about structure and style.</p>\n</header>\n<main>\n  <p>Read the <span class=\"term\">notes</span> first.</p>\n  <p class=\"note\">Style comes after structure.</p>\n  <p class=\"tag\">Style comes last.</p>\n  <p><a href=\"#intro\">Back to the intro</a></p>\n</main>",
   "objective": "Use specificity and order to decide which color wins.",
   "theory": [
     {
       "type": "p",
-      "text": "When two rules set the same property on the same element, the browser has to choose. Specificity decides first. An id beats a class, and a class beats an element. If specificity ties, the later rule wins."
+      "text": "When two rules set the same property on the same element, the browser has to choose. The cascade compares origin and importance first: a browser default loses to an author rule, and an author rule loses to an author !important rule. Cascade layers come next. Only then does specificity matter: an id beats a class, and a class beats an element. If specificity ties, the later rule wins."
     },
     {
       "type": "code",
       "lang": "css",
-      "code": ".note {\n  color: #1f1d1a;\n}\n\np.note {\n  color: #b23a2f;\n}"
+      "code": "/* Specificity: p.badge beats .badge */\n.badge {\n  color: #2f5d50;\n}\n\np.badge {\n  color: #8a3b2f;\n}\n\n/* Equal specificity: the later rule wins */\n.link {\n  color: #1f1d1a;\n}\n\n.link {\n  color: #2f5d50;\n}"
     },
     {
       "type": "p",
-      "text": "The second selector is an element and a class. It is more specific than the class alone, so the vermilion wins even though both rules match the same paragraph."
+      "text": "The first pair separates specificity from order. The second pair keeps both selectors equal, so only order decides. Inheritance is a third idea: an element with no matching declaration can take an inherited value from its parent, which is not a cascade winner at all."
     },
     {
       "type": "note",
@@ -45,29 +45,30 @@ export const lesson = {
     }
   ],
   "quiz": {
-    "question": "Two rules have equal specificity. Which one wins?",
+    "question": "Two author rules have equal specificity and set the same property. Which one wins?",
     "options": [
-      "The first one",
-      "The later one",
-      "The one with more declarations"
+      "The rule with more declarations.",
+      "The later rule in the stylesheet.",
+      "The rule that appears first in the HTML."
     ],
     "answer": 1,
-    "explanation": "With equal specificity, the rule that appears later in the stylesheet wins."
+    "explanation": "With equal origin, importance, layer, and specificity, source order decides: the later rule wins."
   },
   "challenge": {
-    "prompt": "Write a class rule that sets notes to ink, then a more specific rule that sets notes inside a paragraph to vermilion.",
+    "prompt": "Run two experiments. First set .note to #275da8 and p.note to #b23a2f, so the more specific selector wins. Then set .tag to #1f1d1a and later to #275da8, so the later rule wins at equal specificity.",
     "requirements": [
-      "Set .note color to #1f1d1a.",
+      "Set .note color to #275da8.",
       "Set p.note color to #b23a2f.",
-      "Put the .note rule before the p.note rule."
+      "Put the .note rule before the p.note rule.",
+      "Write two .tag rules with different colors, the later one #275da8."
     ],
-    "starter": "/* Let the cascade do the work. */\n\n",
-    "solution": ".note {\n  color: #1f1d1a;\n}\n\np.note {\n  color: #b23a2f;\n}",
-    "hint": "The more specific selector is p.note. Keep it after the simpler .note rule.",
+    "starter": "/* Run the specificity experiment, then the order experiment. */\n\n",
+    "solution": ".note {\n  color: #275da8;\n}\n\np.note {\n  color: #b23a2f;\n}\n\n.tag {\n  color: #1f1d1a;\n}\n\n.tag {\n  color: #275da8;\n}",
+    "hint": "The more specific selector is p.note. For the second experiment, keep both selectors identical and change only the color in the later rule.",
     "tests": [
       {
-        "label": "The note class sets color to #1f1d1a.",
-        "run": ({ css }) => cssHas(css, '.note', 'color', '#1f1d1a')
+        "label": "The note class starts at #275da8.",
+        "run": ({ css }) => cssHas(css, '.note', 'color', '#275da8')
       },
       {
         "label": "The p.note rule sets color to #b23a2f.",
@@ -76,6 +77,25 @@ export const lesson = {
       {
         "label": "The .note rule comes before p.note.",
         "run": ({ css }) => cssOrder(css, ['.note', 'p.note'])
+      },
+      {
+        "label": "The rendered note is vermilion, so specificity won.",
+        "run": ({ computed }) => computed('.note').getPropertyValue('color') === 'rgb(178, 58, 47)'
+      },
+      {
+        "label": "The rendered tag is blue, so the later equal rule won.",
+        "run": ({ computed }) => computed('.tag').getPropertyValue('color') === 'rgb(39, 93, 168)'
+      },
+      {
+        "label": "Two .tag rules declare different colors.",
+        "run": ({ css }) => {
+                const rules = parseCss(css).filter((rule) =>
+                  rule.selectorText.split(',').some((part) => part.trim() === '.tag')
+                );
+                if (rules.length < 2) return false;
+                const colors = rules.map((rule) => rule.style.getPropertyValue('color').trim());
+                return colors[0] !== colors.at(-1);
+              }
       }
     ]
   }

@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>A rule has two parts · CSS · Kodingu</title>
-  <meta name="description" content="Write a CSS rule with a selector and a declaration. 7 min · CSS lesson from Kodingu.">
+  <meta name="description" content="Write a CSS rule with a selector and a declaration, and explain how the stylesheet reaches the page. 7 min · CSS lesson from Kodingu.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://kodingu.pages.dev/lessons/css-01">
   <meta property="og:site_name" content="Kodingu">
@@ -13,14 +13,14 @@
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://kodingu.pages.dev/lessons/css-01">
   <meta property="og:title" content="A rule has two parts · CSS · Kodingu">
-  <meta property="og:description" content="Write a CSS rule with a selector and a declaration. 7 min · CSS lesson from Kodingu.">
+  <meta property="og:description" content="Write a CSS rule with a selector and a declaration, and explain how the stylesheet reaches the page. 7 min · CSS lesson from Kodingu.">
   <meta property="og:image" content="https://kodingu.pages.dev/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Kodingu, a quiet place to learn HTML, CSS, and JavaScript.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="A rule has two parts · CSS · Kodingu">
-  <meta name="twitter:description" content="Write a CSS rule with a selector and a declaration. 7 min · CSS lesson from Kodingu.">
+  <meta name="twitter:description" content="Write a CSS rule with a selector and a declaration, and explain how the stylesheet reaches the page. 7 min · CSS lesson from Kodingu.">
   <meta name="twitter:image" content="https://kodingu.pages.dev/assets/og-image.png">
   <meta name="theme-color" content="#F8F7F4" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#181918" media="(prefers-color-scheme: dark)">
@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="../assets/css/base.css">
   <link rel="stylesheet" href="../assets/css/app.css">
   <link rel="stylesheet" href="../assets/css/static.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"A rule has two parts","description":"Write a CSS rule with a selector and a declaration. 7 min · CSS lesson from Kodingu.","url":"https://kodingu.pages.dev/lessons/css-01","learningResourceType":"Lesson","educationalLevel":"Beginner","teaches":"Write a CSS rule with a selector and a declaration.","timeRequired":"PT7M","inLanguage":"en","isPartOf":{"@type":"Course","name":"CSS","url":"https://kodingu.pages.dev/course-css"},"provider":{"@type":"Organization","name":"Kodingu","url":"https://kodingu.pages.dev/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"A rule has two parts","description":"Write a CSS rule with a selector and a declaration, and explain how the stylesheet reaches the page. 7 min · CSS lesson from Kodingu.","url":"https://kodingu.pages.dev/lessons/css-01","learningResourceType":"Lesson","educationalLevel":"Beginner","teaches":"Write a CSS rule with a selector and a declaration, and explain how the stylesheet reaches the page.","timeRequired":"PT7M","inLanguage":"en","isPartOf":{"@type":"Course","name":"CSS","url":"https://kodingu.pages.dev/course-css"},"provider":{"@type":"Organization","name":"Kodingu","url":"https://kodingu.pages.dev/"}}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -73,20 +73,20 @@
           </div>
           <div class="goal">
             <span class="goal-label">Goal</span>
-            <p>Write a CSS rule with a selector and a declaration.</p>
+            <p>Write a CSS rule with a selector and a declaration, and explain how the stylesheet reaches the page.</p>
           </div>
         </header>
 
         <section class="theory" aria-label="Lesson notes">
           <p>A CSS rule points at an element and says how it should look. The selector comes first, then a block of declarations in braces. Each declaration is a property, a colon, a value, and a semicolon.</p>
-          
-        <div class="code-block">
+          <p>The stylesheet is a separate file, connected in the head with &lt;link rel=&quot;stylesheet&quot; href=&quot;styles.css&quot;&gt;. An embedded style element works too. This editor supplies the HTML around your CSS and inserts your rules into the page, so you can practise the rule syntax without writing the link first.</p>
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">css</span></div>
           <pre><code>h1 {
   color: #b23a2f;
 }</code></pre>
         </div>
-          <p>This rule selects every h1 on the page and sets its text color. The selector is h1. The declaration is color: #b23a2f. The semicolon ends the declaration.</p>
+          <p>This rule selects every h1 on the page and sets its text color. The selector is h1. The declaration is color: #b23a2f. The semicolon ends the declaration. Drop the colon or the semicolon and the browser discards that declaration, often without telling you.</p>
           <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>CSS comments use /* and */. They are useful for section labels, but do not leave commented-out code behind.</p></aside>
         </section>
 
@@ -95,12 +95,17 @@
             <h2 id="practice-heading">Your turn</h2>
             <span class="exercise-kicker">Challenge</span>
           </div>
-          <p class="challenge-prompt">Write one rule that selects every h1 and sets its color to #b23a2f.</p>
+          <p class="challenge-prompt">Repair the malformed declaration, then finish the rule so notes inside a paragraph are #275da8.</p>
           <ul class="requirements">
-            <li>Use the h1 selector.</li>
-            <li>Set color to #b23a2f.</li>
-            <li>Put the declaration inside braces and end it with a semicolon.</li>
+            <li>Keep the p.note selector.</li>
+            <li>Set color to #275da8.</li>
+            <li>Use a colon between the property and the value.</li>
+            <li>End the declaration with a semicolon.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>A declaration needs a colon after the property name. The semicolon closes it before the brace.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

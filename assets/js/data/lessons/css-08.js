@@ -28,7 +28,7 @@ export const lesson = {
   "theory": [
     {
       "type": "p",
-      "text": "A flex container has a main axis and a cross axis. In a row, the main axis runs left to right. Justify-content moves items along the main axis. Align-items moves them along the cross axis."
+      "text": "A flex container has a main axis and a cross axis. In a row, the main axis runs left to right. In a column, it runs top to bottom. Justify-content moves items along the main axis. Align-items moves them along the cross axis."
     },
     {
       "type": "code",
@@ -37,39 +37,49 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "Center on the main axis needs justify-content. Center on the cross axis needs align-items. The container needs some height before vertical centering is visible, which is why this board has a minimum height."
+      "text": "Center on the main axis needs justify-content. Center on the cross axis needs align-items. The container needs room before centering is visible, which is why this board has a minimum height. In a column, the same two properties swap directions: justify-content now moves items vertically, and align-items moves them horizontally. Writing mode can change the axes again, but start with the direction in front of you."
+    },
+    {
+      "type": "diagram",
+      "name": "flex-axes",
+      "caption": "Main and cross axes in a row and a column",
+      "text": "In a row, the main axis runs left to right, so justify-content acts horizontally. In a column, the main axis runs top to bottom, so justify-content acts vertically. align-items always follows the cross axis."
     },
     {
       "type": "note",
-      "text": "Justify-content uses values like flex-start, center, and space-between. Align-items uses stretch, center, and flex-start."
+      "text": "Justify-content uses values like flex-start, center, and space-between. Align-items uses stretch, center, and flex-start. Name the axis before choosing the property."
     }
   ],
   "quiz": {
-    "question": "Which property centers flex items along the main axis?",
+    "question": "A flex container has flex-direction: column and justify-content: center. Which direction does the centering act on?",
     "options": [
-      "align-items",
-      "justify-content",
-      "text-align"
+      "Across the page, because justify-content is always horizontal.",
+      "Along the cross axis, which is horizontal here.",
+      "Along the main axis, which is vertical here."
     ],
-    "answer": 1,
-    "explanation": "Justify-content works on the main axis. Align-items works on the cross axis."
+    "answer": 2,
+    "explanation": "In a column, the main axis is vertical, so justify-content centers vertically. Align-items would handle the horizontal cross axis."
   },
   "challenge": {
-    "prompt": "Center the card in the board. The board should be at least 12rem tall, justify its items in the center, and align them in the center.",
+    "prompt": "Center the card in a column board. The board should run top to bottom, be at least 12rem tall, and center on both axes.",
     "requirements": [
       "Target the .board container.",
-      "Set display to flex.",
+      "Set display to flex and flex-direction to column.",
       "Set min-height to 12rem.",
       "Set justify-content to center.",
       "Set align-items to center."
     ],
-    "starter": "/* Center the card on both axes. */\n\n",
-    "solution": ".board {\n  display: flex;\n  min-height: 12rem;\n  justify-content: center;\n  align-items: center;\n}",
-    "hint": "Justify-content handles the row. Align-items handles the cross axis.",
+    "starter": "/* Center the card on both axes, in a column. */\n\n",
+    "solution": ".board {\n  display: flex;\n  flex-direction: column;\n  min-height: 12rem;\n  justify-content: center;\n  align-items: center;\n}",
+    "hint": "Set the direction first. In a column, justify-content centers vertically and align-items centers horizontally.",
     "tests": [
       {
         "label": "The board is a flex container.",
         "run": ({ css }) => cssHas(css, '.board', 'display', 'flex')
+      },
+      {
+        "label": "The board runs top to bottom.",
+        "run": ({ css }) => cssHas(css, '.board', 'flex-direction', 'column')
       },
       {
         "label": "The board is at least 12rem tall.",

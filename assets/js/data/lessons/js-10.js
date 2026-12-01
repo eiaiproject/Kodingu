@@ -24,59 +24,72 @@ export const lesson = {
   "xp": 25,
   "language": "js",
   "preview": "<main>\n  <ul id=\"list\"></ul>\n  <p id=\"count\">0 items</p>\n</main>",
-  "objective": "Turn an array into list items with map() and join().",
+  "objective": "Turn an array into list items with map and safe text nodes.",
   "theory": [
     {
       "type": "p",
-      "text": "An array holds values in order. map() builds a new array by running a function on each item. join() glues the result into one string."
+      "text": "An array holds values in order. map() builds a new array by running a function on each item. It does not change the original array and it does not touch the page; it hands you a new list."
     },
     {
       "type": "code",
       "lang": "js",
-      "code": "const topics = ['metadata', 'media', 'landmarks'];\nconst list = document.querySelector('#list');\n\nlist.innerHTML = topics.map((topic) => `<li>${topic}</li>`).join('');\ndocument.querySelector('#count').textContent = `${topics.length} items`;"
+      "code": "const topics = ['metadata', '<em>media</em>', 'landmarks'];\nconst list = document.querySelector('#list');\n\nconst items = topics.map((topic) => {\n  const item = document.createElement('li');\n  item.textContent = topic;\n  return item;\n});\n\nitems.forEach((item) => list.append(item));\ndocument.querySelector('#count').textContent = `${topics.length} items`;"
     },
     {
       "type": "p",
-      "text": "The callback receives one topic at a time and returns a string. join(\"\") turns the array of strings into one string with no separator, which is what innerHTML needs."
+      "text": "The callback returns a node for each topic, so map gives back an array of nodes. The second loop appends them. Because the second topic is set with textContent, the angle brackets appear as text instead of becoming an em element."
+    },
+    {
+      "type": "p",
+      "text": "innerHTML parses its string as HTML. That is fine for markup you wrote yourself and dangerous for text a visitor supplied, because a script tag or an event attribute becomes live. This lesson uses textContent on purpose. join(\"\") is still useful for plain text, such as topics.join(\", \"), but not for turning user text into HTML."
     },
     {
       "type": "note",
-      "text": "Without join, the array is converted to a comma separated string. The commas end up between the list items in the page."
+      "text": "map is for transforming one array into another. forEach is for doing something with each value, like appending it. Mixing them up is a common source of a list of undefined values."
     }
   ],
   "quiz": {
-    "question": "What does map() return?",
+    "question": "Which assignment renders the string <b>Notes</b> as text instead of bold?",
     "options": [
-      "The original array changed in place",
-      "A new array with one result per item",
-      "A single string"
+      "element.textContent = '<b>Notes</b>';",
+      "element.innerHTML = '<b>Notes</b>';",
+      "element.insertAdjacentHTML('beforeend', '<b>Notes</b>');"
     ],
-    "answer": 1,
-    "explanation": "map() returns a new array. join() is what turns that array into one string."
+    "answer": 0,
+    "explanation": "textContent stores characters. innerHTML and insertAdjacentHTML parse the string as markup, so the b element becomes real."
   },
   "challenge": {
-    "prompt": "Build list items from the topics array with map() and join(\"\"), then write the number of topics into #count.",
+    "prompt": "Build one li per topic with map and createElement, set each item text with textContent, append them to #list, then write the number of topics into #count. One topic contains markup-like text and must stay literal.",
     "requirements": [
-      "Declare an array named topics with \"metadata\", \"media\", and \"landmarks\".",
-      "Build the list items with topics.map().",
-      "Join the result with an empty string before assigning to innerHTML.",
+      "Declare an array named topics with \"metadata\", \"<em>media</em>\", and \"landmarks\".",
+      "Use topics.map() to create one li per topic.",
+      "Set each item with textContent, not innerHTML.",
+      "Append each item to #list.",
       "Set #count to \"3 items\"."
     ],
     "starter": "const topics = [];\nconst list = document.querySelector('#list');\n\nlist.innerHTML = '';\ndocument.querySelector('#count').textContent = '0 items';",
-    "solution": "const topics = ['metadata', 'media', 'landmarks'];\nconst list = document.querySelector('#list');\n\nlist.innerHTML = topics.map((topic) => `<li>${topic}</li>`).join('');\ndocument.querySelector('#count').textContent = `${topics.length} items`;",
-    "hint": "The map callback returns a string with an li. join(\"\") turns the array of strings into markup.",
+    "solution": "const topics = ['metadata', '<em>media</em>', 'landmarks'];\nconst list = document.querySelector('#list');\n\nconst items = topics.map((topic) => {\n  const item = document.createElement('li');\n  item.textContent = topic;\n  return item;\n});\n\nitems.forEach((item) => list.append(item));\ndocument.querySelector('#count').textContent = `${topics.length} items`;",
+    "hint": "The map callback creates an li, sets its textContent, and returns it. After map, append each node. If you see a real em element, the text went through innerHTML.",
     "tests": [
       {
-        "label": "The list contains the three topics in order.",
-        "run": (({ doc }) => textsOf(doc, "#list li").join('|') === "metadata|media|landmarks")
+        "label": "The list shows all three topics in order.",
+        "run": (({ doc }) => textsOf(doc, "#list li").join('|') === "metadata|<em>media</em>|landmarks")
+      },
+      {
+        "label": "The markup-like topic stays text instead of becoming an element.",
+        "run": ({ doc }) => doc.querySelectorAll('#list em').length === 0
       },
       {
         "label": "The count reads \"3 items\".",
         "run": (({ doc }) => textOf(doc, "#count") === "3 items")
       },
       {
-        "label": "The script uses map() and join().",
-        "run": ({ raw }) => raw.includes('.map(') && raw.includes('.join(')
+        "label": "The script maps the array and sets text with textContent.",
+        "run": ({ raw }) => raw.includes('.map(') && raw.includes('textContent') && raw.includes('createElement')
+      },
+      {
+        "label": "The script does not build the list with innerHTML.",
+        "run": ({ raw }) => !raw.includes('innerHTML')
       }
     ]
   }

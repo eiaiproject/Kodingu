@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>Types, truthiness, and equality · JavaScript · Kodingu</title>
-  <meta name="description" content="Display the type of a number and compare a number with a numeric string using strict equality. 8 min · JavaScript lesson from Kodingu.">
+  <meta name="description" content="Display the type of a number, compare a numeric string with strict equality, and detect a failed conversion. 8 min · JavaScript lesson from Kodingu.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://kodingu.pages.dev/lessons/js-12">
   <meta property="og:site_name" content="Kodingu">
@@ -13,14 +13,14 @@
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://kodingu.pages.dev/lessons/js-12">
   <meta property="og:title" content="Types, truthiness, and equality · JavaScript · Kodingu">
-  <meta property="og:description" content="Display the type of a number and compare a number with a numeric string using strict equality. 8 min · JavaScript lesson from Kodingu.">
+  <meta property="og:description" content="Display the type of a number, compare a numeric string with strict equality, and detect a failed conversion. 8 min · JavaScript lesson from Kodingu.">
   <meta property="og:image" content="https://kodingu.pages.dev/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Kodingu, a quiet place to learn HTML, CSS, and JavaScript.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Types, truthiness, and equality · JavaScript · Kodingu">
-  <meta name="twitter:description" content="Display the type of a number and compare a number with a numeric string using strict equality. 8 min · JavaScript lesson from Kodingu.">
+  <meta name="twitter:description" content="Display the type of a number, compare a numeric string with strict equality, and detect a failed conversion. 8 min · JavaScript lesson from Kodingu.">
   <meta name="twitter:image" content="https://kodingu.pages.dev/assets/og-image.png">
   <meta name="theme-color" content="#F8F7F4" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#181918" media="(prefers-color-scheme: dark)">
@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="../assets/css/base.css">
   <link rel="stylesheet" href="../assets/css/app.css">
   <link rel="stylesheet" href="../assets/css/static.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Types, truthiness, and equality","description":"Display the type of a number and compare a number with a numeric string using strict equality. 8 min · JavaScript lesson from Kodingu.","url":"https://kodingu.pages.dev/lessons/js-12","learningResourceType":"Lesson","educationalLevel":"Beginner","teaches":"Display the type of a number and compare a number with a numeric string using strict equality.","timeRequired":"PT8M","inLanguage":"en","isPartOf":{"@type":"Course","name":"JavaScript","url":"https://kodingu.pages.dev/course-js"},"provider":{"@type":"Organization","name":"Kodingu","url":"https://kodingu.pages.dev/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Types, truthiness, and equality","description":"Display the type of a number, compare a numeric string with strict equality, and detect a failed conversion. 8 min · JavaScript lesson from Kodingu.","url":"https://kodingu.pages.dev/lessons/js-12","learningResourceType":"Lesson","educationalLevel":"Beginner","teaches":"Display the type of a number, compare a numeric string with strict equality, and detect a failed conversion.","timeRequired":"PT8M","inLanguage":"en","isPartOf":{"@type":"Course","name":"JavaScript","url":"https://kodingu.pages.dev/course-js"},"provider":{"@type":"Organization","name":"Kodingu","url":"https://kodingu.pages.dev/"}}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -73,24 +73,27 @@
           </div>
           <div class="goal">
             <span class="goal-label">Goal</span>
-            <p>Display the type of a number and compare a number with a numeric string using strict equality.</p>
+            <p>Display the type of a number, compare a numeric string with strict equality, and detect a failed conversion.</p>
           </div>
         </header>
 
         <section class="theory" aria-label="Lesson notes">
           <p>A value has a type. Strings, numbers, booleans, undefined, null, symbols, and bigints are primitives. Arrays and objects are reference values. typeof returns a short name for most of them.</p>
-          
-        <div class="code-block">
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">js</span></div>
-          <pre><code>const count = 3;
-const label = &#39;3&#39;;
+          <pre><code>const age = 5;
+const typed = &#39;5&#39;;
 
-document.querySelector(&#39;#type&#39;).textContent = typeof count;
+document.querySelector(&#39;#type&#39;).textContent = typeof age;
 document.querySelector(&#39;#value&#39;).textContent =
-  count === Number(label) ? &#39;same number&#39; : &#39;different&#39;;</code></pre>
+  age === Number(typed) ? &#39;same number&#39; : &#39;different&#39;;
+
+document.querySelector(&#39;#check&#39;).textContent =
+  Number.isNaN(Number(&#39;abc&#39;)) ? &#39;not a number&#39; : &#39;a number&#39;;</code></pre>
         </div>
-          <p>The triple equals compares type and value. The double equals converts first, so 3 == &quot;3&quot; is true. Convert on purpose with Number() or String(), then compare the result.</p>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>NaN is a number by type, and null reports as object. Use Number.isNaN() and an explicit null check instead of guessing from typeof.</p></aside>
+          <p>The triple equals compares type and value. The double equals converts first, so 3 == &quot;3&quot; is true. Convert on purpose with Number() or String(), then compare the result. Number(&quot;abc&quot;) gives NaN, and Number.isNaN is the reliable test for it.</p>
+          <p>A condition treats some values as false even when they are not the boolean false: false, 0, an empty string, null, undefined, and NaN. An empty array and an empty object are truthy. That surprises people, so prefer an explicit length check when a collection might be empty.</p>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>NaN is a number by type, and null reports as object. typeof cannot tell an array from an object either; Array.isArray does that job. Use the specific check for the value you have.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -98,14 +101,19 @@ document.querySelector(&#39;#value&#39;).textContent =
             <h2 id="practice-heading">Your turn</h2>
             <span class="exercise-kicker">Challenge</span>
           </div>
-          <p class="challenge-prompt">Create count as 3 and label as &quot;3&quot;. Show the type of count in #type, then compare count with the converted label using strict equality and show &quot;same number&quot; in #value.</p>
+          <p class="challenge-prompt">Create count as 3 and label as &quot;3&quot;. Show the type of count, compare count with the converted label using strict equality, and show the result of converting &quot;abc&quot; to a number.</p>
           <ul class="requirements">
             <li>Declare const count as 3.</li>
             <li>Declare const label as &quot;3&quot;.</li>
             <li>Write typeof count into #type.</li>
             <li>Convert label with Number().</li>
             <li>Use === to compare the two numbers and write &quot;same number&quot; into #value.</li>
+            <li>Use Number.isNaN to write &quot;not a number&quot; into #check.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>typeof count returns &quot;number&quot;. Number(label) turns the string into a number before the strict comparison. Number(&quot;abc&quot;) is NaN, and Number.isNaN reports it.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

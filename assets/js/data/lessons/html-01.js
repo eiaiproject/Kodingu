@@ -22,47 +22,63 @@ export const lesson = {
   "title": "A page is a tree",
   "minutes": 8,
   "xp": 25,
-  "objective": "Write a complete HTML document and put a heading in the body.",
+  "objective": "Write a complete HTML document with a language, an encoding, a title, and a heading.",
   "theory": [
     {
       "type": "p",
-      "text": "HTML gives a page its structure. The browser reads your markup and builds a tree of elements. The tree starts with the document, then the html element, then the head and body."
+      "text": "HTML describes a page as a tree of elements. A tag is the text between angle brackets, like <p>. Most elements have an opening tag and a closing tag, and the element is everything between them, including its content. A void element has no closing tag; img and meta are two you will meet soon."
+    },
+    {
+      "type": "p",
+      "text": "An attribute adds information to a tag. In <p class=\"note\">, class is the attribute name and note is its value. Attributes always live in the opening tag."
+    },
+    {
+      "type": "p",
+      "text": "The browser reads the markup and builds the tree. The document starts with html, which holds head and body. DOCTYPE html puts the browser in standards mode, so it follows the modern rules instead of its legacy quirks."
+    },
+    {
+      "type": "diagram",
+      "name": "tree",
+      "caption": "The document tree for the example",
+      "text": "html contains head and body. head contains title. body contains h1. Each nested element is a child of the element that contains it."
     },
     {
       "type": "code",
       "lang": "html",
-      "code": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My first page</title>\n  </head>\n  <body>\n    <h1>Hello, Kodingu</h1>\n  </body>\n</html>"
+      "code": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Reading plan</title>\n  </head>\n  <body>\n    <h1>Notes for the week</h1>\n  </body>\n</html>"
     },
     {
       "type": "p",
-      "text": "The head holds information about the page, like its title and character set. The body holds what people see."
+      "text": "Nested elements are children of the element that contains them. In the example, head and body are children of html, and h1 is a child of body. The head holds information about the page, like its title and character set. The body holds what people see."
     },
     {
       "type": "note",
-      "text": "Indentation is for humans. The browser does not care about extra spaces, but a tidy tree is easier to read and fix."
+      "text": "Indentation is for humans. The browser collapses extra spaces in most text, but not inside pre. If a tag does not close where you intended, the browser repairs the tree silently, so tidy nesting is still your job."
     }
   ],
   "quiz": {
     "question": "Which element holds the content people see?",
     "options": [
       "<head>",
-      "<body>",
-      "<title>"
+      "<title>",
+      "<body>"
     ],
-    "answer": 1,
-    "explanation": "The body holds the visible page. The head holds information about it."
+    "answer": 2,
+    "explanation": "Body holds the visible page. Head holds information about it, and title sets the tab text."
   },
   "challenge": {
-    "prompt": "Write a complete HTML document. Give it the title \"My first page\" and put an h1 in the body that says \"Hello, Kodingu\".",
+    "prompt": "Complete the document. Set the language to English, add the viewport tag, give the page the title \"My first page\", and put an h1 in the body that says \"Hello, Kodingu\".",
     "requirements": [
       "Start with <!DOCTYPE html>.",
-      "Include html, head, and body elements.",
+      "Set lang=\"en\" on the html element.",
+      "Keep the meta charset=\"UTF-8\" tag.",
+      "Add a viewport meta tag with width=device-width and initial-scale=1.",
       "Set the title to \"My first page\".",
       "Put an h1 in the body with the text \"Hello, Kodingu\"."
     ],
-    "starter": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My first page</title>\n  </head>\n  <body>\n\n  </body>\n</html>",
-    "solution": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My first page</title>\n  </head>\n  <body>\n    <h1>Hello, Kodingu</h1>\n  </body>\n</html>",
-    "hint": "The h1 belongs inside body. The title belongs inside head.",
+    "starter": "<!DOCTYPE html>\n<html lang=\"\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title></title>\n  </head>\n  <body>\n\n  </body>\n</html>",
+    "solution": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n    <title>My first page</title>\n  </head>\n  <body>\n    <h1>Hello, Kodingu</h1>\n  </body>\n</html>",
+    "hint": "Start with the outer frame: html takes lang=\"en\". Both meta tags belong in head, before the title. The h1 is the only element in body.",
     "tests": [
       {
         "label": "The document starts with <!DOCTYPE html>.",
@@ -79,6 +95,15 @@ export const lesson = {
       {
         "label": "There is a body element.",
         "run": ({ doc }) => Boolean(doc.body)
+      },
+      {
+        "label": "The document declares English.",
+        "run": ({ doc }) => doc.documentElement?.getAttribute('lang') === 'en'
+      },
+      {
+        "label": "The page declares a viewport width.",
+        "run": ({ doc }) =>
+                    Boolean(doc.querySelector('meta[name="viewport"][content*="width=device-width"]'))
       },
       {
         "label": "The body contains an h1 that says \"Hello, Kodingu\".",

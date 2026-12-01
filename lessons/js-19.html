@@ -78,9 +78,8 @@
         </header>
 
         <section class="theory" aria-label="Lesson notes">
-          <p>The console shows what a script is doing. console.log writes a value, console.warn marks a warning, and console.error marks a failure. Open the browser developer tools to read them.</p>
-          
-        <div class="code-block">
+          <p>The console shows what a script is doing. console.log writes a value, console.warn marks a warning, and console.error marks a failure. Open the browser developer tools to read them. A console.error call does not throw; the script keeps running after it.</p>
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">js</span></div>
           <pre><code>const profile = { name: &#39;Ada&#39;, lessons: 3 };
 console.log(&#39;profile&#39;, profile);
@@ -88,14 +87,13 @@ console.warn(&#39;This is a warning.&#39;);
 console.error(&#39;This is an error.&#39;);</code></pre>
         </div>
           <p>An error message names the type, the message, and the line. Read the first line before changing code. typeof and JSON.stringify show what a value really is.</p>
-          
-        <div class="code-block">
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">js</span></div>
           <pre><code>const raw = &#39;3&#39;;
 console.log(typeof raw, JSON.stringify(raw));
 console.warn(&#39;Expected a number, received&#39;, typeof raw);</code></pre>
         </div>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Console output is for you. If the page needs to show a result, write it into the page as well.</p></aside>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Console output is for you. If the page needs to show a result, write it into the page as well. In the Kodingu preview, console messages appear in the browser console, not in the result pane.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -110,6 +108,10 @@ console.warn(&#39;Expected a number, received&#39;, typeof raw);</code></pre>
             <li>Convert profile.lessons with Number().</li>
             <li>Write &quot;Ada finished 3 lessons&quot; into #result.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>Run the starter first: + joins the string &quot;3&quot; with 1 and shows 31 lessons. Log the object before changing it. typeof profile.lessons reports &quot;string&quot;, and Number(&quot;3&quot;) gives the number 3.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

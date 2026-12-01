@@ -26,7 +26,11 @@ export const lesson = {
   "theory": [
     {
       "type": "p",
-      "text": "Open Graph describes a link. JSON-LD describes the thing on the page. A search engine can read a course, an event, or a recipe and show it differently in results."
+      "text": "Open Graph describes a link. JSON-LD describes the thing on the page. A search engine can read a course, an event, or a recipe and use that data to understand the page."
+    },
+    {
+      "type": "p",
+      "text": "JSON is a text format for data, not JavaScript code. An object is wrapped in braces, keys and string values use double quotes, pairs are separated by commas, and a nested object is another pair of braces. A missing quote or a trailing comma breaks the whole block."
     },
     {
       "type": "code",
@@ -35,7 +39,11 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "The script element carries data, not code. Browsers ignore it and search engines parse it. The @context names the vocabulary, and @type names the kind of thing being described."
+      "text": "The script element carries data, not code. Its type is application/ld+json, so the browser does not execute it as a script. The @context names the vocabulary, and @type names the kind of thing being described."
+    },
+    {
+      "type": "p",
+      "text": "Structured data helps a search engine understand the page. It does not guarantee a rich result: the engine decides whether to show one, and the page still has to match the data."
     },
     {
       "type": "note",
@@ -43,14 +51,14 @@ export const lesson = {
     }
   ],
   "quiz": {
-    "question": "What does the @type key in a JSON-LD block describe?",
+    "question": "Why is this JSON-LD block invalid? { \"name\": \"Kodingu\", }",
     "options": [
-      "The file format",
-      "The kind of thing on the page",
-      "The language of the page"
+      "JSON keys must use single quotes.",
+      "The trailing comma after the last value is not valid JSON.",
+      "A JSON object cannot hold a string value."
     ],
     "answer": 1,
-    "explanation": "@type names the schema.org type, such as Course or Article. The format is always JSON."
+    "explanation": "JSON forbids a trailing comma. Keys and string values use double quotes, and a string value is allowed."
   },
   "challenge": {
     "prompt": "Add a JSON-LD block that describes a Course named \"Kodingu HTML\", with the description \"Learn the structure of a web page.\" and a provider named \"Kodingu\".",

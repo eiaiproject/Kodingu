@@ -79,8 +79,7 @@
 
         <section class="theory" aria-label="Lesson notes">
           <p>Grid works in two directions at once. Display grid turns the parent into a grid container. Grid-template-columns lists the column tracks. A fraction unit, written fr, takes one share of the space that is left.</p>
-          
-        <div class="code-block">
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">css</span></div>
           <pre><code>.grid {
   display: grid;
@@ -89,7 +88,8 @@
 }</code></pre>
         </div>
           <p>Repeat(2, 1fr) means two equal columns. It is shorter than writing 1fr 1fr and easier to change. Gap sets the space between rows and columns.</p>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>A grid item can be smaller than its track, but the track still keeps its share of the row. Use minmax(0, 1fr) when long content needs to shrink.</p></aside>
+          <p>A fraction is not a fixed width. A 1fr track also has an automatic minimum size based on its content, so one long word can push a column wider than its neighbour. minmax(0, 1fr) removes that automatic minimum and lets the track shrink.</p>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>A grid item can be smaller than its track, but the track still keeps its share of the row. Use minmax(0, 1fr) when long content needs to shrink instead of expanding the grid.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -97,13 +97,17 @@
             <h2 id="practice-heading">Your turn</h2>
             <span class="exercise-kicker">Challenge</span>
           </div>
-          <p class="challenge-prompt">Turn the grid into a two-column layout with equal tracks and a 1rem gap.</p>
+          <p class="challenge-prompt">Turn the grid into a two-column layout with equal tracks that can shrink past long content, and a 1rem gap.</p>
           <ul class="requirements">
             <li>Target the .grid container.</li>
             <li>Set display to grid.</li>
-            <li>Set grid-template-columns to repeat(2, 1fr).</li>
+            <li>Set grid-template-columns to repeat(2, minmax(0, 1fr)).</li>
             <li>Set gap to 1rem.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>The track list goes on the container. minmax(0, 1fr) keeps the two tracks equal while allowing their content minimum to be ignored.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

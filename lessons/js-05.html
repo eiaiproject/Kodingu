@@ -78,9 +78,8 @@
         </header>
 
         <section class="theory" aria-label="Lesson notes">
-          <p>A function groups steps under a name. A parameter is a value the function receives. Return sends a result back to the code that called it.</p>
-          
-        <div class="code-block">
+          <p>A function groups steps under a name. A parameter is a value the function receives. An argument is the value you pass at the call. Return sends a result back to the code that called it; a side effect changes something outside the function, such as the page.</p>
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">js</span></div>
           <pre><code>function withTax(amount) {
   return amount * 1.2;
@@ -89,7 +88,9 @@
 const price = withTax(25);
 document.querySelector(&#39;#price&#39;).textContent = `Total: $${price.toFixed(2)}`;</code></pre>
         </div>
-          <p>Call the function with an argument, like withTax(25). The returned number can be stored in a variable. ToFixed(2) formats a number with two decimal places.</p>
+          <p>Call the function with an argument, like withTax(25). The returned number can be stored in a variable. toFixed(2) formats a number with two decimal places. A function with no return still runs, but its call evaluates to undefined.</p>
+          <p>A function is also a value. `prices.forEach(showPrice)` passes the function itself, without parentheses, so forEach can call it later for each price. `showPrice()` would call it once and pass its result instead. That difference is the start of callbacks, and it matters for events in lesson 7.</p>
+          <p>A parameter exists only inside the function. A variable declared inside a function is not visible outside it. A variable declared outside is visible inside, unless a local declaration shadows it.</p>
           <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>A function that returns a value does not write to the page by itself. The caller decides what to do with the result.</p></aside>
         </section>
 
@@ -98,14 +99,19 @@ document.querySelector(&#39;#price&#39;).textContent = `Total: $${price.toFixed(
             <h2 id="practice-heading">Your turn</h2>
             <span class="exercise-kicker">Challenge</span>
           </div>
-          <p class="challenge-prompt">Write withTax(amount) that returns the amount with 20 percent tax. Use it to show a total of $30.00 for 25 and tax of $5.00.</p>
+          <p class="challenge-prompt">Write withTax(amount) that returns the amount with 20 percent tax. Call it for 25 and for 40, and show each total. For 25, also show the tax.</p>
           <ul class="requirements">
             <li>Declare a function named withTax with one parameter.</li>
             <li>Return amount * 1.2.</li>
-            <li>Call withTax(25).</li>
+            <li>Call withTax(25) and withTax(40).</li>
             <li>Set #price to &quot;Total: $30.00&quot;.</li>
             <li>Set #tax to &quot;Tax: $5.00&quot;.</li>
+            <li>Set #second to &quot;Total: $48.00&quot;.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>The function returns a number. Format each call with toFixed(2) when you write it into the page, and call the same function with a different argument for the second total.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

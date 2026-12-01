@@ -22,47 +22,47 @@ export const lesson = {
   "title": "Headings carry rank",
   "minutes": 7,
   "xp": 25,
-  "objective": "Use one h1 and two h2 elements to give a page a clear outline.",
+  "objective": "Repair a heading outline with one h1, two h2 elements, and one h3.",
   "theory": [
     {
       "type": "p",
-      "text": "Headings are labels for the content below them. HTML gives you six ranks, from h1 to h6. The rank is about importance, not font size."
+      "text": "Headings are labels for the content below them. HTML gives you six ranks, from h1 to h6. The rank describes importance and nesting, not font size. A browser makes h1 large by default, but a CSS rule can change that without changing the rank."
     },
     {
       "type": "code",
       "lang": "html",
-      "code": "<h1>Kodingu field notes</h1>\n<h2>HTML</h2>\n<p>Structure comes first.</p>\n<h2>CSS</h2>\n<p>Style comes next.</p>"
+      "code": "<h1>Kodingu field notes</h1>\n<h2>HTML</h2>\n<p>Structure comes first.</p>\n<h2>CSS</h2>\n<h3>Nesting</h3>\n<p>A list belongs inside its item.</p>"
     },
     {
       "type": "p",
-      "text": "A page usually has one h1. It names the page. Sections inside the page use h2, and subsections use h3. Skipping a rank to make a heading look smaller makes the outline harder to follow."
+      "text": "A page usually has one h1. It names the page. Sections inside the page use h2, and subsections use h3. Skipping a rank to make a heading look smaller makes the outline harder to follow. One h1 is a convention for a clear outline, not a validity rule: HTML allows more than one."
     },
     {
       "type": "note",
-      "text": "A heading is a label for the content below it. Use CSS when you want to change how it looks."
+      "text": "Heading ranks are not a font-size menu. Choose the rank by what the content is, then use CSS if you want a different size."
     }
   ],
   "quiz": {
-    "question": "How many h1 elements should a page usually have?",
+    "question": "A page has an h1, then an h3, then an h2. What is the problem?",
     "options": [
-      "None",
-      "One",
-      "As many as you want"
+      "The h3 skips a level, so the outline no longer shows what belongs to the h1.",
+      "The page is invalid because every heading must use a different rank.",
+      "The h2 is wrong because all sections belong at the same rank."
     ],
-    "answer": 1,
-    "explanation": "One h1 names the page. Sections inside it use h2 and lower ranks."
+    "answer": 0,
+    "explanation": "An h3 under an h1 skips the h2 level. The heading still renders, but the outline stops showing the structure."
   },
   "challenge": {
-    "prompt": "Build a page with one h1 that says \"Kodingu field notes\" and two h2 sections: \"HTML\" and \"CSS\".",
+    "prompt": "Build an article outline for \"Kodingu field notes\": an h1, two h2 sections called \"HTML\" and \"CSS\", and an h3 called \"Nesting\" inside the CSS section.",
     "requirements": [
-      "Use exactly one h1.",
-      "Use exactly two h2 elements.",
-      "The h1 text is \"Kodingu field notes\".",
-      "The h2 texts are \"HTML\" and \"CSS\", in that order."
+      "Use exactly one h1 with the text \"Kodingu field notes\".",
+      "Use exactly two h2 elements with the texts \"HTML\" and \"CSS\", in that order.",
+      "Use one h3 with the text \"Nesting\" after the CSS h2.",
+      "Do not use h4, h5, or h6."
     ],
-    "starter": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>My first page</title>\n  </head>\n  <body>\n\n  </body>\n</html>",
-    "solution": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Kodingu field notes</title>\n  </head>\n  <body>\n    <h1>Kodingu field notes</h1>\n    <h2>HTML</h2>\n    <h2>CSS</h2>\n  </body>\n</html>",
-    "hint": "Put the h1 first. Then add the two h2 elements below it, in the order HTML then CSS.",
+    "starter": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Kodingu field notes</title>\n  </head>\n  <body>\n\n  </body>\n</html>",
+    "solution": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Kodingu field notes</title>\n  </head>\n  <body>\n    <h1>Kodingu field notes</h1>\n    <h2>HTML</h2>\n    <p>Structure comes first.</p>\n    <h2>CSS</h2>\n    <h3>Nesting</h3>\n    <p>A list belongs inside its item.</p>\n  </body>\n</html>",
+    "hint": "The h3 belongs under the CSS h2, not beside it. Rank follows nesting, so do not jump from h1 straight to h3.",
     "tests": [
       {
         "label": "There is exactly one h1.",
@@ -89,6 +89,21 @@ export const lesson = {
                     const order = Array.from(doc.querySelectorAll('h1, h2')).map((node) => node.tagName);
                     return order[0] === 'H1' && order.filter((tag) => tag === 'H1').length === 1;
                   }
+      },
+      {
+        "label": "The h3 is \"Nesting\" and appears after the CSS h2.",
+        "run": ({ doc }) => {
+                    const headings = Array.from(doc.querySelectorAll('h1, h2, h3'));
+                    const nest = headings.find((node) => node.tagName === 'H3');
+                    const css = headings.find((node) => node.textContent.trim() === 'CSS');
+                    if (!nest || !css) return false;
+                    return nest.textContent.trim() === 'Nesting' &&
+                      Boolean(css.compareDocumentPosition(nest) & Node.DOCUMENT_POSITION_FOLLOWING);
+                  }
+      },
+      {
+        "label": "No heading skips below rank 3.",
+        "run": ({ doc }) => doc.querySelectorAll('h4, h5, h6').length === 0
       }
     ]
   }

@@ -1,61 +1,112 @@
 # Kodingu
 
-Kodingu teaches HTML, CSS, and JavaScript through short lessons that you read, practise, and check in the browser. There is no account, no backend, and no AI tutor. Progress and drafts stay in your browser.
+Kodingu is a small, static school for the web. It teaches HTML, CSS, and JavaScript through short lessons that a learner reads, practices, and checks in the browser. There is no account, backend, runtime framework, or AI tutor. Progress, quiz answers, and code drafts stay in the learner's browser.
 
-[Open Kodingu](https://kodingu.pages.dev/) · [Browse the catalog](https://kodingu.pages.dev/catalog) · [Start the first HTML lesson](https://kodingu.pages.dev/lesson?course=html&lesson=html-01)
+[Open the site](https://kodingu.pages.dev/) · [Browse the learning path](https://kodingu.pages.dev/catalog) · [Start the first HTML lesson](https://kodingu.pages.dev/lesson?course=html&lesson=html-01)
 
-## What you can learn
+## At a glance
 
-| Course | Modules | Lessons | XP | Topics |
+| Course | Modules | Lessons | Lesson XP | Scope |
 | --- | ---: | ---: | ---: | --- |
-| HTML | 8 | 32 | 815 | Document structure, semantic markup, links, forms, media, and accessible page structure. |
-| CSS | 4 | 19 | 490 | Selectors, the cascade, typography, layout, responsive design, and components. |
-| JavaScript | 5 | 19 | 490 | Language fundamentals, DOM updates, events, application state, and browser storage. |
+| HTML | 8 | 32 | 815 | Document structure, semantic content, links, forms, media, metadata, and accessible page structure |
+| CSS | 4 | 19 | 490 | Selectors, cascade, typography, box model, flexbox, grid, responsive layout, and components |
+| JavaScript | 5 | 19 | 490 | Values, functions, arrays, objects, DOM updates, events, state, JSON, async shape, and local storage |
 
-That is 70 lessons. Six extra practice challenges and four guided projects add 615 XP, so the full site offers 2,410 XP.
+That is **70 lessons**. Six optional practice challenges and four guided projects add **615 XP**, for **2,410 XP** across the site. Lesson XP, project XP, and challenge XP are separate; optional practice does not change course completion or certificate eligibility.
+
+The interface and lesson content are written in English.
+
+## What makes it different
+
+- **One idea per lesson.** The reading explains a concept, the quiz checks it, and the code task applies it.
+- **Real browser checks.** HTML, CSS, and JavaScript exercises run against the learner's current code, not a multiple-choice imitation of it.
+- **No hidden setup.** The site is plain HTML, CSS, and native ES modules. There is no build step and no runtime dependency.
+- **Local-first learner data.** Progress and drafts are stored in `localStorage`; the site does not require an account or send learning data to a server.
+- **A visible reading path.** Every lesson has a static reading page that works without JavaScript, and every module ends with an optional recall prompt.
+- **Honest boundaries.** The preview is a sandboxed snapshot. The certificate is a local record, not a verified credential. Those limits are stated in the interface, not hidden.
 
 ## How a lesson works
 
-Choose **Learn** to see every course with its size, estimated time, progress, and the next action. A course page lists all lessons by module and keeps one place to start, continue, or review. Each lesson has four stages:
+A lesson has four stages: **Learn**, **Quiz**, **Code**, and **Complete**.
 
-1. **Learn** explains one idea with examples and a goal.
-2. **Quiz** checks understanding. A wrong answer asks you to retry; the explanation appears after a correct answer.
-3. **Code** opens the editor with the task, requirements, live preview, and automated checks. **Run** refreshes the preview; **Check code** reports which checks pass. Hints and a solution are available here.
-4. **Complete** unlocks when the quiz is correct and every check passes for the current code. Finishing records the lesson and adds XP.
+1. **Learn** explains one idea, with examples and a stated goal.
+2. **Quiz** checks understanding. A wrong answer asks the learner to try again; the explanation appears only after a correct answer.
+3. **Code** opens the workspace with the task, requirements, preview, and automated checks. **Run** refreshes the preview. **Check code** reports which checks pass. A hint and an explained solution are available.
+4. **Complete** opens when the quiz is correct and every check passes for the current code. Finishing records the lesson and adds its XP.
 
-The stage control is keyboard accessible, and the URL hash keeps a stage addressable. Each lesson also has a static reading page, for example [A page is a tree](https://kodingu.pages.dev/lessons/html-01), which works without JavaScript.
+The stage tabs are keyboard accessible, and the URL hash keeps the current stage addressable. A course page lists every module and lesson, keeps the next action in one place, and offers an optional module review with a hidden answer. Reviews add no XP and do not gate completion.
+
+Each lesson also has a generated reading page, for example [A page is a tree](https://kodingu.pages.dev/lessons/html-01). The static page includes the explanation, examples, and the task hint; when a lesson has a concept diagram, the static page includes that diagram and its text alternative too. The page does not need JavaScript to be read.
+
+Four accessible concept diagrams cover the document tree, the CSS box model, flex axes, and event flow. Each diagram has a caption and a visible text alternative.
 
 ## Practice and projects
 
-[Practice](https://kodingu.pages.dev/practice) has six optional challenges, two per language. Each challenge has a task and automated checks, and awards XP without affecting course completion.
+[Practice](https://kodingu.pages.dev/practice) contains six optional challenges, two per language. Each has a starter, a preview, automated checks, and its own XP. Challenges are separate from course progress.
 
-[Projects](https://kodingu.pages.dev/projects) has four guided builds: a recipe page, a reading room, a field notes counter, and a small studio page. Each project runs in one HTML file and pairs a written outcome with a checklist. Use **Download** to test the saved file in a browser, then mark the requirements you can verify. Project XP is independent of course completion.
+[Projects](https://kodingu.pages.dev/projects) contains four guided builds:
+
+- a recipe page;
+- a reading room;
+- a field notes counter;
+- a small studio page.
+
+Each project is a single HTML file with a brief, a workspace, and a self-check list. The learner downloads the file to test real interactions in their own browser, then checks the requirements they can verify. Project solutions are described from the brief; they are not published as screenshots. Project XP is independent of course completion.
 
 ## The workspace
 
-On wide screens the editor and preview share one row. Use **Split** to give either side more room, and **Expand** to work on the preview alone. The preview offers **Fit**, **375 px**, **768 px**, and **1024 px** widths so fixed breakpoints can be tested honestly.
+On screens wider than 900px, the editor and preview sit side by side, with the checks panel below them. The **Split** menu can give more room to the code or the preview. **Expand** widens the preview across the workspace, and **Hide** removes it temporarily.
 
-Below 900px the workspace becomes **Code**, **Preview**, and **Checks** tabs. The action bar leaves its sticky position while you type, so the keyboard does not cover it, and **Return to code** takes you back from the results. A preset width of 375px, 768px, or 1024px triggers the same media queries on a phone.
+The preview can use **Fit**, **375 px**, **768 px**, or **1024 px** widths. A preset width triggers the same media queries that a phone or tablet would see, so responsive behavior can be checked without leaving the lesson.
 
-The editor saves drafts when browser storage is available. **More** holds text size, keyboard shortcuts, undo and redo, reset, and **Download code**. Resetting a lesson or challenge can be undone until you edit again, reset again, or leave the page. Resetting a project is permanent.
+At 900px and below, the workspace becomes **Code**, **Preview**, and **Checks** tabs. The action bar is sticky at the bottom of the viewport, but becomes static while the editor has focus so the on-screen keyboard does not cover it. **Return to code** is available from the result panels.
 
-JavaScript and project previews run once and show a snapshot. The sandbox is intentionally isolated; to test interactive project behaviour, download the file and open it in your own browser.
+The editor includes a line-number gutter, a three-step text size, automatic draft saving, undo and redo, reset, and **Download code**. Reset returns the starter and clears the draft. In lessons and challenges, the previous code can be restored until the learner edits, resets again, or leaves the page. Resetting a project is permanent. The interface says which behavior applies.
 
-## Progress, backups, and offline use
+JavaScript and project previews run once and show a snapshot of the result. The sandbox is intentionally isolated: network access and persistent page storage behave differently from a normal website. To test live interactions, the learner downloads the file and opens it in their own browser.
 
-[Progress](https://kodingu.pages.dev/progress) starts with where to resume, then shows course completion, XP, streaks, and recent activity. Completing every lesson in a course unlocks an unverified local certificate: add your name and use **Print or save as PDF**.
+## Progress, certificates, and offline use
 
-- **Back up progress** downloads a JSON file containing progress and your certificate name. Code drafts are not included; download them separately from the editor or project.
-- **Restore backup** replaces progress in this browser with the selected file. Drafts are left untouched, and the dialog warns before replacing anything.
-- **Delete learning data** removes progress, drafts, the last lesson visit, and the certificate name. The confirmation dialog states that scope and offers a backup before deletion.
+[Progress](https://kodingu.pages.dev/progress) starts with the next place to continue, then shows XP, streak, course completion, certificates, and recent activity. It ends with data management and a link to the standalone website guide.
 
-After a first visit, the service worker can serve saved pages offline. The offline page lists the pages it can verify in the active cache and offers the last lesson when its page and modules are available. Media may still require a connection; use **Retry** after reconnecting.
+Completing every lesson in a course opens a **local certificate**. The learner adds a name and uses **Print or save as PDF**. The certificate is explicitly described as a local record, not a verified credential.
 
-The site follows your system theme by default. The header control offers **System**, **Light**, and **Dark**.
+### Learner data
+
+All learner data stays in this browser.
+
+- **Back up progress** downloads a JSON file containing learning progress and the certificate name. Code drafts are not included; they can be downloaded separately from the editor or a project.
+- **Restore backup** replaces progress in this browser with the selected file. Drafts are left untouched, and the confirmation dialog warns before replacing anything.
+- **Delete learning data** removes progress, lesson, challenge, and project drafts, the last lesson visit, and the certificate name. The dialog states that scope, warns that it cannot be undone, and offers a backup first.
+
+The site follows the system theme by default. The header control offers **System**, **Light**, and **Dark**.
+
+### Offline use
+
+After a first visit, the service worker can serve saved pages offline. The offline page checks the active cache and lists reading pages and the last lesson that are actually available. Media may still need a connection. **Retry** reloads after reconnecting.
+
+## From Kodingu to a real website
+
+The exercises run inside a restricted preview. [From Kodingu to your own website](https://kodingu.pages.dev/guides/your-own-website) is a hand-authored guide that turns one complete example into three real files:
+
+```text
+field-notes/
+  index.html
+  styles.css
+  script.js
+```
+
+The guide covers file structure, relative paths, running the page locally, copying an exercise out of the single-document editor, browser developer tools, keyboard checks, and common failures. The example is also linked from the Progress page.
+
+## Accessibility and trust
+
+Kodingu is built to be usable with a keyboard and readable without JavaScript. The site includes skip links, visible focus styles, labelled controls, semantic landmarks, reduced-motion handling, and contrast-checked colors. Automated checks cover focus, overflow, touch targets, prose measure, and contrast; they are not a formal WCAG certification or a screen-reader study.
+
+The site ships a Content Security Policy and sandboxed previews. It does not load third-party analytics or runtime libraries. The interactive checks run only against the learner's current document. A downloaded project runs outside the Kodingu sandbox, and the project UI says so.
 
 ## Run the site locally
 
-Use Node.js 22 or newer.
+Requirements: **Node.js 22 or newer**.
 
 ```sh
 git clone https://github.com/eiaiproject/Kodingu.git
@@ -64,31 +115,62 @@ npm ci --ignore-scripts
 npm run dev
 ```
 
-Open [http://localhost:4173](http://localhost:4173). The development server applies `_headers`, so local pages use the same content security policy as production.
+Open [http://localhost:4173](http://localhost:4173). The development server applies `_headers`, so local pages use the same Content Security Policy as production.
 
-## Architecture
+The site itself has no install step. npm packages are used only for the local server, content generators, and verification.
 
-The site is plain HTML, CSS, and native JavaScript modules. There is no build step, framework, bundler, or runtime dependency. npm packages exist only to run the local server, generators, and verification. Cloudflare Pages serves the repository root as static files.
+## Repository layout
 
-| Path | Purpose |
+```text
+.
+├── *.html                    Page shells (home, catalog, course, lesson, practice, project, progress, certificate, offline, 404)
+├── lessons/                  Generated static reading pages
+├── guides/                   Hand-authored reading guides
+├── assets/
+│   ├── css/                  Design tokens, application styles, static reading styles
+│   ├── fonts/                Self-hosted WOFF2 files
+│   └── js/
+│       ├── core/             Navigation, theme, storage, SEO, preview, diagrams
+│       ├── pages/            One controller per interactive page
+│       ├── editor/           Editor, history, workspace, JavaScript runner
+│       └── data/             Authored course data and generated lesson modules
+├── scripts/                  Local server, generators, verification harness
+├── sw.js                     Service worker and cache manifest
+└── _headers                  Hosting and security headers
+```
+
+### Routes
+
+Public routes use clean URLs:
+
+| Route | Page |
 | --- | --- |
-| Root HTML files | Page shells for the catalog, lesson, practice, projects, progress, certificate, offline page, and error page. |
-| `assets/js/pages/` | One controller per interactive page. |
-| `assets/js/core/` | Shared navigation, theme, storage, SEO, and preview helpers. |
-| `assets/js/editor/` | Editor controls, history, workspace layout, and sandboxed execution. |
-| `assets/js/data/` | Course, lesson, challenge, and project source data, plus generated lesson modules. |
-| `assets/css/` | Design tokens, application styles, and static reading styles. |
-| `lessons/` | Generated reading pages. |
-| `scripts/` | Local server, content generators, and verification harness. |
-| `sw.js` and `_headers` | Offline caching and hosting headers. |
+| `/` | Home |
+| `/catalog` | Learning path |
+| `/course-html`, `/course-css`, `/course-js` | Course pages |
+| `/lesson?course=html&lesson=html-01` | Interactive lesson |
+| `/lessons/html-01` | Static reading page |
+| `/practice` | Extra challenges |
+| `/projects` | Guided projects |
+| `/progress` | Local progress |
+| `/certificate?course=html` | Local certificate |
+| `/guides/your-own-website` | Standalone website guide |
+| `/offline` | Offline fallback |
 
-Public routes use extensionless URLs such as `/course-html` and `/lessons/html-01`. The header hides its global action on course pages, so the course's own Start, Continue, or Review button is the only resume action.
+The header hides its global learning action on course pages so the course's own Start, Continue, or Review control is the single resume action. On course and lesson pages the current course context is kept visible.
 
-## Edit lesson content
+## Content workflow
 
-Course and lesson copy lives in `assets/js/data/data.js` and the related `data-*.js` modules. Do not edit `assets/js/data/course-index.js`, `assets/js/data/lessons/`, or the files in `lessons/` by hand.
+Course and lesson copy lives in `assets/js/data/data.js` and the related `data-*.js` modules. Those authored files are the source of truth.
 
-After changing lesson text, titles, minutes, XP, or checks, regenerate the derived files:
+Do **not** edit these generated outputs by hand:
+
+- `assets/js/data/course-index.js`
+- `assets/js/data/lessons/`
+- `lessons/`
+- `sitemap.xml`
+
+After changing lesson text, titles, minutes, XP, checks, or module reviews, regenerate the derived files:
 
 ```sh
 npm run course-index
@@ -96,34 +178,48 @@ npm run pages
 npm run sitemap
 ```
 
-Commit the source edits and generated output together. Bump the cache name in `sw.js` whenever the application shell changes.
+`npm run course-index` regenerates the course index and the per-lesson data modules. `npm run pages` regenerates the static reading pages. `npm run sitemap` updates the sitemap. Commit the authored source and generated output together.
 
-## Verify changes
+The guide in `guides/` is hand-authored, so it is not regenerated. When adding or moving one, update its sitemap entry and the service worker shell. Bump the cache name in `sw.js` whenever the application shell changes.
+
+### Lesson data extensions
+
+- A module may include an optional `review` object with `prompt` and `answer`. It renders as a disclosure on the course page and adds no XP.
+- Lesson theory may include a `diagram` block with `name`, `caption`, and `text`. The current renderer supports `tree`, `box-model`, `flex-axes`, and `event-flow`. A new name must be added to `assets/js/core/diagram.js` and the verification contract before it is used.
+- Lesson challenges must keep their hints, solutions, tests, and starter inputs aligned. A requirement should be visible before the solution.
+
+## Verification
+
+Install the browser engines once:
 
 ```sh
 npx playwright install chromium firefox webkit
-npm run lint
-npm run verify
-npm run audit:ui
-npm run smoke:browsers
-npm run audit:deps
 ```
 
-- `lint` runs ESLint over the site modules and tooling scripts.
-- `verify` checks curriculum data and drives Chromium through every lesson, challenge, project, route, and offline behaviour. It also covers the reading measure, dialogs, keyboard paths, and responsive workspace.
-- `audit:ui` checks layout, prose line length, contrast, focus, touch targets, and reduced motion. Fixtures must catch overlong or clipped prose as well as accept a correctly capped column.
-- `smoke:browsers` repeats key page and interaction checks in Firefox and WebKit.
-- `audit:deps` runs the npm audit without development dependencies.
+Then run the checks that match the change:
 
-GitHub Actions runs the main suite on Node.js 22 and 24, and the browser smoke checks on Firefox and WebKit. CodeQL and a gitleaks history scan run alongside.
+| Command | What it covers |
+| --- | --- |
+| `npm run lint` | ESLint over site modules and tooling scripts |
+| `npm run verify` | Curriculum data, generated output, headers and CSP, SEO, storage migrations, offline behavior, every lesson, challenge, project, and the guide |
+| `npm run audit:ui` | Layout, overflow, prose measure, contrast, focus, touch targets, duplicate ids, and reduced-motion behavior |
+| `npm run smoke:browsers` | Key page and interaction checks in Firefox and WebKit |
+| `npm run audit:deps` | Production dependency audit; the site has no runtime dependencies |
+| `git diff --check` | Whitespace errors in the working diff |
+
+`npm run verify` is the main gate and takes several minutes because it drives Chromium through every learning flow. The UI audit includes negative fixtures, so a broken prose or overflow detector is caught as well as a real layout failure.
+
+GitHub Actions runs the main suite on Node.js 22 and 24, the browser smoke checks on Firefox and WebKit, CodeQL analysis, and a gitleaks history scan.
 
 ## Deployment
 
-Cloudflare Pages deploys `main` from the repository root with an empty build command. All URLs are static, and `_headers` supplies the security policy, cache rules, and the media headers needed by the HTML lessons.
+Cloudflare Pages serves the repository root as static files with an empty build command. `_headers` supplies the security policy, cache rules, and the media headers needed by the HTML lessons. There is no server process to deploy.
+
+Do not weaken the CSP, sandbox attributes, or header rules to make a preview work. If a lesson needs a new runtime capability, document the boundary and verify it in the browser instead.
 
 ## Contributing
 
-Read [CONTRIBUTING.md](CONTRIBUTING.md) for the workflow, [DESIGN.md](DESIGN.md) and [SPACING.md](SPACING.md) before changing the interface, and [SECURITY.md](SECURITY.md) to report a vulnerability privately. Notable changes are recorded in [CHANGELOG.md](CHANGELOG.md).
+Read [CONTRIBUTING.md](CONTRIBUTING.md) before opening a change. For interface work, read [DESIGN.md](DESIGN.md) and [SPACING.md](SPACING.md). Report security issues privately using [SECURITY.md](SECURITY.md). Notable changes are recorded in [CHANGELOG.md](CHANGELOG.md).
 
 ## License
 

@@ -79,15 +79,14 @@
 
         <section class="theory" aria-label="Lesson notes">
           <p>The blockquote element marks a long quotation. The q element marks a short quotation inside a sentence. The cite element names the work the quotation comes from.</p>
-          
-        <div class="code-block">
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">html</span></div>
           <pre><code>&lt;blockquote&gt;
   &lt;p&gt;Structure comes before style.&lt;/p&gt;
-  &lt;footer&gt;&lt;cite&gt;Kodingu field notes&lt;/cite&gt;&lt;/footer&gt;
-&lt;/blockquote&gt;</code></pre>
+&lt;/blockquote&gt;
+&lt;p&gt;From &lt;cite&gt;Kodingu field notes&lt;/cite&gt;&lt;/p&gt;</code></pre>
         </div>
-          <p>The cite attribute on blockquote can hold a source URL, but browsers do not show it. If the source should be visible, put it in a cite element or a link.</p>
+          <p>Attribution belongs outside the blockquote. Put the quotation in the blockquote, then name its source in a cite element in a following paragraph or footer. The cite attribute on blockquote can hold a source URL, but browsers do not show it.</p>
           <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Quote real words or write your own. Do not attribute words to a person who did not say them.</p></aside>
         </section>
 
@@ -96,13 +95,17 @@
             <h2 id="practice-heading">Your turn</h2>
             <span class="exercise-kicker">Challenge</span>
           </div>
-          <p class="challenge-prompt">Write a blockquote with the sentence &quot;Structure comes before style.&quot; and the visible source &quot;Kodingu field notes&quot; inside a cite element.</p>
+          <p class="challenge-prompt">Write a blockquote with the sentence &quot;Structure comes before style.&quot; and the visible source &quot;Kodingu field notes&quot; in a cite element outside the quotation.</p>
           <ul class="requirements">
             <li>Use one blockquote.</li>
             <li>Put the sentence in a p inside the blockquote.</li>
-            <li>Put the source in a cite element inside the blockquote.</li>
-            <li>Keep the quotation and the source separate.</li>
+            <li>Put the source in a cite element outside the blockquote.</li>
+            <li>Place the attribution after the quotation.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>Close the blockquote after the sentence, then add a separate paragraph for the source. The cite element names the work; it does not belong inside the quotation.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

@@ -23,7 +23,7 @@ export const lesson = {
   "minutes": 8,
   "xp": 25,
   "language": "css",
-  "preview": "<header>\n  <h1>Field notes</h1>\n  <p id=\"intro\" class=\"note\">A quiet page about structure and style.</p>\n</header>\n<main>\n  <p>Read the <span class=\"term\">notes</span> first.</p>\n  <p class=\"note\">Style comes after structure.</p>\n  <p><a href=\"#intro\">Back to the intro</a></p>\n</main>",
+  "preview": "<header>\n  <h1>Field notes</h1>\n  <p id=\"intro\" class=\"note\">A quiet page about structure and style.</p>\n</header>\n<main>\n  <p>Read the <span class=\"term\">notes</span> first.</p>\n  <p class=\"note\">Style comes after structure.</p>\n  <p class=\"tag\">Style comes last.</p>\n  <p><a href=\"#intro\">Back to the intro</a></p>\n</main>",
   "objective": "Target an element, a class, and an id with the right selector.",
   "theory": [
     {
@@ -33,26 +33,30 @@ export const lesson = {
     {
       "type": "code",
       "lang": "css",
-      "code": "p {\n  color: #1f1d1a;\n}\n\n.note {\n  color: #b23a2f;\n}\n\n#intro {\n  font-weight: 600;\n}"
+      "code": "p {\n  margin-block: 0 1rem;\n}\n\n.note {\n  border-left: 3px solid #b23a2f;\n}\n\n#intro {\n  letter-spacing: 0.01em;\n}"
     },
     {
       "type": "p",
       "text": "Classes are for groups, so they are the usual choice for styling. Ids are for one element. An id is also more specific than a class, which matters when two rules set the same property."
     },
     {
+      "type": "p",
+      "text": "A selector can combine parts. A comma groups selectors, so h1, h2 applies the same declarations to both. A space means descendant: .note a matches a link inside any element with class note. A selector that matches nothing is not an error; it simply styles nothing."
+    },
+    {
       "type": "note",
-      "text": "A selector only needs enough detail to find the element. Long chains of tags and classes are hard to reuse."
+      "text": "A selector only needs enough detail to find the element. Long chains of tags and classes are hard to reuse. If a rule seems to do nothing, check whether the selector matches any node before changing the declarations."
     }
   ],
   "quiz": {
-    "question": "Which selector targets class=\"note\"?",
+    "question": "Which elements match the selector .note a?",
     "options": [
-      "#note",
-      ".note",
-      "note"
+      "Links inside any element with class note.",
+      "An element with both class note and the tag a.",
+      "Only the first link on the page."
     ],
-    "answer": 1,
-    "explanation": "A dot marks a class selector. A hash marks an id, and a bare word marks an element."
+    "answer": 0,
+    "explanation": "The space is a descendant combinator. A compound selector would be a.note, with no space."
   },
   "challenge": {
     "prompt": "Write three rules: paragraphs in ink, notes in vermilion, and the intro in semibold.",

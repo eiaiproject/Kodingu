@@ -48,14 +48,19 @@ export const htmlModulesFormsEmbeds = [
   <input id="contact-phone" type="radio" name="contact" value="phone">
 </fieldset>`
           ),
-          p('Both radio inputs share the name contact, so the browser treats them as one choice. Only one can be checked at a time. The value is the answer that would be sent with the form.'),
+          p('Both radio inputs share the name contact, so the browser treats them as one group. Only one can be checked at a time. The value is the answer that would be sent with the form.'),
+          p('Checkboxes are the opposite case. Each checkbox is an independent on or off choice, even when several share a name. Use radios for one answer from a set and checkboxes for zero or more answers.'),
           note('A label with a matching for attribute and an input id is clickable and has a clear accessible name. Do not use a paragraph as a label.')
         ],
         quiz(
-          'Which element names a group of related form controls?',
-          ['<label>', '<legend>', '<option>'],
+          'A form asks for one contact preference: email, phone, or none. Which control set fits?',
+          [
+            'Three checkboxes that share one name.',
+            'Three radio inputs that share one name.',
+            'Three submit buttons that share one name.'
+          ],
           1,
-          'The legend names the fieldset. A label names one control, and an option belongs to a select list.'
+          'Radios with a shared name allow one choice. Checkboxes allow several, and a submit button does not collect an answer.'
         ),
         challenge(
           'Build a contact preference form. Group two radio choices under the legend "Contact preference". Both choices use the name "contact". Offer Email and Phone, with Email checked. Add a submit button.',
@@ -83,7 +88,7 @@ export const htmlModulesFormsEmbeds = [
       <button type="submit">Save preference</button>
     </form>`
           ),
-          'The fieldset surrounds the two labels and inputs. Both radios share the same name. Put checked on the email input.',
+          'The fieldset surrounds the two labels and inputs. Both radios share the same name, which is what makes them one group. Put checked on the email input. The legend names the group, not either choice.',
           [
             exists('The choices sit inside a fieldset.', 'form fieldset'),
             text('The legend names the group.', 'legend', 'Contact preference'),
@@ -117,13 +122,18 @@ export const htmlModulesFormsEmbeds = [
 </form>`
           ),
           p('When the form is submitted, the browser checks these constraints and shows its own message at the first invalid field. The page needs no script for this basic protection.'),
-          note('Client-side validation helps the person filling the form, but it is not security. A server must validate every value again.')
+          p('Each constraint has a limit. Minlength is checked when a person types, not necessarily when a script assigns a value. Type email checks a shape, not whether the address exists. Required only asks for a nonempty value.'),
+          note('Client-side validation helps the person filling the form, but it is not security. A server must validate every value again, because a browser can be bypassed.')
         ],
         quiz(
-          'Which attribute makes a form field mandatory?',
-          ['required', 'minlength', 'placeholder'],
-          0,
-          'Required marks an empty field as invalid. Minlength checks the length of a value that is present.'
+          'A form passes every browser constraint. What does that prove about the data on the server?',
+          [
+            'The data is safe to store.',
+            'The email address exists.',
+            'Nothing; the server must validate again.'
+          ],
+          2,
+          'Browser constraints help the person typing. They are not a security boundary, and they say nothing about whether an address exists.'
         ),
         challenge(
           'Build a subscribe form with a required email field and a required name field of at least 2 characters. Connect both labels and add a submit button.',
@@ -148,7 +158,7 @@ export const htmlModulesFormsEmbeds = [
       <button type="submit">Subscribe</button>
     </form>`
           ),
-          'The browser needs the input type and the constraint attributes. The labels use the same values as the input ids.',
+          'The browser needs the input type and the constraint attributes. The labels use the same values as the input ids. The submit button is what lets you observe the constraints; the form still sends nothing in the preview.',
           [
             check('The email field is a required email input.', ({ doc }) => {
               const input = doc.querySelector('#email');
@@ -167,7 +177,13 @@ export const htmlModulesFormsEmbeds = [
           ]
         )
       )
-    ]
+    ],
+    {
+      review: {
+        prompt: 'Without scrolling back: when do you use a radio group instead of checkboxes, and what does client-side validation prove?',
+        answer: 'Use radios for one answer from a set and checkboxes for independent choices. Browser validation helps the person typing but proves nothing about the data, so the server validates again.'
+      }
+    }
   ),
   lessonModule(
     'html-m8',
@@ -180,7 +196,7 @@ export const htmlModulesFormsEmbeds = [
         7,
         'Embed a field notes preview with srcdoc and describe it for assistive technology.',
         [
-          p('An iframe places another document inside the current page. The src attribute points at a URL. The srcdoc attribute holds a small document directly, which is useful for a self-contained preview.'),
+          p('An iframe places another document inside the current page. The src attribute points at a URL. The srcdoc attribute holds a small document directly, which is useful for a self-contained preview. Use one or the other, not both for the same content.'),
           code(
             'html',
             `<iframe
@@ -191,13 +207,14 @@ export const htmlModulesFormsEmbeds = [
   height="180"></iframe>`
           ),
           p('The title names the frame for screen readers. Loading lazy lets the browser wait until the frame is near the viewport. Width and height reserve space so the page does not jump when the frame arrives.'),
-          note('Treat an iframe from another site as untrusted. Add sandbox when the embedded document does not need scripts, forms, or navigation.')
+          p('An iframe from another site is untrusted. The sandbox attribute starts from the most restrictive state and lets you add back only what the embedded document needs. An empty sandbox value allows no scripts, no forms, and no navigation; add allow-scripts only when the content requires it.'),
+          note('Reserve a size and describe the frame. A missing title is announced as an unnamed frame, and a frame with no size shifts the page when it loads.')
         ],
         quiz(
-          'Which attribute gives an iframe its accessible name?',
-          ['src', 'title', 'loading'],
+          'An embedded document needs no scripts, forms, or navigation. Which sandbox value applies the most restrictions?',
+          ['sandbox="allow-scripts"', 'sandbox=""', 'No sandbox attribute at all'],
           1,
-          'The title attribute names the frame. Src points at the document, and loading controls when it loads.'
+          'An empty sandbox applies every restriction. allow-scripts adds scripts back, and no attribute applies no restrictions.'
         ),
         challenge(
           'Embed a field notes preview with srcdoc containing a paragraph that says "Field notes". Give the frame the title "Field notes preview", lazy loading, and a 320 by 180 size.',
@@ -206,7 +223,8 @@ export const htmlModulesFormsEmbeds = [
             'Add a title attribute with "Field notes preview".',
             'Put a paragraph that says "Field notes" in srcdoc.',
             'Set loading to lazy.',
-            'Set width="320" and height="180".'
+            'Set width="320" and height="180".',
+            'Add an empty sandbox attribute so the frame has no extra powers.'
           ],
           page('Field notes', `    <h1>Field notes</h1>`),
           page(
@@ -217,9 +235,10 @@ export const htmlModulesFormsEmbeds = [
       srcdoc="&lt;p&gt;Field notes&lt;/p&gt;"
       loading="lazy"
       width="320"
-      height="180"></iframe>`
+      height="180"
+      sandbox=""></iframe>`
           ),
-          'The srcdoc value is a complete little HTML fragment. Escape the angle brackets so they stay inside the attribute.',
+          'The srcdoc value is a complete little HTML fragment. Escape the angle brackets so they stay inside the attribute. The empty sandbox is deliberate: this preview needs no scripts or forms.',
           [
             exists('The page contains an iframe.', 'iframe'),
             attr('The iframe has a descriptive title.', 'iframe', 'title', 'Field notes preview'),
@@ -230,17 +249,20 @@ export const htmlModulesFormsEmbeds = [
             check('The frame reserves its size.', ({ doc }) => {
               const frame = doc.querySelector('iframe');
               return frame?.getAttribute('width') === '320' && frame?.getAttribute('height') === '180';
-            })
+            }),
+            check('The frame is sandboxed with no extra permissions.', ({ doc }) =>
+              doc.querySelector('iframe')?.getAttribute('sandbox') === ''
+            )
           ]
         )
       ),
       lesson(
         'html-30',
-        'Draw with canvas',
+        'A canvas is a drawing surface',
         7,
         'Add a 320 by 180 canvas named chart with an accessible role, label, and fallback.',
         [
-          p('A canvas is a bitmap drawing surface. The width and height attributes set the drawing buffer. CSS controls the size on the page, which can be different.'),
+          p('A canvas is a bitmap drawing surface. The width and height attributes set the drawing buffer, which is the number of pixels the script can draw. CSS controls the size on the page, and that size can be different. The browser scales the buffer to fit.'),
           code(
             'html',
             `<canvas
@@ -252,14 +274,19 @@ export const htmlModulesFormsEmbeds = [
   A bar chart of three notes.
 </canvas>`
           ),
-          p('The canvas element itself is empty until a script draws into it. The fallback content appears when the browser cannot show the surface, and it gives the page something to read.'),
+          p('The canvas element itself is empty until a script draws into it. This lesson does not run a drawing script, so the surface stays blank. The fallback content appears when the browser cannot show the surface, and it gives the page something to read.'),
+          p('That fallback is not a full accessible alternative. A chart still needs its values or a summary in text, outside the canvas, so a screen reader user gets the information rather than an announcement that a chart exists.'),
           note('Canvas text is pixels, so it cannot be selected or resized like HTML text. Use SVG or HTML when the content is mostly text.')
         ],
         quiz(
-          'What appears when a browser cannot render a canvas?',
-          ['The first script on the page', 'The content between the canvas tags', 'Nothing at all'],
-          1,
-          'Content between the canvas tags is the fallback. Scripts are not automatically shown in its place.'
+          'A canvas has width="320" and height="180", while CSS gives it width: 100%. What is the drawing buffer size?',
+          [
+            'The CSS width by the CSS height.',
+            'The size of the browser window.',
+            '320 by 180, scaled to the rendered size.'
+          ],
+          2,
+          'The width and height attributes set the buffer. CSS changes the rendered size, and the browser scales the buffer to fit it.'
         ),
         challenge(
           'Add a canvas with id "chart", a 320 by 180 drawing size, role="img", aria-label "A simple bar chart", and the fallback text "A bar chart of three notes."',
@@ -283,7 +310,7 @@ export const htmlModulesFormsEmbeds = [
       A bar chart of three notes.
     </canvas>`
           ),
-          'All five attributes belong on the canvas. The fallback text goes between the opening and closing tags.',
+          'All five attributes belong on the canvas. The fallback text goes between the opening and closing tags. A blank canvas is the expected result here; the task is markup and labelling, not drawing.',
           [
             exists('The page has a canvas with id chart.', 'canvas#chart'),
             check('The canvas has a drawing size.', ({ doc }) => {
@@ -313,8 +340,9 @@ export const htmlModulesFormsEmbeds = [
   <rect x="20" y="18" width="80" height="24" fill="#b23a2f"></rect>
 </svg>`
           ),
-          p('The viewBox sets the coordinate system: x, y, width, and height. The rect then draws inside those coordinates. The title and desc elements describe the drawing, and aria-labelledby connects both to the svg.'),
-          note('A title element inside SVG is not the page title. It names the drawing. If an SVG is decorative, hide it from assistive technology instead.')
+          p('The viewBox sets the coordinate system: x, y, width, and height. The rect then draws inside those coordinates, and the drawing scales with the viewport instead of turning into pixels.'),
+          p('The title gives the drawing its accessible name. The desc holds a longer description, and aria-labelledby points at both ids so a screen reader can read the name and then the description. They are separate roles, not two copies of one label.'),
+          note('A title element inside SVG is not the page title. It names the drawing. If an SVG is decorative, hide it with aria-hidden="true" and no title instead.')
         ],
         quiz(
           'What does the viewBox attribute define?',
@@ -389,13 +417,14 @@ export const htmlModulesFormsEmbeds = [
 <a href="mailto:hello@example.com">Email</a>
 <img src="images/seal.svg" alt="A vermilion seal">`
           ),
-          p('A relative path starts from the current page. notes/field-notes.html looks inside a notes folder. A mailto link opens the mail app instead of a page.'),
-          note('Save the file as UTF-8 and declare charset="UTF-8" in the head. URLs with spaces use %20, not a literal space.')
+          p('A relative path starts from the current page. notes/field-notes.html looks inside a notes folder. A mailto link opens the mail app instead of a page, and a fragment link starts with a hash and stays on the same page.'),
+          p('This lesson brings the course together: escaping, paths, URLs, and a real image. It is the end of the HTML course, not the end of practice. The guided project A recipe page uses the same skills on a new subject.'),
+          note('Save the file as UTF-8 and declare charset="UTF-8" in the head. URLs with spaces use %20, not a literal space. Paths are case-sensitive on most servers, even when your laptop ignores the difference.')
         ],
         quiz(
           'Which entity writes a literal ampersand in HTML text?',
-          ['&amp;', '&lt;', '&copy;'],
-          0,
+          ['&lt;', '&copy;', '&amp;'],
+          2,
           'Amp writes an ampersand. Lt writes a less-than sign, and copy writes the copyright symbol.'
         ),
         challenge(
@@ -439,6 +468,12 @@ export const htmlModulesFormsEmbeds = [
         ),
         { previewAssets: ['images/seal.svg', 'notes/field-notes.html'] }
       )
-    ]
+    ],
+    {
+      review: {
+        prompt: 'Without scrolling back: which iframe attribute applies the most restrictions, and what does a canvas width attribute control?',
+        answer: 'An empty sandbox attribute applies all sandbox restrictions. The canvas width and height attributes set the drawing buffer, while CSS sets the rendered size.'
+      }
+    }
   )
 ];

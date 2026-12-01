@@ -2,6 +2,7 @@ import { mkdir, readdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { courses } from '../assets/js/data/data.js';
 import { ICONS } from '../assets/js/core/icons.js';
+import { renderDiagram } from '../assets/js/core/diagram.js';
 
 export const ORIGIN = 'https://kodingu.pages.dev';
 const LESSONS_DIR = new URL('../lessons/', import.meta.url);
@@ -27,8 +28,7 @@ function icon(name, size = 16) {
 }
 
 function codeBlock(block) {
-  return `
-        <div class="code-block">
+  return `<div class="code-block">
           <div class="code-head"><span class="code-lang">${escapeHtml(block.lang || 'html')}</span></div>
           <pre><code>${escapeHtml(block.code)}</code></pre>
         </div>`;
@@ -48,6 +48,7 @@ function renderBlock(block) {
     return `<ul>${listMarkup(block.items)}</ul>`;
   }
   if (block.type === 'code') return codeBlock(block);
+  if (block.type === 'diagram') return renderDiagram(block);
   return '';
 }
 
@@ -223,7 +224,11 @@ function renderLessonPage({ course, module, lesson, index, lessons }) {
           <p class="challenge-prompt">${escapeHtml(lesson.challenge.prompt)}</p>
           <ul class="requirements">
             ${lesson.challenge.requirements.map((item) => `<li>${escapeHtml(item)}</li>`).join('\n            ')}
-          </ul>${practiceMarkup(
+          </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>${escapeHtml(lesson.challenge.hint)}</p>
+          </details>${practiceMarkup(
             course,
             lesson,
             'Practice',

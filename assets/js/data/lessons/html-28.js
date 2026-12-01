@@ -38,19 +38,23 @@ export const lesson = {
       "text": "When the form is submitted, the browser checks these constraints and shows its own message at the first invalid field. The page needs no script for this basic protection."
     },
     {
+      "type": "p",
+      "text": "Each constraint has a limit. Minlength is checked when a person types, not necessarily when a script assigns a value. Type email checks a shape, not whether the address exists. Required only asks for a nonempty value."
+    },
+    {
       "type": "note",
-      "text": "Client-side validation helps the person filling the form, but it is not security. A server must validate every value again."
+      "text": "Client-side validation helps the person filling the form, but it is not security. A server must validate every value again, because a browser can be bypassed."
     }
   ],
   "quiz": {
-    "question": "Which attribute makes a form field mandatory?",
+    "question": "A form passes every browser constraint. What does that prove about the data on the server?",
     "options": [
-      "required",
-      "minlength",
-      "placeholder"
+      "The data is safe to store.",
+      "The email address exists.",
+      "Nothing; the server must validate again."
     ],
-    "answer": 0,
-    "explanation": "Required marks an empty field as invalid. Minlength checks the length of a value that is present."
+    "answer": 2,
+    "explanation": "Browser constraints help the person typing. They are not a security boundary, and they say nothing about whether an address exists."
   },
   "challenge": {
     "prompt": "Build a subscribe form with a required email field and a required name field of at least 2 characters. Connect both labels and add a submit button.",
@@ -64,7 +68,7 @@ export const lesson = {
     ],
     "starter": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Subscribe</title>\n  </head>\n  <body>\n    <form>\n\n    </form>\n  </body>\n</html>",
     "solution": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Subscribe</title>\n  </head>\n  <body>\n    <form>\n      <label for=\"email\">Email</label>\n      <input id=\"email\" name=\"email\" type=\"email\" required>\n      <label for=\"name\">Name</label>\n      <input id=\"name\" name=\"name\" type=\"text\" minlength=\"2\" required>\n      <button type=\"submit\">Subscribe</button>\n    </form>\n  </body>\n</html>",
-    "hint": "The browser needs the input type and the constraint attributes. The labels use the same values as the input ids.",
+    "hint": "The browser needs the input type and the constraint attributes. The labels use the same values as the input ids. The submit button is what lets you observe the constraints; the form still sends nothing in the preview.",
     "tests": [
       {
         "label": "The email field is a required email input.",

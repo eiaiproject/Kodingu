@@ -78,9 +78,8 @@
         </header>
 
         <section class="theory" aria-label="Lesson notes">
-          <p>Document.querySelector returns the first element that matches a CSS selector. Document.querySelectorAll returns every match as a NodeList. A NodeList has forEach, so you can work on each element in turn.</p>
-          
-        <div class="code-block">
+          <p>The browser turns the HTML into a tree of nodes. document.querySelector returns the first element that matches a CSS selector, or null when nothing matches. document.querySelectorAll returns every match as a NodeList. A NodeList has forEach, so you can work on each element in turn.</p>
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">js</span></div>
           <pre><code>document.querySelector(&#39;#page-title&#39;).textContent = &#39;Field notes&#39;;
 
@@ -89,8 +88,9 @@ document.querySelectorAll(&#39;.note&#39;).forEach((note, index) =&gt; {
   note.classList.add(&#39;is-set&#39;);
 });</code></pre>
         </div>
-          <p>ClassList.add puts a class on an element without replacing the classes it already has. The index in forEach starts at 0, so index + 1 gives the visible note number.</p>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>The selector syntax is the same one CSS uses. A hash finds an id, a dot finds a class, and a bare word finds an element.</p></aside>
+          <p>classList.add puts a class on an element without replacing the classes it already has. The index in forEach starts at 0, so index + 1 gives the visible note number. To build a new element, use createElement, set its textContent, then append it. To replace the children of a container, use replaceChildren.</p>
+          <p>Check for null before you change a match. If the element might be absent, guard the call: `const title = document.querySelector(&#39;#page-title&#39;); if (title) title.textContent = &#39;Field notes&#39;;`. Optional chaining also works: `title?.classList.add(&#39;is-set&#39;)`.</p>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>The selector syntax is the same one CSS uses. A hash finds an id, a dot finds a class, and a bare word finds an element. A missing match returns null, not an empty element.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -105,6 +105,10 @@ document.querySelectorAll(&#39;.note&#39;).forEach((note, index) =&gt; {
             <li>Set the notes to &quot;Note 1&quot; and &quot;Note 2&quot;.</li>
             <li>Add the class is-set to both notes.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>Use the index in forEach to number the notes. ClassList.add does not remove the existing class.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

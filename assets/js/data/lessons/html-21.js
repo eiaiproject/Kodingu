@@ -29,35 +29,43 @@ export const lesson = {
       "text": "The head of a document describes the page to machines. Search engines read the title, the description, the canonical address, and the robots rule before they read a single paragraph."
     },
     {
+      "type": "p",
+      "text": "Each tag answers a different question. The title names the page. The description suggests a summary. The canonical link asks a search engine to treat one URL as the preferred address when the same content is reachable at several URLs. The robots rule says whether the page may be indexed at all."
+    },
+    {
       "type": "code",
       "lang": "html",
       "code": "<html lang=\"en\">\n  <head>\n    <title>Kodingu field notes</title>\n    <meta name=\"description\" content=\"Short notes about the web.\">\n    <link rel=\"canonical\" href=\"https://example.com/notes\">\n    <meta name=\"robots\" content=\"index, follow\">\n  </head>\n</html>"
     },
     {
       "type": "p",
-      "text": "The lang attribute names the language of the text. The title is the label in a search result and in a browser tab. The description is the sentence under that label."
+      "text": "The lang attribute names the language of the text. The title is the label in a search result and in a browser tab. The description is a suggestion, not a promise: a search engine may replace it with a sentence from the page."
     },
     {
       "type": "note",
-      "text": "A canonical link tells a search engine which address is the real one when the same page is reachable at more than one URL. It prevents duplicate pages from competing with each other."
+      "text": "A canonical link is a signal, not a redirect. It tells a search engine which address is preferred when the same page is reachable at more than one URL. Other signals can still win, so the canonical tag does not guarantee the address that appears in results."
     },
     {
       "type": "p",
-      "text": "The robots rule says whether a page may be indexed. \"index, follow\" is the default for a public page. \"noindex\" keeps a page out of search results and belongs on private or duplicate pages."
+      "text": "The robots rule controls indexing, and only when the crawler can fetch the page and chooses to follow the rule. It is not access control. A page that must stay private needs a real permission check on the server; a noindex tag is at most an extra hint."
+    },
+    {
+      "type": "p",
+      "text": "Duplicate pages are a different problem. A noindex rule can keep a duplicate out of results, but it can also hide a page you wanted to appear. A canonical link states a preference without removing the page."
     }
   ],
   "quiz": {
-    "question": "Which element holds the sentence shown under a page title in search results?",
+    "question": "A page holds a private draft. Which control actually keeps it out of search results and away from readers?",
     "options": [
-      "<title>",
-      "<meta name=\"description\">",
-      "<meta name=\"robots\">"
+      "Access control on the server, with noindex as an extra hint.",
+      "A robots noindex meta tag on its own.",
+      "A canonical link to the public homepage."
     ],
-    "answer": 1,
-    "explanation": "The description meta tag supplies the summary under the title. The title element supplies the title itself."
+    "answer": 0,
+    "explanation": "Noindex only asks a crawler not to index a page it can still fetch. Privacy needs a permission check. Canonical chooses a preferred address; it does not hide anything."
   },
   "challenge": {
-    "prompt": "Complete the document. Give the html element the language \"en\", set the title to \"Kodingu field notes\", add the description \"Short notes about the web.\", point the canonical link at https://example.com/notes, and allow indexing.",
+    "prompt": "Complete the document. Give the html element the language \"en\", set the title to \"Kodingu field notes\", add the description \"Short notes about the web.\", point the canonical link at https://example.com/notes, and allow indexing. The page is public, so indexing is allowed.",
     "requirements": [
       "Set lang=\"en\" on the html element.",
       "Set the title to \"Kodingu field notes\".",

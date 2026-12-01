@@ -78,9 +78,8 @@
         </header>
 
         <section class="theory" aria-label="Lesson notes">
-          <p>The head is not visible, but it tells the browser and search engines what the page is. The charset declares the text encoding. The viewport tells a phone to use the screen width. The title names the tab. The description is a short summary.</p>
-          
-        <div class="code-block">
+          <p>The head is not visible, but it tells the browser and search engines what the page is. The charset declares the text encoding, so characters arrive as the author intended. The viewport tells a phone to use the screen width instead of pretending to be a desktop. The title names the tab and the search result. The description suggests a summary.</p>
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">html</span></div>
           <pre><code>&lt;head&gt;
   &lt;meta charset=&quot;UTF-8&quot;&gt;
@@ -89,8 +88,8 @@
   &lt;meta name=&quot;description&quot; content=&quot;Notes on building pages.&quot;&gt;
 &lt;/head&gt;</code></pre>
         </div>
-          <p>Set the language on the html element. It helps screen readers choose the right voice and helps search engines understand the page.</p>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>The description is not a ranking trick. Write one clear sentence that matches the page.</p></aside>
+          <p>Set the language on the html element. It is separate from the character encoding: lang=&quot;en&quot; names the language, while charset=&quot;UTF-8&quot; names how the bytes become characters. Both help screen readers and search engines, and neither one is a translation.</p>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>The description is a suggestion, not a guarantee. A search engine may rewrite or ignore it, so write one clear sentence that matches the page rather than trying to control the result.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -107,6 +106,10 @@
             <li>Add a description that says &quot;Notes on building pages.&quot;</li>
             <li>Put an h1 in the body that says &quot;Field notes&quot;.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>The viewport and description are meta elements in the head. The h1 belongs in the body.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

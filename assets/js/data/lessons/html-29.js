@@ -26,7 +26,7 @@ export const lesson = {
   "theory": [
     {
       "type": "p",
-      "text": "An iframe places another document inside the current page. The src attribute points at a URL. The srcdoc attribute holds a small document directly, which is useful for a self-contained preview."
+      "text": "An iframe places another document inside the current page. The src attribute points at a URL. The srcdoc attribute holds a small document directly, which is useful for a self-contained preview. Use one or the other, not both for the same content."
     },
     {
       "type": "code",
@@ -38,19 +38,23 @@ export const lesson = {
       "text": "The title names the frame for screen readers. Loading lazy lets the browser wait until the frame is near the viewport. Width and height reserve space so the page does not jump when the frame arrives."
     },
     {
+      "type": "p",
+      "text": "An iframe from another site is untrusted. The sandbox attribute starts from the most restrictive state and lets you add back only what the embedded document needs. An empty sandbox value allows no scripts, no forms, and no navigation; add allow-scripts only when the content requires it."
+    },
+    {
       "type": "note",
-      "text": "Treat an iframe from another site as untrusted. Add sandbox when the embedded document does not need scripts, forms, or navigation."
+      "text": "Reserve a size and describe the frame. A missing title is announced as an unnamed frame, and a frame with no size shifts the page when it loads."
     }
   ],
   "quiz": {
-    "question": "Which attribute gives an iframe its accessible name?",
+    "question": "An embedded document needs no scripts, forms, or navigation. Which sandbox value applies the most restrictions?",
     "options": [
-      "src",
-      "title",
-      "loading"
+      "sandbox=\"allow-scripts\"",
+      "sandbox=\"\"",
+      "No sandbox attribute at all"
     ],
     "answer": 1,
-    "explanation": "The title attribute names the frame. Src points at the document, and loading controls when it loads."
+    "explanation": "An empty sandbox applies every restriction. allow-scripts adds scripts back, and no attribute applies no restrictions."
   },
   "challenge": {
     "prompt": "Embed a field notes preview with srcdoc containing a paragraph that says \"Field notes\". Give the frame the title \"Field notes preview\", lazy loading, and a 320 by 180 size.",
@@ -59,11 +63,12 @@ export const lesson = {
       "Add a title attribute with \"Field notes preview\".",
       "Put a paragraph that says \"Field notes\" in srcdoc.",
       "Set loading to lazy.",
-      "Set width=\"320\" and height=\"180\"."
+      "Set width=\"320\" and height=\"180\".",
+      "Add an empty sandbox attribute so the frame has no extra powers."
     ],
     "starter": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Field notes</title>\n  </head>\n  <body>\n    <h1>Field notes</h1>\n  </body>\n</html>",
-    "solution": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Field notes</title>\n  </head>\n  <body>\n    <h1>Field notes</h1>\n    <iframe\n      title=\"Field notes preview\"\n      srcdoc=\"&lt;p&gt;Field notes&lt;/p&gt;\"\n      loading=\"lazy\"\n      width=\"320\"\n      height=\"180\"></iframe>\n  </body>\n</html>",
-    "hint": "The srcdoc value is a complete little HTML fragment. Escape the angle brackets so they stay inside the attribute.",
+    "solution": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Field notes</title>\n  </head>\n  <body>\n    <h1>Field notes</h1>\n    <iframe\n      title=\"Field notes preview\"\n      srcdoc=\"&lt;p&gt;Field notes&lt;/p&gt;\"\n      loading=\"lazy\"\n      width=\"320\"\n      height=\"180\"\n      sandbox=\"\"></iframe>\n  </body>\n</html>",
+    "hint": "The srcdoc value is a complete little HTML fragment. Escape the angle brackets so they stay inside the attribute. The empty sandbox is deliberate: this preview needs no scripts or forms.",
     "tests": [
       {
         "label": "The page contains an iframe.",
@@ -88,6 +93,11 @@ export const lesson = {
               const frame = doc.querySelector('iframe');
               return frame?.getAttribute('width') === '320' && frame?.getAttribute('height') === '180';
             }
+      },
+      {
+        "label": "The frame is sandboxed with no extra permissions.",
+        "run": ({ doc }) =>
+              doc.querySelector('iframe')?.getAttribute('sandbox') === ''
       }
     ]
   }

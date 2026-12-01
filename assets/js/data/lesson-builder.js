@@ -40,10 +40,11 @@ export const lesson = (id, title, minutes, objective, theory, ...practice) => {
   };
 };
 
-export const lessonModule = (id, title, description, lessons) => ({
+export const lessonModule = (id, title, description, lessons, extra = {}) => ({
   id,
   title,
   description,
+  ...extra,
   lessons
 });
 

@@ -24,11 +24,11 @@ export const lesson = {
   "xp": 25,
   "language": "css",
   "preview": "<main>\n  <div class=\"row\">\n    <span class=\"chip\">One</span>\n    <span class=\"chip\">Two</span>\n    <span class=\"chip\">Three</span>\n  </div>\n</main>",
-  "objective": "Turn a block into a flex row with a gap between items.",
+  "objective": "Turn a block into a wrapping flex row with a gap and let the chips share space.",
   "theory": [
     {
       "type": "p",
-      "text": "A block element takes the full width and stacks above the next block. Set display to flex on the parent and its children sit in a row. The parent is the flex container. The children are flex items."
+      "text": "A block element takes the full width and stacks above the next block. Set display: flex on the parent and its direct children sit in a row. The parent is the flex container; the children are flex items. Only direct children become items."
     },
     {
       "type": "code",
@@ -40,31 +40,36 @@ export const lesson = {
       "text": "Gap sets the space between items. It does not add space at the start or end. Flex-wrap lets items move to a new line when the container is too narrow, which keeps a row readable on a phone."
     },
     {
+      "type": "p",
+      "text": "Flex sizing belongs on the items, not the container. flex-grow decides how much of the leftover space an item takes, flex-shrink decides whether it may shrink, and flex-basis sets its starting size. The shorthand flex: 1 1 6rem means grow from 6rem, shrink if needed, and share the remaining space."
+    },
+    {
       "type": "note",
-      "text": "Put display: flex on the container, not on each item. The container decides how its children sit."
+      "text": "Put display: flex on the container, not on each item. The container decides how its children sit; the children decide how much space each one takes."
     }
   ],
   "quiz": {
-    "question": "Which property sets the space between flex items?",
+    "question": "Which property lets one flex item take a share of the leftover space?",
     "options": [
-      "margin",
+      "flex-grow",
       "gap",
-      "padding"
+      "justify-content"
     ],
-    "answer": 1,
-    "explanation": "Gap sets the space between items. Margin adds space around an item, including its outer edge."
+    "answer": 0,
+    "explanation": "flex-grow is an item property. Gap and justify-content are set on the container and distribute space without changing how an item grows."
   },
   "challenge": {
-    "prompt": "Make the row a flex container with a 0.75rem gap, and let the chips wrap onto a new line.",
+    "prompt": "Make the row a flex container with a 0.75rem gap and wrapping. Then let each chip start at 6rem and share the leftover space.",
     "requirements": [
       "Target the .row container.",
       "Set display to flex.",
       "Set gap to 0.75rem.",
-      "Set flex-wrap to wrap."
+      "Set flex-wrap to wrap.",
+      "Give .chip a flex-grow of 1 and a flex-basis of 6rem."
     ],
     "starter": "/* Lay the chips out in a row. */\n\n",
-    "solution": ".row {\n  display: flex;\n  gap: 0.75rem;\n  flex-wrap: wrap;\n}",
-    "hint": "All three declarations belong in one .row rule. The container is the div with class row.",
+    "solution": ".row {\n  display: flex;\n  gap: 0.75rem;\n  flex-wrap: wrap;\n}\n\n.chip {\n  flex: 1 1 6rem;\n}",
+    "hint": "The first three declarations belong on the container. The chip sizing belongs on the items, in its own .chip rule.",
     "tests": [
       {
         "label": "There is a rule for .row.",
@@ -81,6 +86,14 @@ export const lesson = {
       {
         "label": "The items can wrap.",
         "run": ({ css }) => cssHas(css, '.row', 'flex-wrap', 'wrap')
+      },
+      {
+        "label": "The chips can grow.",
+        "run": ({ css }) => cssHas(css, '.chip', 'flex-grow', '1')
+      },
+      {
+        "label": "The chips start at 6rem.",
+        "run": ({ css }) => cssHas(css, '.chip', 'flex-basis', '6rem')
       }
     ]
   }

@@ -26,7 +26,7 @@ export const lesson = {
   "theory": [
     {
       "type": "p",
-      "text": "A div groups block content. A span groups a few words inside a line. Both are generic containers: they carry no meaning on their own, so use a semantic element first when one fits."
+      "text": "A div groups block content. A span groups a few words inside a sentence. Both are generic containers: they carry no meaning on their own, so use a semantic element first when one fits. Their default display values are div: block and span: inline, and CSS can change either one."
     },
     {
       "type": "code",
@@ -35,22 +35,22 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "Classes give a group a name. A div with class notes can be styled as one block. A span with class term can be styled without breaking the sentence."
+      "text": "Classes give a group a name. A div with class notes can be styled as one block. A span with class term can be styled without breaking the sentence. The element chooses the default display; the class only gives you a handle for CSS."
     },
     {
       "type": "note",
-      "text": "A div inside a paragraph is invalid. Use span for a piece of a sentence and div for a block."
+      "text": "A div inside a paragraph is invalid. The parser closes the paragraph early, so the tree you get is not the one you wrote. Use span for a piece of a sentence and div for a block."
     }
   ],
   "quiz": {
-    "question": "Which element is inline by default?",
+    "question": "Which markup is invalid?",
     "options": [
-      "<div>",
-      "<span>",
-      "<section>"
+      "<p>Read the <span>notes</span> first.</p>",
+      "<div><p>Notes</p></div>",
+      "<p>Read the <div>notes</div> first.</p>"
     ],
-    "answer": 1,
-    "explanation": "Span is inline. Div and section are block elements."
+    "answer": 2,
+    "explanation": "A paragraph can hold phrasing content, not a div. The parser closes the paragraph before the div, so the source and the tree disagree."
   },
   "challenge": {
     "prompt": "Group two notes in a div with class \"notes\", then mark the words \"field notes\" with a span inside a sentence.",

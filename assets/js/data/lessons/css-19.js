@@ -33,11 +33,15 @@ export const lesson = {
     {
       "type": "code",
       "lang": "css",
-      "code": ".title {\n  font-size: clamp(1.75rem, 4vw, 2.5rem);\n}\n\n.lede {\n  max-width: 60ch;\n}"
+      "code": ".headline {\n  font-size: clamp(2rem, 5vw, 3rem);\n}\n\n.copy {\n  max-width: 55ch;\n}"
     },
     {
       "type": "p",
-      "text": "Vw is one percent of the viewport width, so 4vw grows on a wider screen. Ch is the width of the zero character, which makes it a useful measure for a line of text. A 60ch cap keeps a paragraph from becoming too wide to read."
+      "text": "Vw is one percent of the viewport width, so 4vw grows on a wider screen. Ch is the width of the zero glyph, which makes it a useful estimate for a line of text, not a count of characters: a line of narrow letters fits more than 60, and a line of wide ones fits fewer. A 55ch cap keeps a paragraph from becoming too wide to read."
+    },
+    {
+      "type": "p",
+      "text": "Check the typography at text zoom as well as at different window widths. A clamp that works at 320px can still crowd the page at 200 percent zoom, and a line cap that ignores zoom can leave a very short measure. This is the last CSS lesson: apply it in the guided project A reading room, then adapt the page in your own files."
     },
     {
       "type": "note",
@@ -45,14 +49,14 @@ export const lesson = {
     }
   ],
   "quiz": {
-    "question": "What does clamp(1.75rem, 4vw, 2.5rem) guarantee?",
+    "question": "Which statement about the ch unit is accurate?",
     "options": [
-      "The size is always 4vw.",
-      "The size stays between 1.75rem and 2.5rem.",
-      "The size is always 1.75rem."
+      "It is exactly one character wide for every character.",
+      "It is one percent of the viewport width.",
+      "It is the width of the zero glyph, a practical measure for line length."
     ],
-    "answer": 1,
-    "explanation": "Clamp keeps the preferred value inside the minimum and maximum. It does not force one fixed size."
+    "answer": 2,
+    "explanation": "Ch is based on the zero glyph, so it estimates line length rather than counting characters. Vw is the viewport unit."
   },
   "challenge": {
     "prompt": "Set .title to clamp(1.75rem, 4vw, 2.5rem) and cap .lede at 60ch.",
@@ -69,7 +73,7 @@ export const lesson = {
         "run": (({ css: source }) => cssHas(source, ".title", "font-size", "clamp(1.75rem, 4vw, 2.5rem)"))
       },
       {
-        "label": "The paragraph is capped at 60 characters.",
+        "label": "The paragraph is capped at 60ch.",
         "run": (({ css: source }) => cssHas(source, ".lede", "max-width", "60ch"))
       }
     ]

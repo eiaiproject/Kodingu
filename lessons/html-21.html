@@ -79,8 +79,8 @@
 
         <section class="theory" aria-label="Lesson notes">
           <p>The head of a document describes the page to machines. Search engines read the title, the description, the canonical address, and the robots rule before they read a single paragraph.</p>
-          
-        <div class="code-block">
+          <p>Each tag answers a different question. The title names the page. The description suggests a summary. The canonical link asks a search engine to treat one URL as the preferred address when the same content is reachable at several URLs. The robots rule says whether the page may be indexed at all.</p>
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">html</span></div>
           <pre><code>&lt;html lang=&quot;en&quot;&gt;
   &lt;head&gt;
@@ -91,9 +91,10 @@
   &lt;/head&gt;
 &lt;/html&gt;</code></pre>
         </div>
-          <p>The lang attribute names the language of the text. The title is the label in a search result and in a browser tab. The description is the sentence under that label.</p>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>A canonical link tells a search engine which address is the real one when the same page is reachable at more than one URL. It prevents duplicate pages from competing with each other.</p></aside>
-          <p>The robots rule says whether a page may be indexed. &quot;index, follow&quot; is the default for a public page. &quot;noindex&quot; keeps a page out of search results and belongs on private or duplicate pages.</p>
+          <p>The lang attribute names the language of the text. The title is the label in a search result and in a browser tab. The description is a suggestion, not a promise: a search engine may replace it with a sentence from the page.</p>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>A canonical link is a signal, not a redirect. It tells a search engine which address is preferred when the same page is reachable at more than one URL. Other signals can still win, so the canonical tag does not guarantee the address that appears in results.</p></aside>
+          <p>The robots rule controls indexing, and only when the crawler can fetch the page and chooses to follow the rule. It is not access control. A page that must stay private needs a real permission check on the server; a noindex tag is at most an extra hint.</p>
+          <p>Duplicate pages are a different problem. A noindex rule can keep a duplicate out of results, but it can also hide a page you wanted to appear. A canonical link states a preference without removing the page.</p>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -101,7 +102,7 @@
             <h2 id="practice-heading">Your turn</h2>
             <span class="exercise-kicker">Challenge</span>
           </div>
-          <p class="challenge-prompt">Complete the document. Give the html element the language &quot;en&quot;, set the title to &quot;Kodingu field notes&quot;, add the description &quot;Short notes about the web.&quot;, point the canonical link at https://example.com/notes, and allow indexing.</p>
+          <p class="challenge-prompt">Complete the document. Give the html element the language &quot;en&quot;, set the title to &quot;Kodingu field notes&quot;, add the description &quot;Short notes about the web.&quot;, point the canonical link at https://example.com/notes, and allow indexing. The page is public, so indexing is allowed.</p>
           <ul class="requirements">
             <li>Set lang=&quot;en&quot; on the html element.</li>
             <li>Set the title to &quot;Kodingu field notes&quot;.</li>
@@ -109,6 +110,10 @@
             <li>Add a canonical link to https://example.com/notes.</li>
             <li>Add a robots meta tag that allows indexing.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>Every tag in this lesson belongs in the head, except the h1 that is already in the body.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>
@@ -119,7 +124,7 @@
         </section>
 
         <nav class="lesson-nav" aria-label="Lesson navigation">
-          <a href="./html-20.html"><span class="lesson-nav-label">Previous</span><span>Capstone: a field notes page</span></a>
+          <a href="./html-20.html"><span class="lesson-nav-label">Previous</span><span>Milestone: a field notes page</span></a>
           <a class="lesson-nav-next" href="./html-22.html"><span class="lesson-nav-label">Next</span><span>Link previews with Open Graph</span></a>
         </nav>
       </article>

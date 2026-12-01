@@ -79,8 +79,7 @@
 
         <section class="theory" aria-label="Lesson notes">
           <p>A form can check some answers before it sends anything. The required attribute makes an empty field invalid. Type email checks the shape of an address. Minlength rejects a name that is too short.</p>
-          
-        <div class="code-block">
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">html</span></div>
           <pre><code>&lt;form&gt;
   &lt;label for=&quot;email&quot;&gt;Email&lt;/label&gt;
@@ -91,7 +90,8 @@
 &lt;/form&gt;</code></pre>
         </div>
           <p>When the form is submitted, the browser checks these constraints and shows its own message at the first invalid field. The page needs no script for this basic protection.</p>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Client-side validation helps the person filling the form, but it is not security. A server must validate every value again.</p></aside>
+          <p>Each constraint has a limit. Minlength is checked when a person types, not necessarily when a script assigns a value. Type email checks a shape, not whether the address exists. Required only asks for a nonempty value.</p>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Client-side validation helps the person filling the form, but it is not security. A server must validate every value again, because a browser can be bypassed.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -108,6 +108,10 @@
             <li>Connect a label to each input.</li>
             <li>Add a button with type=&quot;submit&quot;.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>The browser needs the input type and the constraint attributes. The labels use the same values as the input ids. The submit button is what lets you observe the constraints; the form still sends nothing in the preview.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

@@ -26,7 +26,7 @@ export const lesson = {
   "theory": [
     {
       "type": "p",
-      "text": "The head is not visible, but it tells the browser and search engines what the page is. The charset declares the text encoding. The viewport tells a phone to use the screen width. The title names the tab. The description is a short summary."
+      "text": "The head is not visible, but it tells the browser and search engines what the page is. The charset declares the text encoding, so characters arrive as the author intended. The viewport tells a phone to use the screen width instead of pretending to be a desktop. The title names the tab and the search result. The description suggests a summary."
     },
     {
       "type": "code",
@@ -35,22 +35,22 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "Set the language on the html element. It helps screen readers choose the right voice and helps search engines understand the page."
+      "text": "Set the language on the html element. It is separate from the character encoding: lang=\"en\" names the language, while charset=\"UTF-8\" names how the bytes become characters. Both help screen readers and search engines, and neither one is a translation."
     },
     {
       "type": "note",
-      "text": "The description is not a ranking trick. Write one clear sentence that matches the page."
+      "text": "The description is a suggestion, not a guarantee. A search engine may rewrite or ignore it, so write one clear sentence that matches the page rather than trying to control the result."
     }
   ],
   "quiz": {
-    "question": "Which element sets the text in the browser tab?",
+    "question": "Which statement about the description meta tag is accurate?",
     "options": [
-      "<title>",
-      "<h1>",
-      "<meta name=\"description\">"
+      "It guarantees the sentence shown under the title in search results.",
+      "It suggests a summary, and a search engine may write its own.",
+      "It keeps the page out of search results."
     ],
-    "answer": 0,
-    "explanation": "Title sets the tab text. H1 is the visible page heading, and the description is a summary for search engines."
+    "answer": 1,
+    "explanation": "The description is a suggestion. Search engines can replace it, and the robots meta tag is what controls indexing."
   },
   "challenge": {
     "prompt": "Write a complete document for a page called \"Field notes\". Set the language, charset, viewport, title, description, and an h1.",

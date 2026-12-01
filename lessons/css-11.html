@@ -79,23 +79,23 @@
 
         <section class="theory" aria-label="Lesson notes">
           <p>A responsive page starts with the small screen. Write the one-column layout first, then add a media query for wider screens. This keeps the phone layout simple instead of overriding a desktop layout.</p>
-          
-        <div class="code-block">
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">css</span></div>
-          <pre><code>.layout {
+          <pre><code>.page {
   display: grid;
   grid-template-columns: 1fr;
-  gap: 1.5rem;
+  gap: 1rem;
 }
 
-@media (min-width: 640px) {
-  .layout {
-    grid-template-columns: 2fr 1fr;
+@media (min-width: 720px) {
+  .page {
+    grid-template-columns: 3fr 1fr;
   }
 }</code></pre>
         </div>
-          <p>A media query applies its rules only when the condition is true. Min-width: 640px means 640 pixels and wider. Below that, the single column stays in place.</p>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Use em or rem in breakpoints when you can. They follow the reader font size, while pixels stay fixed.</p></aside>
+          <p>A media query applies its rules only when the condition is true. Min-width: 720px means 720 pixels and wider. Below that, the single column stays in place. Test just below, at, and just above the breakpoint; a query that works at 728px can still fail at 719px.</p>
+          <p>Choose the breakpoint where the content needs more room, not where a popular device happens to sit. In a media query, em and rem are based on the initial font size, not on a root font-size declaration later in your stylesheet, so a 40em query does not move when you style the page.</p>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Use em or rem in breakpoints when you can. They follow the reader initial font size, while pixels stay fixed.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -111,6 +111,10 @@
             <li>Add a media query for min-width: 640px.</li>
             <li>Inside the media query, set .layout grid-template-columns to 2fr 1fr.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>The base rule holds one column. The wider rule belongs inside @media (min-width: 640px).</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>
@@ -122,7 +126,7 @@
 
         <nav class="lesson-nav" aria-label="Lesson navigation">
           <a href="./css-10.html"><span class="lesson-nav-label">Previous</span><span>Place items on the grid</span></a>
-          <a class="lesson-nav-next" href="./css-12.html"><span class="lesson-nav-label">Next</span><span>Capstone: a responsive notes page</span></a>
+          <a class="lesson-nav-next" href="./css-12.html"><span class="lesson-nav-label">Next</span><span>Milestone: a responsive notes page</span></a>
         </nav>
       </article>
     </div>

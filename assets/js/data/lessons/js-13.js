@@ -23,7 +23,7 @@ export const lesson = {
   "minutes": 9,
   "xp": 25,
   "language": "js",
-  "preview": "<main>\n  <p id=\"first\">0</p>\n  <p id=\"second\">0</p>\n</main>",
+  "preview": "<main>\n  <p id=\"first\">0</p>\n  <p id=\"second\">0</p>\n  <p id=\"third\">0</p>\n</main>",
   "objective": "Create a makeCounter factory that returns an arrow function and remembers its count.",
   "theory": [
     {
@@ -45,28 +45,28 @@ export const lesson = {
     }
   ],
   "quiz": {
-    "question": "What does a closure keep access to?",
+    "question": "Two counters come from two makeCounter() calls. What does each returned function close over?",
     "options": [
-      "Only global variables",
-      "Variables from the scope where it was created",
-      "Only its own parameters"
+      "Its own count variable from its own call.",
+      "One shared global count.",
+      "The last counter created."
     ],
-    "answer": 1,
-    "explanation": "A closure keeps a reference to its outer scope, even after that outer function has returned."
+    "answer": 0,
+    "explanation": "Each call creates a fresh scope, so each returned function keeps its own count. A second call does not reset the first, and the two do not share state."
   },
   "challenge": {
-    "prompt": "Write makeCounter() with a private let count that starts at 0. It should return an arrow function that adds one and returns the count. Call it twice and show 1 and 2.",
+    "prompt": "Write makeCounter() with a private let count that starts at 0. It should return an arrow function that adds one and returns the count. Create two counters: call the first twice and the second once, and show 1, 2, and 1.",
     "requirements": [
       "Declare a function named makeCounter.",
       "Declare let count inside makeCounter.",
       "Return an arrow function.",
       "Increase count and return it from the arrow function.",
-      "Create next with makeCounter().",
-      "Write the first call to #first and the second call to #second."
+      "Create next with makeCounter() and other with a second makeCounter().",
+      "Write the first two next calls to #first and #second, and the other call to #third."
     ],
-    "starter": "const next = () => 0;\n\ndocument.querySelector('#first').textContent = String(next());\ndocument.querySelector('#second').textContent = String(next());",
-    "solution": "function makeCounter() {\n  let count = 0;\n  return () => {\n    count += 1;\n    return count;\n  };\n}\n\nconst next = makeCounter();\n\ndocument.querySelector('#first').textContent = String(next());\ndocument.querySelector('#second').textContent = String(next());",
-    "hint": "Count belongs inside makeCounter. The returned arrow function changes it. Each later call sees the updated value.",
+    "starter": "const next = () => 0;\n\ndocument.querySelector('#first').textContent = String(next());\ndocument.querySelector('#second').textContent = String(next());\ndocument.querySelector('#third').textContent = '0';",
+    "solution": "function makeCounter() {\n  let count = 0;\n  return () => {\n    count += 1;\n    return count;\n  };\n}\n\nconst next = makeCounter();\nconst other = makeCounter();\n\ndocument.querySelector('#first').textContent = String(next());\ndocument.querySelector('#second').textContent = String(next());\ndocument.querySelector('#third').textContent = String(other());",
+    "hint": "Count belongs inside makeCounter. The returned arrow function changes it. A second makeCounter() call creates a separate count, so the third output starts again at 1.",
     "tests": [
       {
         "label": "The first call returns 1.",
@@ -75,6 +75,10 @@ export const lesson = {
       {
         "label": "The second call returns 2.",
         "run": (({ doc }) => textOf(doc, "#second") === "2")
+      },
+      {
+        "label": "A separate counter starts again at 1.",
+        "run": (({ doc }) => textOf(doc, "#third") === "1")
       },
       {
         "label": "The returned function is an arrow function.",

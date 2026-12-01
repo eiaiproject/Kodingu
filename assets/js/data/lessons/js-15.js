@@ -23,49 +23,54 @@ export const lesson = {
   "minutes": 9,
   "xp": 25,
   "language": "js",
-  "preview": "<main>\n  <h1 id=\"title\">Draft</h1>\n  <p id=\"summary\">No summary.</p>\n</main>",
-  "objective": "Parse a JSON payload inside an async function and display its title and count.",
+  "preview": "<main>\n  <h1 id=\"title\">Draft</h1>\n  <p id=\"summary\">No summary.</p>\n  <p id=\"status\">No status.</p>\n</main>",
+  "objective": "Parse a JSON payload inside an async function and show loading, success, and failure states.",
   "theory": [
     {
       "type": "p",
-      "text": "JSON is a text format for data. JSON.parse turns text into a JavaScript value. JSON.stringify goes the other way. A network request returns a promise, a value that will arrive later."
+      "text": "JSON is a text format for data. JSON.parse turns text into a JavaScript value. JSON.stringify goes the other way. A network request returns a promise, an object that represents a value that will arrive later."
     },
     {
       "type": "code",
       "lang": "js",
-      "code": "const payload = '{\"title\":\"Field notes\",\"count\":3}';\n\nasync function show() {\n  const data = await Promise.resolve(JSON.parse(payload));\n  document.querySelector('#title').textContent = data.title;\n  document.querySelector('#summary').textContent = `${data.count} notes`;\n}\n\nshow();"
+      "code": "const payload = '{\"name\":\"Reading list\",\"total\":2}';\n\nasync function show() {\n  const status = document.querySelector('#status');\n  status.textContent = 'Loading...';\n\n  try {\n    const data = await Promise.resolve(JSON.parse(payload));\n    document.querySelector('#title').textContent = data.name;\n    document.querySelector('#summary').textContent = `${data.total} items`;\n    status.textContent = 'Loaded.';\n  } catch (error) {\n    status.textContent = 'Could not load the reading list.';\n  }\n}\n\nshow();"
     },
     {
       "type": "p",
-      "text": "An async function always returns a promise. Await pauses that function until the promise settles, without blocking the rest of the page. The code after await runs when the value is ready."
+      "text": "A promise starts pending. It settles as fulfilled with a value or rejected with a reason. Await pauses only the async function until the promise settles; the rest of the page can continue. The async function itself always returns a promise, even when its body has no return statement."
+    },
+    {
+      "type": "p",
+      "text": "A rejection is an error you must handle. try and catch around await catches both a rejected promise and a parse error. The status line makes the state visible: loading before the wait, loaded after success, a failure message in the catch."
     },
     {
       "type": "note",
-      "text": "JSON keys and string values use double quotes. JSON.parse throws on invalid text, so a real request belongs in a try and catch block."
+      "text": "Promise.resolve settles immediately, so this page teaches the shape of async code, not network timing. A real request can take seconds and can fail for reasons outside the JSON. Use the same try, catch, and status pattern, and test the failure path on purpose."
     }
   ],
   "quiz": {
     "question": "What does await do inside an async function?",
     "options": [
-      "It stops the whole page",
-      "It waits for a promise to settle",
-      "It converts text to JSON"
+      "It stops the whole page.",
+      "It pauses that function until the promise settles.",
+      "It converts text to JSON."
     ],
     "answer": 1,
-    "explanation": "Await pauses the async function until the promise resolves. Other page work can continue."
+    "explanation": "Await pauses the async function, not the page. Other work can continue while the promise is pending."
   },
   "challenge": {
-    "prompt": "Parse the payload JSON inside an async function. Await Promise.resolve with the parsed value, then write the title and \"3 notes\" into the page.",
+    "prompt": "Parse the payload JSON inside an async function. Set #status to \"Loading...\", await Promise.resolve with the parsed value inside a try, write the title and \"3 notes\", then set the status to \"Loaded.\" A catch should write \"Could not load the notes.\"",
     "requirements": [
       "Keep the payload string as valid JSON.",
       "Use JSON.parse to read the payload.",
-      "Write an async function that awaits Promise.resolve.",
-      "Set #title to the parsed title.",
-      "Set #summary to the count followed by \" notes\"."
+      "Write an async function that sets the loading status before the await.",
+      "Await Promise.resolve inside a try block.",
+      "Set #title to the parsed title and #summary to the count followed by \" notes\".",
+      "Set #status to \"Loaded.\" after success, and handle a failure in catch."
     ],
-    "starter": "const payload = '{\"title\":\"Field notes\",\"count\":3}';\n\ndocument.querySelector('#title').textContent = 'Draft';\ndocument.querySelector('#summary').textContent = 'No summary.';",
-    "solution": "const payload = '{\"title\":\"Field notes\",\"count\":3}';\n\nasync function show() {\n  const data = await Promise.resolve(JSON.parse(payload));\n  document.querySelector('#title').textContent = data.title;\n  document.querySelector('#summary').textContent = `${data.count} notes`;\n}\n\nshow();",
-    "hint": "Parse first, then await the resolved value. The two textContent lines use the parsed object.",
+    "starter": "const payload = '{\"title\":\"Field notes\",\"count\":3}';\n\nasync function show() {\n  const status = document.querySelector('#status');\n  status.textContent = 'Loading...';\n\n  const data = await JSON.parse(payload);\n  document.querySelector('#title').textContent = data.title;\n  document.querySelector('#summary').textContent = `${data.count} notes`;\n}\n\nshow();",
+    "solution": "const payload = '{\"title\":\"Field notes\",\"count\":3}';\n\nasync function show() {\n  const status = document.querySelector('#status');\n  status.textContent = 'Loading...';\n\n  try {\n    const data = await Promise.resolve(JSON.parse(payload));\n    document.querySelector('#title').textContent = data.title;\n    document.querySelector('#summary').textContent = `${data.count} notes`;\n    status.textContent = 'Loaded.';\n  } catch (error) {\n    status.textContent = 'Could not load the notes.';\n  }\n}\n\nshow();",
+    "hint": "The starter awaits a plain object, which is not a promise, and it has no catch. Wrap the parse and the writes in try, await the resolved value, and set the status in both paths.",
     "tests": [
       {
         "label": "The page shows the parsed title.",
@@ -76,12 +81,16 @@ export const lesson = {
         "run": (({ doc }) => textOf(doc, "#summary") === "3 notes")
       },
       {
+        "label": "The status ends as loaded.",
+        "run": (({ doc }) => textOf(doc, "#status") === "Loaded.")
+      },
+      {
         "label": "The source parses JSON.",
         "run": ({ raw }) => raw.includes('JSON.parse')
       },
       {
-        "label": "The source uses an async function and await.",
-        "run": ({ raw }) => raw.includes('async') && raw.includes('await')
+        "label": "The source uses an async function, await, and try/catch.",
+        "run": ({ raw }) => raw.includes('async') && raw.includes('await') && raw.includes('catch')
       }
     ]
   }

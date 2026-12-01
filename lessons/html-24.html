@@ -79,8 +79,7 @@
 
         <section class="theory" aria-label="Lesson notes">
           <p>One image file cannot suit both a phone and a wide screen. A large file wastes data on a phone. A small file looks soft on a large screen. The srcset attribute offers the browser a set to choose from.</p>
-          
-        <div class="code-block">
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">html</span></div>
           <pre><code>&lt;img
   src=&quot;field-notes.jpg&quot;
@@ -90,8 +89,10 @@
   width=&quot;960&quot;
   height=&quot;640&quot;&gt;</code></pre>
         </div>
-          <p>Each candidate carries its real width: 480w or 960w. The sizes attribute tells the browser how wide the image will be drawn. With both, the browser picks the smallest file that still looks sharp.</p>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Width and height on the image reserve space before the file loads. Without them the text below jumps when the image arrives.</p></aside>
+          <p>Each candidate carries its real width: 480w or 960w. The sizes attribute estimates how wide the image slot will be, so the browser can weigh that estimate against the screen density. A 2x phone may still choose the 960w file at a narrow width, because it needs more pixels for the same slot.</p>
+          <p>Sizes does not size the image. The rendered width comes from CSS or from the width and height attributes. If the layout gives the image a 40rem slot, the sizes rule should describe that slot, not a wish for a smaller box.</p>
+          <p>The three field-notes files are supplied at the site root, so the preview can load them without a network request. Open the image in a new tab to see its real dimensions.</p>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Width and height on the image reserve space before the file loads. Without them the text below jumps when the image arrives. The browser chooses a candidate; you cannot force one file from the markup alone.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -106,7 +107,12 @@
             <li>Include a sizes rule with max-width: 600px.</li>
             <li>Set alt to &quot;Open field notes on a desk&quot;.</li>
             <li>Set width=&quot;960&quot; and height=&quot;640&quot;.</li>
+            <li>Leave the rendered size to the HTML attributes; do not add a style or a CSS width.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>Both candidates go in one srcset attribute, separated by a comma. The sizes value starts with the narrow-screen rule.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>
@@ -118,7 +124,7 @@
 
         <nav class="lesson-nav" aria-label="Lesson navigation">
           <a href="./html-23.html"><span class="lesson-nav-label">Previous</span><span>Structured data with JSON-LD</span></a>
-          <a class="lesson-nav-next" href="./html-25.html"><span class="lesson-nav-label">Next</span><span>Video, audio, and captions</span></a>
+          <a class="lesson-nav-next" href="./html-25.html"><span class="lesson-nav-label">Next</span><span>Video and captions</span></a>
         </nav>
       </article>
     </div>

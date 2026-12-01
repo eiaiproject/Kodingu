@@ -79,14 +79,13 @@
 
         <section class="theory" aria-label="Lesson notes">
           <p>The code element marks a fragment of code inside a sentence. It does not keep line breaks. The pre element keeps whitespace and line breaks exactly as written.</p>
-          
-        <div class="code-block">
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">html</span></div>
           <pre><code>&lt;p&gt;Use the &lt;code&gt;alt&lt;/code&gt; attribute.&lt;/p&gt;
 &lt;pre&gt;&lt;code&gt;&amp;lt;img src=&quot;seal.svg&quot; alt=&quot;A vermilion square&quot;&amp;gt;&lt;/code&gt;&lt;/pre&gt;</code></pre>
         </div>
-          <p>To show a tag as text, escape the angle brackets. Write &amp;lt; for &lt; and &amp;gt; for &gt;. If you write a real tag inside pre, the browser parses it instead of showing it.</p>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Use kbd for a key and samp for program output. Use code for code.</p></aside>
+          <p>To show a tag as text, escape the angle brackets. Write &amp;lt; for &lt; and &amp;gt; for &gt;. An ampersand starts an entity, so write &amp;amp; for a literal ampersand. If you write a real tag inside pre, the browser still parses it as an element; pre preserves layout, not markup.</p>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Use kbd for a key and samp for program output. Use code for code. Escaping &amp;gt; is optional in text, but many authors escape both brackets for symmetry.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -94,13 +93,17 @@
             <h2 id="practice-heading">Your turn</h2>
             <span class="exercise-kicker">Challenge</span>
           </div>
-          <p class="challenge-prompt">Write a pre element containing a code element with the visible text &lt;h1&gt;Hello&lt;/h1&gt;. Escape the angle brackets.</p>
+          <p class="challenge-prompt">Write a pre element containing a code element with the visible text &lt;p class=&quot;note&quot;&gt;Field notes&lt;/p&gt;. Escape the angle brackets.</p>
           <ul class="requirements">
             <li>Use one pre element.</li>
             <li>Put one code element inside the pre.</li>
-            <li>The visible text is &lt;h1&gt;Hello&lt;/h1&gt;.</li>
-            <li>The raw source uses &amp;lt; and &amp;gt;.</li>
+            <li>The visible text is &lt;p class=&quot;note&quot;&gt;Field notes&lt;/p&gt;.</li>
+            <li>The raw source uses &amp;lt; and &amp;gt; for the angle brackets.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>Write &amp;lt; for &lt; and &amp;gt; for &gt;. The quotes inside the example stay as they are. Put the code element inside pre.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

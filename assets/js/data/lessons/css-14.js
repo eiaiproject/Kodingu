@@ -28,7 +28,7 @@ export const lesson = {
   "theory": [
     {
       "type": "p",
-      "text": "Normal flow places one block under the next. Positioning takes an element out of that flow when it needs to sit on top of something, like a badge on a card."
+      "text": "Normal flow places one block under the next. Position: relative keeps the element in flow and lets you offset it. Position: absolute removes it from flow and places it against a containing block, which is usually the nearest positioned ancestor."
     },
     {
       "type": "code",
@@ -37,22 +37,22 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "An absolutely positioned element is placed against its nearest positioned ancestor. Without position: relative on the container, the badge escapes to the page itself."
+      "text": "The nearest positioned ancestor is the common case, not the only one. A transformed ancestor, a grid area, or the initial containing block can also define the box. Without position: relative on the container, the badge can escape to the page itself."
     },
     {
       "type": "note",
-      "text": "Absolute positioning removes the element from flow, so reserve space for it another way. A badge in a corner is safe because it sits over the padding."
+      "text": "Absolute positioning removes the element from flow, so reserve space for it another way. A corner badge can overlap text at a narrow width, so check it with a long label and a small screen."
     }
   ],
   "quiz": {
-    "question": "Which position value makes a container the reference for an absolute child?",
+    "question": "An absolutely positioned badge has no positioned ancestor. What is its containing block?",
     "options": [
-      "static",
-      "relative",
-      "absolute"
+      "The initial containing block, usually the viewport.",
+      "The nearest article element, whatever its position.",
+      "The body element, but only if it has a class."
     ],
-    "answer": 1,
-    "explanation": "A positioned ancestor is the reference. relative keeps the element in flow and makes it that reference."
+    "answer": 0,
+    "explanation": "Without a positioned ancestor, the badge uses the initial containing block. The nearest positioned ancestor is the usual case, not a rule that always applies."
   },
   "challenge": {
     "prompt": "Make .wrap the positioning reference, then place .badge in its top right corner with absolute positioning.",

@@ -79,8 +79,7 @@
 
         <section class="theory" aria-label="Lesson notes">
           <p>A string is text between quotes or backticks. A template literal uses backticks and can hold an expression inside ${}. That keeps a sentence readable when it mixes fixed words and values.</p>
-          
-        <div class="code-block">
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">js</span></div>
           <pre><code>const course = &#39;HTML&#39;;
 const lesson = 2;
@@ -89,8 +88,8 @@ document.querySelector(&#39;#greeting&#39;).textContent = `${course} lesson ${le
 document.querySelector(&#39;#path&#39;).textContent =
   `/course/${course.toLowerCase()}/lesson-0${lesson}`;</code></pre>
         </div>
-          <p>Strings have methods. ToLowerCase returns a lowercase copy, and it does not change the original variable. Join a path with slashes and keep each part in the right case.</p>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Use a template literal when a sentence mixes values. Use a plain string when nothing is inserted.</p></aside>
+          <p>Strings have methods. toLowerCase returns a lowercase copy, and it does not change the original variable. Join a path with slashes and keep each part in the right case. A string is immutable: methods return a new string instead of editing the old one.</p>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Use a template literal when a sentence mixes values. Use a plain string when nothing is inserted. Do not pad a number by hand with a leading zero; use a two-digit value or teach padStart when the format is the point.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -98,14 +97,18 @@ document.querySelector(&#39;#path&#39;).textContent =
             <h2 id="practice-heading">Your turn</h2>
             <span class="exercise-kicker">Challenge</span>
           </div>
-          <p class="challenge-prompt">Create course as &quot;HTML&quot; and lesson as 2. Set the greeting to &quot;HTML lesson 2&quot; and the path to &quot;/course/html/lesson-02&quot;.</p>
+          <p class="challenge-prompt">Create course as &quot;HTML&quot; and lesson as 12. Set the greeting to &quot;HTML lesson 12&quot; and the path to &quot;/course/html/lesson-12&quot;.</p>
           <ul class="requirements">
             <li>Declare const course as &quot;HTML&quot;.</li>
-            <li>Declare const lesson as 2.</li>
+            <li>Declare const lesson as 12.</li>
             <li>Set #greeting with a template literal.</li>
             <li>Set #path with a lowercase course name.</li>
             <li>Use toLowerCase for the course part of the path.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>The greeting needs the course, a space, the word lesson, and the number. The path needs slashes and a lowercase course name.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

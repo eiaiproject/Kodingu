@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="light dark">
   <title>Errors that explain themselves · JavaScript · Kodingu</title>
-  <meta name="description" content="Catch a failing parse with try and catch, then tell the reader what happened. 8 min · JavaScript lesson from Kodingu.">
+  <meta name="description" content="Parse JSON on a success path and a failure path, and report what happened. 8 min · JavaScript lesson from Kodingu.">
   <meta name="robots" content="index, follow">
   <link rel="canonical" href="https://kodingu.pages.dev/lessons/js-11">
   <meta property="og:site_name" content="Kodingu">
@@ -13,14 +13,14 @@
   <meta property="og:type" content="article">
   <meta property="og:url" content="https://kodingu.pages.dev/lessons/js-11">
   <meta property="og:title" content="Errors that explain themselves · JavaScript · Kodingu">
-  <meta property="og:description" content="Catch a failing parse with try and catch, then tell the reader what happened. 8 min · JavaScript lesson from Kodingu.">
+  <meta property="og:description" content="Parse JSON on a success path and a failure path, and report what happened. 8 min · JavaScript lesson from Kodingu.">
   <meta property="og:image" content="https://kodingu.pages.dev/assets/og-image.png">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta property="og:image:alt" content="Kodingu, a quiet place to learn HTML, CSS, and JavaScript.">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Errors that explain themselves · JavaScript · Kodingu">
-  <meta name="twitter:description" content="Catch a failing parse with try and catch, then tell the reader what happened. 8 min · JavaScript lesson from Kodingu.">
+  <meta name="twitter:description" content="Parse JSON on a success path and a failure path, and report what happened. 8 min · JavaScript lesson from Kodingu.">
   <meta name="twitter:image" content="https://kodingu.pages.dev/assets/og-image.png">
   <meta name="theme-color" content="#F8F7F4" media="(prefers-color-scheme: light)">
   <meta name="theme-color" content="#181918" media="(prefers-color-scheme: dark)">
@@ -32,7 +32,7 @@
   <link rel="stylesheet" href="../assets/css/base.css">
   <link rel="stylesheet" href="../assets/css/app.css">
   <link rel="stylesheet" href="../assets/css/static.css">
-  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Errors that explain themselves","description":"Catch a failing parse with try and catch, then tell the reader what happened. 8 min · JavaScript lesson from Kodingu.","url":"https://kodingu.pages.dev/lessons/js-11","learningResourceType":"Lesson","educationalLevel":"Beginner","teaches":"Catch a failing parse with try and catch, then tell the reader what happened.","timeRequired":"PT8M","inLanguage":"en","isPartOf":{"@type":"Course","name":"JavaScript","url":"https://kodingu.pages.dev/course-js"},"provider":{"@type":"Organization","name":"Kodingu","url":"https://kodingu.pages.dev/"}}</script>
+  <script type="application/ld+json">{"@context":"https://schema.org","@type":"LearningResource","name":"Errors that explain themselves","description":"Parse JSON on a success path and a failure path, and report what happened. 8 min · JavaScript lesson from Kodingu.","url":"https://kodingu.pages.dev/lessons/js-11","learningResourceType":"Lesson","educationalLevel":"Beginner","teaches":"Parse JSON on a success path and a failure path, and report what happened.","timeRequired":"PT8M","inLanguage":"en","isPartOf":{"@type":"Course","name":"JavaScript","url":"https://kodingu.pages.dev/course-js"},"provider":{"@type":"Organization","name":"Kodingu","url":"https://kodingu.pages.dev/"}}</script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
@@ -73,26 +73,36 @@
           </div>
           <div class="goal">
             <span class="goal-label">Goal</span>
-            <p>Catch a failing parse with try and catch, then tell the reader what happened.</p>
+            <p>Parse JSON on a success path and a failure path, and report what happened.</p>
           </div>
         </header>
 
         <section class="theory" aria-label="Lesson notes">
-          <p>Some functions fail on bad input. JSON.parse throws when the text is not valid JSON. An uncaught throw stops the whole script, so every line after it never runs.</p>
-          
-        <div class="code-block">
+          <p>JSON is a text format for data, not JavaScript. Its keys and strings use double quotes, it has no comments or trailing commas, and it allows objects, arrays, strings, numbers, true, false, and null. JSON.parse turns that text into JavaScript values, or throws when the text does not follow the format.</p>
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">js</span></div>
           <pre><code>const result = document.querySelector(&#39;#result&#39;);
+const fallback = document.querySelector(&#39;#fallback&#39;);
+const good = &#39;{&quot;name&quot;:&quot;Reading list&quot;,&quot;total&quot;:2}&#39;;
+const bad = &#39;{ bad json&#39;;
 
 try {
-  JSON.parse(&#39;{ bad json&#39;);
-  result.textContent = &#39;Read the notes.&#39;;
+  const data = JSON.parse(good);
+  result.textContent = `${data.name}: ${data.total} items`;
 } catch (error) {
-  result.textContent = &#39;Could not read the notes.&#39;;
+  result.textContent = &#39;Could not read the good payload.&#39;;
+}
+
+try {
+  JSON.parse(bad);
+  fallback.textContent = &#39;The bad payload parsed.&#39;;
+} catch (error) {
+  fallback.textContent = `Fallback used: ${error.name}`;
 }</code></pre>
         </div>
-          <p>The try block holds the code that might fail. The catch block runs only when it does, and receives the error. The page keeps working either way.</p>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Catch what you can explain. An empty catch hides a real problem and leaves the reader with a page that silently does nothing.</p></aside>
+          <p>The try block holds the code that might fail. The catch block runs only when it does, and receives the error object. error.name is SyntaxError here and error.message describes the problem. An uncaught throw stops the current script path, so every line after it in that path never runs.</p>
+          <p>This page runs both paths in one script. The first parse succeeds and writes the name and total. The second fails and writes the fallback. A real page usually has one path per load; showing both here is how you can inspect the failure without breaking the page.</p>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Catch what you can explain. An empty catch hides a real problem and leaves the reader with a page that silently does nothing. If the failure has no useful recovery, say so in the UI and log the error.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -100,13 +110,17 @@ try {
             <h2 id="practice-heading">Your turn</h2>
             <span class="exercise-kicker">Challenge</span>
           </div>
-          <p class="challenge-prompt">Parse the broken JSON inside a try block. On success write &quot;Read the notes.&quot;, on failure write &quot;Could not read the notes.&quot; into #result.</p>
+          <p class="challenge-prompt">Parse the good payload and write &quot;Field notes: 3 notes&quot; into #result. Parse the broken payload, catch the failure, and write &quot;Fallback used: SyntaxError&quot; into #fallback.</p>
           <ul class="requirements">
-            <li>Use a try block around JSON.parse.</li>
-            <li>Add a catch block that receives the error.</li>
-            <li>Write &quot;Read the notes.&quot; when parsing succeeds.</li>
-            <li>Write &quot;Could not read the notes.&quot; when parsing fails.</li>
+            <li>Use a try and catch around JSON.parse(good).</li>
+            <li>Read the title and count from the parsed object.</li>
+            <li>Use a second try and catch around JSON.parse(bad).</li>
+            <li>On failure, include error.name in the fallback message.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>The good parse and its message go inside the first try. The bad parse and its message go inside the second. Read name from the error in the fallback.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

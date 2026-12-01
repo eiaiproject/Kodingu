@@ -78,22 +78,26 @@
         </header>
 
         <section class="theory" aria-label="Lesson notes">
-          <p>A condition is a question with a true or false answer. The if statement runs one block when the answer is true, and the else block when it is false.</p>
-          
-        <div class="code-block">
+          <p>A condition is a question with a true or false answer. A comparison such as completed &gt;= 3 produces a boolean. The if statement runs one block when the answer is true, and the else block when it is false.</p>
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">js</span></div>
-          <pre><code>const completed = 3;
-let label;
+          <pre><code>const finished = 2;
+const pending = 1;
 
-if (completed &gt;= 3) {
-  label = &#39;Keep going.&#39;;
+if (finished &gt;= 3) {
+  document.querySelector(&#39;#status&#39;).textContent = &#39;All done.&#39;;
 } else {
-  label = &#39;Start here.&#39;;
+  document.querySelector(&#39;#status&#39;).textContent = &#39;Keep going.&#39;;
 }
 
-document.querySelector(&#39;#status&#39;).textContent = label;</code></pre>
+if (pending &gt; 0 &amp;&amp; finished &lt; 10) {
+  document.querySelector(&#39;#draft&#39;).textContent = &#39;Draft in progress.&#39;;
+} else {
+  document.querySelector(&#39;#draft&#39;).textContent = &#39;No drafts.&#39;;
+}</code></pre>
         </div>
-          <p>The operator &gt;= means greater than or equal to. Use === to compare two values without converting their types. One = assigns a value, so it does not belong in a condition.</p>
+          <p>The operator &gt;= means greater than or equal to. Use === to compare two values without converting their types. One = assigns a value, so it does not belong in a condition. &amp;&amp; means both sides must be true; || means at least one must be.</p>
+          <p>One page can run both branches. The first condition is false, so its else block runs. The second is true because pending is 1, so the draft block runs. That is how you can check both paths in a single Run.</p>
           <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Keep each branch short. If a condition needs a long explanation, give it a name first.</p></aside>
         </section>
 
@@ -102,13 +106,19 @@ document.querySelector(&#39;#status&#39;).textContent = label;</code></pre>
             <h2 id="practice-heading">Your turn</h2>
             <span class="exercise-kicker">Challenge</span>
           </div>
-          <p class="challenge-prompt">Set completed to 3. If completed is at least 3, set #status to &quot;Keep going.&quot; Otherwise set it to &quot;Start here.&quot; Also set #count to &quot;3 lessons&quot;.</p>
+          <p class="challenge-prompt">Set completed to 3 and draft to 0. If completed is at least 3, set #status to &quot;Keep going.&quot;, otherwise &quot;Start here.&quot; If draft is greater than 0 and completed is under 10, set #draft to &quot;Draft in progress.&quot;, otherwise &quot;No drafts.&quot; Also set #count to &quot;3 lessons&quot;.</p>
           <ul class="requirements">
-            <li>Declare const completed as 3.</li>
-            <li>Use an if and an else.</li>
-            <li>Set #status to &quot;Keep going.&quot; when the condition is true.</li>
+            <li>Declare const completed as 3 and const draft as 0.</li>
+            <li>Use an if and an else for #status.</li>
+            <li>Use a second if and else with &amp;&amp; for #draft.</li>
+            <li>Set #status to &quot;Keep going.&quot; when the first condition is true.</li>
+            <li>Set #draft to &quot;No drafts.&quot; when the second condition is false.</li>
             <li>Set #count to &quot;3 lessons&quot;.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>Write one if/else for the status and another for the draft. The second condition joins two comparisons with &amp;&amp;.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

@@ -60,7 +60,7 @@ await runSeries([['Firefox', firefox], ['WebKit', webkit]], async ([name, type])
   await page.goto(`${server.url}/course-html`, { waitUntil: 'load' });
   await page.waitForSelector('details.module');
   const second = page.locator('details.module').nth(1);
-  await second.locator('summary').click();
+  await second.locator('summary.module-summary').click();
   check(await second.evaluate((node) => node.open), 'course: native module disclosure opens');
 
   await page.goto(`${server.url}/progress.html`, { waitUntil: 'load' });

@@ -7,7 +7,8 @@ export default [
       'node_modules/**',
       'assets/js/data/course-index.js',
       'assets/js/data/lessons/**',
-      'assets/js/core/icons.js'
+      'assets/js/core/icons.js',
+      '.curriculum-evidence/**'
     ]
   },
   js.configs.recommended,

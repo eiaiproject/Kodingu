@@ -28,7 +28,13 @@ export const lesson = {
   "theory": [
     {
       "type": "p",
-      "text": "An event is something that happens in the page, like a click or a key press. AddEventListener listens for one event on one element. When the event happens, the browser calls your function."
+      "text": "An event is something that happens in the page, like a click or a key press. addEventListener registers a listener for one event on one element. It stores the function now and calls it later, when the event happens."
+    },
+    {
+      "type": "diagram",
+      "name": "event-flow",
+      "caption": "One click through the listener",
+      "text": "The browser fires click, calls the registered listener once, the listener updates count, and textContent writes the new value. The next click repeats the same path."
     },
     {
       "type": "code",
@@ -37,22 +43,34 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "The count lives outside the listener so it keeps its value between clicks. Count += 1 adds one. String(count) turns the number into text before it goes into the page."
+      "text": "The count lives outside the listener so it keeps its value between clicks. count += 1 adds one. String(count) turns the number into text before it goes into the page. Without that, textContent would still convert the number, but the type would be implicit."
+    },
+    {
+      "type": "list",
+      "items": [
+        "0 clicks: the paragraph still says 0.",
+        "1 click: the listener runs once and the paragraph says 1.",
+        "2 clicks: the same listener runs again and the paragraph says 2."
+      ]
+    },
+    {
+      "type": "p",
+      "text": "The listener is registered once, but it can run many times. The preview is a snapshot taken after the script runs, so it shows the initial state and cannot keep a live click. Check dispatches real clicks in a fresh page and reports which scenario passed."
     },
     {
       "type": "note",
-      "text": "Do not call the listener when you add it. Pass the function itself, without parentheses after its name. The preview is a snapshot after the script runs, so use Check to test the click."
+      "text": "Do not call the listener when you add it. Pass the function itself, without parentheses after its name. addEventListener('click', handleClick()) calls handleClick immediately and passes its return value instead."
     }
   ],
   "quiz": {
-    "question": "Which method listens for a click on an element?",
+    "question": "Which line registers a click listener without calling the handler?",
     "options": [
-      "addEventListener",
-      "querySelector",
-      "textContent"
+      "button.addEventListener('click', handleClick);",
+      "button.addEventListener('click', handleClick());",
+      "button.addEventListener('click', handleClick(1));"
     ],
     "answer": 0,
-    "explanation": "AddEventListener registers a listener for an event such as click."
+    "explanation": "Pass the function value, with no parentheses. The other two call the handler during registration."
   },
   "challenge": {
     "prompt": "Start the count at 0. Each click on the Add one button should increase the number in #count by one.",

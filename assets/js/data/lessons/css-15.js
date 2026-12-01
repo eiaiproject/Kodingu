@@ -28,7 +28,7 @@ export const lesson = {
   "theory": [
     {
       "type": "p",
-      "text": "A transition moves a property from one value to another over time. One hundred and fifty milliseconds is enough to feel smooth without delaying the reader."
+      "text": "A transition moves a property from one value to another over time. A transform moves or scales the element without changing the layout of its neighbours. One hundred and fifty milliseconds is enough to feel smooth without delaying the reader."
     },
     {
       "type": "code",
@@ -37,33 +37,34 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "The hover rule only applies while the pointer is over the card. The media query applies when the operating system reports that the reader prefers less motion."
+      "text": "The hover rule only applies while the pointer is over the card, so a touch reader may never see it. The media query applies when the operating system reports that the reader prefers less motion. Removing only the transition leaves the jump; the reduced-motion rule should also remove the movement."
     },
     {
       "type": "note",
-      "text": "Transition the property that changes, not all of them. transition: all hides which properties are animating and can surprise the reader."
+      "text": "Transition the property that changes, not all of them. transition: all hides which properties are animating and can surprise the reader. Never put essential information only in a hover state."
     }
   ],
   "quiz": {
-    "question": "What does prefers-reduced-motion: reduce report?",
+    "question": "Beyond removing a transition, what should a prefers-reduced-motion rule do?",
     "options": [
-      "The browser cannot animate",
-      "The reader asked the system for less motion",
-      "The page is on a slow connection"
+      "Nothing; removing the transition is enough.",
+      "Add a longer animation so the change is easier to follow.",
+      "Remove the movement itself, so the card does not jump without a transition."
     ],
-    "answer": 1,
-    "explanation": "It reflects a system setting. Motion is still available; the page should offer a calmer version."
+    "answer": 2,
+    "explanation": "The preference asks for less motion, not for the same movement at a different speed. Remove the transform as well as the transition."
   },
   "challenge": {
-    "prompt": "Transition the transform of .card over 150ms, lift it 2px on hover, and remove the transition when the reader prefers reduced motion.",
+    "prompt": "Transition the transform of .card over 150ms, lift it 2px on hover, and remove both the transition and the movement when the reader prefers reduced motion.",
     "requirements": [
       "Give .card a transition on transform of 150ms.",
       "Lift .card:hover with translateY(-2px).",
-      "Inside a prefers-reduced-motion: reduce query, set .card transition to none."
+      "Inside a prefers-reduced-motion: reduce query, set .card transition to none.",
+      "In the same query, set .card transform to none so it does not move."
     ],
     "starter": ".card {\n  padding: 1rem;\n  border: 1px solid #d6cfc2;\n}\n\n.card:hover {\n  transform: none;\n}",
-    "solution": ".card {\n  padding: 1rem;\n  border: 1px solid #d6cfc2;\n  transition: transform 150ms ease;\n}\n\n.card:hover {\n  transform: translateY(-2px);\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .card {\n    transition: none;\n  }\n}",
-    "hint": "The transition belongs on the base rule. The media query wraps a second .card rule that turns it off.",
+    "solution": ".card {\n  padding: 1rem;\n  border: 1px solid #d6cfc2;\n  transition: transform 150ms ease;\n}\n\n.card:hover {\n  transform: translateY(-2px);\n}\n\n@media (prefers-reduced-motion: reduce) {\n  .card {\n    transition: none;\n    transform: none;\n  }\n}",
+    "hint": "The transition belongs on the base rule. The media query wraps a second .card rule that removes both the transition and the transform.",
     "tests": [
       {
         "label": "The card transitions transform over 150ms.",
@@ -78,6 +79,10 @@ export const lesson = {
       {
         "label": "Reduced motion removes the transition.",
         "run": (({ css: source }) => cssHas(source, ".card", "transition", "none", "prefers-reduced-motion: reduce"))
+      },
+      {
+        "label": "Reduced motion removes the movement as well.",
+        "run": (({ css: source }) => cssHas(source, ".card", "transform", "none", "prefers-reduced-motion: reduce"))
       }
     ]
   }

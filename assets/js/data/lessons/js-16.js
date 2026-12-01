@@ -23,12 +23,12 @@ export const lesson = {
   "minutes": 8,
   "xp": 25,
   "language": "js",
-  "preview": "<main>\n  <h1 id=\"title\">Draft</h1>\n  <p id=\"meta\">No meta.</p>\n  <p id=\"topics\">No topics.</p>\n</main>",
+  "preview": "<main>\n  <h1 id=\"title\">Draft</h1>\n  <p id=\"meta\">No meta.</p>\n  <p id=\"topics\">No topics.</p>\n  <p id=\"copy\">No copy.</p>\n</main>",
   "objective": "Destructure an object and an array, then collect the remaining topics with rest.",
   "theory": [
     {
       "type": "p",
-      "text": "Destructuring reads values out of an array or object and gives them names. An array matches by position. An object matches by property name."
+      "text": "Destructuring reads values out of an array or object and gives them names. An array matches by position. An object matches by property name. You can rename a property with a colon, as in const { title: heading } = lesson."
     },
     {
       "type": "code",
@@ -37,7 +37,7 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "The rest pattern collects the values that were not named. Spread does the opposite: it expands an array or object into a new one."
+      "text": "The rest pattern collects the values that were not named into a new array. Spread does the opposite: it expands an array or object into a new one. Rest appears on the left of an assignment; spread appears where a value is expected."
     },
     {
       "type": "code",
@@ -46,31 +46,32 @@ export const lesson = {
     },
     {
       "type": "note",
-      "text": "Spread makes a shallow copy. A nested object is still shared between the copy and the original, so change it on purpose."
+      "text": "Spread makes a shallow copy. A nested object is still shared between the copy and the original, so changing a nested property changes both. Copy the nested level too when the two must be independent."
     }
   ],
   "quiz": {
-    "question": "Which line reads the title property into a variable named title?",
+    "question": "What does a spread copy of an object do with a nested object?",
     "options": [
-      "const { title } = lesson;",
-      "const [ title ] = lesson;",
-      "const title = lesson[0];"
+      "It deep-clones every nested level.",
+      "It freezes the nested object.",
+      "It copies the reference, so the nested object is still shared."
     ],
-    "answer": 0,
-    "explanation": "Object destructuring uses braces and property names. Array destructuring uses brackets and positions."
+    "answer": 2,
+    "explanation": "Spread copies the top level. A nested object is copied by reference, so a change through either copy is visible in both."
   },
   "challenge": {
-    "prompt": "Destructure title and minutes from the lesson object. Destructure the first topic and the rest of the topics array. Show \"Destructuring\", \"8 minutes\", and \"html then css, js\" in the page.",
+    "prompt": "Destructure title and minutes from the lesson object. Destructure the first topic and the rest of the topics array. Show \"Destructuring\", \"8 minutes\", and \"html then css, js\". Then copy the lesson with spread and a new minutes value, and show the copy beside the original.",
     "requirements": [
       "Read title and minutes from lesson with object destructuring.",
       "Read the first topic and an array named rest with array destructuring.",
       "Write title into #title.",
       "Write \"8 minutes\" into #meta.",
-      "Write \"html then css, js\" into #topics."
+      "Write \"html then css, js\" into #topics.",
+      "Copy lesson with spread, override minutes to 9, and write \"copy 9 min, original 8 min\" into #copy."
     ],
-    "starter": "const lesson = { title: 'Destructuring', minutes: 8 };\nconst topics = ['html', 'css', 'js'];\n\ndocument.querySelector('#title').textContent = 'Draft';\ndocument.querySelector('#meta').textContent = 'No meta.';\ndocument.querySelector('#topics').textContent = 'No topics.';",
-    "solution": "const lesson = { title: 'Destructuring', minutes: 8 };\nconst topics = ['html', 'css', 'js'];\n\nconst { title, minutes } = lesson;\nconst [first, ...rest] = topics;\n\ndocument.querySelector('#title').textContent = title;\ndocument.querySelector('#meta').textContent = `${minutes} minutes`;\ndocument.querySelector('#topics').textContent = `${first} then ${rest.join(', ')}`;",
-    "hint": "Object destructuring uses braces and property names. Array destructuring uses brackets. Put three dots before the name that collects the rest.",
+    "starter": "const lesson = { title: 'Destructuring', minutes: 8 };\nconst topics = ['html', 'css', 'js'];\n\ndocument.querySelector('#title').textContent = 'Draft';\ndocument.querySelector('#meta').textContent = 'No meta.';\ndocument.querySelector('#topics').textContent = 'No topics.';\ndocument.querySelector('#copy').textContent = 'No copy.';",
+    "solution": "const lesson = { title: 'Destructuring', minutes: 8 };\nconst topics = ['html', 'css', 'js'];\n\nconst { title, minutes } = lesson;\nconst [first, ...rest] = topics;\nconst copy = { ...lesson, minutes: 9 };\n\ndocument.querySelector('#title').textContent = title;\ndocument.querySelector('#meta').textContent = `${minutes} minutes`;\ndocument.querySelector('#topics').textContent = `${first} then ${rest.join(', ')}`;\ndocument.querySelector('#copy').textContent =\n  `copy ${copy.minutes} min, original ${lesson.minutes} min`;",
+    "hint": "Object destructuring uses braces and property names. Array destructuring uses brackets. Put three dots before the name that collects the rest. For the copy, spread the object first, then override the one property.",
     "tests": [
       {
         "label": "The heading shows the destructured title.",
@@ -83,6 +84,10 @@ export const lesson = {
       {
         "label": "The topics line keeps the first topic and the rest.",
         "run": (({ doc }) => textOf(doc, "#topics") === "html then css, js")
+      },
+      {
+        "label": "The copy overrides minutes without changing the original.",
+        "run": (({ doc }) => textOf(doc, "#copy") === "copy 9 min, original 8 min")
       },
       {
         "label": "The script destructures the lesson object.",

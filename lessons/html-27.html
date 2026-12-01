@@ -79,8 +79,7 @@
 
         <section class="theory" aria-label="Lesson notes">
           <p>A fieldset groups form controls that belong together. Its legend gives the group a name. A screen reader announces that name when it reaches the group, so the listener knows what the choices are for.</p>
-          
-        <div class="code-block">
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">html</span></div>
           <pre><code>&lt;fieldset&gt;
   &lt;legend&gt;Contact preference&lt;/legend&gt;
@@ -90,7 +89,8 @@
   &lt;input id=&quot;contact-phone&quot; type=&quot;radio&quot; name=&quot;contact&quot; value=&quot;phone&quot;&gt;
 &lt;/fieldset&gt;</code></pre>
         </div>
-          <p>Both radio inputs share the name contact, so the browser treats them as one choice. Only one can be checked at a time. The value is the answer that would be sent with the form.</p>
+          <p>Both radio inputs share the name contact, so the browser treats them as one group. Only one can be checked at a time. The value is the answer that would be sent with the form.</p>
+          <p>Checkboxes are the opposite case. Each checkbox is an independent on or off choice, even when several share a name. Use radios for one answer from a set and checkboxes for zero or more answers.</p>
           <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>A label with a matching for attribute and an input id is clickable and has a clear accessible name. Do not use a paragraph as a label.</p></aside>
         </section>
 
@@ -108,6 +108,10 @@
             <li>Check the email choice by default.</li>
             <li>Add a button with type=&quot;submit&quot;.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>The fieldset surrounds the two labels and inputs. Both radios share the same name, which is what makes them one group. Put checked on the email input. The legend names the group, not either choice.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

@@ -79,16 +79,16 @@
 
         <section class="theory" aria-label="Lesson notes">
           <p>Some characters have a second meaning in HTML. A bare ampersand can begin an entity, and a less-than sign begins a tag. Write them as &amp;amp; and &amp;lt; when they are part of the text.</p>
-          
-        <div class="code-block">
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">html</span></div>
           <pre><code>&lt;p&gt;Tom &amp;amp; Jerry&lt;/p&gt;
 &lt;a href=&quot;notes/field-notes.html&quot;&gt;Field notes&lt;/a&gt;
 &lt;a href=&quot;mailto:hello@example.com&quot;&gt;Email&lt;/a&gt;
 &lt;img src=&quot;images/seal.svg&quot; alt=&quot;A vermilion seal&quot;&gt;</code></pre>
         </div>
-          <p>A relative path starts from the current page. notes/field-notes.html looks inside a notes folder. A mailto link opens the mail app instead of a page.</p>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Save the file as UTF-8 and declare charset=&quot;UTF-8&quot; in the head. URLs with spaces use %20, not a literal space.</p></aside>
+          <p>A relative path starts from the current page. notes/field-notes.html looks inside a notes folder. A mailto link opens the mail app instead of a page, and a fragment link starts with a hash and stays on the same page.</p>
+          <p>This lesson brings the course together: escaping, paths, URLs, and a real image. It is the end of the HTML course, not the end of practice. The guided project A recipe page uses the same skills on a new subject.</p>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Save the file as UTF-8 and declare charset=&quot;UTF-8&quot; in the head. URLs with spaces use %20, not a literal space. Paths are case-sensitive on most servers, even when your laptop ignores the difference.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -104,6 +104,10 @@
             <li>Add a mailto link to hello@example.com with the text &quot;Email&quot;.</li>
             <li>Add an image with src=&quot;images/seal.svg&quot; and alt=&quot;A vermilion seal&quot;.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>The paragraph uses the entity in the source. The two links have different href values, and the image path is relative to the page.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

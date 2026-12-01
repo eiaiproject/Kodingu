@@ -26,44 +26,49 @@ export const lesson = {
   "theory": [
     {
       "type": "p",
-      "text": "When someone pastes a link into a chat, the app builds a preview card. It reads Open Graph tags before it reads the page. Without them the card is a bare URL."
+      "text": "When someone pastes a link into a chat, the app may build a preview card. It looks for Open Graph tags in the page head. Without them the card is often a bare URL."
     },
     {
       "type": "code",
       "lang": "html",
-      "code": "<meta property=\"og:title\" content=\"Field notes from Kodingu\">\n<meta property=\"og:description\" content=\"Short notes about the web.\">\n<meta property=\"og:type\" content=\"article\">\n<meta property=\"og:image\" content=\"https://example.com/field-notes.png\">\n<meta name=\"twitter:card\" content=\"summary_large_image\">"
+      "code": "<meta property=\"og:title\" content=\"Field notes from Kodingu\">\n<meta property=\"og:description\" content=\"Short notes about the web.\">\n<meta property=\"og:type\" content=\"article\">\n<meta property=\"og:url\" content=\"https://example.com/notes\">\n<meta property=\"og:image\" content=\"https://example.com/field-notes.png\">\n<meta name=\"twitter:card\" content=\"summary_large_image\">"
     },
     {
       "type": "p",
-      "text": "Open Graph uses property, not name. The image must be an absolute URL, because the app reading it has no idea which folder the page lives in."
+      "text": "Open Graph uses property, not name. og:url is the canonical address of the page, and the image must be an absolute URL, because the app reading it has no idea which folder the page lives in."
+    },
+    {
+      "type": "p",
+      "text": "Apps choose what to show. Some fall back to the page title or to the first image, some ignore the tags, and some cache an old card for days. Open Graph improves the chance of a useful preview; it does not guarantee one."
     },
     {
       "type": "note",
-      "text": "The four tags here mirror the page: a title, a description, a type, and an image. Twitter reads its own card tag, and most apps fall back to the Open Graph tags when the Twitter ones are missing."
+      "text": "The tags here mirror the page: a title, a description, a type, an address, and an image. Twitter reads its own card tag, and many apps fall back to Open Graph when the Twitter tags are missing."
     }
   ],
   "quiz": {
-    "question": "Which attribute does an Open Graph tag use instead of name?",
+    "question": "Which tag gives a chat app the canonical address of the page it is previewing?",
     "options": [
-      "property",
-      "rel",
-      "itemprop"
+      "<link rel=\"canonical\">",
+      "<meta name=\"twitter:card\">",
+      "<meta property=\"og:url\" content=\"https://example.com/notes\">"
     ],
-    "answer": 0,
-    "explanation": "Open Graph tags use property. Microdata uses itemprop and links use rel."
+    "answer": 2,
+    "explanation": "og:url is the Open Graph address of the page. The canonical link is for search engines, and twitter:card chooses a card style."
   },
   "challenge": {
-    "prompt": "Add a preview card to the page head: an Open Graph title \"Field notes from Kodingu\", the description \"Short notes about the web.\", the type \"article\", an absolute image URL, and a large Twitter card.",
+    "prompt": "Add a preview card to the page head: an Open Graph title \"Field notes from Kodingu\", the description \"Short notes about the web.\", the type \"article\", the page address https://example.com/notes, an absolute image URL, and a large Twitter card.",
     "requirements": [
       "Add og:title with the value \"Field notes from Kodingu\".",
       "Add og:description with the value \"Short notes about the web.\".",
       "Add og:type with the value \"article\".",
+      "Add og:url with the value https://example.com/notes.",
       "Add og:image with an absolute https URL.",
       "Add twitter:card with the value \"summary_large_image\"."
     ],
     "starter": "<head>\n    <meta charset=\"UTF-8\">\n    <title>Field notes</title>\n    <meta name=\"description\" content=\"Short notes about the web.\">\n  </head>",
-    "solution": "<head>\n    <meta charset=\"UTF-8\">\n    <title>Field notes</title>\n    <meta name=\"description\" content=\"Short notes about the web.\">\n    <meta property=\"og:title\" content=\"Field notes from Kodingu\">\n    <meta property=\"og:description\" content=\"Short notes about the web.\">\n    <meta property=\"og:type\" content=\"article\">\n    <meta property=\"og:image\" content=\"https://example.com/field-notes.png\">\n    <meta name=\"twitter:card\" content=\"summary_large_image\">\n  </head>",
-    "hint": "Write og:title and the other Open Graph tags with property, then add one Twitter tag with name.",
+    "solution": "<head>\n    <meta charset=\"UTF-8\">\n    <title>Field notes</title>\n    <meta name=\"description\" content=\"Short notes about the web.\">\n    <meta property=\"og:title\" content=\"Field notes from Kodingu\">\n    <meta property=\"og:description\" content=\"Short notes about the web.\">\n    <meta property=\"og:type\" content=\"article\">\n    <meta property=\"og:url\" content=\"https://example.com/notes\">\n    <meta property=\"og:image\" content=\"https://example.com/field-notes.png\">\n    <meta name=\"twitter:card\" content=\"summary_large_image\">\n  </head>",
+    "hint": "Write og:title and the other Open Graph tags with property, then add one Twitter tag with name. The og:url value is the page address, not the image address.",
     "tests": [
       {
         "label": "The Open Graph title is \"Field notes from Kodingu\".",
@@ -76,6 +81,10 @@ export const lesson = {
       {
         "label": "The Open Graph type is \"article\".",
         "run": (({ doc }) => doc.querySelector("meta[property=\"og:type\"]")?.getAttribute("content") === "article")
+      },
+      {
+        "label": "The Open Graph URL is the page address.",
+        "run": (({ doc }) => doc.querySelector("meta[property=\"og:url\"]")?.getAttribute("content") === "https://example.com/notes")
       },
       {
         "label": "The Open Graph image is an absolute https URL.",

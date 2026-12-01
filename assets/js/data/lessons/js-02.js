@@ -37,34 +37,34 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "Strings have methods. ToLowerCase returns a lowercase copy, and it does not change the original variable. Join a path with slashes and keep each part in the right case."
+      "text": "Strings have methods. toLowerCase returns a lowercase copy, and it does not change the original variable. Join a path with slashes and keep each part in the right case. A string is immutable: methods return a new string instead of editing the old one."
     },
     {
       "type": "note",
-      "text": "Use a template literal when a sentence mixes values. Use a plain string when nothing is inserted."
+      "text": "Use a template literal when a sentence mixes values. Use a plain string when nothing is inserted. Do not pad a number by hand with a leading zero; use a two-digit value or teach padStart when the format is the point."
     }
   ],
   "quiz": {
-    "question": "What does ${} do inside a template literal?",
+    "question": "If lesson is 12, what does the expression `${lesson + 1}` insert?",
     "options": [
-      "It adds a comment.",
-      "It inserts the value of an expression.",
-      "It starts a new line."
+      "13",
+      "lesson + 1",
+      "121"
     ],
-    "answer": 1,
-    "explanation": "The braces hold an expression, and its value is inserted into the string."
+    "answer": 0,
+    "explanation": "The braces hold an expression, so the addition runs before the value is inserted. Without braces, the text would stay literal."
   },
   "challenge": {
-    "prompt": "Create course as \"HTML\" and lesson as 2. Set the greeting to \"HTML lesson 2\" and the path to \"/course/html/lesson-02\".",
+    "prompt": "Create course as \"HTML\" and lesson as 12. Set the greeting to \"HTML lesson 12\" and the path to \"/course/html/lesson-12\".",
     "requirements": [
       "Declare const course as \"HTML\".",
-      "Declare const lesson as 2.",
+      "Declare const lesson as 12.",
       "Set #greeting with a template literal.",
       "Set #path with a lowercase course name.",
       "Use toLowerCase for the course part of the path."
     ],
     "starter": "// Build the greeting and the path.\n\n",
-    "solution": "const course = 'HTML';\nconst lesson = 2;\n\ndocument.querySelector('#greeting').textContent = `${course} lesson ${lesson}`;\ndocument.querySelector('#path').textContent =\n  `/course/${course.toLowerCase()}/lesson-0${lesson}`;",
+    "solution": "const course = 'HTML';\nconst lesson = 12;\n\ndocument.querySelector('#greeting').textContent = `${course} lesson ${lesson}`;\ndocument.querySelector('#path').textContent =\n  `/course/${course.toLowerCase()}/lesson-${lesson}`;",
     "hint": "The greeting needs the course, a space, the word lesson, and the number. The path needs slashes and a lowercase course name.",
     "tests": [
       {
@@ -72,12 +72,12 @@ export const lesson = {
         "run": ({ error }) => !error
       },
       {
-        "label": "The greeting says \"HTML lesson 2\".",
-        "run": ({ doc }) => textOf(doc, '#greeting') === 'HTML lesson 2'
+        "label": "The greeting says \"HTML lesson 12\".",
+        "run": ({ doc }) => textOf(doc, '#greeting') === 'HTML lesson 12'
       },
       {
-        "label": "The path is \"/course/html/lesson-02\".",
-        "run": ({ doc }) => textOf(doc, '#path') === '/course/html/lesson-02'
+        "label": "The path is \"/course/html/lesson-12\".",
+        "run": ({ doc }) => textOf(doc, '#path') === '/course/html/lesson-12'
       },
       {
         "label": "The source uses a template literal.",

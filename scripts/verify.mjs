@@ -60,6 +60,31 @@ const EXPECTED_TOTALS = {
   js: { lessons: 19, xp: 490 }
 };
 
+const DIAGRAM_NAMES = new Set(['tree', 'box-model', 'flex-axes', 'event-flow']);
+
+const NEGATIVE_CASES = {
+  'js-01': {
+    from: 'count = count + 1;',
+    to: 'count = count;',
+    label: 'The summary says "4 notes".'
+  },
+  'js-10': {
+    from: 'item.textContent = topic;',
+    to: 'item.innerHTML = topic;',
+    label: 'The markup-like topic stays text instead of becoming an element.'
+  },
+  'js-17': {
+    from: "checked.join(' + ')",
+    to: "checked.join(', ')",
+    label: 'The checked topics are collected, not overwritten.'
+  },
+  'css-18': {
+    from: '  max-width: 100%;\n',
+    to: '',
+    label: 'The frame never exceeds its container.'
+  }
+};
+
 function heroCountsText() {
   const counts = courses.map((course) => {
     const count = getAllLessons(course).length;
@@ -93,6 +118,7 @@ function courseIndexShape(list) {
       id: module.id,
       title: module.title,
       description: module.description,
+      review: module.review || null,
       lessons: module.lessons.map((lesson) => ({
         id: lesson.id,
         title: lesson.title,
@@ -145,6 +171,31 @@ function checkCatalog() {
   assert(challengeXp === 185, `challenge XP totals 185 (found ${challengeXp})`);
 }
 
+function theoryProblems(theory) {
+  const problems = [];
+  for (const block of theory || []) {
+    if (!['p', 'h3', 'note', 'list', 'code', 'diagram'].includes(block.type)) {
+      problems.push(`unknown theory block ${block.type}`);
+    }
+    if (block.type === 'diagram' &&
+      (!DIAGRAM_NAMES.has(block.name) || !block.caption?.trim() || !block.text?.trim())) {
+      problems.push('incomplete concept diagram');
+    }
+  }
+  return problems;
+}
+
+function quizProblems(quiz) {
+  const problems = [];
+  if (!quiz || !Array.isArray(quiz.options)) {
+    problems.push('quiz');
+  } else if (!(quiz.answer >= 0 && quiz.answer < quiz.options.length)) {
+    problems.push('quiz answer out of range');
+  }
+  if (!quiz?.explanation) problems.push('quiz explanation');
+  return problems;
+}
+
 function lessonShapeProblems(lesson, language) {
   const problems = [];
   if (!lesson.title) problems.push('title');
@@ -152,11 +203,7 @@ function lessonShapeProblems(lesson, language) {
   if (!lesson.minutes) problems.push('minutes');
   if (!lesson.xp) problems.push('xp');
   if (!Array.isArray(lesson.theory) || !lesson.theory.length) problems.push('theory');
-  if (!lesson.quiz || !Array.isArray(lesson.quiz.options)) problems.push('quiz');
-  if (lesson.quiz && !(lesson.quiz.answer >= 0 && lesson.quiz.answer < lesson.quiz.options.length)) {
-    problems.push('quiz answer out of range');
-  }
-  if (!lesson.quiz?.explanation) problems.push('quiz explanation');
+  problems.push(...theoryProblems(lesson.theory), ...quizProblems(lesson.quiz));
   if ((language === 'css' || language === 'js') && !lesson.preview) problems.push('preview');
   return problems;
 }
@@ -176,6 +223,85 @@ function challengeShapeProblems(challenge) {
   return problems;
 }
 
+function checkCurriculumContract() {
+  console.log('\nCurriculum contract');
+  const expectedLessonIds = [
+    ...Array.from({ length: 32 }, (_, index) => `html-${String(index + 1).padStart(2, '0')}`),
+    ...Array.from({ length: 19 }, (_, index) => `css-${String(index + 1).padStart(2, '0')}`),
+    ...Array.from({ length: 19 }, (_, index) => `js-${String(index + 1).padStart(2, '0')}`)
+  ];
+  assert(
+    JSON.stringify(lessons.map(({ lesson }) => lesson.id)) === JSON.stringify(expectedLessonIds),
+    'lesson IDs and order stay stable'
+  );
+
+  const moduleIds = courses.flatMap((course) => course.modules.map((module) => module.id));
+  assert(
+    moduleIds.length === 17 && new Set(moduleIds).size === 17,
+    `17 modules with unique IDs (found ${moduleIds.length})`
+  );
+
+  const allModules = courses.flatMap((course) => course.modules);
+  const reviews = allModules.filter((module) => module.review);
+  const badReviews = reviews.filter(
+    (module) => typeof module.review.prompt !== 'string' ||
+      !module.review.prompt.trim() ||
+      typeof module.review.answer !== 'string' ||
+      !module.review.answer.trim()
+  );
+  assert(
+    reviews.length === allModules.length && !badReviews.length,
+    `all ${allModules.length} modules offer a review prompt and answer (found ${reviews.length})`,
+    badReviews.map((module) => module.id).join(', ')
+  );
+
+  for (const course of courses) {
+    const answers = getAllLessons(course).map((lesson) => lesson.quiz.answer);
+    const counts = [0, 0, 0];
+    for (const answer of answers) counts[answer] += 1;
+    assert(
+      counts.every((count) => count >= 5 && count <= 12),
+      `${course.title}: quiz answer positions are balanced (${counts.join('/')})`
+    );
+    let run = 1;
+    let longest = 1;
+    for (let index = 1; index < answers.length; index += 1) {
+      run = answers[index] === answers[index - 1] ? run + 1 : 1;
+      longest = Math.max(longest, run);
+    }
+    assert(
+      longest <= 4,
+      `${course.title}: no quiz answer position repeats more than four times (found ${longest})`
+    );
+  }
+
+  const overall = [0, 0, 0];
+  for (const { lesson } of lessons) overall[lesson.quiz.answer] += 1;
+  assert(
+    overall.every((count) => count >= 20 && count <= 27),
+    `overall quiz answer positions stay within 20 to 27 (${overall.join('/')})`
+  );
+
+  const diagrams = lessons.flatMap(({ lesson }) =>
+    lesson.theory.filter((block) => block.type === 'diagram')
+  );
+  assert(
+    diagrams.length === 4 && diagrams.every((block) => block.text.length > 40),
+    `four concept diagrams carry a text alternative (found ${diagrams.length})`
+  );
+
+  const badOptions = lessons.filter(({ lesson }) =>
+    lesson.quiz.options.length !== 3 ||
+    new Set(lesson.quiz.options).size !== lesson.quiz.options.length ||
+    lesson.quiz.options.some((option) => typeof option !== 'string' || !option.trim())
+  );
+  assert(
+    !badOptions.length,
+    'every quiz has three distinct, non-empty options',
+    badOptions.map(({ lesson }) => lesson.id).join(', ')
+  );
+}
+
 function checkLessonContent() {
   let tests = 0;
   for (const { course, lesson } of lessons) {
@@ -188,9 +314,9 @@ function checkLessonContent() {
     assert(!problems.length, `${lesson.id} is complete`, problems.join(', '));
     tests += (challenge.tests || []).length;
   }
-  assert(tests === 337, `337 automated checks in lesson content (found ${tests})`);
+  assert(tests === 385, `385 automated checks in lesson content (found ${tests})`);
   const challengeTests = extraChallenges.reduce((sum, challenge) => sum + challenge.tests.length, 0);
-  assert(tests + challengeTests === 371, `371 checks across lessons and challenges (found ${tests + challengeTests})`);
+  assert(tests + challengeTests === 419, `419 checks across lessons and challenges (found ${tests + challengeTests})`);
 }
 
 function checkProjects() {
@@ -277,6 +403,7 @@ async function checkLessonDataModules() {
 async function checkData() {
   checkCourseIndex();
   checkCatalog();
+  checkCurriculumContract();
   checkLessonContent();
   checkProjects();
   checkChallenges();
@@ -452,6 +579,30 @@ async function runLesson(page, base, course, lesson) {
 
   const violations = await page.evaluate(() => window.__cspViolations || []);
   assert(!violations.length, `${lesson.id}: no CSP violations`, violations.join(' | '));
+
+  const negative = NEGATIVE_CASES[lesson.id];
+  if (negative) {
+    const mutated = lesson.challenge.solution.replace(negative.from, negative.to);
+    assert(
+      mutated !== lesson.challenge.solution,
+      `${lesson.id}: the negative case mutates the authored solution`,
+      negative.from
+    );
+    await openStage(page, 'code');
+    await setEditor(page, '#editor-code', mutated);
+    await page.click('#check-code');
+    await page.waitForSelector('.check-item.is-fail', { timeout: 15000 });
+    const negativeSummary = await page.$eval('#checks-summary', (node) => node.textContent.trim());
+    const negativeFailures = await page.$$eval('.check-item.is-fail', (nodes) =>
+      nodes.map((node) => node.textContent.replace(/\s+/g, ' ').trim())
+    );
+    assert(
+      /^\d+ of \d+ passed$/.test(negativeSummary) &&
+        negativeFailures.some((text) => text.includes(negative.label)),
+      `${lesson.id}: a wrong solution fails the expected check`,
+      `summary "${negativeSummary}", failures ${negativeFailures.join(' | ')}`
+    );
+  }
 }
 
 async function runChallenge(page, base, challenge) {
@@ -1305,7 +1456,9 @@ async function checkCoursePage(page, base, course) {
     first: document.querySelector('.lesson-num')?.textContent.trim() || '',
     last: [...document.querySelectorAll('.lesson-num')].at(-1)?.textContent.trim() || '',
     next: document.querySelector('.course-side-next')?.textContent.trim() || '',
-    busy: document.querySelector('#course-content')?.getAttribute('aria-busy')
+    busy: document.querySelector('#course-content')?.getAttribute('aria-busy'),
+    reviews: document.querySelectorAll('.module-review').length,
+    reviewPrompt: document.querySelector('.module-review-prompt')?.textContent.trim() || ''
   }));
   assert(
     response?.status() === 200 && heading === course.title && rows === expectedRows,
@@ -1320,6 +1473,11 @@ async function checkCoursePage(page, base, course) {
   assert(
     modules.first === '01' && modules.last === String(expectedRows).padStart(2, '0') && modules.next.length > 0,
     `course ${course.id}: lesson numbers are global and the next action is named`,
+    JSON.stringify(modules)
+  );
+  assert(
+    modules.reviews === course.modules.length && modules.reviewPrompt.length > 20,
+    `course ${course.id}: every module offers a review prompt`,
     JSON.stringify(modules)
   );
 }
@@ -1373,6 +1531,7 @@ async function checkPages(page, base) {
     '/projects.html',
     '/progress.html',
     '/certificate.html?course=html',
+    '/guides/your-own-website.html',
     '/404.html'
   ];
   await runSeries(pages, async (path) => {
@@ -1389,6 +1548,29 @@ async function checkPages(page, base) {
   await checkCoursePages(page, base);
   await checkSkipLink(page, base, '/index.html', 'home');
   await checkSkipLink(page, base, '/lessons/html-01.html', 'static lesson');
+
+  await page.goto(`${base}/guides/your-own-website.html`, { waitUntil: 'load' });
+  const guide = await page.evaluate(() => ({
+    h1: document.querySelector('h1')?.textContent.trim() || '',
+    codeBlocks: document.querySelectorAll('pre code').length,
+    moduleScripts: document.querySelectorAll('script[type="module"]').length,
+    code: [...document.querySelectorAll('pre code')].map((node) => node.textContent).join('\n'),
+    progressLink: Boolean(document.querySelector('a[href="../progress.html"]'))
+  }));
+  assert(
+    guide.h1 === 'From Kodingu to your own website' &&
+      guide.codeBlocks >= 3 &&
+      guide.moduleScripts === 0 &&
+      guide.code.includes('styles.css') &&
+      guide.code.includes("addEventListener('click'") &&
+      guide.progressLink,
+    'guide: three-file example and its file references render without JavaScript',
+    JSON.stringify({ ...guide, code: undefined })
+  );
+
+  await page.goto(`${base}/progress.html`, { waitUntil: 'domcontentloaded' });
+  const guideLink = await page.locator('a[href="guides/your-own-website.html"]').count();
+  assert(guideLink === 1, 'progress: the standalone website guide is reachable', String(guideLink));
 
   await page.goto(`${base}/404.html`, { waitUntil: 'domcontentloaded' });
   const emptyLinks = await page.$$eval('a', (links) =>
@@ -1736,8 +1918,19 @@ async function checkSeo(base) {
   );
   assert(
     sampleLesson.includes('<h1>A page is a tree</h1>') &&
-      sampleLesson.includes('HTML gives a page its structure.'),
+      sampleLesson.includes('A tag is the text between angle brackets'),
     'static lesson: the heading and theory are present without JavaScript'
+  );
+  assert(
+    sampleLesson.includes('class="concept-diagram diagram-tree"') &&
+      sampleLesson.includes('The document tree for the example') &&
+      sampleLesson.includes('html contains head and body'),
+    'static lesson: a concept diagram renders with its text alternative'
+  );
+  assert(
+    sampleLesson.includes('class="static-hint"') &&
+      sampleLesson.includes('Start with the outer frame'),
+    'static lesson: the challenge hint is available without JavaScript'
   );
   assert(
     !sampleLesson.includes('type="module"') && sampleLesson.includes('assets/css/static.css'),
@@ -1776,7 +1969,11 @@ async function checkSeo(base) {
 
   const sitemap = await (await fetch(`${base}/sitemap.xml`)).text();
   const locations = [...sitemap.matchAll(/<loc>([^<]+)<\/loc>/g)].map((match) => match[1]);
-  assert(locations.length === 77, `sitemap lists 77 URLs (found ${locations.length})`);
+  assert(locations.length === 78, `sitemap lists 78 URLs (found ${locations.length})`);
+  assert(
+    locations.includes(`${ORIGIN}/guides/your-own-website`),
+    'sitemap includes the standalone website guide'
+  );
   assert(
     !sitemap.includes('/progress') &&
       !sitemap.includes('/project?') &&

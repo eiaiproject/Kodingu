@@ -78,22 +78,21 @@
         </header>
 
         <section class="theory" aria-label="Lesson notes">
-          <p>Grid items land in the next open cell, row by row. You can place one item by hand. Grid-column: 1 / -1 starts at the first column line and ends at the last one, so the item spans the full row.</p>
-          
-        <div class="code-block">
+          <p>Grid items land in the next open cell, row by row. You can place one item by hand. Grid-column: 1 / -1 starts at the first column line and ends at the last one, so the item spans the full explicit grid. Lines are not tracks: a two-column grid has three column lines.</p>
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">css</span></div>
-          <pre><code>.grid {
+          <pre><code>.panel {
   display: grid;
-  grid-template-columns: 1fr 2fr;
-  gap: 1rem;
+  grid-template-columns: 1fr 3fr;
+  gap: 0.5rem;
 }
 
-.wide {
+.banner {
   grid-column: 1 / -1;
 }</code></pre>
         </div>
-          <p>The first column takes one share and the second takes two. The header spans both, then the side and main sections fill the next row in that order.</p>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Line numbers start at 1. The last line is -1. Spanning 1 / -1 works even when the number of columns changes later.</p></aside>
+          <p>The first column takes one share and the second takes three. The banner spans both, then the side and main sections fill the next row in that order. Items beyond the explicit rows land in implicit rows, which the grid creates as needed.</p>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Line numbers start at 1. The last line is -1. Spanning 1 / -1 works even when the number of columns changes later, but it only covers the explicit grid.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -109,6 +108,10 @@
             <li>Set gap to 1rem.</li>
             <li>Make .wide span from the first line to the last line.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>The header gets its own .wide rule. Grid-column: 1 / -1 spans the full grid.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>

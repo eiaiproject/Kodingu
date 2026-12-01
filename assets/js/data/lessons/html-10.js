@@ -26,7 +26,7 @@ export const lesson = {
   "theory": [
     {
       "type": "p",
-      "text": "HTML has elements that describe the role of a block. Header introduces a page or a section. Nav holds major navigation. Main holds the main content. Footer closes a page or a section. Article is a self-contained piece. Section is a thematic group with a heading."
+      "text": "HTML has elements that describe the role of a block. Header introduces a page or a section. Nav holds major navigation, not every group of links. Main holds the main content. Footer closes a page or a section. Article is a self-contained piece. Section is a thematic group with a heading."
     },
     {
       "type": "code",
@@ -35,38 +35,39 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "A page has one main element. Header and footer can wrap the whole page or one article. An article can stand on its own; a section usually needs a heading and belongs to a larger piece."
+      "text": "A page has one main element. Header and footer can wrap the whole page or one article. An article can stand on its own; a section usually needs a heading and belongs to a larger piece. The div element carries no meaning, so it is the last choice, not the first."
     },
     {
       "type": "note",
-      "text": "Use a div only when no semantic element fits. A page full of divs is harder to navigate with a screen reader."
+      "text": "The outline matters more than the number of elements. A reader who jumps between landmarks should be able to tell where the page starts, where the content is, and where it ends."
     }
   ],
   "quiz": {
-    "question": "Which element holds the main content and should appear once?",
+    "question": "Three independent posts share one page. Each has a title and its own content. Which element wraps each post?",
     "options": [
-      "<main>",
+      "<article>",
       "<section>",
-      "<article>"
+      "<div>"
     ],
     "answer": 0,
-    "explanation": "Main holds the main content and appears once. Section and article can repeat."
+    "explanation": "Article marks a self-contained piece that could stand alone. Section groups content inside something larger, and div adds no meaning."
   },
   "challenge": {
-    "prompt": "Build a page with a header containing an h1 \"Field notes\", a main containing an article with an h2 \"A page is a tree\" and a paragraph, and a footer containing \"Kodingu\".",
+    "prompt": "Build the page for a reading room: a header with an h1, a main holding one article with an h2 and a paragraph, and a footer. Name the page \"Reading room\".",
     "requirements": [
-      "Use one header with an h1.",
+      "Use one header with an h1 that says \"Reading room\".",
       "Use one main with one article inside it.",
       "Put an h2 and a p inside the article.",
-      "Use one footer with the text \"Kodingu\"."
+      "Use one footer with the text \"Kodingu\".",
+      "Do not wrap the page in a div when a semantic element fits."
     ],
-    "starter": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Semantic sections</title>\n  </head>\n  <body>\n\n  </body>\n</html>",
-    "solution": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Semantic sections</title>\n  </head>\n  <body>\n    <header>\n      <h1>Field notes</h1>\n    </header>\n    <main>\n      <article>\n        <h2>A page is a tree</h2>\n        <p>Structure comes before style.</p>\n      </article>\n    </main>\n    <footer>\n      <p>Kodingu</p>\n    </footer>\n  </body>\n</html>",
-    "hint": "The article goes inside main. The header and footer are siblings of main.",
+    "starter": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Reading room</title>\n  </head>\n  <body>\n\n  </body>\n</html>",
+    "solution": "<!DOCTYPE html>\n<html lang=\"en\">\n  <head>\n    <meta charset=\"UTF-8\">\n    <title>Reading room</title>\n  </head>\n  <body>\n    <header>\n      <h1>Reading room</h1>\n    </header>\n    <main>\n      <article>\n        <h2>A quiet page</h2>\n        <p>Read the notes before the index.</p>\n      </article>\n    </main>\n    <footer>\n      <p>Kodingu</p>\n    </footer>\n  </body>\n</html>",
+    "hint": "The article goes inside main. The header and footer are siblings of main, not children of it.",
     "tests": [
       {
-        "label": "The header contains the h1 \"Field notes\".",
-        "run": ({ doc }) => textOf(doc, 'header h1') === 'Field notes'
+        "label": "The header contains the h1 \"Reading room\".",
+        "run": ({ doc }) => textOf(doc, 'header h1') === 'Reading room'
       },
       {
         "label": "There is exactly one main element.",
@@ -77,8 +78,8 @@ export const lesson = {
         "run": ({ doc }) => Boolean(doc.querySelector('main article'))
       },
       {
-        "label": "The article contains the h2 \"A page is a tree\".",
-        "run": ({ doc }) => textOf(doc, 'main article h2') === 'A page is a tree'
+        "label": "The article contains the h2 \"A quiet page\".",
+        "run": ({ doc }) => textOf(doc, 'main article h2') === 'A quiet page'
       },
       {
         "label": "The article contains a paragraph.",
@@ -87,6 +88,10 @@ export const lesson = {
       {
         "label": "The footer says \"Kodingu\".",
         "run": ({ doc }) => textOf(doc, 'footer') === 'Kodingu'
+      },
+      {
+        "label": "The page does not wrap its regions in a div.",
+        "run": ({ doc }) => doc.querySelectorAll('body > div').length === 0
       }
     ]
   }

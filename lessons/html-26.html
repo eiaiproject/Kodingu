@@ -78,9 +78,8 @@
         </header>
 
         <section class="theory" aria-label="Lesson notes">
-          <p>A landmark is a region with a name a screen reader can jump to. The elements header, nav, main, and footer create landmarks without any attributes.</p>
-          
-        <div class="code-block">
+          <p>A landmark is a region a screen reader can jump to. The elements header, nav, main, and footer create landmarks without any attributes. A header or footer inside an article describes that article, not the whole page; a top-level one describes the page.</p>
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">html</span></div>
           <pre><code>&lt;a class=&quot;skip-link&quot; href=&quot;#main&quot;&gt;Skip to content&lt;/a&gt;
 &lt;header&gt;
@@ -94,7 +93,8 @@
 &lt;/main&gt;
 &lt;footer&gt;&lt;p&gt;Written in the browser.&lt;/p&gt;&lt;/footer&gt;</code></pre>
         </div>
-          <p>The skip link is the first thing a keyboard user reaches. It jumps past the navigation to the main region. The main element needs an id so the link has somewhere to land.</p>
+          <p>The skip link is the first focusable element in the body, so a keyboard user reaches it before the navigation. It jumps past the menu to the main region. The main element needs an id so the link has somewhere to land.</p>
+          <p>A nav needs a label only when there is more than one navigation region. aria-label=&quot;Main&quot; names this one, so a screen reader can tell it apart from a footer navigation.</p>
           <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Only one main region belongs on a page. A second main makes the shortcut ambiguous. Header and footer can repeat if they belong to separate articles.</p></aside>
         </section>
 
@@ -111,6 +111,10 @@
             <li>Include a main element with id=&quot;main&quot; and an h1 inside it.</li>
             <li>Include a footer element.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>The skip link goes first in the body. The main element keeps its id and holds the h1.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>
@@ -121,7 +125,7 @@
         </section>
 
         <nav class="lesson-nav" aria-label="Lesson navigation">
-          <a href="./html-25.html"><span class="lesson-nav-label">Previous</span><span>Video, audio, and captions</span></a>
+          <a href="./html-25.html"><span class="lesson-nav-label">Previous</span><span>Video and captions</span></a>
           <a class="lesson-nav-next" href="./html-27.html"><span class="lesson-nav-label">Next</span><span>Group related fields</span></a>
         </nav>
       </article>

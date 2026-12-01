@@ -24,47 +24,57 @@ export const lesson = {
   "xp": 25,
   "language": "js",
   "preview": "<main>\n  <h1 id=\"title\">Draft</h1>\n  <p id=\"summary\">No summary.</p>\n</main>",
-  "objective": "Group related values in an object and read them by name.",
+  "objective": "Group related values in an object and read them by name with a dot and a computed key.",
   "theory": [
     {
       "type": "p",
-      "text": "An object groups values under names. A lesson has a title, a length, and an address, and those three belong together. An array would make you remember the position of each one."
+      "text": "An object groups values under names. A book has a title and a page count, and those two belong together. An array would make you remember the position of each one."
     },
     {
       "type": "code",
       "lang": "js",
-      "code": "const lesson = {\n  title: 'Objects',\n  minutes: 9\n};\n\ndocument.querySelector('#title').textContent = lesson.title;\ndocument.querySelector('#summary').textContent = `${lesson.minutes} minutes`;"
+      "code": "const book = {\n  title: 'CSS',\n  pages: 12\n};\n\ndocument.querySelector('#title').textContent = book.title;\ndocument.querySelector('#summary').textContent = `${book.pages} pages`;"
     },
     {
       "type": "p",
-      "text": "The dot reads a property by name. A template literal inserts the value into a sentence. The object stays one value, so it can be passed to a function without losing the parts."
+      "text": "The dot reads a property by its literal name. Brackets also read a property, but they evaluate the expression first, so a variable can hold the key. The object stays one value, so it can be passed to a function without losing the parts."
+    },
+    {
+      "type": "code",
+      "lang": "js",
+      "code": "const book = {\n  title: 'CSS',\n  pages: 12\n};\n\nconst field = 'pages';\n\nconsole.log(book.title);    // CSS\nconsole.log(book[field]);   // 12"
+    },
+    {
+      "type": "p",
+      "text": "An object declared with const can still have its properties changed: book.pages = 14 is allowed. Const protects the binding, not the contents. Reading a missing property gives undefined, not an error."
     },
     {
       "type": "note",
-      "text": "Use a trailing comma after the last property. It makes the next change a one line diff instead of a two line one."
+      "text": "Use a trailing comma after the last property. It makes the next change a one line diff instead of a two line one. A template literal inserts the value into a sentence."
     }
   ],
   "quiz": {
-    "question": "How do you read the title property of an object named lesson?",
+    "question": "A variable key holds the string \"minutes\". Which expression reads that property from lesson?",
     "options": [
-      "lesson(title)",
-      "lesson.title",
-      "lesson[title]"
+      "lesson.key",
+      "lesson[key]",
+      "lesson(key)"
     ],
     "answer": 1,
-    "explanation": "The dot reads a property by its name. lesson[title] would look up a variable named title."
+    "explanation": "Brackets evaluate the key expression. lesson.key would look for a literal property named key, and parentheses would try to call the object."
   },
   "challenge": {
-    "prompt": "Create an object named lesson with a title of \"Objects\" and minutes of 9, then write both values into the page.",
+    "prompt": "Create an object named lesson with a title of \"Objects\" and minutes of 9. Read the title with a dot and the minutes through a variable key, then write both values into the page.",
     "requirements": [
       "Declare a const named lesson with a title property of \"Objects\".",
       "Give the object a minutes property of 9.",
+      "Declare a const named field with the value \"minutes\".",
       "Set #title to lesson.title.",
-      "Set #summary to \"9 minutes\" using lesson.minutes."
+      "Set #summary to \"9 minutes\" using lesson[field]."
     ],
     "starter": "const lesson = {};\n\ndocument.querySelector('#title').textContent = 'Draft';\ndocument.querySelector('#summary').textContent = 'No summary.';",
-    "solution": "const lesson = {\n  title: 'Objects',\n  minutes: 9\n};\n\ndocument.querySelector('#title').textContent = lesson.title;\ndocument.querySelector('#summary').textContent = `${lesson.minutes} minutes`;",
-    "hint": "Write the two properties between the braces, then read them with a dot in the textContent lines.",
+    "solution": "const lesson = {\n  title: 'Objects',\n  minutes: 9\n};\nconst field = 'minutes';\n\ndocument.querySelector('#title').textContent = lesson.title;\ndocument.querySelector('#summary').textContent = `${lesson[field]} minutes`;",
+    "hint": "Write the properties between the braces. Read the title with a dot, and put the variable field in brackets for the minutes.",
     "tests": [
       {
         "label": "The heading shows the object title.",
@@ -75,8 +85,12 @@ export const lesson = {
         "run": (({ doc }) => textOf(doc, "#summary") === "9 minutes")
       },
       {
-        "label": "The script reads both properties from the object.",
-        "run": ({ raw }) => raw.includes('lesson.title') && raw.includes('lesson.minutes')
+        "label": "The script reads a property with a dot.",
+        "run": ({ raw }) => raw.includes('lesson.title')
+      },
+      {
+        "label": "The script reads a property through a variable key.",
+        "run": ({ raw }) => /lesson\s*\[\s*field\s*\]/.test(raw)
       }
     ]
   }

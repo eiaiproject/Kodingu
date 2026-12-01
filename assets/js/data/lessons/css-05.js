@@ -23,7 +23,7 @@ export const lesson = {
   "minutes": 8,
   "xp": 25,
   "language": "css",
-  "preview": "<header>\n  <h1>Field notes</h1>\n  <p id=\"intro\" class=\"note\">A quiet page about structure and style.</p>\n</header>\n<main>\n  <p>Read the <span class=\"term\">notes</span> first.</p>\n  <p class=\"note\">Style comes after structure.</p>\n  <p><a href=\"#intro\">Back to the intro</a></p>\n</main>",
+  "preview": "<header>\n  <h1>Field notes</h1>\n  <p id=\"intro\" class=\"note\">A quiet page about structure and style.</p>\n</header>\n<main>\n  <p>Read the <span class=\"term\">notes</span> first.</p>\n  <p class=\"note\">Style comes after structure.</p>\n  <p class=\"tag\">Style comes last.</p>\n  <p><a href=\"#intro\">Back to the intro</a></p>\n</main>",
   "objective": "Set a type stack, a readable line height, and simple spacing.",
   "theory": [
     {
@@ -31,13 +31,17 @@ export const lesson = {
       "text": "Font-family takes a list. The browser uses the first font it can find, so end the list with a generic family like serif or sans-serif. Font-size sets the scale. Line-height sets the space between lines."
     },
     {
+      "type": "p",
+      "text": "A px is a CSS pixel, not a physical pixel on every screen. A rem is the root font size, usually 16px unless the reader changes it. An em is the parent font size, so it changes with context. Relative units let the page follow the reader instead of freezing one size."
+    },
+    {
       "type": "code",
       "lang": "css",
-      "code": "body {\n  font-family: Georgia, serif;\n  font-size: 1rem;\n  line-height: 1.6;\n}\n\nh1 {\n  font-size: 2rem;\n  margin-bottom: 0.5rem;\n}\n\np {\n  margin-bottom: 1rem;\n}"
+      "code": "article {\n  font-family: \"Iowan Old Style\", Georgia, serif;\n  font-size: 1.125rem;\n  line-height: 1.7;\n}\n\nh2 {\n  font-size: 1.5rem;\n}\n\narticle p {\n  margin-bottom: 1.25rem;\n}"
     },
     {
       "type": "p",
-      "text": "A unitless line-height is a multiplier of the font size, so it scales when the text grows. A pixel line-height stays fixed and can crowd larger text."
+      "text": "A unitless line-height is a multiplier of the font size, so it scales when the text grows. A pixel line-height stays fixed and can crowd larger text. Values are inherited: a paragraph without its own font-size uses the body size."
     },
     {
       "type": "note",
@@ -45,14 +49,14 @@ export const lesson = {
     }
   ],
   "quiz": {
-    "question": "Which line-height scales with the font size?",
+    "question": "With a root font size of 16px, what does 2rem compute to?",
     "options": [
-      "24px",
-      "1.6",
-      "0.2in"
+      "32px",
+      "2px",
+      "Two percent of the parent element."
     ],
-    "answer": 1,
-    "explanation": "A unitless value multiplies the font size. Pixel and inch values stay fixed."
+    "answer": 0,
+    "explanation": "Rem is relative to the root font size, so 2 times 16px is 32px. Em would follow the parent instead."
   },
   "challenge": {
     "prompt": "Set a serif body at 1rem with a 1.6 line height. Make h1 2rem and give paragraphs a 1rem bottom margin.",
@@ -60,6 +64,7 @@ export const lesson = {
       "Set body font-family to Georgia with a serif fallback.",
       "Set body font-size to 1rem and line-height to 1.6.",
       "Set h1 font-size to 2rem.",
+      "Use a unitless line-height, not a fixed pixel value.",
       "Set p margin-bottom to 1rem."
     ],
     "starter": "/* Type first, decoration later. */\n\n",

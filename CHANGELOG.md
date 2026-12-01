@@ -6,11 +6,16 @@ All notable changes to Kodingu are recorded here. The format follows [Keep a Cha
 
 ### Added
 
+- Curriculum 2.0 lesson reviews: every module now offers an optional recall prompt with a hidden answer, and every lesson has a verified solution, aligned quiz, and actionable hint.
+- A standalone website guide with a tested three-file example, local-server guidance, developer-tools checks, and troubleshooting. It is linked from Progress and included in the offline shell and sitemap.
+- Curriculum contract checks for stable lesson IDs, 17 module reviews, quiz answer balance, distinct options, and representative wrong-solution failures.
 - Checks panel guidance that names the next step for not run, checking, stale, failed, interrupted, and passed states. Requirements and automated checks are separate lists because one requirement can need more than one check.
 - Regression coverage for the skip link, centered confirmation dialog, phone action order, mobile landscape reflow, keyboard-safe sticky bar, and prose measure.
 
 ### Fixed
 
+- Box-model grading measures a real rendered box; the checker frame is off-screen instead of hidden, so geometry checks no longer read zero width.
+- Long code samples in static reading pages scroll inside their block instead of widening the article on phones.
 - Confirmation dialogs are centered and, on phones, place Cancel and the backup action before the destructive button.
 - Generated reading pages use Learn in the navigation, breadcrumb, and footer, matching the application.
 - Challenge, project, and practice section labels align with the reading column instead of sitting at the far edge of the wide shell.
@@ -22,6 +27,8 @@ All notable changes to Kodingu are recorded here. The format follows [Keep a Cha
 
 ### Changed
 
+- All 70 lessons were reviewed for technical accuracy, prerequisite order, objective and assessment alignment, transfer practice, and quiz quality. Lesson IDs, XP, progress, drafts, and certificate semantics are unchanged.
+- Interactive checks increased from 371 to 419, with 385 in lessons. Quiz answer positions are balanced at 23/23/24 overall.
 - Lesson prose is capped at `68ch` and left-aligned inside the wide stage, while code examples, the editor, and the preview keep the full workspace width.
 - The editor adds an automatic line-number gutter, adjustable desktop text size, source download, and single-session restore after a lesson or challenge reset.
 - Offline recovery checks the active worker's cache before offering a saved lesson, and keeps cached reading available independently.
@@ -32,7 +39,8 @@ All notable changes to Kodingu are recorded here. The format follows [Keep a Cha
 - Note callouts have an accessible name, and the offline page has a skip link and a navigation landmark.
 - The public navigation label is Learn; the catalog route and URLs are unchanged.
 - Data controls are labelled Back up progress, Restore backup, and Delete learning data. The export still excludes code drafts and says so; restore warns before replacing progress.
-- The service worker cache advances to v50 for the reading, dialog, and navigation-label changes and still preserves visited reading pages and lesson data across updates.
+- Four accessible concept diagrams now explain the document tree, box model, flex axes, and event flow, each with a visible text alternative and a static reading version.
+- The service worker cache advances to v52 for the curriculum review, guide, concept diagrams, and static reading fixes and still preserves visited reading pages and lesson data across updates.
 - Local screenshot bundles and review notes are gone. Verification relies on `lint`, `verify`, `audit:ui`, and the browser smoke checks.
 
 ### Removed

@@ -78,9 +78,18 @@
         </header>
 
         <section class="theory" aria-label="Lesson notes">
-          <p>An event is something that happens in the page, like a click or a key press. AddEventListener listens for one event on one element. When the event happens, the browser calls your function.</p>
-          
-        <div class="code-block">
+          <p>An event is something that happens in the page, like a click or a key press. addEventListener registers a listener for one event on one element. It stores the function now and calls it later, when the event happens.</p>
+          <figure class="concept-diagram diagram-event-flow">
+    <ol class="flow-diagram" aria-hidden="true">
+      <li>click</li>
+      <li>listener</li>
+      <li>state</li>
+      <li>textContent</li>
+    </ol>
+      <figcaption>One click through the listener</figcaption>
+      <p class="diagram-text">The browser fires click, calls the registered listener once, the listener updates count, and textContent writes the new value. The next click repeats the same path.</p>
+    </figure>
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">js</span></div>
           <pre><code>let count = 0;
 const output = document.querySelector(&#39;#count&#39;);
@@ -91,8 +100,10 @@ button.addEventListener(&#39;click&#39;, () =&gt; {
   output.textContent = String(count);
 });</code></pre>
         </div>
-          <p>The count lives outside the listener so it keeps its value between clicks. Count += 1 adds one. String(count) turns the number into text before it goes into the page.</p>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Do not call the listener when you add it. Pass the function itself, without parentheses after its name. The preview is a snapshot after the script runs, so use Check to test the click.</p></aside>
+          <p>The count lives outside the listener so it keeps its value between clicks. count += 1 adds one. String(count) turns the number into text before it goes into the page. Without that, textContent would still convert the number, but the type would be implicit.</p>
+          <ul><li>0 clicks: the paragraph still says 0.</li><li>1 click: the listener runs once and the paragraph says 1.</li><li>2 clicks: the same listener runs again and the paragraph says 2.</li></ul>
+          <p>The listener is registered once, but it can run many times. The preview is a snapshot taken after the script runs, so it shows the initial state and cannot keep a live click. Check dispatches real clicks in a fresh page and reports which scenario passed.</p>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Do not call the listener when you add it. Pass the function itself, without parentheses after its name. addEventListener(&#39;click&#39;, handleClick()) calls handleClick immediately and passes its return value instead.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -107,6 +118,10 @@ button.addEventListener(&#39;click&#39;, () =&gt; {
             <li>Listen for a click on the button.</li>
             <li>Increase count and write it into #count.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>Keep count outside the listener. Inside the listener, add one and set the paragraph text.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>
@@ -118,7 +133,7 @@ button.addEventListener(&#39;click&#39;, () =&gt; {
 
         <nav class="lesson-nav" aria-label="Lesson navigation">
           <a href="./js-06.html"><span class="lesson-nav-label">Previous</span><span>Find and change the page</span></a>
-          <a class="lesson-nav-next" href="./js-08.html"><span class="lesson-nav-label">Next</span><span>Capstone: a field notes counter</span></a>
+          <a class="lesson-nav-next" href="./js-08.html"><span class="lesson-nav-label">Next</span><span>Milestone: a field notes counter</span></a>
         </nav>
       </article>
     </div>

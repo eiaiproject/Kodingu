@@ -78,24 +78,22 @@
         </header>
 
         <section class="theory" aria-label="Lesson notes">
-          <p>localStorage keeps strings in the browser under a key. The values survive a reload and stay on the device. Nothing is sent to a server.</p>
-          
-        <div class="code-block">
+          <p>localStorage keeps strings in the browser under a key. The values survive a reload and stay on the device. Nothing is sent to a server. Storage is specific to an origin, so a different port or domain starts with empty storage.</p>
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">js</span></div>
           <pre><code>localStorage.setItem(&#39;kodingu.name&#39;, &#39;Ada&#39;);
 const name = localStorage.getItem(&#39;kodingu.name&#39;);
 localStorage.removeItem(&#39;kodingu.name&#39;);</code></pre>
         </div>
-          <p>Stored values come back as strings. Convert an object with JSON.stringify before saving and JSON.parse after reading. A browser can block storage, so wrap the calls in try/catch when the page must keep working.</p>
-          
-        <div class="code-block">
+          <p>Stored values come back as strings, or null when the key is missing. Convert an object with JSON.stringify before saving and JSON.parse after reading. A browser can refuse storage, for example in private mode or when the origin is blocked, so wrap the calls in try/catch when the page must keep working. Do not store passwords or tokens in localStorage.</p>
+          <div class="code-block">
           <div class="code-head"><span class="code-lang">js</span></div>
           <pre><code>const profile = { name: &#39;Ada&#39;, lessons: 3 };
 
 localStorage.setItem(&#39;profile&#39;, JSON.stringify(profile));
 const saved = JSON.parse(localStorage.getItem(&#39;profile&#39;));</code></pre>
         </div>
-          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>This preview uses a temporary store that resets on each run. On a normal page, the same calls use the browser storage for that site.</p></aside>
+          <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>This preview uses a temporary store that resets on each run. On a normal page, the same calls use the browser storage for that site. JSON.parse(null) returns null, so check for null before reading a saved object. The page progress feature in this project stores drafts separately under its own keys.</p></aside>
         </section>
 
         <section class="static-challenge" aria-labelledby="practice-heading">
@@ -103,14 +101,19 @@ const saved = JSON.parse(localStorage.getItem(&#39;profile&#39;));</code></pre>
             <h2 id="practice-heading">Your turn</h2>
             <span class="exercise-kicker">Challenge</span>
           </div>
-          <p class="challenge-prompt">Save the profile object as JSON under the key &quot;kodingu.profile&quot;. Read it back with JSON.parse, then show &quot;Ada&quot; and &quot;3 lessons&quot; in the page.</p>
+          <p class="challenge-prompt">Save the profile object as JSON under the key &quot;kodingu.profile&quot;. Read it back with JSON.parse, then show &quot;Ada&quot; and &quot;3 lessons&quot;. Also read the missing key &quot;kodingu.draft&quot; and show &quot;No draft saved.&quot; when it is null.</p>
           <ul class="requirements">
+            <li>Read &quot;kodingu.draft&quot; and check for null before using it.</li>
+            <li>Write &quot;No draft saved.&quot; into #draft when it is missing.</li>
             <li>Save the profile with localStorage.setItem and JSON.stringify.</li>
             <li>Use the key &quot;kodingu.profile&quot;.</li>
             <li>Read the value with localStorage.getItem and JSON.parse.</li>
-            <li>Write the saved name into #name.</li>
-            <li>Write &quot;3 lessons&quot; into #count.</li>
+            <li>Write the saved name into #name and &quot;3 lessons&quot; into #count.</li>
           </ul>
+          <details class="static-hint">
+            <summary>Hint</summary>
+            <p>A missing key returns null, not the string &quot;null&quot;. Check it before parsing. JSON.stringify turns the object into a string before storage, and JSON.parse turns that string back into an object with name and lessons.</p>
+          </details>
         <div class="static-practice">
           <div>
             <p class="section-label">Practice</p>
