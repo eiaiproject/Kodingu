@@ -611,4 +611,4 @@ await writeFile(join(OUT, 'evidence-manifest.json'), JSON.stringify({
   files: manifest
 }, null, 2) + '\n');
 
-console.log(JSON.stringify({ out: '.assessment-evidence', ledger: ledger.length, contracts: contracts.length, quizzes: quizLedger.length, fixtures: fixtureManifest.length, metrics }));
+console.log(`Wrote .assessment-evidence: ${ledger.length} checks, ${contracts.length} contracts, ${quizLedger.length} quizzes, ${fixtureManifest.length} fixtures, ${metrics.TP} TP, ${metrics.TN} TN, ${metrics.FP} FP, ${metrics.FN} FN.`);
