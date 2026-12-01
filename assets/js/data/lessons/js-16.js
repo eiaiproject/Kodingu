@@ -126,20 +126,21 @@ export const lesson = {
         }
       },
       {
-        "label": "The script destructures the lesson object.",
-        "probe": {
-          "kind": "raw",
-          "pattern": String.raw`\b(?:const|let)\s*\{(?=[^}]*\btitle\b)(?=[^}]*\bminutes\b)[^}]*\}\s*=\s*lesson\b`,
-          "flags": ""
-        }
+        "label": "The script destructures title and minutes from lesson.",
+        "run": ({ code }) =>
+              /\b(?:const|let)\s*\{(?=[^}]*\btitle\b)(?=[^}]*\bminutes\b)[^}]*\}\s*=\s*lesson\b/.test(code)
       },
       {
-        "label": "The script collects the rest of the topics.",
-        "probe": {
-          "kind": "raw",
-          "pattern": String.raw`\.\.\.rest`,
-          "flags": ""
-        }
+        "label": "The script destructures topics and collects the rest array.",
+        "run": ({ code }) =>
+              /\b(?:const|let)\s*\[\s*[\w$]+\s*,\s*\.\.\.\s*rest\s*\]\s*=\s*topics\b/.test(code) &&
+              typeof rest !== 'undefined' && Array.isArray(rest) && rest.join('|') === 'css|js'
+      },
+      {
+        "label": "The source spreads lesson before overriding minutes.",
+        "run": ({ code }) =>
+              /\{\s*\.\.\.\s*lesson\s*,\s*minutes\s*:/.test(code) &&
+              typeof lesson !== 'undefined' && lesson?.minutes === 8
       }
     ]
   }

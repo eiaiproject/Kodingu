@@ -1,0 +1,241 @@
+{
+  "html-04": {
+    "An element with id=\"details\" exists.": [
+      "Exactly one element has id=\"details\"."
+    ]
+  },
+  "html-06": {
+    "There is exactly one image.": [
+      "There is exactly one image, inside the body."
+    ]
+  },
+  "html-12": {
+    "The empty form is invalid.": [
+      "An empty or malformed email address is invalid."
+    ]
+  },
+  "html-21": {
+    "The description meta tag carries the expected sentence.": [
+      "The head has one description with the expected sentence."
+    ],
+    "The canonical link points at https://example.com/notes.": [
+      "The head has one canonical link to https://example.com/notes."
+    ],
+    "The robots meta tag allows indexing.": [
+      "Head robots metadata explicitly allows indexing and contains no conflicting directive."
+    ]
+  },
+  "html-22": {
+    "The Open Graph image is an absolute https URL.": [
+      "The Open Graph image is an absolute HTTPS URL."
+    ]
+  },
+  "html-26": {
+    "The first link is a skip link to #main.": [
+      "The skip link is available before the other links and controls."
+    ],
+    "The main region has id=\"main\".": [
+      "The main region has the unique id \"main\"."
+    ]
+  },
+  "html-27": {
+    "The choices sit inside a fieldset.": [
+      "Both choices share the same form and fieldset."
+    ],
+    "The email choice is checked.": [
+      "Only the email choice is checked by default."
+    ],
+    "The form has a submit button.": [
+      "The form owns a submit button."
+    ]
+  },
+  "html-28": {
+    "The form has a submit button.": [
+      "The form owns a submit button."
+    ]
+  },
+  "html-29": {
+    "The page contains an iframe.": [
+      "The page contains one iframe."
+    ]
+  },
+  "css-12": {
+    "The header spreads its items apart.": [
+      "The header has a 1rem gap, aligns to center, and spreads items apart."
+    ],
+    "The page body starts with one column.": [
+      "Below 720px both grids stack without horizontal overflow."
+    ],
+    "The cards start with one column.": [
+      "Below 720px both grids stack without horizontal overflow."
+    ],
+    "At 720px the page body gets two columns.": [
+      "From 720px, the body uses a 2:1 split and the cards have equal columns."
+    ],
+    "At 720px the cards get two equal columns.": [
+      "From 720px, the body uses a 2:1 split and the cards have equal columns."
+    ]
+  },
+  "css-15": {
+    "The card transitions transform over 150ms.": [
+      ".card declares a 150ms transform transition."
+    ],
+    "The hover state lifts the card by 2px.": [
+      ".card:hover declares translateY(-2px)."
+    ],
+    "Reduced motion removes the transition.": [
+      "The reduced-motion query declares transition: none on .card."
+    ],
+    "Reduced motion removes the movement as well.": [
+      "The reduced-motion query declares transform: none on .card:hover."
+    ]
+  },
+  "css-17": {
+    "The link changes color on hover.": [
+      ".link:hover declares the color #b23a2f."
+    ],
+    "The keyboard focus ring is visible.": [
+      ".link:focus-visible declares a 2px solid #b23a2f outline."
+    ],
+    "The focus ring sits away from the text.": [
+      ".link:focus-visible declares a 2px outline offset."
+    ]
+  },
+  "css-18": {
+    "The frame includes its padding in its width.": [
+      "The frame includes 1rem of padding on every side in its border-box width."
+    ],
+    "The image fills the width of the frame.": [
+      "The image fills the content width and stands 8rem tall."
+    ],
+    "The image crops instead of stretching.": [
+      "The supplied image uses object-fit cover."
+    ]
+  },
+  "js-01": {
+    "The source declares const topic.": [
+      "The const binding topic holds \"Field notes\"."
+    ],
+    "The source declares let count.": [
+      "The let binding count is initialized to 3."
+    ],
+    "The source reassigns count.": [
+      "The count binding ends at 4."
+    ]
+  },
+  "js-02": {
+    "The path lowercases the course name.": [
+      "Another course and lesson number update both lines correctly."
+    ]
+  },
+  "js-05": {
+    "The source declares withTax.": [
+      "withTax returns the correct numeric result for several amounts."
+    ],
+    "The function returns a value.": [
+      "withTax returns the correct numeric result for several amounts."
+    ]
+  },
+  "js-06": {
+    "The source uses querySelectorAll.": [
+      "querySelectorAll selects both note elements."
+    ]
+  },
+  "js-07": {
+    "Two clicks set the count to 2.": [
+      "The counter increases by one on each of four clicks."
+    ]
+  },
+  "js-10": {
+    "The script maps the array and sets text with textContent.": [
+      "Mapping topics returns the list items added to #list.",
+      "Each list item receives its text through textContent."
+    ],
+    "The script does not build the list with innerHTML.": [
+      "The markup-like topic stays text instead of becoming an element.",
+      "Each list item receives its text through textContent."
+    ]
+  },
+  "js-12": {
+    "The source reads the type with typeof.": [
+      "The script keeps the given number and string and reads the type with typeof."
+    ]
+  },
+  "js-14": {
+    "The source creates two instances with new.": [
+      "The source declares a Note class.",
+      "New notes use their own title and duration in the label."
+    ]
+  },
+  "js-16": {
+    "The script destructures the lesson object.": [
+      "The script destructures title and minutes from lesson."
+    ],
+    "The script collects the rest of the topics.": [
+      "The script destructures topics and collects the rest array."
+    ]
+  },
+  "js-17": {
+    "The script prevents the default submit.": [
+      "Submitting changed data prevents navigation and shows the latest values."
+    ],
+    "The script listens for submit.": [
+      "Submitting changed data prevents navigation and shows the latest values.",
+      "Resubmission updates one selected topic and then clears an empty selection."
+    ]
+  },
+  "js-18": {
+    "The name comes from the saved object.": [
+      "The name reads \"Ada\".",
+      "The name and count follow the value read from storage and parsed."
+    ],
+    "The lesson count comes from the saved object.": [
+      "The lesson count reads \"3 lessons\".",
+      "The name and count follow the value read from storage and parsed."
+    ],
+    "The missing key is handled before it is used.": [
+      "The missing draft message reads \"No draft saved.\".",
+      "The script reads the missing draft key.",
+      "The missing-draft message is skipped when the draft exists."
+    ],
+    "The script saves JSON under the expected key.": [
+      "The profile is stringified and saved under kodingu.profile."
+    ],
+    "The script reads the saved value with JSON.parse.": [
+      "The name and count follow the value read from storage and parsed."
+    ]
+  },
+  "js-19": {
+    "The script logs the profile.": [
+      "console.log receives the profile with its original string count."
+    ],
+    "The script warns about the type.": [
+      "console.warn reports that the lesson count is a string."
+    ],
+    "The script checks the type with typeof.": [
+      "The source checks the type of profile.lessons with typeof."
+    ],
+    "The script converts the value with Number().": [
+      "Number() converts the string count and the result uses that conversion."
+    ]
+  },
+  "extra-css-01": {
+    "The ticket is a grid.": [
+      "The ticket uses a two-column grid above 480px, with the code to the right."
+    ],
+    "The ticket has a 4px solid left border.": [
+      "The ticket has a 4px solid vermilion left border."
+    ],
+    "Below 480px the ticket has one column.": [
+      "At 480px and below, the ticket uses one grid column and the code follows the text."
+    ]
+  },
+  "extra-css-02": {
+    "The quote has top and bottom borders.": [
+      "The quote has visible top and bottom borders and 1.5rem padding above 640px."
+    ],
+    "Below 640px the quote padding is 1rem.": [
+      "At 640px and below, the quote has 1rem padding on every side."
+    ]
+  }
+}

@@ -85,36 +85,26 @@ export const lesson = {
         }
       },
       {
-        "label": "The script logs the profile.",
-        "probe": {
-          "kind": "raw",
-          "pattern": String.raw`console\.log\(`,
-          "flags": ""
-        }
+        "label": "console.log receives the profile with its original string count.",
+        "observation": "diagnostics",
+        "run": ({ observed }) => observed.logs.some((args) =>
+                args.some((value) => value?.name === 'Ada' && value.lessons === '3'))
       },
       {
-        "label": "The script warns about the type.",
-        "probe": {
-          "kind": "raw",
-          "pattern": String.raw`console\.warn\(`,
-          "flags": ""
-        }
+        "label": "console.warn reports that the lesson count is a string.",
+        "observation": "diagnostics",
+        "run": ({ observed }) => observed.warnings.some((args) => /\bstring\b/i.test(args.join(' ')))
       },
       {
-        "label": "The script checks the type with typeof.",
-        "probe": {
-          "kind": "raw",
-          "pattern": "typeof",
-          "flags": ""
-        }
+        "label": "The source checks the type of profile.lessons with typeof.",
+        "run": ({ code }) =>
+              /\btypeof\s*\(?\s*profile\s*\.\s*lessons\b/.test(code)
       },
       {
-        "label": "The script converts the value with Number().",
-        "probe": {
-          "kind": "raw",
-          "pattern": String.raw`Number\(`,
-          "flags": ""
-        }
+        "label": "Number() converts the string count and the result uses that conversion.",
+        "observation": "diagnostics",
+        "run": ({ observed, doc }) => observed.converted === true &&
+                textOf(doc, '#result') === 'Ada finished 7 lessons'
       }
     ]
   }

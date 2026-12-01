@@ -1,4 +1,7 @@
 import { readFileSync } from 'node:fs';
+import { alternativeFor } from './alternatives.mjs';
+
+const criterionCases = JSON.parse(readFileSync(new URL('./criterion-cases.json', import.meta.url), 'utf8'));
 const missing = {
   'html-01': [' initial-scale=1', ''],
   'html-02': ['</h3>', '</h3><h3>Extra</h3>'],
@@ -78,8 +81,6 @@ const missing = {
   'extra-js-02': ['words.length', 'words.length + 1']
 };
 
-import { alternativeFor } from './alternatives.mjs';
-
 function mutate(source, [from, to], id) {
   if (!source.includes(from)) throw new Error(`Fixture ${id} could not find ${JSON.stringify(from)}`);
   return source.replace(from, to);
@@ -134,7 +135,35 @@ export function criticalFixtures(exercise) {
       source: disconnected
     });
   }
-  return [...cases, ...negatives];
+  const variation = validVariations[id];
+  const positives = variation ? [{
+    id: id + '.valid-variation',
+    exerciseId: id,
+    kind: 'variation',
+    expected: 'pass',
+    criterion: variation.note,
+    source: mutate(solution, variation.replacement, id + '.valid-variation')
+  }] : [];
+  return [...cases, ...negatives, ...targetedFixtures(exercise), ...positives];
+}
+
+export function targetedFixtures(exercise) {
+  const { id } = exercise;
+  const { solution, tests } = exercise.challenge || exercise;
+  return (criterionCases[id] || []).map(([name, target, from, to]) => {
+    const label = target;
+    if (!tests.some((test) => test.label === label)) throw new Error(`Unknown criterion for ${id}: ${label}`);
+    const fixtureId = id + '.criterion-' + name;
+    return {
+      id: fixtureId,
+      exerciseId: id,
+      kind: 'criterion',
+      expected: 'fail',
+      criterion: label,
+      expectedFailedChecks: [label],
+      source: mutate(solution, [from, to], fixtureId)
+    };
+  });
 }
 
 const disconnectedDisplays = {
@@ -147,4 +176,23 @@ document.querySelector('#path').textContent = '/course/html/lesson-12';`,
 document.querySelector('#price').textContent = 'Total: $30.00';
 document.querySelector('#tax').textContent = 'Tax: $5.00';
 document.querySelector('#second').textContent = 'Total: $48.00';`
+};
+
+
+const validVariations = {
+  'js-06': {
+    note: 'Uses querySelectorAll on the main element.',
+    replacement: ["document.querySelectorAll('.note')", "document.querySelector('main').querySelectorAll('.note')"]
+  },
+  'js-10': {
+    note: 'A comment about innerHTML does not affect safe text insertion.',
+    replacement: ['item.textContent = topic;', '// textContent keeps the topic literal, unlike innerHTML.\n  item.textContent = topic;']
+  },
+  'js-18': {
+    note: 'Stores the retrieved string before parsing it.',
+    replacement: [
+      "const saved = JSON.parse(localStorage.getItem('kodingu.profile'));",
+      "const stored = localStorage.getItem('kodingu.profile');\nconst saved = JSON.parse(stored);"
+    ]
+  }
 };

@@ -67,14 +67,14 @@ export const lesson = {
     "hint": "The transition belongs on the base rule. Inside the query, match the selector that introduced each effect. Which selector actually lifts the card?",
     "tests": [
       {
-        "label": "The card transitions transform over 150ms.",
+        "label": ".card declares a 150ms transform transition.",
         "run": ({ css }) =>
               cssHas(css, '.card', 'transition-property', 'transform') &&
               (cssHas(css, '.card', 'transition-duration', '150ms') ||
                 cssHas(css, '.card', 'transition-duration', '0.15s'))
       },
       {
-        "label": "The hover state lifts the card by 2px.",
+        "label": ".card:hover declares translateY(-2px).",
         "evidence": {
           "kind": "css",
           "selector": ".card:hover",
@@ -89,7 +89,7 @@ export const lesson = {
         }
       },
       {
-        "label": "Reduced motion removes the transition.",
+        "label": "The reduced-motion query declares transition: none on .card.",
         "evidence": {
           "kind": "css",
           "selector": ".card",
@@ -106,7 +106,7 @@ export const lesson = {
         }
       },
       {
-        "label": "Reduced motion removes the movement as well.",
+        "label": "The reduced-motion query declares transform: none on .card:hover.",
         "evidence": {
           "kind": "css",
           "selector": ".card:hover",

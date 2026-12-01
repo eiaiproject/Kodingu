@@ -22,8 +22,8 @@ export function curriculumCases(lesson) {
     }
     case 'css-15':
       return [
-        ['old reduced selector', solution.replace('  }\n  .card:hover {', ''), 'Reduced motion removes the movement'],
-        ['missing transition override', solution.replace('    transition: none;', ''), 'Reduced motion removes the transition'],
+        ['old reduced selector', solution.replace('  }\n  .card:hover {', ''), 'The reduced-motion query declares transform: none'],
+        ['missing transition override', solution.replace('    transition: none;', ''), 'The reduced-motion query declares transition: none'],
         ['grouped override and seconds', groupedMotion(solution), null]
       ];
     case 'html-24':
@@ -86,6 +86,12 @@ async function checkMotion(page, lesson, assert) {
   const stillWithoutTransition = ({ rest, hover }) =>
     rest.y === 0 && hover.y === 0 && rest.transform === 'none' && hover.transform === 'none' &&
     transitionOff(rest) && transitionOff(hover);
+  const higherSpecificity = solution +
+    '\n@media (prefers-reduced-motion: reduce) { .card.card:hover { transform: translateY(-4px); } }';
+  const overridden = await measureMotion(page, lesson.preview, higherSpecificity, 'reduce');
+  assert(Math.abs(overridden.hover.y + 4) < 0.05,
+    'css-15: native reduced-motion hover can differ from a matching authored declaration');
+
   const cases = [
     ['authored', solution, stillWithoutTransition],
     ['old', curriculumCases(lesson)[0][1], ({ hover }) => Math.abs(hover.y + 2) < 0.05 && transitionOff(hover)],
@@ -173,6 +179,25 @@ async function checkTechnicalExamples(page, lessons, directory, assert) {
   });
   assert(entries[0].length === 2 && entries[0][0] === 'html' && entries[0][1] === 'css' && !entries[1] && entries[2] === 'save',
     'js-17: real submit event preserves repeated values and includes the named button only when supplied');
+
+  const states = find('css-17');
+  await page.mouse.move(0, 0);
+  await page.setContent(states.preview);
+  await page.addStyleTag({ content: states.challenge.solution });
+  const link = page.locator('.link');
+  const readColor = () => link.evaluate((node) => getComputedStyle(node).color);
+  const restColor = await readColor();
+  await link.hover();
+  assert(restColor !== 'rgb(178, 58, 47)' && await readColor() === 'rgb(178, 58, 47)',
+    'css-17: native pointer hover changes the rendered link color');
+  await page.mouse.move(0, 0);
+  await page.keyboard.press('Tab');
+  assert(await link.evaluate((node) => {
+    const style = getComputedStyle(node);
+    return document.activeElement === node && node.matches(':focus-visible') &&
+      style.outlineStyle === 'solid' && style.outlineColor === 'rgb(178, 58, 47)' &&
+      style.outlineWidth === '2px' && style.outlineOffset === '2px';
+  }), 'css-17: native Tab focus renders the declared focus-visible outline');
 
   const type = find('css-19');
   await runSeries([320, 1280], (width) => runSeries([1, 2], async (zoom) => {

@@ -317,9 +317,9 @@ function checkLessonContent() {
     assert(!problems.length, `${lesson.id} is complete`, problems.join(', '));
     tests += (challenge.tests || []).length;
   }
-  assert(tests === 385, `385 automated checks in lesson content (found ${tests})`);
+  assert(tests === 389, `389 automated checks in lesson content (found ${tests})`);
   const challengeTests = extraChallenges.reduce((sum, challenge) => sum + challenge.tests.length, 0);
-  assert(tests + challengeTests === 419, `419 checks across lessons and challenges (found ${tests + challengeTests})`);
+  assert(tests + challengeTests === 423, `423 checks across lessons and challenges (found ${tests + challengeTests})`);
 }
 
 function checkProjects() {
@@ -457,16 +457,20 @@ async function openEditorMenu(page) {
   }
 }
 
-const criticalExercises = new Set(['html-21', 'css-12', 'css-18', 'js-02', 'js-05', 'js-15', 'js-17', 'extra-css-01']);
+const criticalExercises = new Set(['html-21', 'css-12', 'css-18', 'js-01', 'js-02', 'js-05', 'js-06', 'js-10', 'js-15', 'js-16', 'js-17', 'js-18', 'js-19', 'extra-css-01']);
 
 async function checkCriticalExercise(page, entry, editor, button) {
   if (!criticalExercises.has(entry.id)) return;
-  await runSeries(criticalFixtures(entry).filter((fixture) => ['wrong', 'alternative', 'edge'].includes(fixture.kind)), async (fixture) => {
+  await runSeries(criticalFixtures(entry).filter((fixture) => ['wrong', 'alternative', 'edge', 'criterion', 'variation'].includes(fixture.kind)), async (fixture) => {
     await setEditor(page, editor, fixture.source);
     await page.click(button);
     const summary = await page.evaluate(waitForSummary);
     const accepted = summary === `All ${(entry.challenge || entry).tests.length} passed`;
     assert(accepted === (fixture.expected === 'pass'), `assessment: ${fixture.id} via Check UI`, summary);
+    for (const label of fixture.expectedFailedChecks || []) {
+      const state = await page.locator('.check-item').filter({ hasText: label }).locator('.check-state').textContent();
+      assert(state === 'Needs work', `assessment: ${fixture.id} flags ${label}`, state);
+    }
   });
 }
 

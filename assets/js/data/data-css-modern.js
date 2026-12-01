@@ -266,21 +266,21 @@ body {
 }`,
           'The transition belongs on the base rule. Inside the query, match the selector that introduced each effect. Which selector actually lifts the card?',
           [
-            check('The card transitions transform over 150ms.', ({ css }) =>
+            check('.card declares a 150ms transform transition.', ({ css }) =>
               cssHas(css, '.card', 'transition-property', 'transform') &&
               (cssHas(css, '.card', 'transition-duration', '150ms') ||
                 cssHas(css, '.card', 'transition-duration', '0.15s'))
             ),
-            css('The hover state lifts the card by 2px.', '.card:hover', 'transform', 'translateY(-2px)'),
+            css('.card:hover declares translateY(-2px).', '.card:hover', 'transform', 'translateY(-2px)'),
             css(
-              'Reduced motion removes the transition.',
+              'The reduced-motion query declares transition: none on .card.',
               '.card',
               'transition',
               'none',
               'prefers-reduced-motion: reduce'
             ),
             css(
-              'Reduced motion removes the movement as well.',
+              'The reduced-motion query declares transform: none on .card:hover.',
               '.card:hover',
               'transform',
               'none',

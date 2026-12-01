@@ -1,0 +1,292 @@
+{
+  "html-01": [
+    [
+      "doctype",
+      "The document starts with <!DOCTYPE html>.",
+      "<!DOCTYPE html>",
+      ""
+    ]
+  ],
+  "html-16": [
+    [
+      "doctype",
+      "The document starts with <!DOCTYPE html>.",
+      "<!DOCTYPE html>",
+      ""
+    ],
+    [
+      "title",
+      "The title is \"Field notes\".",
+      "<title>Field notes</title>",
+      "<title>Reading log</title>"
+    ],
+    [
+      "language",
+      "The html element declares lang=\"en\".",
+      "lang=\"en\"",
+      "lang=\"fr\""
+    ]
+  ],
+  "html-21": [
+    [
+      "doctype",
+      "The document starts with <!DOCTYPE html>.",
+      "<!DOCTYPE html>",
+      ""
+    ],
+    [
+      "language",
+      "The html element declares lang=\"en\".",
+      "lang=\"en\"",
+      "lang=\"fr\""
+    ]
+  ],
+  "html-20": [
+    [
+      "title",
+      "The title is \"Field notes\".",
+      "<title>Field notes</title>",
+      "<title>Reading log</title>"
+    ]
+  ],
+  "html-02": [
+    [
+      "lower-heading",
+      "No heading skips below rank 3.",
+      "</h3>",
+      "</h3><h4>Extra</h4>"
+    ]
+  ],
+  "html-10": [
+    [
+      "region-wrapper",
+      "The page does not wrap its regions in a div.",
+      "    <main>",
+      "    <div><main></main></div>\n    <main>"
+    ]
+  ],
+  "html-19": [
+    [
+      "missing-main",
+      "There is one main element.",
+      "<main>",
+      "<section>"
+    ]
+  ],
+  "html-24": [
+    [
+      "fallback-source",
+      "The image uses the field notes file.",
+      "src=\"field-notes.jpg\"",
+      "src=\"other.jpg\""
+    ]
+  ],
+  "html-32": [
+    [
+      "charset",
+      "The page declares UTF-8.",
+      "charset=\"UTF-8\"",
+      "charset=\"windows-1252\""
+    ]
+  ],
+  "css-01": [
+    [
+      "selector",
+      "There is a rule for p.note.",
+      "p.note",
+      "p.other"
+    ]
+  ],
+  "css-05": [
+    [
+      "heading-size",
+      "The h1 font size is 2rem.",
+      "2rem",
+      "3rem"
+    ],
+    [
+      "paragraph-spacing",
+      "Paragraphs have a 1rem bottom margin.",
+      "margin-bottom: 1rem",
+      "margin-bottom: 0"
+    ]
+  ],
+  "css-06": [
+    [
+      "padding",
+      "The card has 1rem of padding.",
+      "padding: 1rem",
+      "padding: 0"
+    ]
+  ],
+  "css-11": [
+    [
+      "base-columns",
+      "The small screen uses one column.",
+      "grid-template-columns: 1fr;",
+      "grid-template-columns: 1fr 1fr;"
+    ]
+  ],
+  "js-03": [
+    [
+      "draft-output",
+      "The draft message takes its false branch.",
+      "No drafts.",
+      "Drafts exist."
+    ]
+  ],
+  "js-07": [
+    [
+      "initial-count",
+      "The count starts at 0.",
+      "const output = document.querySelector('#count');",
+      "const output = document.querySelector('#count');\noutput.textContent = '1';"
+    ]
+  ],
+  "js-08": [
+    [
+      "initial-display",
+      "The page starts at \"0 notes\" with an empty list.",
+      "const list =",
+      "countOutput.textContent = '1 note';\nconst list ="
+    ]
+  ],
+  "extra-html-02": [
+    [
+      "extra-table",
+      "There is one table.",
+      "</table>",
+      "</table><table></table>"
+    ]
+  ],
+  "extra-css-02": [
+    [
+      "mobile-padding",
+      "At 640px and below, the quote has 1rem padding on every side.",
+      "padding: 1rem",
+      "padding: 0"
+    ]
+  ],
+  "extra-js-01": [
+    [
+      "initial-tab",
+      "The Notes tab starts selected.",
+      "tabs.forEach((tab)",
+      "tabs[0].setAttribute('aria-selected', 'false');\ntabs.forEach((tab)"
+    ]
+  ],
+  "js-01": [
+    [
+      "wrong-topic-binding",
+      "The const binding topic holds \"Field notes\".",
+      "'Field notes';",
+      "'Other';"
+    ],
+    [
+      "wrong-initial-binding",
+      "The let binding count is initialized to 3.",
+      "let count = 3;",
+      "let count = 2;"
+    ],
+    [
+      "hardcoded-title-with-wrong-binding",
+      "The const binding topic holds \"Field notes\".",
+      "const topic = 'Field notes';\nlet count = 3;\n\ncount = count + 1;\n\ndocument.querySelector('#title').textContent = topic;",
+      "const topic = 'Other';\nlet count = 3;\n\ncount = count + 1;\n\ndocument.querySelector('#title').textContent = 'Field notes';"
+    ]
+  ],
+  "js-06": [
+    [
+      "selector-in-comment",
+      "querySelectorAll selects both note elements.",
+      "document.querySelectorAll('.note')",
+      "/* querySelectorAll('.note') */ Array.from(document.getElementsByClassName('note'))"
+    ]
+  ],
+  "js-10": [
+    [
+      "unrelated-map",
+      "Mapping topics returns the list items added to #list.",
+      "const items = topics.map((topic) => {",
+      "topics.map((topic) => topic);\nconst items = Array.from(topics, (topic) => {"
+    ],
+    [
+      "append-text-instead-of-text-content",
+      "Each list item receives its text through textContent.",
+      "item.textContent = topic;",
+      "item.append(topic);"
+    ],
+    [
+      "nodes-without-create-element",
+      "Mapping topics returns the list items added to #list.",
+      "const item = document.createElement('li');",
+      "const item = new DOMParser().parseFromString('<li></li>', 'text/html').querySelector('li');"
+    ]
+  ],
+  "js-16": [
+    [
+      "object-pattern-in-comment",
+      "The script destructures title and minutes from lesson.",
+      "const { title, minutes } = lesson;",
+      "// const { title, minutes } = lesson;\nconst title = lesson.title;\nconst minutes = lesson.minutes;"
+    ],
+    [
+      "rest-pattern-in-comment",
+      "The script destructures topics and collects the rest array.",
+      "const [first, ...rest] = topics;",
+      "// const [first, ...rest] = topics;\nconst first = topics[0];\nconst rest = topics.slice(1);"
+    ],
+    [
+      "copy-without-spread",
+      "The source spreads lesson before overriding minutes.",
+      "{ ...lesson, minutes: 9 }",
+      "Object.assign({}, lesson, { minutes: 9 })"
+    ]
+  ],
+  "js-18": [
+    [
+      "disconnected-storage-output",
+      "The name and count follow the value read from storage and parsed.",
+      "document.querySelector('#name').textContent = saved.name;",
+      "document.querySelector('#name').textContent = profile.name;"
+    ],
+    [
+      "hardcoded-missing-draft",
+      "The missing-draft message is skipped when the draft exists.",
+      "if (draft === null)",
+      "if (true)"
+    ],
+    [
+      "missing-key-unread",
+      "The script reads the missing draft key.",
+      "localStorage.getItem('kodingu.draft')",
+      "null"
+    ]
+  ],
+  "js-19": [
+    [
+      "commented-log",
+      "console.log receives the profile with its original string count.",
+      "console.log('profile', profile);",
+      "// console.log('profile', profile);"
+    ],
+    [
+      "wrong-warning",
+      "console.warn reports that the lesson count is a string.",
+      "console.warn('lessons should be a number, received', typeof profile.lessons);",
+      "console.warn('Unexpected count');"
+    ],
+    [
+      "commented-typeof",
+      "The source checks the type of profile.lessons with typeof.",
+      "typeof profile.lessons);",
+      "/* typeof profile.lessons */ 'string');"
+    ],
+    [
+      "disconnected-conversion",
+      "Number() converts the string count and the result uses that conversion.",
+      "${lessons} lessons",
+      "3 lessons"
+    ]
+  ]
+}

@@ -110,12 +110,31 @@ export const lesson = {
         }
       },
       {
-        "label": "The script maps the array and sets text with textContent.",
-        "run": ({ raw }) => raw.includes('.map(') && raw.includes('textContent') && raw.includes('createElement')
+        "label": "Mapping topics returns the list items added to #list.",
+        "observation": "topic-map",
+        "run": ({ doc, observed }) => {
+                if (typeof topics === 'undefined' || !Array.isArray(topics)) return false;
+                const items = Array.from(doc.querySelectorAll('#list li'));
+                return items.length === 3 && observed.maps.some(({ array, result }) =>
+                  array === topics && result.length === 3 && items.every((item, index) =>
+                    result[index] === item && observed.createdItems.has(item)));
+              }
       },
       {
-        "label": "The script does not build the list with innerHTML.",
-        "run": ({ raw }) => !raw.includes('innerHTML')
+        "label": "Each list item receives its text through textContent.",
+        "observation": "topic-map",
+        "run": ({ doc, observed }) => {
+                const items = Array.from(doc.querySelectorAll('#list li'));
+                return items.length === 3 && items.every((item) => observed.textNodes.has(item) &&
+                  !observed.htmlNodes.has(item) && !item.children.length);
+              }
+      },
+      {
+        "label": "The topics array contains the three assigned values.",
+        "run": () =>
+              typeof topics !== 'undefined' && Array.isArray(topics) &&
+              topics.length === 3 && topics[0] === 'metadata' &&
+              topics[1] === '<em>media</em>' && topics[2] === 'landmarks'
       }
     ]
   }

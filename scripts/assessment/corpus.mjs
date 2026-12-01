@@ -2,16 +2,42 @@ import { chromium, firefox, webkit } from 'playwright';
 import { createHash } from 'node:crypto';
 import { writeFile } from 'node:fs/promises';
 import { startServer } from '../dev-server.mjs';
+import { execFileSync } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
+import { dirname, join, resolve } from 'node:path';
 import { runSeries } from '../series.mjs';
 import { courses, getAllLessons } from '../../assets/js/data/data.js';
 import { extraChallenges } from '../../assets/js/data/data-challenges.js';
 import { criticalFixtures } from './fixtures.mjs';
 
 const engines = { chromium, firefox, webkit };
-const [output, engine = 'chromium'] = process.argv.slice(2);
+const [output, engine = 'chromium', baselineRoot] = process.argv.slice(2);
 const exercises = [...courses.flatMap(getAllLessons), ...extraChallenges];
 const fixtures = exercises.flatMap((exercise) => criticalFixtures(exercise));
-const server = await startServer({ port: 0 });
+const baselineSha = '2aa245e2e4aca4c98d8a9d3d7d0f2ce9e014c81e';
+let serve = startServer;
+if (baselineRoot) {
+  const git = (...args) => execFileSync('git', ['-C', baselineRoot, ...args], { encoding: 'utf8' }).trim();
+  if (git('rev-parse', 'HEAD') !== baselineSha || git('status', '--porcelain')) {
+    throw new Error('Use a clean checkout of the pinned baseline.');
+  }
+  const fromBaseline = (path) => import(pathToFileURL(join(resolve(baselineRoot), path)));
+  const [serverModule, data, challenges] = await Promise.all([
+    fromBaseline('scripts/dev-server.mjs'),
+    fromBaseline('assets/js/data/data.js'),
+    fromBaseline('assets/js/data/data-challenges.js')
+  ]);
+  serve = serverModule.startServer;
+  const snapshot = [...data.courses.flatMap(data.getAllLessons), ...challenges.extraChallenges].map((entry) => {
+    const { requirements, starter, solution, tests } = entry.challenge || entry;
+    return {
+      id: entry.id, preview: entry.preview, quiz: entry.quiz, requirements, starter, solution,
+      tests: tests.map(({ label, run }) => ({ label, run: run.toString() }))
+    };
+  });
+  if (output) await writeFile(join(dirname(output), 'baseline-exercises.json'), JSON.stringify(snapshot, null, 2) + '\n');
+}
+const server = await serve({ port: 0 });
 const browser = await engines[engine].launch();
 const results = [];
 try {
@@ -34,7 +60,8 @@ try {
       });
       let status = 'fail';
       if (result.error) status = 'interrupted';
-      else if (result.results.every((value) => value === true)) status = 'pass';
+      else if (result.results.length === tests.length && tests.length > 0 &&
+        result.results.every((value) => value === true)) status = 'pass';
       return {
         result: status,
         error: result.error ? { name: result.error.name, message: result.error.message } : null,
@@ -42,23 +69,26 @@ try {
       };
     }, fixture);
     const sourceHash = createHash('sha256').update(fixture.source).digest('hex');
-    results.push({ ...fixture, sourceHash, ...observation, milliseconds: Math.round(performance.now() - started) });
+    const missedCriteria = (baselineRoot ? [] : fixture.expectedFailedChecks || []).filter((label) =>
+      !observation.checks.some((check) => check.label === label && !check.passed));
+    results.push({ ...fixture, sourceHash, ...observation, missedCriteria, milliseconds: Math.round(performance.now() - started) });
   });
 } finally {
   await browser.close();
   await server.close();
 }
 
-const metrics = { fixtures: results.length, TP: 0, TN: 0, FP: 0, FN: 0, interruptions: 0 };
-for (const { expected, result } of results) {
+const metrics = { fixtures: results.length, TP: 0, TN: 0, FP: 0, FN: 0, interruptions: 0, criterionMismatches: 0 };
+for (const { expected, result, missedCriteria } of results) {
+  metrics.criterionMismatches += missedCriteria.length;
   if (result === 'interrupted') metrics.interruptions += 1;
   else if (expected === 'pass') metrics[result === 'pass' ? 'TP' : 'FN'] += 1;
   else metrics[result === 'fail' ? 'TN' : 'FP'] += 1;
 }
-if (output) await writeFile(output, JSON.stringify({ engine, metrics, results }, null, 2) + '\n');
+if (output) await writeFile(output, JSON.stringify({ engine, baseline: baselineRoot ? baselineSha : null, metrics, results }, null, 2) + '\n');
 console.log(JSON.stringify(metrics));
-for (const mismatch of results.filter((entry) => entry.expected !== entry.result)) {
-  console.log(mismatch.id, mismatch.expected, mismatch.result, mismatch.error?.message ||
+for (const mismatch of results.filter((entry) => entry.expected !== entry.result || entry.missedCriteria.length)) {
+  console.log(mismatch.id, mismatch.expected, mismatch.result, mismatch.error?.message || mismatch.missedCriteria.join(' / ') ||
     mismatch.checks.filter((check) => !check.passed).map((check) => check.label).join(' / '));
 }
-if (metrics.FP || metrics.FN || metrics.interruptions) process.exitCode = 1;
+if (!baselineRoot && (metrics.FP || metrics.FN || metrics.interruptions || metrics.criterionMismatches)) process.exitCode = 1;

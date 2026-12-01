@@ -74,7 +74,7 @@ export const lesson = {
     "hint": "A missing key returns null, not the string \"null\". Check it before parsing. JSON.stringify turns the object into a string before storage, and JSON.parse turns that string back into an object with name and lessons.",
     "tests": [
       {
-        "label": "The name comes from the saved object.",
+        "label": "The name reads \"Ada\".",
         "evidence": {
           "kind": "text",
           "selector": "#name",
@@ -87,7 +87,7 @@ export const lesson = {
         }
       },
       {
-        "label": "The lesson count comes from the saved object.",
+        "label": "The lesson count reads \"3 lessons\".",
         "evidence": {
           "kind": "text",
           "selector": "#count",
@@ -100,7 +100,7 @@ export const lesson = {
         }
       },
       {
-        "label": "The missing key is handled before it is used.",
+        "label": "The missing draft message reads \"No draft saved.\".",
         "evidence": {
           "kind": "text",
           "selector": "#draft",
@@ -113,25 +113,27 @@ export const lesson = {
         }
       },
       {
-        "label": "The expected key contains the profile as JSON.",
-        "run": () => {
-                const value = localStorage.getItem('kodingu.profile');
-                if (value === null) return false;
-                try {
-                  const profile = JSON.parse(value);
-                  return profile?.name === 'Ada' && profile?.lessons === 3;
-                } catch {
-                  return false;
-                }
-              }
+        "label": "The profile is stringified and saved under kodingu.profile.",
+        "observation": "storage",
+        "run": ({ observed }) => typeof profile !== 'undefined' &&
+                observed.stringified.some(({ value, result }) =>
+                  value === profile && value.name === 'Ada' && value.lessons === 3 && result === observed.saved)
       },
       {
-        "label": "The script reads the saved value with JSON.parse.",
-        "probe": {
-          "kind": "raw",
-          "pattern": String.raw`JSON\.parse\(localStorage\.getItem\(`,
-          "flags": ""
-        }
+        "label": "The name and count follow the value read from storage and parsed.",
+        "observation": "storage",
+        "run": ({ observed, doc }) => observed.parsed === true &&
+                textOf(doc, '#name') === 'Grace' && textOf(doc, '#count') === '7 lessons'
+      },
+      {
+        "label": "The script reads the missing draft key.",
+        "observation": "storage",
+        "run": ({ observed }) => observed.readMissing === true
+      },
+      {
+        "label": "The missing-draft message is skipped when the draft exists.",
+        "observation": "saved-draft",
+        "run": ({ doc }) => textOf(doc, '#draft') !== 'No draft saved.'
       }
     ]
   }

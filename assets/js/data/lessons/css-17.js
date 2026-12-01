@@ -71,7 +71,7 @@ export const lesson = {
     "hint": "Write a separate rule for each state. The generated content belongs in a ::before rule on .note.",
     "tests": [
       {
-        "label": "The link changes color on hover.",
+        "label": ".link:hover declares the color #b23a2f.",
         "evidence": {
           "kind": "css",
           "selector": ".link:hover",
@@ -86,7 +86,7 @@ export const lesson = {
         }
       },
       {
-        "label": "The keyboard focus ring is visible.",
+        "label": ".link:focus-visible declares a 2px solid #b23a2f outline.",
         "evidence": {
           "kind": "css",
           "selector": ".link:focus-visible",
@@ -101,7 +101,7 @@ export const lesson = {
         }
       },
       {
-        "label": "The focus ring sits away from the text.",
+        "label": ".link:focus-visible declares a 2px outline offset.",
         "evidence": {
           "kind": "css",
           "selector": ".link:focus-visible",
