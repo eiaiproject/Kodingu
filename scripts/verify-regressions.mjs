@@ -397,11 +397,11 @@ async function checkCurriculumUpgrade(browser, base, assert) {
     });
     assert(image.source && image.width > 0 && image.embedded === 2,
       'html-24: warmed offline preview decodes an embedded image and includes both embedded candidates');
-    for (const route of ['/guides/your-own-website', '/guides/your-own-website.html']) {
+    await runSeries(['/guides/your-own-website', '/guides/your-own-website.html'], async (route) => {
       const response = await page.goto(base + route);
       assert(response?.ok() && await page.locator('code[data-example-file]').count() === 3,
         `guide: ${route} is available from the shell cache offline`);
-    }
+    });
   } finally {
     await context.close();
   }

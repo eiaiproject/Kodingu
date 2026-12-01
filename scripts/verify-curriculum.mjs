@@ -3,6 +3,7 @@ import { createServer } from 'node:http';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { runSeries } from './series.mjs';
 
 export function curriculumCases(lesson) {
   const { solution } = lesson.challenge;
@@ -54,56 +55,59 @@ function groupedMotion(solution) {
     .replace('  .card {\n    transition: none;\n  }\n  .card:hover {', '  .card, .card:hover {\n    transition: none;');
 }
 
+async function measureMotion(page, preview, css, preference) {
+  await page.emulateMedia({ reducedMotion: preference });
+  await page.mouse.move(0, 0);
+  await page.setContent(preview);
+  await page.addStyleTag({ content: css });
+  const card = page.locator('.card');
+  const read = () => card.evaluate((node) => {
+    const style = getComputedStyle(node);
+    return {
+      y: style.transform === 'none' ? 0 : new DOMMatrix(style.transform).m42,
+      transform: style.transform,
+      property: style.transitionProperty,
+      duration: Number.parseFloat(style.transitionDuration) * 1000
+    };
+  });
+  const rest = await read();
+  await card.hover();
+  await page.waitForFunction(() => document.querySelector('.card').getAnimations().every(
+    (animation) => animation.playState === 'finished'
+  ), null, { timeout: 2000 });
+  return { rest, hover: await read() };
+}
+
 async function checkMotion(page, lesson, assert) {
   const { solution } = lesson.challenge;
-  for (const [label, css] of [
-    ['authored', solution],
-    ['old', curriculumCases(lesson)[0][1]],
-    ['missing transition removal', curriculumCases(lesson)[1][1]],
-    ['grouped', groupedMotion(solution)]
-  ]) {
-    for (const preference of ['no-preference', 'reduce']) {
-      await page.emulateMedia({ reducedMotion: preference });
-      await page.mouse.move(0, 0);
-      await page.setContent(lesson.preview);
-      await page.addStyleTag({ content: css });
-      const card = page.locator('.card');
-      const read = async () => card.evaluate((node) => {
-        const style = getComputedStyle(node);
-        return {
-          y: style.transform === 'none' ? 0 : new DOMMatrix(style.transform).m42,
-          transform: style.transform,
-          property: style.transitionProperty,
-          duration: parseFloat(style.transitionDuration) * 1000
-        };
-      });
-      const rest = await read();
-      await card.hover();
-      await page.waitForFunction(() => document.querySelector('.card').getAnimations().every(
-        (animation) => animation.playState === 'finished'
-      ), null, { timeout: 2000 });
-      const hover = await read();
-      const ordinary = preference === 'no-preference';
-      const transitionOff = (state) => state.property === 'none' || state.duration === 0;
-      const expected = ordinary
-        ? rest.y === 0 && Math.abs(hover.y + 2) < 0.05 && hover.property === 'transform' && hover.duration === 150
-        : rest.y === 0 && hover.y === 0 && rest.transform === 'none' && hover.transform === 'none' &&
-          transitionOff(rest) && transitionOff(hover);
-      const observed = ordinary || label === 'authored' || label === 'grouped'
-        ? expected
-        : label === 'old'
-          ? !expected && Math.abs(hover.y + 2) < 0.05 && transitionOff(hover)
-          : !expected && hover.y === 0 && !transitionOff(hover);
-      assert(observed, `css-15: ${label} / ${preference} ${JSON.stringify({ rest, hover })}`);
-    }
-  }
+  const transitionOff = (state) => state.property === 'none' || state.duration === 0;
+  const liftWithTransition = ({ rest, hover }) =>
+    rest.y === 0 && Math.abs(hover.y + 2) < 0.05 && hover.property === 'transform' && hover.duration === 150;
+  const stillWithoutTransition = ({ rest, hover }) =>
+    rest.y === 0 && hover.y === 0 && rest.transform === 'none' && hover.transform === 'none' &&
+    transitionOff(rest) && transitionOff(hover);
+  const cases = [
+    ['authored', solution, stillWithoutTransition],
+    ['old', curriculumCases(lesson)[0][1], ({ hover }) => Math.abs(hover.y + 2) < 0.05 && transitionOff(hover)],
+    ['missing transition removal', curriculumCases(lesson)[1][1], ({ hover }) => hover.y === 0 && !transitionOff(hover)],
+    ['grouped', groupedMotion(solution), stillWithoutTransition]
+  ];
+  await runSeries(cases, async ([label, css, reducedExpectation]) => {
+    await runSeries([
+      ['no-preference', liftWithTransition],
+      ['reduce', reducedExpectation]
+    ], async ([preference, matches]) => {
+      const motion = await measureMotion(page, lesson.preview, css, preference);
+      assert(matches(motion), `css-15: ${label} / ${preference} ${JSON.stringify(motion)}`);
+    });
+  });
 }
 
 async function checkTechnicalExamples(page, lessons, directory, assert) {
   const find = (id) => lessons.find(({ lesson }) => lesson.id === id).lesson;
   const formFile = join(directory, 'email.html');
   await writeFile(formFile, find('html-12').challenge.solution);
-  for (const action of [null, '']) {
+  await runSeries([null, ''], async (action) => {
     await page.goto(pathToFileURL(formFile).href);
     const form = page.locator('form');
     if (action === '') await form.evaluate((node) => node.setAttribute('action', ''));
@@ -118,7 +122,7 @@ async function checkTechnicalExamples(page, lessons, directory, assert) {
     await email.fill('ada@example.com');
     await Promise.all([page.waitForURL(/\?email=ada%40example\.com$/), submit.click()]);
     assert(empty && invalid && stayed, `html-12: ${action === null ? 'omitted' : 'empty'} action validates and defaults to a local GET query`);
-  }
+  });
 
   await page.goto('about:blank');
   await page.setContent(find('html-31').challenge.solution);
@@ -135,7 +139,8 @@ async function checkTechnicalExamples(page, lessons, directory, assert) {
     'html-31: the previous solution adds the description text to the accessible name');
 
   const cascade = find('css-03');
-  for (const [name, css] of [['authored', cascade.challenge.solution], ...curriculumCases(cascade).slice(0, 3)]) {
+  const cascadeCases = [['authored', cascade.challenge.solution], ...curriculumCases(cascade).slice(0, 3)];
+  await runSeries(cascadeCases, async ([name, css]) => {
     await page.setContent(cascade.preview);
     await page.addStyleTag({ content: css });
     const colors = await page.evaluate(() => ['p.note', '.tag'].map(
@@ -145,7 +150,7 @@ async function checkTechnicalExamples(page, lessons, directory, assert) {
     const expectedTag = name === 'reversed tag order' ? 'rgb(31, 29, 26)' : 'rgb(39, 93, 168)';
     assert(colors[0] === expectedNote && colors[1] === expectedTag,
       `css-03: ${name} renders note and tag as ${colors.join(' / ')}`);
-  }
+  });
 
   await page.setContent('<div style="font-size:16px"><p style="font-size:1.25em;padding:1em"></p></div>');
   const units = await page.locator('p').evaluate((node) => {
@@ -161,29 +166,27 @@ async function checkTechnicalExamples(page, lessons, directory, assert) {
       event.preventDefault();
       const plain = new FormData(form);
       const withButton = new FormData(form, event.submitter);
-      result = [plain.getAll('topic').join('/'), plain.has('intent'), withButton.get('intent')];
+      result = [plain.getAll('topic'), plain.has('intent'), withButton.get('intent')];
     });
     form.querySelector('button').click();
     return result;
   });
-  assert(entries[0] === 'html/css' && !entries[1] && entries[2] === 'save',
+  assert(entries[0].length === 2 && entries[0][0] === 'html' && entries[0][1] === 'css' && !entries[1] && entries[2] === 'save',
     'js-17: real submit event preserves repeated values and includes the named button only when supplied');
 
   const type = find('css-19');
-  for (const width of [320, 1280]) {
-    for (const zoom of [1, 2]) {
-      await page.setViewportSize({ width, height: 720 });
-      await page.setContent(type.preview);
-      await page.addStyleTag({ content: type.challenge.solution + `\nhtml { zoom: ${zoom}; }` });
-      const geometry = await page.evaluate(() => ({
-        maxWidth: getComputedStyle(document.querySelector('.lede')).maxWidth,
-        client: document.documentElement.clientWidth,
-        scroll: document.documentElement.scrollWidth
-      }));
-      assert(parseFloat(geometry.maxWidth) > 0 && geometry.scroll === geometry.client,
-        `css-19: 60ch measure fits at ${width}px and CSS zoom ${zoom * 100}% ${JSON.stringify(geometry)}`);
-    }
-  }
+  await runSeries([320, 1280], (width) => runSeries([1, 2], async (zoom) => {
+    await page.setViewportSize({ width, height: 720 });
+    await page.setContent(type.preview);
+    await page.addStyleTag({ content: type.challenge.solution + `\nhtml { zoom: ${zoom}; }` });
+    const geometry = await page.evaluate(() => ({
+      maxWidth: getComputedStyle(document.querySelector('.lede')).maxWidth,
+      client: document.documentElement.clientWidth,
+      scroll: document.documentElement.scrollWidth
+    }));
+    assert(Number.parseFloat(geometry.maxWidth) > 0 && geometry.scroll === geometry.client,
+      `css-19: 60ch measure fits at ${width}px and CSS zoom ${zoom * 100}% ${JSON.stringify(geometry)}`);
+  }));
 }
 
 async function checkGuide(browser, base, directory, assert) {
@@ -192,15 +195,15 @@ async function checkGuide(browser, base, directory, assert) {
   const names = new Map([['index.html', 'text/html'], ['styles.css', 'text/css'], ['script.js', 'text/javascript']]);
   try {
     const routes = ['/guides/your-own-website', '/guides/your-own-website.html'];
-    for (const path of routes) {
+    await runSeries(routes, async (path) => {
       const response = await guide.goto(base + path);
       assert(response?.ok() && await guide.locator('code[data-example-file]').count() === 3,
         `guide: ${path} serves three examples without JavaScript`);
-    }
-    for (const name of names.keys()) {
+    });
+    await runSeries([...names.keys()], async (name) => {
       const snippet = await guide.locator(`code[data-example-file="${name}"]`).textContent();
       await writeFile(join(directory, name), snippet);
-    }
+    });
   } finally {
     await source.close();
   }
@@ -218,10 +221,10 @@ async function checkGuide(browser, base, directory, assert) {
     server.listen(0, '127.0.0.1', resolve);
   });
   try {
-    for (const url of [
+    await runSeries([
       `http://127.0.0.1:${server.address().port}/index.html`,
       pathToFileURL(join(directory, 'index.html')).href
-    ]) {
+    ], async (url) => {
       const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
       try {
         const errors = [];
@@ -236,10 +239,10 @@ async function checkGuide(browser, base, directory, assert) {
         await page.goto(url);
         const count = page.locator('#count');
         const sequence = [await count.textContent()];
-        for (const id of ['add', 'add', 'reset', 'add']) {
+        await runSeries(['add', 'add', 'reset', 'add'], async (id) => {
           await page.locator('#' + id).click();
           sequence.push(await count.textContent());
-        }
+        });
         await page.reload();
         await page.keyboard.press('Tab');
         const focus = await page.evaluate(() => ({
@@ -258,7 +261,7 @@ async function checkGuide(browser, base, directory, assert) {
           `guide: ${protocol} click sequence ${sequence.join(' → ')}`, errors.join(' | '));
         assert(focus.id === 'add' && focus.visible && enter === '1 note' && resetFocused && space === '0 notes',
           `guide: ${protocol} Tab, focus ring, Enter to add and Space to reset`);
-        for (const width of [1280, 320]) {
+        await runSeries([1280, 320], async (width) => {
           await page.setViewportSize({ width, height: 800 });
           const layout = await page.evaluate(() => ({
             background: getComputedStyle(document.body).backgroundColor,
@@ -268,11 +271,11 @@ async function checkGuide(browser, base, directory, assert) {
           assert(layout.background === 'rgb(248, 247, 244)' && layout.fits &&
             layout.direction === (width === 320 ? 'column' : 'row'),
           `guide: ${protocol} stylesheet applies and layout fits at ${width}px`, JSON.stringify(layout));
-        }
+        });
       } finally {
         await page.close();
       }
-    }
+    });
   } finally {
     await new Promise((resolve) => server.close(resolve));
   }
