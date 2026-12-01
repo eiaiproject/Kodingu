@@ -203,8 +203,7 @@ function lessonShapeProblems(lesson, language) {
   if (!lesson.minutes) problems.push('minutes');
   if (!lesson.xp) problems.push('xp');
   if (!Array.isArray(lesson.theory) || !lesson.theory.length) problems.push('theory');
-  problems.push(...theoryProblems(lesson.theory));
-  problems.push(...quizProblems(lesson.quiz));
+  problems.push(...theoryProblems(lesson.theory), ...quizProblems(lesson.quiz));
   if ((language === 'css' || language === 'js') && !lesson.preview) problems.push('preview');
   return problems;
 }
