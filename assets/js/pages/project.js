@@ -287,13 +287,14 @@ function renderMain() {
 }
 
 function wireWorkspace(savedDraft) {
+  const editor = document.querySelector('#project-editor');
   const checklist = document.querySelector('.checklist');
   const finishButton = document.querySelector('#finish-project');
   const finishChecks = document.querySelector('#finish-checks');
   const finishHint = document.querySelector('#finish-hint');
 
   const updateChecklistState = () => {
-    const saved = getProjectChecks(project, document.querySelector('#project-editor')?.value);
+    const saved = getProjectChecks(project, editor?.value);
     const checked = new Set(saved);
     checklist?.querySelectorAll('input[data-check]').forEach((input) => {
       input.checked = checked.has(project.requirements[Number(input.dataset.check)]);
@@ -307,7 +308,7 @@ function wireWorkspace(savedDraft) {
   };
 
   const workspace = mountWorkspace({
-    editor: document.querySelector('#project-editor'),
+    editor,
     frame: document.querySelector('#project-frame'),
     errorMount: document.querySelector('#project-error'),
     runButton: document.querySelector('#run-project'),
@@ -323,21 +324,22 @@ function wireWorkspace(savedDraft) {
       errorMount.hidden = !result.error;
       errorMount.textContent = result.error ? `Script error: ${result.error.message}` : '';
     },
-    onEdit: () => {
-      invalidateProjectReview(project);
-      updateChecklistState();
-    },
     resetMessage: 'Project code reset to the starter.',
-    resetDetails: () => !getProgress().completedProjects[project.id] && getProjectChecks(project, document.querySelector('#project-editor')?.value).length
+    resetDetails: () => !getProgress().completedProjects[project.id] && getProjectChecks(project, editor?.value).length
       ? 'This also clears your self-checks, and project reset cannot be undone.' : 'Project reset cannot be undone.',
     onReset: () => {
       if (getProgress().completedProjects[project.id]) return;
       document.querySelectorAll('.checklist input').forEach((input) => {
         input.checked = false;
-        toggleProjectRequirement(project, project.requirements[Number(input.dataset.check)], false, document.querySelector('#project-editor')?.value);
+        toggleProjectRequirement(project, project.requirements[Number(input.dataset.check)], false, editor?.value);
       });
       updateChecklistState();
     }
+  });
+
+  editor?.addEventListener('input', () => {
+    invalidateProjectReview(project);
+    updateChecklistState();
   });
 
   // Restored project scripts are never executed until the learner asks for it.
@@ -347,7 +349,6 @@ function wireWorkspace(savedDraft) {
   updateChecklistState();
 
   document.querySelector('#download-project')?.addEventListener('click', () => {
-    const editor = document.querySelector('#project-editor');
     if (!editor) return;
     try {
       const blob = new Blob([editor.value], { type: 'text/html' });
@@ -371,13 +372,13 @@ function wireWorkspace(savedDraft) {
     const input = event.target.closest('input[data-check]');
     if (!input) return;
     const index = Number(input.dataset.check);
-    toggleProjectRequirement(project, project.requirements[index], input.checked, document.querySelector('#project-editor')?.value);
+    toggleProjectRequirement(project, project.requirements[index], input.checked, editor?.value);
     updateChecklistState();
   });
 
   finishButton?.addEventListener('click', () => {
     workspace.saveDraft();
-    const source = document.querySelector('#project-editor')?.value;
+    const source = editor?.value;
     if (getProjectChecks(project, source).length !== project.requirements.length) {
       updateChecklistState();
       toast('Test and review the current file before finishing.');
