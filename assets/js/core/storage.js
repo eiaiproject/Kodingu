@@ -502,7 +502,7 @@ export function getProjectChecks(project, source) {
   if (project.rubricVersion) {
     const review = projectReviews.get(project.id);
     if (!review || review.source !== source || review.version !== project.rubricVersion) return [];
-    return requirements.filter((item) => review.checks.has(item));
+    return requirements.filter((item) => review.checks.has(project.rubric.find((criterion) => criterion.requirement === item)?.id));
   }
   const saved = progress.projectChecks[project.id];
   const stored = Array.isArray(saved) ? saved : [];
@@ -530,7 +530,8 @@ export function toggleProjectRequirement(project, requirement, checked, source) 
   if (checked) checks.add(requirement);
   else checks.delete(requirement);
   if (project.rubricVersion) {
-    projectReviews.set(project.id, { source, version: project.rubricVersion, checks });
+    const ids = new Set(project.rubric.filter((criterion) => checks.has(criterion.requirement)).map((criterion) => criterion.id));
+    projectReviews.set(project.id, { source, version: project.rubricVersion, checks: ids });
   }
   progress.projectChecks[project.id] = requirements.filter((item) => checks.has(item));
   saveProgress(progress);
