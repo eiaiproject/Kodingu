@@ -3,8 +3,8 @@
 // Never adopt its nodes into the application document; serialize only to a
 // restricted frame. Keep the full document parser for head/body attributes.
 export function parseLearnerDocument(source) {
-  const doc = new DOMParser().parseFromString(String(source ?? ''), 'text/html');
-  if (doc.defaultView !== null) throw new Error('Detached document became active.');
+  const doc = Document.parseHTMLUnsafe(String(source ?? ''));
+  if (doc.defaultView !== null || doc.URL !== 'about:blank') throw new Error('Detached document became active.');
   return doc;
 }
 
@@ -31,6 +31,10 @@ export function restrictedPreviewMarkup(source) {
   // Refresh can navigate even in a script-disabled sandbox. Do not alter the
   // original source or download. Ordinary learner links remain available.
   doc.querySelectorAll('meta[http-equiv="refresh" i]').forEach((node) => node.remove());
+  for (const script of doc.querySelectorAll('script')) {
+    const type = script.getAttribute('type')?.trim().toLowerCase();
+    if (type !== 'application/ld+json' && type !== 'application/json') script.remove();
+  }
   doc.head.prepend(policy);
   const doctype = doc.doctype ? new XMLSerializer().serializeToString(doc.doctype) : '';
   return doctype + doc.documentElement.outerHTML;

@@ -13,15 +13,15 @@ drafts, historical XP and local certificates.
 | SP-FIX-01 | Detached full-document parsing in preview construction, runner result parsing, project profiles and lesson media embedding. No learner nodes adopted into the trusted UI. | Detached parser request canary, full document fidelity and three-engine compatibility must pass. A detached document is not a general sanitizer. |
 | SP-FIX-02 | Connected script-disabled preview/assessment frames receive an additional restrictive CSP with explicit authored image/media/notes paths. Refresh directives removed from generated frames only; host and sandbox grants unchanged. Added preview canary and IndexedDB tests. | CSP URL path sources do not constrain every query or redirect; ordinary link navigation, nested srcdoc, all browser APIs, top navigation and full registration/permission matrix require more tests. |
 | SP-FIX-03 | Strict known-field schemas for runner/preflight envelopes, nested errors/logs/results. Certificate rendering test confirms literal text at the actual UI sink. | Structured cloning occurs before validation; no hard transport/heap quota or tamper-proof grading. Complete contextual sink audit remains open. |
-| SP-FIX-04 | Cache v65: approved response MIME and decoded-body limits (2 MiB generally, 16 MiB video), private/non-200 and unknown URL exclusions preserved. During version migration, stale HTML/JS/CSS are not revived when refresh fails; eligible bounded public media may be retained. Added real-policy unit tests. | Full browser migration matrix, quota and slow/aborted response handling, actual CDN MIME compatibility, and security-sensitive rollout evidence remain open. |
+| SP-FIX-04 | Cache v67: approved response MIME and decoded-body limits (2 MiB generally, 16 MiB video), private/non-200 and unknown URL exclusions preserved. During version migration, stale HTML/JS/CSS are not revived when refresh fails; eligible bounded public media may be retained. Added real-policy unit tests. | Full browser migration matrix, quota and slow/aborted response handling, actual CDN MIME compatibility, and security-sensitive rollout evidence remain open. |
 | SP-FIX-05 | Owner-run read-only HTTPS response header parity script; explicit governance checklist below. | Production response checks not executed; branch protection, alert and hosting settings require authorized owner inspection. |
 | SP-FIX-06 | This ledger, new test integration and explicit unaccepted risk statement. | CI/Sonar not awaited at owner's request; independent review, risk decision and actual final-head evidence remain required. |
 
 ## Parsing and static frame contract
 
-DOMParser parses learner HTML as a complete document, preserving the head,
+Document.parseHTMLUnsafe parses learner HTML as a complete document, preserving the head,
 body, document-level attributes and doctype. The parser checks that the result
-has no browsing context. The application serializes the result for the
+has no browsing context and uses the about:blank URL. Static previews remove script elements except JSON and JSON-LD data blocks. The application serializes the result for the
 restricted frame and keeps learner nodes out of the application document.
 The browser canary checks resource
 requests during parsing and subsequent restricted display; a passing test

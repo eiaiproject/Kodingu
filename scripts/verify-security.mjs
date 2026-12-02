@@ -31,9 +31,10 @@ try {
     const markup = '<!doctype html><html lang="en"><head><title>Fixture</title><link rel="stylesheet" href="' + address + '"><meta http-equiv="refresh" content="0;url=' + address + '"></head><body class="fixture"><img src="' + address + '"><iframe src="' + address + '"></iframe><script src="' + address + '"></script></body></html>';
     const detached = parseLearnerDocument(markup);
     const restricted = restrictedPreviewMarkup(markup);
-    const parsing = detached.defaultView === null && detached.title === 'Fixture' &&
+    const parsing = detached.defaultView === null && detached.URL === 'about:blank' && detached.title === 'Fixture' &&
       detached.body.className === 'fixture' && detached.querySelector('img').getAttribute('src') === address &&
-      !restricted.includes('http-equiv="refresh"');
+      detached.querySelector('script')?.getAttribute('src') === address &&
+      !restricted.includes('<script') && !restricted.includes('http-equiv="refresh"');
     // Exercise the actual visible profile as well as the detached parser.
     const frame = document.createElement('iframe');
     frame.setAttribute('sandbox', '');
