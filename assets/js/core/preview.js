@@ -1,33 +1,41 @@
 import { runJavaScriptLesson } from '../editor/js-runner.js';
-import { escapeHtml } from './html.js';
 
-export async function buildProjectPreview(raw) {
-  const source = String(raw || '');
-  const parsed = new DOMParser().parseFromString(source, 'text/html');
-  const styles = Array.from(parsed.querySelectorAll('style'))
-    .map((node) => node.outerHTML)
-    .join('\n');
-  const scripts = Array.from(parsed.querySelectorAll('script'))
-    .filter((node) => !node.getAttribute('src'))
-    .map((node) => node.textContent)
-    .join('\n');
-  const bodyAttributes = Array.from(parsed.body?.attributes || [])
-    .map((attribute) => ` ${attribute.name}="${escapeHtml(attribute.value)}"`)
-    .join('');
-  parsed.querySelectorAll('script, style').forEach((node) => node.remove());
-  let body = parsed.body ? parsed.body.innerHTML : '';
-  let error = null;
-
-  if (scripts.trim()) {
-    const result = await runJavaScriptLesson(scripts, body);
-    error = result.error;
-    body = result.doc.body.innerHTML;
+// Project Run is a bounded, classic-script snapshot, not a reproduction of
+// parser-time script execution or an unrestricted website. Preserve the
+// authored document context needed by supported inline scripts.
+export async function buildProjectPreview(raw, signal) {
+  const doc = new DOMParser().parseFromString(String(raw || ''), 'text/html');
+  const scripts = [];
+  let unsupported = false;
+  for (const node of doc.querySelectorAll('script')) {
+    const type = (node.getAttribute('type') || '').trim().toLowerCase();
+    if (['application/ld+json', 'application/json'].includes(type) && !node.hasAttribute('src')) continue;
+    if (node.hasAttribute('src') || !['', 'text/javascript', 'application/javascript'].includes(type)) unsupported = true;
+    else scripts.push(node.textContent);
+    node.remove();
   }
-
-  return {
-    html: `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Project preview</title>${styles}</head><body${bodyAttributes}>${body}</body></html>`,
-    error
-  };
+  // Do not carry navigation directives, external resources or author CSP
+  // changes into the executable profile. The original download is untouched.
+  doc.querySelectorAll('base, link, meta[http-equiv]').forEach((node) => node.remove());
+  doc.querySelectorAll('[data-kodingu-runner], #kodingu-runner-source').forEach((node) => node.remove());
+  if (!doc.documentElement.lang) doc.documentElement.lang = 'en';
+  if (!doc.title) doc.title = 'Project preview';
+  if (!doc.querySelector('meta[charset]')) {
+    const charset = doc.createElement('meta');
+    charset.setAttribute('charset', 'utf-8');
+    doc.head.prepend(charset);
+  }
+  if (!doc.querySelector('meta[name="viewport"]')) {
+    const viewport = doc.createElement('meta');
+    viewport.name = 'viewport';
+    viewport.content = 'width=device-width, initial-scale=1';
+    doc.head.append(viewport);
+  }
+  const html = '<!DOCTYPE html>' + doc.documentElement.outerHTML;
+  if (unsupported) return { html, error: new Error('This snapshot supports inline classic scripts only. Download the project to test other script types or external scripts.'), logs: [] };
+  if (!scripts.some((script) => script.trim())) return { html, error: null, logs: [] };
+  const result = await runJavaScriptLesson(scripts.join('\n;\n'), doc.body.innerHTML, [], { signal, documentProfile: html });
+  return { html: '<!DOCTYPE html>' + result.doc.documentElement.outerHTML, error: result.error, logs: result.logs || [] };
 }
 
 export async function buildPreviewDocument(raw, options = {}) {
@@ -46,9 +54,9 @@ export async function buildPreviewDocument(raw, options = {}) {
   const source = String(raw || '');
   if (options.language === 'js') {
     const preview = options.preview || '<h1>Preview</h1><p>Write a script and run it.</p>';
-    const result = await runJavaScriptLesson(source, preview);
+    const result = await runJavaScriptLesson(source, preview, [], { signal: options.signal });
     const html = result.doc.documentElement.outerHTML.replace('</head>', `${style}</head>`);
-    return { html, error: result.error };
+    return { html, error: result.error, logs: result.logs || [] };
   }
   if (options.language === 'css') {
     const preview = options.preview || '<h1>Preview</h1><p>Write a rule and run it.</p>';
