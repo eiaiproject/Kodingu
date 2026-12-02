@@ -114,14 +114,16 @@ export async function verifyEngineClosure(page, base, assert) {
   await page.evaluate(() => localStorage.removeItem('kodingu.draft.html-01'));
   const lesson = base + '/lesson.html?course=html&lesson=html-01#code';
   await page.goto(lesson);
-  await page.locator('#editor-code').waitFor();
+  await page.locator('[data-save-status][data-state="unavailable"]').waitFor();
   await page.evaluate(() => { window.__draftReadBlocked = false; });
   await page.locator('#editor-code').fill('<p>Recovered draft</p>');
   await page.locator('[data-save-status][data-state="saved"]').waitFor({ timeout: 5000 });
   assert(await page.evaluate(() => localStorage.getItem('kodingu.draft.html-01')) === '<p>Recovered draft</p>',
     'engine closure: recovery after failed read of an empty slot');
-  await page.goto(lesson);
-  await page.locator('#editor-code').waitFor();
+  // A same-URL navigation with #code can keep the existing document and
+  // its already-unblocked Storage hook. Force a fresh document instead.
+  await page.reload();
+  await page.locator('[data-save-status][data-state="unavailable"]').waitFor();
   await page.evaluate(() => { window.__draftReadBlocked = false; });
   await page.locator('#editor-code').fill('<p>Unseen draft edit</p>');
   await page.locator('[data-save-status][data-state="conflict"]').waitFor({ timeout: 5000 });
