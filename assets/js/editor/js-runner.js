@@ -182,7 +182,7 @@ function onlyFields(value, keys) {
 export function validateRunnerResult(payload, count) {
   if (!onlyFields(payload, ['channel', 'id', 'html', 'error', 'results', 'logs', 'droppedLogs'])) return false;
   if (payload.channel !== undefined && payload.channel !== CHANNEL) return false;
-  if (payload.id !== undefined && (typeof payload.id !== 'string' || !/^kodingu-run-\\d{1,16}$/.test(payload.id))) return false;
+  if (payload.id !== undefined && (typeof payload.id !== 'string' || !/^kodingu-run-\d{1,16}$/.test(payload.id))) return false;
   if (!payload || typeof payload.html !== 'string' || payload.html.length > MAX_SNAPSHOT ||
       !Array.isArray(payload.results) || payload.results.length !== count) return false;
   if (payload.logs !== undefined && (!Array.isArray(payload.logs) || payload.logs.length > 100 ||
