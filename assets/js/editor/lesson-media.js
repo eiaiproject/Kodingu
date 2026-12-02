@@ -1,3 +1,4 @@
+import { parseLearnerDocument } from '../core/inert-document.js';
 // Opaque preview frames cannot use the site's offline cache. Resolve only the
 // files supplied by the lesson in the parent, then pass their contents to it.
 const files = new Map();
@@ -29,7 +30,7 @@ export async function embedLessonMedia(html, lesson, signal) {
   if (navigator.onLine && !lesson.previewDownloads) return html;
   const assets = new Set(lesson.previewAssets);
   const resolveFile = (value) => assets.has(value) ? readDataUrl(value) : value;
-  const doc = new DOMParser().parseFromString(html, 'text/html');
+  const doc = parseLearnerDocument(html);
   await Promise.all(Array.from(doc.querySelectorAll('img, source, video, track, a'), async (node) => {
     const attributes = ['src', 'poster', 'href'].map(async (attr) => {
       const value = node.getAttribute(attr);

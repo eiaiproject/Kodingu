@@ -1,3 +1,4 @@
+import { restrictedPreviewMarkup } from '../core/inert-document.js';
 import { buildCssDocument, buildPreviewDocument, escapeHtml, icon, toast } from '../core/app.js';
 import { cssValue, evaluateProbe, textContrast, textOf } from '../data/data-helpers.js';
 import { wireEditorHistory } from './editor-history.js';
@@ -86,6 +87,10 @@ async function loadHtmlDocument(html, signal, width = 1024) {
   frame.sandbox = 'allow-same-origin';
   try {
     await loadFrame(frame, String(html ?? ''), signal, () => document.body.append(frame));
+    // The browser has already enforced the meta CSP. Do not count the
+    // engine-injected policy as an authored HTML assessment element.
+    const policy = frame.contentDocument.head.firstElementChild;
+    if (policy?.matches('[data-kodingu-preview-policy]')) policy.remove();
     return frame;
   } catch (error) {
     frame.remove();
@@ -119,7 +124,7 @@ function loadFrame(frame, html, signal, attach) {
     signal?.addEventListener('abort', cancelled, { once: true });
     timer = window.setTimeout(() => finish(assessmentError('The preview or assessment document could not load. Try again.')), 4000);
     try {
-      frame.srcdoc = html;
+      frame.srcdoc = attach || frame.isConnected ? restrictedPreviewMarkup(html) : html;
       attach?.();
       if (!frame.isConnected) finish();
     } catch (error) {

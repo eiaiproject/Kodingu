@@ -1,10 +1,11 @@
+import { parseLearnerDocument } from './inert-document.js';
 import { runJavaScriptLesson } from '../editor/js-runner.js';
 
 // Project Run is a bounded, classic-script snapshot, not a reproduction of
 // parser-time script execution or an unrestricted website. Preserve the
 // authored document context needed by supported inline scripts.
 export async function buildProjectPreview(raw, signal) {
-  const doc = new DOMParser().parseFromString(String(raw || ''), 'text/html');
+  const doc = parseLearnerDocument(String(raw || ''));
   const scripts = [];
   let unsupported = false;
   for (const node of doc.querySelectorAll('script')) {
@@ -45,7 +46,7 @@ export async function buildProjectPreview(raw, signal) {
 // CSS lessons use the same standards-mode fixture for preview and checks.
 export function buildCssDocument(raw, preview) {
   if (/<\/style[\s/>]/i.test(raw)) throw new Error('The CSS contains a closing style tag. Enter CSS declarations without HTML tags.');
-  const doc = new DOMParser().parseFromString('<!DOCTYPE html>' + preview, 'text/html');
+  const doc = parseLearnerDocument('<!DOCTYPE html>' + preview);
   const style = doc.createElement('style');
   style.textContent = raw;
   doc.head.append(style);
@@ -79,7 +80,7 @@ export async function buildPreviewDocument(raw, options = {}) {
   // Parse as a document rather than guessing from a closing head tag.
   // HTML teaching previews retain the readability stylesheet; the checker
   // still inspects the learner's raw document and never credits injected CSS.
-  const doc = new DOMParser().parseFromString(source, 'text/html');
+  const doc = parseLearnerDocument(source);
   // Place the baseline before the learner's styles so authored rules still win.
   doc.head.insertAdjacentHTML('afterbegin', style);
   return '<!DOCTYPE html>' + doc.documentElement.outerHTML;

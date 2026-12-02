@@ -1,3 +1,4 @@
+import { parseLearnerDocument } from '../core/inert-document.js';
 const CHANNEL = 'kodingu-runner';
 const PREFLIGHT_CHANNEL = 'kodingu-preflight';
 const TIMEOUT = 10000;
@@ -36,9 +37,8 @@ function withAbort(promise, signal) {
 }
 
 function blankDocument(preview) {
-  return new DOMParser().parseFromString(
-    `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"></head><body>${preview}</body></html>`,
-    'text/html'
+  return parseLearnerDocument(
+    `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"></head><body>${preview}</body></html>`
   );
 }
 
@@ -120,7 +120,7 @@ export async function preflightJavaScript(source, signal) {
       onMessage = (event) => {
         if (event.origin !== 'null' || event.source !== frame.contentWindow) return;
         const data = event.data;
-        if (data?.channel !== PREFLIGHT_CHANNEL || data.token !== token) return;
+        if (!onlyFields(data, ['channel', 'token', 'result']) || data.channel !== PREFLIGHT_CHANNEL || data.token !== token) return;
         finish(['ok', 'timeout'].includes(data.result) ? data.result : 'unavailable');
       };
       window.addEventListener('message', onMessage);
@@ -165,7 +165,7 @@ function runnerDocument(source, preview, requestId, tests, documentProfile) {
 <script data-kodingu-runner src="/assets/js/editor/runner-frame.js"></script>
 `;
   if (documentProfile) {
-    const doc = new DOMParser().parseFromString(documentProfile, 'text/html');
+    const doc = parseLearnerDocument(documentProfile);
     doc.head.insertAdjacentHTML('afterbegin', RUNNER_POLICY);
     doc.body.dataset.kodinguRunnerId = requestId;
     doc.body.insertAdjacentHTML('beforeend', bootstrap);
@@ -174,21 +174,29 @@ function runnerDocument(source, preview, requestId, tests, documentProfile) {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">${RUNNER_POLICY}</head><body data-kodingu-runner-id="${requestId}">${preview}${bootstrap}</body></html>`;
 }
 
+function onlyFields(value, keys) {
+  return Boolean(value && typeof value === 'object' && !Array.isArray(value) &&
+    Object.keys(value).every((key) => keys.includes(key)));
+}
+
 export function validateRunnerResult(payload, count) {
+  if (!onlyFields(payload, ['channel', 'id', 'html', 'error', 'results', 'logs', 'droppedLogs'])) return false;
+  if (payload.channel !== undefined && payload.channel !== CHANNEL) return false;
+  if (payload.id !== undefined && (typeof payload.id !== 'string' || !/^kodingu-run-\d{1,16}$/.test(payload.id))) return false;
   if (!payload || typeof payload.html !== 'string' || payload.html.length > MAX_SNAPSHOT ||
       !Array.isArray(payload.results) || payload.results.length !== count) return false;
   if (payload.logs !== undefined && (!Array.isArray(payload.logs) || payload.logs.length > 100 ||
-      !Array.from(payload.logs).every((entry) => entry && ['log', 'info', 'warn', 'error'].includes(entry.level) &&
+      !Array.from(payload.logs).every((entry) => onlyFields(entry, ['level', 'text']) && ['log', 'info', 'warn', 'error'].includes(entry.level) &&
         typeof entry.text === 'string' && entry.text.length <= 512))) return false;
   if (payload.droppedLogs !== undefined && (!Number.isInteger(payload.droppedLogs) || payload.droppedLogs < 0 || payload.droppedLogs > 1000000)) return false;
   const validError = payload.error === null || (
-    payload.error && typeof payload.error.name === 'string' && payload.error.name.length <= 64 &&
+    onlyFields(payload.error, ['name', 'message', 'line', 'column']) && typeof payload.error.name === 'string' && payload.error.name.length <= 64 &&
     typeof payload.error.message === 'string' && payload.error.message.length <= 240 &&
     (payload.error.line === undefined || (Number.isSafeInteger(payload.error.line) && payload.error.line > 0)) &&
     (payload.error.column === undefined || (Number.isSafeInteger(payload.error.column) && payload.error.column >= 0))
   );
   return Boolean(validError) && Array.from(payload.results).every((result, index) =>
-    result?.id === index && typeof result.passed === 'boolean'
+    onlyFields(result, ['id', 'passed']) && result.id === index && typeof result.passed === 'boolean'
   );
 }
 
@@ -207,7 +215,7 @@ function resultError(payload, valid) {
 
 function resultFromPayload(payload, source, preview, tests) {
   const valid = validateRunnerResult(payload, tests.length);
-  const doc = valid ? new DOMParser().parseFromString(payload.html, 'text/html') : blankDocument(preview);
+  const doc = valid ? parseLearnerDocument(payload.html) : blankDocument(preview);
   const error = resultError(payload, valid);
   const results = valid && !error ? payload.results.map(({ passed }) => passed) : tests.map(() => false);
   return { doc, raw: source, css: '', error, results, logs: valid ? (payload.logs || []) : [], droppedLogs: valid ? (payload.droppedLogs || 0) : 0 };
