@@ -15,7 +15,9 @@ assert(await policy.cacheableResponse(js('const x = 1;'), url('/assets/js/data/l
 assert(!await policy.cacheableResponse(new Response('<p>wrong type</p>', { headers: { 'content-type': 'text/html' } }), url('/assets/js/data/lessons/js-01.js')));
 assert(!await policy.cacheableResponse(js('small', { 'cache-control': 'private' }), url('/assets/js/data/lessons/js-01.js')));
 assert(!await policy.cacheableResponse(js('small', { 'content-length': '3000000' }), url('/assets/js/data/lessons/js-01.js')));
-assert(!await policy.cacheableResponse(js('x'.repeat(2 * 1024 * 1024 + 1)), url('/assets/js/data/lessons/js-01.js')));
+const oversized = js('x'.repeat(2 * 1024 * 1024 + 1));
+assert(!await policy.cacheableResponse(oversized, url('/assets/js/data/lessons/js-01.js')));
+await oversized.body.cancel();
 const writes = [];
 const current = { match: async () => undefined, put: async (request) => writes.push(request.url) };
 const old = { match: async (request) => request.url.endsWith('.js') ? js('old code') :
