@@ -572,7 +572,7 @@ note.addEventListener('input', () => {
         label: 'Mixed whitespace and sequential edits keep the count current.',
         run: ({ doc }) => {
           const note = doc.querySelector('#note');
-          for (const [value, expected] of [['alpha\\tbeta\\ngamma  delta', '4 words'], ['', '0 words'], ['  lantern  ', '1 word'], ['a b c d e', '5 words'], ['\\t\\n', '0 words']]) {
+          for (const [value, expected] of [['alpha\tbeta\ngamma  delta', '4 words'], ['', '0 words'], ['  lantern  ', '1 word'], ['a b c d e', '5 words'], ['\t\n', '0 words']]) {
             note.value = value;
             note.dispatchEvent(new Event('input', { bubbles: true }));
             if (textOf(doc, '#count') !== expected) return false;
