@@ -11,6 +11,11 @@
   let droppedLogs = 0;
   let learnerUrl = '';
   const MAX_SNAPSHOT = 2 * 1024 * 1024;
+  const MAX_OBSERVATIONS = 2048;
+  const record = (entries, entry) => {
+    if (entries.length < MAX_OBSERVATIONS) entries.push(entry);
+    else state.error ||= { name: 'AssessmentError', message: 'The assessment observation budget was exceeded. Try a smaller example.' };
+  };
 
   const finish = () => {
     if (finished) return;
@@ -50,8 +55,8 @@
     if (state.error) return;
     const error = event.error;
     state.error = {
-      name: error?.name || 'Error',
-      message: error?.message || String(event.message || 'Script error'),
+      name: String(error?.name || 'Error').slice(0, 64),
+      message: String(error?.message || event.message || 'Script error').slice(0, 240),
       ...(event.filename === learnerUrl && event.lineno > 0 ? { line: event.lineno, column: event.colno || 0 } : {})
     };
   });
@@ -59,7 +64,9 @@
   window.addEventListener('unhandledrejection', (event) => {
     event.preventDefault();
     if (state.error) return;
-    state.error = { name: 'Error', message: 'The script rejected a promise without handling it.' };
+    const reason = event.reason;
+    const detail = typeof reason === 'string' ? reason.slice(0, 160) : '';
+    state.error = { name: 'Error', message: 'The script rejected a promise without handling it.' + (detail ? ' ' + detail : '') };
   });
 
   let payload;
@@ -161,7 +168,7 @@
         state.error ||= { name: 'AssessmentError', message: 'An assessment check could not finish.' };
       }
       testResults = outcome?.results ?? [];
-      finish();
+      window.setTimeout(finish, 0);
     }, { once: true });
     execute(helpers, () => {
       if (state.error) finish();
@@ -254,7 +261,7 @@
         }
       });
       watch(Array.prototype, 'map', (array, _args, result) => {
-        observed.maps.push({ array, result });
+        record(observed.maps, { array, result });
         return result;
       });
       break;
@@ -263,7 +270,7 @@
       const replacement = '{"name":"Grace","lessons":7}';
       observed.stringified = [];
       watch(JSON, 'stringify', (_, [value], result) => {
-        observed.stringified.push({ value, result });
+        record(observed.stringified, { value, result });
         return result;
       });
       watch(JSON, 'parse', (_, [value], result) => {
@@ -288,13 +295,13 @@
       observed.logs = [];
       observed.warnings = [];
       watch(console, 'log', (_, args, result) => {
-        observed.logs.push(args.map((value) => value && typeof value === 'object'
+        record(observed.logs, args.map((value) => value && typeof value === 'object'
           ? { name: value.name, lessons: value.lessons }
           : value));
         return result;
       });
       watch(console, 'warn', (_, args, result) => {
-        observed.warnings.push(args.map(String));
+        record(observed.warnings, args.map(String));
         return result;
       });
       window.Number = new Proxy(Number, {

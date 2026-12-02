@@ -102,8 +102,12 @@ function loadFrame(frame, html, signal, attach) {
       window.clearTimeout(timer);
       frame.removeEventListener('load', loaded);
       signal?.removeEventListener('abort', cancelled);
-      if (error) reject(error);
-      else resolve();
+      if (error) {
+        // Stop the obsolete visible document's pending navigation as well as
+        // the wait. Assessment frames are removed by their owner.
+        if (!attach && frame.isConnected) frame.srcdoc = '';
+        reject(error);
+      } else resolve();
     };
     const loaded = () => finish();
     const cancelled = () => finish(new DOMException('Execution cancelled.', 'AbortError'));
@@ -539,13 +543,27 @@ function createDraftStore({ editor, draftKey, onSaveStatus }) {
   const saveDraft = () => {
     if (!draftKey || !editor) return true;
     if (resetPending && editor.value === savedValue) return clearDraft();
+    let current;
     try {
-      const current = localStorage.getItem(draftKey);
+      current = localStorage.getItem(draftKey);
+    } catch {
+      onSaveStatus?.('unavailable');
+      return false;
+    }
+    try {
+      // A failed initial read is not evidence of a conflicting saved draft.
+      // Adopt only an empty slot or the exact current source; never overwrite
+      // an unknown nonempty revision.
+      if (storedValue === undefined && (current === null || current === editor.value)) {
+        storedValue = current;
+        savedState = current === null ? 'idle' : 'saved';
+      }
       if (current !== storedValue && current !== editor.value) {
         onSaveStatus?.('conflict');
         return false;
       }
-      if (!resetPending && editor.value === savedValue && storedValue !== undefined) {
+      if (!resetPending && editor.value === savedValue && storedValue !== undefined &&
+          (current === editor.value || (current === null && savedState === 'idle'))) {
         onSaveStatus?.(savedState);
         return savedState !== 'unavailable';
       }
@@ -567,6 +585,7 @@ function createDraftStore({ editor, draftKey, onSaveStatus }) {
     savedValue = editor?.value;
     try {
       const current = localStorage.getItem(draftKey);
+      if (storedValue === undefined && current === null) storedValue = null;
       if (current !== storedValue && current !== null) {
         resetPending = true;
         onSaveStatus?.('conflict');
@@ -854,6 +873,8 @@ function previewStatusLabel(state, measured, hasPreviousOutput) {
 }
 
 function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, onSaveStatus, onSizeChange }) {
+  const listeners = new AbortController();
+  const listenerOptions = { signal: listeners.signal };
   const root = editor?.closest('[data-workspace]');
   const saveStatus = root?.querySelector('[data-save-status]');
   const saveAnnouncer = root?.querySelector('[data-save-announcer]');
@@ -861,7 +882,7 @@ function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, o
   const saveRecovery = root?.querySelector('[data-save-recovery]');
   root?.querySelector('[data-retry-save]')?.addEventListener('click', () => {
     if (saveDraft()) editor.focus();
-  });
+  }, listenerOptions);
   root?.querySelectorAll('[data-download-draft]').forEach((button) => {
     button.addEventListener('click', () => {
       const filename = (root.dataset.file || 'kodingu-code.txt').replace(/[^\w.-]+/g, '-');
@@ -875,18 +896,18 @@ function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, o
       button.closest('.editor-menu')?.removeAttribute('open');
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       toast(`Downloaded ${filename}.`);
-    });
+    }, listenerOptions);
   });
   menu?.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || !menu.open) return;
     event.stopPropagation();
     menu.open = false;
     menu.querySelector('summary').focus();
-  });
+  }, listenerOptions);
   const closeMenuOnOutside = (event) => {
     if (menu?.open && !menu.contains(event.target)) menu.open = false;
   };
-  document.addEventListener('pointerdown', closeMenuOnOutside);
+  document.addEventListener('pointerdown', closeMenuOnOutside, listenerOptions);
   const previewError = root?.querySelector('[data-preview-error]');
   const consolePanel = root?.querySelector('[data-run-console]');
   const consoleLines = root?.querySelector('[data-console-lines]');
@@ -925,7 +946,7 @@ function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, o
     });
   };
   syncPanelRoles();
-  smallWorkspace.addEventListener('change', syncPanelRoles);
+  smallWorkspace.addEventListener('change', syncPanelRoles, listenerOptions);
 
   const setSaveState = (state) => {
     if (!saveStatus) return;
@@ -971,7 +992,7 @@ function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, o
   root?.querySelector('[data-return-to-code]')?.addEventListener('click', () => {
     setPanel('code');
     tabs[0]?.focus();
-  });
+  }, listenerOptions);
 
   const showResult = (name) => {
     setPanel(name);
@@ -982,7 +1003,7 @@ function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, o
   };
 
   tabs.forEach((tab, index) => {
-    tab.addEventListener('click', () => setPanel(tab.dataset.wsTab));
+    tab.addEventListener('click', () => setPanel(tab.dataset.wsTab), listenerOptions);
     tab.addEventListener('keydown', (event) => {
       const step = Number(event.key === 'ArrowRight') - Number(event.key === 'ArrowLeft');
       if (!step && event.key !== 'Home' && event.key !== 'End') return;
@@ -993,7 +1014,7 @@ function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, o
       else next = (index + step + tabs.length) % tabs.length;
       tabs[next].focus();
       setPanel(tabs[next].dataset.wsTab);
-    });
+    }, listenerOptions);
   });
 
   const updateViewport = () => {
@@ -1044,7 +1065,7 @@ function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, o
     } catch {
       // The selected layout still applies for this visit.
     }
-  });
+  }, listenerOptions);
   sizeSelect?.addEventListener('change', () => {
     applyEditorSize(sizeSelect.value);
     try {
@@ -1053,7 +1074,7 @@ function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, o
       // The selected size still applies for this visit.
     }
     onSizeChange?.();
-  });
+  }, listenerOptions);
 
   const widthPreference = 'kodingu.ui.previewWidth';
   try {
@@ -1069,7 +1090,7 @@ function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, o
     } catch {
       // The current viewport still uses the selection.
     }
-  });
+  }, listenerOptions);
   const resizeObserver = new ResizeObserver(updateViewport);
   if (viewport) resizeObserver.observe(viewport);
   if (previewStage) resizeObserver.observe(previewStage);
@@ -1082,24 +1103,24 @@ function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, o
     if (label) label.textContent = expanded ? 'Restore' : 'Expand';
     expandButton.title = expanded ? 'Restore the split view' : 'Show the preview across the workspace';
     if (expanded) setPanel('preview');
-  });
+  }, listenerOptions);
 
   hideButton?.addEventListener('click', () => {
     if (root.classList.contains('is-preview-expanded')) expandButton.click();
     root.classList.add('is-preview-hidden');
     showButton.hidden = false;
     showButton.focus();
-  });
+  }, listenerOptions);
   showButton?.addEventListener('click', () => {
     root.classList.remove('is-preview-hidden');
     showButton.hidden = true;
     hideButton.focus();
-  });
+  }, listenerOptions);
 
   refreshButton?.addEventListener('click', () => {
     showResult('preview');
     void runPreview();
-  });
+  }, listenerOptions);
 
   const run = () => {
     root?.classList.remove('is-preview-hidden');
@@ -1132,8 +1153,7 @@ function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, o
     },
     dispose: () => {
       resizeObserver.disconnect();
-      smallWorkspace.removeEventListener('change', syncPanelRoles);
-      document.removeEventListener('pointerdown', closeMenuOnOutside);
+      listeners.abort();
     }
   };
 }
@@ -1235,7 +1255,7 @@ function wireWorkspace({
     markStalePreview();
     noteEdit();
     scheduleSave();
-  });
+  }, options);
 
   window.addEventListener('pagehide', flushDraft, options);
   document.addEventListener('visibilitychange', () => {
@@ -1343,15 +1363,17 @@ export function mountWorkspace(options) {
     allowRecovery: allowResetRecovery
   });
 
+  let disposed = false;
+  const requestPreview = () => {
+    if (disposed || isChecking()) return null;
+    saveDraft();
+    return runPreview();
+  };
   shell = wireWorkspaceShell({
     editor,
     reset: resetHandler.reset,
     checkCode,
-    runPreview: () => {
-      if (isChecking()) return null;
-      saveDraft();
-      return runPreview();
-    },
+    runPreview: requestPreview,
     saveDraft,
     onSaveStatus,
     onSizeChange: () => gutter?.render()
@@ -1385,26 +1407,25 @@ export function mountWorkspace(options) {
 
   return {
     state,
-    runPreview: () => {
-      saveDraft();
-      return runPreview();
-    },
-    checkCode: () => shell.check(),
+    runPreview: requestPreview,
+    checkCode: () => disposed ? [] : shell.check(),
     canFinish,
-    reset: () => shell.reset(),
+    reset: () => { if (!disposed) shell.reset(); },
     saveDraft,
     setPanel: shell.setPanel,
     setPreviewState: shell.setPreviewState,
     showSplit: shell.showSplit,
     dispose: () => {
+      if (disposed) return;
+      disposed = true;
+      detachWorkspace();
+      recoveryListeners.abort();
+      shell.dispose();
       disposeCheck();
       dispose();
       flushDraft();
       cancelSave();
-      shell.dispose();
-      detachWorkspace();
       detachEditorAssistance?.();
-      recoveryListeners.abort();
       resetHandler.dispose();
       gutter?.dispose();
       editorHistory?.dispose();
