@@ -80,6 +80,7 @@ export async function buildPreviewDocument(raw, options = {}) {
   // HTML teaching previews retain the readability stylesheet; the checker
   // still inspects the learner's raw document and never credits injected CSS.
   const doc = new DOMParser().parseFromString(source, 'text/html');
-  doc.head.insertAdjacentHTML('beforeend', style);
+  // Place the baseline before the learner's styles so authored rules still win.
+  doc.head.insertAdjacentHTML('afterbegin', style);
   return '<!DOCTYPE html>' + doc.documentElement.outerHTML;
 }

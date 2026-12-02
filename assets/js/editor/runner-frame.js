@@ -325,14 +325,30 @@
       };
     }
   }
-  execute(source, runTests, true);
-  window.setTimeout(() => {
-    if (finished) return;
-    state.error = state.error || {
-      name: 'TimeoutError',
-      message: 'The script did not finish within 4 seconds.'
-    };
-    testResults = [];
-    finish();
-  }, 4000);
+  let started = false;
+  const start = () => {
+    if (started) return;
+    started = true;
+    execute(source, runTests, true);
+    window.setTimeout(() => {
+      if (finished) return;
+      state.error = state.error || {
+        name: 'TimeoutError',
+        message: 'The script did not finish within 4 seconds.'
+      };
+      testResults = [];
+      finish();
+    }, 4000);
+  };
+  const schedule = () => {
+    requestAnimationFrame(start);
+    // Hidden tabs pause animation frames; the fallback keeps Run from timing out.
+    window.setTimeout(start, 250);
+  };
+  // Firefox reports empty computed styles until the frame has been laid out.
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', schedule, { once: true });
+  } else {
+    schedule();
+  }
 })();

@@ -234,8 +234,7 @@ export async function runJavaScriptLesson(raw, preview = '', tests = [], options
   frame.setAttribute('allow', 'focus-without-user-activation *');
   frame.setAttribute('aria-hidden', 'true');
   frame.tabIndex = -1;
-  frame.style.cssText = 'position:fixed;left:-9999px;top:0;width:' + (options.documentProfile ? '1024px;height:768px' : '1px;height:1px') + ';border:0;';
-  frame.srcdoc = runnerDocument(source, preview, requestId, tests, options.documentProfile);
+  frame.style.cssText = 'position:fixed;left:0;top:0;width:' + (options.documentProfile ? '1024px;height:768px' : '1px;height:1px') + ';border:0;opacity:0;pointer-events:none;z-index:-1;';
 
   return new Promise((resolve) => {
     let settled = false;
@@ -269,7 +268,9 @@ export async function runJavaScriptLesson(raw, preview = '', tests = [], options
     window.addEventListener('message', onMessage);
     options.signal?.addEventListener('abort', abort, { once: true });
     try {
+      // Attach first so the frame is connected before its document loads.
       document.body.append(frame);
+      frame.srcdoc = runnerDocument(source, preview, requestId, tests, options.documentProfile);
     } catch {
       finish({ html: '', error: { name: 'AssessmentError', message: 'The execution frame could not start.' }, results: tests.map((_, id) => ({ id, passed: false })) });
     }
