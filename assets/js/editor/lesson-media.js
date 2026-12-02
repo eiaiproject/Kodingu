@@ -1,10 +1,11 @@
 // Opaque preview frames cannot use the site's offline cache. Resolve only the
 // files supplied by the lesson in the parent, then pass their contents to it.
 const files = new Map();
+const MAX_CACHED_FILES = 8;
 
 function readDataUrl(path) {
   if (!files.has(path)) {
-    const file = fetch('/' + path).then(async (response) => {
+    const file = fetch('/' + path, { signal: AbortSignal.timeout(8000) }).then(async (response) => {
       if (!response.ok) throw new Error(`Could not load ${path}`);
       const blob = await response.blob();
       return new Promise((resolve, reject) => {
@@ -18,11 +19,13 @@ function readDataUrl(path) {
       return path;
     });
     files.set(path, file);
+    if (files.size > MAX_CACHED_FILES) files.delete(files.keys().next().value);
   }
   return files.get(path);
 }
 
-export async function embedLessonMedia(html, lesson) {
+export async function embedLessonMedia(html, lesson, signal) {
+  if (signal?.aborted) throw new DOMException('Preview cancelled.', 'AbortError');
   if (navigator.onLine && !lesson.previewDownloads) return html;
   const assets = new Set(lesson.previewAssets);
   const resolveFile = (value) => assets.has(value) ? readDataUrl(value) : value;
@@ -44,5 +47,6 @@ export async function embedLessonMedia(html, lesson) {
       node.setAttribute('srcset', candidates.join(', '));
     }
   }));
+  if (signal?.aborted) throw new DOMException('Preview cancelled.', 'AbortError');
   return '<!doctype html>' + doc.documentElement.outerHTML;
 }

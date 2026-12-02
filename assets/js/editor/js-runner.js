@@ -3,6 +3,28 @@ const PREFLIGHT_CHANNEL = 'kodingu-preflight';
 const TIMEOUT = 10000;
 const PREFLIGHT_TIMEOUT = 6000;
 let sequence = 0;
+const MAX_SOURCE = 512 * 1024;
+const MAX_SNAPSHOT = 2 * 1024 * 1024;
+const RUNNER_POLICY = "<meta http-equiv=\"Content-Security-Policy\" content=\"connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'\">";
+
+function abortError() {
+  const error = new Error('The execution was cancelled.');
+  error.name = 'AbortError';
+  return error;
+}
+
+function withAbort(promise, signal) {
+  if (!signal) return promise;
+  if (signal.aborted) return Promise.reject(abortError());
+  return new Promise((resolve, reject) => {
+    const abort = () => {
+      signal.removeEventListener('abort', abort);
+      reject(abortError());
+    };
+    signal.addEventListener('abort', abort, { once: true });
+    promise.then(resolve, reject).finally(() => signal.removeEventListener('abort', abort));
+  });
+}
 
 function blankDocument(preview) {
   return new DOMParser().parseFromString(
@@ -46,31 +68,36 @@ function preflightDocument(source, token, workerSource) {
     workerSource,
     targetOrigin: window.location.origin
   }).replaceAll('<', String.raw`\u003c`);
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"></head><body data-kodingu-preflight-token="${token}" data-kodingu-preflight-target-origin="${window.location.origin}">
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">${RUNNER_POLICY}</head><body data-kodingu-preflight-token="${token}" data-kodingu-preflight-target-origin="${window.location.origin}">
 <script data-kodingu-preflight type="application/json" id="kodingu-preflight-source">${encodedPayload}</script>
 <script data-kodingu-preflight src="/assets/js/editor/preflight-frame.js"></script>
 </body></html>`;
 }
 
-export async function preflightJavaScript(source) {
+export async function preflightJavaScript(source, signal) {
+  if (signal?.aborted) return 'cancelled';
   if (typeof Worker === 'undefined') return 'unavailable';
   let workerSource;
   try {
-    workerSource = await loadWorkerSource();
+    workerSource = await withAbort(loadWorkerSource(), signal);
   } catch (error) {
+    if (signal?.aborted) return 'cancelled';
     console.warn('Kodingu: the script preflight could not load.', error);
     return 'unavailable';
   }
+  if (signal?.aborted) return 'cancelled';
   return new Promise((resolve) => {
     let frame = null;
     let onMessage = null;
     let timer = 0;
     let settled = false;
+    const abort = () => finish('cancelled');
     const finish = (result) => {
       if (settled) return;
       settled = true;
       window.clearTimeout(timer);
       if (onMessage) window.removeEventListener('message', onMessage);
+      signal?.removeEventListener('abort', abort);
       frame?.remove();
       resolve(result);
     };
@@ -89,8 +116,9 @@ export async function preflightJavaScript(source) {
       };
       window.addEventListener('message', onMessage);
       frame.srcdoc = preflightDocument(source, token, workerSource);
-      document.body.append(frame);
+      signal?.addEventListener('abort', abort, { once: true });
       timer = window.setTimeout(() => finish('unavailable'), PREFLIGHT_TIMEOUT);
+      document.body.append(frame);
     } catch (error) {
       console.warn('Kodingu: the script preflight could not start.', error);
       finish('unavailable');
@@ -98,14 +126,20 @@ export async function preflightJavaScript(source) {
   });
 }
 
-export async function preflightError(source) {
-  const result = await preflightJavaScript(source);
+export async function preflightError(source, signal) {
+  if (String(source).length > MAX_SOURCE) {
+    const error = new Error('This script is too large for the learning runner. Download your source and test it locally.');
+    error.name = 'AssessmentError';
+    return error;
+  }
+  const result = await preflightJavaScript(source, signal);
+  if (result === 'cancelled') return abortError();
   if (result === 'ok') return null;
   if (result === 'timeout') return timeoutError(4);
   return new Error('The JavaScript checker could not start. Try Run or Check again.');
 }
 
-function runnerDocument(source, preview, requestId, tests) {
+function runnerDocument(source, preview, requestId, tests, documentProfile) {
   const encodedPayload = JSON.stringify({
     source,
     targetOrigin: window.location.origin,
@@ -117,15 +151,27 @@ function runnerDocument(source, preview, requestId, tests) {
       async: test.async === true
     }))
   }).replaceAll('<', String.raw`\u003c`);
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"></head><body data-kodingu-runner-id="${requestId}">${preview}
+  const bootstrap = `
 <script data-kodingu-runner type="application/json" id="kodingu-runner-source">${encodedPayload}</script>
 <script data-kodingu-runner src="/assets/js/editor/runner-frame.js"></script>
-</body></html>`;
+`;
+  if (documentProfile) {
+    const doc = new DOMParser().parseFromString(documentProfile, 'text/html');
+    doc.head.insertAdjacentHTML('afterbegin', RUNNER_POLICY);
+    doc.body.dataset.kodinguRunnerId = requestId;
+    doc.body.insertAdjacentHTML('beforeend', bootstrap);
+    return '<!DOCTYPE html>' + doc.documentElement.outerHTML;
+  }
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">${RUNNER_POLICY}</head><body data-kodingu-runner-id="${requestId}">${preview}${bootstrap}</body></html>`;
 }
 
 export function validateRunnerResult(payload, count) {
-  if (!payload || typeof payload.html !== 'string' ||
+  if (!payload || typeof payload.html !== 'string' || payload.html.length > MAX_SNAPSHOT ||
       !Array.isArray(payload.results) || payload.results.length !== count) return false;
+  if (payload.logs !== undefined && (!Array.isArray(payload.logs) || payload.logs.length > 100 ||
+      !Array.from(payload.logs).every((entry) => entry && ['log', 'info', 'warn', 'error'].includes(entry.level) &&
+        typeof entry.text === 'string' && entry.text.length <= 512))) return false;
+  if (payload.droppedLogs !== undefined && (!Number.isInteger(payload.droppedLogs) || payload.droppedLogs < 0 || payload.droppedLogs > 1000000)) return false;
   const validError = payload.error === null || (
     payload.error && typeof payload.error.name === 'string' && typeof payload.error.message === 'string'
   );
@@ -134,16 +180,25 @@ export function validateRunnerResult(payload, count) {
   );
 }
 
+function resultError(payload, valid) {
+  if (valid && payload.error === null) return null;
+  const error = new Error(valid
+    ? payload.error.message.slice(0, 240)
+    : 'The assessment returned an incomplete or invalid result.');
+  error.name = valid ? payload.error.name.slice(0, 64) : 'AssessmentError';
+  if (valid && Number.isInteger(payload.error.line) && payload.error.line > 0) {
+    error.line = payload.error.line;
+    if (Number.isInteger(payload.error.column) && payload.error.column >= 0) error.column = payload.error.column;
+  }
+  return error;
+}
+
 function resultFromPayload(payload, source, preview, tests) {
   const valid = validateRunnerResult(payload, tests.length);
   const doc = valid ? new DOMParser().parseFromString(payload.html, 'text/html') : blankDocument(preview);
-  let error = null;
-  if (!valid || payload.error !== null) {
-    error = new Error(valid ? payload.error.message.slice(0, 240) : 'The assessment returned an incomplete or invalid result.');
-    error.name = valid ? payload.error.name.slice(0, 64) : 'AssessmentError';
-  }
+  const error = resultError(payload, valid);
   const results = valid && !error ? payload.results.map(({ passed }) => passed) : tests.map(() => false);
-  return { doc, raw: source, css: '', error, results };
+  return { doc, raw: source, css: '', error, results, logs: valid ? (payload.logs || []) : [], droppedLogs: valid ? (payload.droppedLogs || 0) : 0 };
 }
 
 export async function runJavaScriptLesson(raw, preview = '', tests = [], options = {}) {
@@ -158,7 +213,9 @@ export async function runJavaScriptLesson(raw, preview = '', tests = [], options
     };
   }
 
-  const error = options.preflight === false ? null : await preflightError(source);
+  let error = null;
+  if (options.signal?.aborted) error = abortError();
+  else if (options.preflight !== false) error = await preflightError(source, options.signal);
   if (error) {
     return {
       doc: blankDocument(preview),
@@ -169,6 +226,7 @@ export async function runJavaScriptLesson(raw, preview = '', tests = [], options
     };
   }
 
+  if (options.signal?.aborted) return { doc: blankDocument(preview), raw: source, css: '', error: abortError(), results: tests.map(() => false) };
   const requestId = `kodingu-run-${++sequence}`;
   const frame = document.createElement('iframe');
   frame.setAttribute('sandbox', 'allow-scripts');
@@ -176,16 +234,17 @@ export async function runJavaScriptLesson(raw, preview = '', tests = [], options
   frame.setAttribute('allow', 'focus-without-user-activation *');
   frame.setAttribute('aria-hidden', 'true');
   frame.tabIndex = -1;
-  frame.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;border:0;';
-  frame.srcdoc = runnerDocument(source, preview, requestId, tests);
+  frame.style.cssText = 'position:fixed;left:0;top:0;width:' + (options.documentProfile ? '1024px;height:768px' : '1px;height:1px') + ';border:0;opacity:0;pointer-events:none;z-index:-1;';
 
   return new Promise((resolve) => {
     let settled = false;
+    const abort = () => finish({ html: '', error: { name: 'AbortError', message: 'The execution was cancelled.' }, results: tests.map((_, id) => ({ id, passed: false })) });
     const finish = (payload) => {
       if (settled) return;
       settled = true;
       window.clearTimeout(timer);
       window.removeEventListener('message', onMessage);
+      options.signal?.removeEventListener('abort', abort);
       frame.remove();
       resolve(resultFromPayload(payload, source, preview, tests));
     };
@@ -207,6 +266,13 @@ export async function runJavaScriptLesson(raw, preview = '', tests = [], options
     }, TIMEOUT);
 
     window.addEventListener('message', onMessage);
-    document.body.append(frame);
+    options.signal?.addEventListener('abort', abort, { once: true });
+    try {
+      // Attach first so the frame is connected before its document loads.
+      document.body.append(frame);
+      frame.srcdoc = runnerDocument(source, preview, requestId, tests, options.documentProfile);
+    } catch {
+      finish({ html: '', error: { name: 'AssessmentError', message: 'The execution frame could not start.' }, results: tests.map((_, id) => ({ id, passed: false })) });
+    }
   });
 }

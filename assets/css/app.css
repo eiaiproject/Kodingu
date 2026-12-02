@@ -4944,3 +4944,11 @@ body[data-course] .site-nav .nav-cta,
     color: #4a463f;
   }
 }
+
+/* Console output stays inside the preview pane, even for long values. */
+[data-console-lines] {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-block-size: 16rem;
+  overflow: auto;
+}

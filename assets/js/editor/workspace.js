@@ -1,4 +1,4 @@
-import { buildPreviewDocument, escapeHtml, icon, toast } from '../core/app.js';
+import { buildCssDocument, buildPreviewDocument, escapeHtml, icon, toast } from '../core/app.js';
 import { cssValue, evaluateProbe, textContrast, textOf } from '../data/data-helpers.js';
 import { wireEditorHistory } from './editor-history.js';
 import { preflightError, runJavaScriptLesson } from './js-runner.js';
@@ -70,7 +70,7 @@ export function resetChecks(stale = false) {
     : 'Choose Check code to test this draft.');
 }
 
-async function loadHtmlDocument(html, width = 1024) {
+async function loadHtmlDocument(html, signal, width = 1024) {
   const frame = document.createElement('iframe');
   // Off-screen instead of hidden: a display:none frame has no layout boxes,
   // which would make the layout() check report a zero width.
@@ -84,22 +84,44 @@ async function loadHtmlDocument(html, width = 1024) {
   frame.style.height = '768px';
   // Same-origin access is needed to query the document; scripts stay disabled.
   frame.sandbox = 'allow-same-origin';
-  const loaded = new Promise((resolve, reject) => {
-    const timer = window.setTimeout(() => reject(assessmentError('The assessment document could not load.')), 4000);
-    frame.addEventListener('load', () => {
-      window.clearTimeout(timer);
-      resolve();
-    }, { once: true });
-  });
-  frame.srcdoc = String(html ?? '');
-  document.body.append(frame);
   try {
-    await loaded;
+    await loadFrame(frame, String(html ?? ''), signal, () => document.body.append(frame));
     return frame;
   } catch (error) {
     frame.remove();
     throw error;
   }
+}
+
+// A load owns its listeners and deadline; cancellation settles the promise
+// even when the browser never emits load.
+function loadFrame(frame, html, signal, attach) {
+  return new Promise((resolve, reject) => {
+    let timer;
+    const finish = (error) => {
+      window.clearTimeout(timer);
+      frame.removeEventListener('load', loaded);
+      signal?.removeEventListener('abort', cancelled);
+      if (error) reject(error);
+      else resolve();
+    };
+    const loaded = () => finish();
+    const cancelled = () => finish(new DOMException('Execution cancelled.', 'AbortError'));
+    if (signal?.aborted) {
+      cancelled();
+      return;
+    }
+    frame.addEventListener('load', loaded, { once: true });
+    signal?.addEventListener('abort', cancelled, { once: true });
+    timer = window.setTimeout(() => finish(assessmentError('The preview or assessment document could not load. Try again.')), 4000);
+    try {
+      frame.srcdoc = html;
+      attach?.();
+      if (!frame.isConnected) finish();
+    } catch (error) {
+      finish(error);
+    }
+  });
 }
 
 function assessmentError(message) {
@@ -164,20 +186,15 @@ function inspection(frame) {
   };
 }
 
-async function runDomChecks(language, preview, tests, raw) {
+async function runDomChecks(language, preview, tests, raw, signal) {
   const frames = new Map();
   const widths = new Set([1024, ...(language === 'css' ? tests.flatMap((test) => test.widths || []) : [])]);
   const css = language === 'css' ? raw : '';
   try {
     const ready = await Promise.allSettled([...widths].map(async (width) => {
-      const frame = await loadHtmlDocument(language === 'css' ? '<!doctype html>' + preview : raw, width);
+      const frame = await loadHtmlDocument(language === 'css' ? buildCssDocument(css, preview) : raw, signal, width);
       frames.set(width, frame);
       if (!frame.contentDocument) throw assessmentError('The assessment document is unavailable.');
-      if (language === 'css') {
-        const style = frame.contentDocument.createElement('style');
-        style.textContent = css;
-        frame.contentDocument.head.append(style);
-      }
     }));
     const failedFrame = ready.find((result) => result.status === 'rejected');
     if (failedFrame) throw failedFrame.reason;
@@ -202,26 +219,36 @@ async function runDomChecks(language, preview, tests, raw) {
   }
 }
 
-export async function runChecks({ language, preview, tests, raw }) {
+export async function runChecks({ language, preview, tests, raw, signal }) {
   const interrupted = (error) => ({ error, results: tests.map(() => false) });
+  if (signal?.aborted) return interrupted(new DOMException('Execution cancelled.', 'AbortError'));
   if (!tests.length) return interrupted(assessmentError('There are no checks available for this exercise.'));
-  if (language === 'js') {
-    const probes = tests.flatMap((test) => typeof test.preflight === 'string' ? [test.preflight] : []);
-    const preflightSource = [String(raw || ''), ...probes].join('\n;\n');
-    const error = await preflightError(preflightSource);
-    if (error) return interrupted(error);
-    const runs = await Promise.all(
-      tests.map((test) => runJavaScriptLesson(raw, preview, [test], { preflight: false }))
-    );
-    const failedRun = runs.find((run) => run.error);
-    if (failedRun) return interrupted(failedRun.error);
-    return { error: null, results: runs.map((run) => run.results[0] === true) };
-  }
+  if (language === 'js') return runJavaScriptChecks({ preview, tests, raw, signal });
   try {
-    return await runDomChecks(language, preview, tests, raw);
+    return await runDomChecks(language, preview, tests, raw, signal);
   } catch (error) {
     return interrupted(error?.name === 'AssessmentError' ? error : assessmentError('An assessment check could not finish.'));
   }
+}
+
+async function runJavaScriptChecks({ preview, tests, raw, signal }) {
+  const interrupted = (error) => ({ error, results: tests.map(() => false) });
+  const probes = tests.flatMap((test) => typeof test.preflight === 'string' ? [test.preflight] : []);
+  const preflightSource = [String(raw || ''), ...probes].join('\n;\n');
+  const error = await preflightError(preflightSource, signal);
+  if (error) return interrupted(error);
+  const runs = [];
+  // Fresh contexts preserve test independence; cap concurrent DOM frames.
+  for (let offset = 0; offset < tests.length; offset += 3) {
+    if (signal?.aborted) return interrupted(new DOMException('Execution cancelled.', 'AbortError'));
+    runs.push(...await Promise.all(tests.slice(offset, offset + 3).map((test) =>
+      runJavaScriptLesson(raw, preview, [test], { preflight: false, signal }))));
+    const failure = runs.find((run) => run.error);
+    if (failure) return interrupted(failure.error);
+  }
+  const failedRun = runs.find((run) => run.error);
+  if (failedRun) return interrupted(failedRun.error);
+  return { error: null, results: runs.map((run) => run.results[0] === true) };
 }
 
 function checkItemsMarkup(tests) {
@@ -383,6 +410,7 @@ export function workspaceMarkup({
           </div>
           ${previewNote ? `<p class="preview-note">${escapeHtml(previewNote)}</p>` : ''}
           <output class="editor-error" data-preview-error hidden></output>
+          <details class="preview-note" data-run-console hidden><summary>Console output</summary><pre data-console-lines></pre></details>
           <div class="preview-stage" data-preview-stage aria-label="Preview viewport">
             <div class="preview-viewport" data-preview-viewport data-width="full">
               <iframe id="${frameId}" title="${escapeHtml(frameTitle)}" sandbox="${frameSandbox}" ${frameAllow ? `allow="${escapeHtml(frameAllow)}"` : ''}></iframe>
@@ -426,6 +454,7 @@ export function createPreviewRunner({ editor, frame, build, onBuild, onStatus, i
   let renderedValue = null;
   let pending = false;
   let disposed = false;
+  let active = null;
 
   const runPreview = async () => {
     if (disposed) return null;
@@ -433,12 +462,15 @@ export function createPreviewRunner({ editor, frame, build, onBuild, onStatus, i
       onStatus?.('unavailable');
       return null;
     }
+    active?.abort();
+    const controller = new AbortController();
+    active = controller;
     const request = ++sequence;
     const value = editor.value;
     pending = true;
     onStatus?.('running');
     try {
-      const result = await build(value);
+      const result = await build(value, controller.signal);
       // Latest request wins; an older promise cannot overwrite a newer preview.
       if (disposed || request !== sequence) return null;
       const error = typeof result === 'string' ? null : result.error;
@@ -447,10 +479,8 @@ export function createPreviewRunner({ editor, frame, build, onBuild, onStatus, i
         onStatus?.('error', error, renderedValue !== null);
         return result;
       }
-      frame.srcdoc = typeof result === 'string' ? result : result.html;
-      if (frame.isConnected) {
-        await new Promise((resolve) => frame.addEventListener('load', resolve, { once: true }));
-      }
+      renderedValue = null;
+      await loadFrame(frame, typeof result === 'string' ? result : result.html, controller.signal);
       if (disposed || request !== sequence) return null;
       if (typeof result !== 'string') onBuild?.(result);
       renderedValue = value;
@@ -461,13 +491,18 @@ export function createPreviewRunner({ editor, frame, build, onBuild, onStatus, i
       onStatus?.('error', error, renderedValue !== null);
       return null;
     } finally {
-      if (request === sequence) pending = false;
+      if (request === sequence) {
+        pending = false;
+        active = null;
+      }
     }
   };
 
   const markStale = () => {
     if (pending) {
       sequence += 1;
+      active?.abort();
+      active = null;
       pending = false;
       onStatus?.('stale');
     } else if (renderedValue !== null && editor?.value !== renderedValue) {
@@ -478,9 +513,14 @@ export function createPreviewRunner({ editor, frame, build, onBuild, onStatus, i
   const dispose = () => {
     disposed = true;
     sequence += 1;
+    active?.abort();
+    active = null;
   };
 
-  return { runPreview, markStale, dispose };
+  const cancel = () => {
+    if (pending) markStale();
+  };
+  return { runPreview, markStale, cancel, dispose };
 }
 
 function createDraftStore({ editor, draftKey, onSaveStatus }) {
@@ -488,8 +528,10 @@ function createDraftStore({ editor, draftKey, onSaveStatus }) {
   let savedValue = editor?.value;
   let savedState = 'idle';
   let resetPending = false;
+  let storedValue;
   try {
-    if (draftKey && localStorage.getItem(draftKey) !== null) savedState = 'saved';
+    storedValue = draftKey ? localStorage.getItem(draftKey) : null;
+    if (storedValue !== null) savedState = 'saved';
   } catch {
     savedState = 'unavailable';
   }
@@ -497,12 +539,18 @@ function createDraftStore({ editor, draftKey, onSaveStatus }) {
   const saveDraft = () => {
     if (!draftKey || !editor) return true;
     if (resetPending && editor.value === savedValue) return clearDraft();
-    if (!resetPending && editor.value === savedValue) {
-      onSaveStatus?.(savedState);
-      return true;
-    }
     try {
+      const current = localStorage.getItem(draftKey);
+      if (current !== storedValue && current !== editor.value) {
+        onSaveStatus?.('conflict');
+        return false;
+      }
+      if (!resetPending && editor.value === savedValue && storedValue !== undefined) {
+        onSaveStatus?.(savedState);
+        return savedState !== 'unavailable';
+      }
       localStorage.setItem(draftKey, editor.value);
+      storedValue = editor.value;
       savedValue = editor.value;
       savedState = 'saved';
       resetPending = false;
@@ -518,7 +566,14 @@ function createDraftStore({ editor, draftKey, onSaveStatus }) {
     if (!draftKey) return;
     savedValue = editor?.value;
     try {
+      const current = localStorage.getItem(draftKey);
+      if (current !== storedValue && current !== null) {
+        resetPending = true;
+        onSaveStatus?.('conflict');
+        return false;
+      }
       localStorage.removeItem(draftKey);
+      storedValue = null;
       savedState = 'idle';
       resetPending = false;
       onSaveStatus?.(savedState);
@@ -568,9 +623,12 @@ function createCheckRunner({
   let checkSequence = 0;
   let checking = false;
   let editedDuringCheck = false;
+  let activeCheck = null;
+  let disposed = false;
 
   const checkCode = async () => {
-    if (!editor || checking) return [];
+    if (!editor || checking || disposed) return [];
+    activeCheck = new AbortController();
     checking = true;
     editedDuringCheck = false;
     const value = editor.value;
@@ -584,14 +642,14 @@ function createCheckRunner({
     state.testsPassed = false;
     onCheck?.();
     try {
-      const { error, results, details } = await runChecks({ language, preview, tests, raw: value });
+      const { error, results, details } = await runChecks({ language, preview, tests, raw: value, signal: activeCheck.signal });
       // A result is stale if the editor changed or a newer check started.
       if (request !== checkSequence || editedDuringCheck || editor.value !== value) return results;
       renderScriptError(errorMount, error);
       renderScriptError(checkError, error);
       lastCheckedValue = value;
       checking = false;
-      state.testsPassed = !error && results.length > 0 && results.every((result) => result === true);
+      state.testsPassed = !error && results.length === tests.length && results.length > 0 && results.every((result) => result === true);
       renderChecks(results, error, details);
       setRetryVisible(Boolean(error));
       if (!error) void runPreview();
@@ -611,6 +669,7 @@ function createCheckRunner({
     } finally {
       if (request === checkSequence) {
         checking = false;
+        activeCheck = null;
         setCheckPending(false);
       }
     }
@@ -619,6 +678,7 @@ function createCheckRunner({
   const noteEdit = () => {
     if (checking || (lastCheckedValue !== null && editor.value !== lastCheckedValue)) {
       editedDuringCheck = checking;
+      activeCheck?.abort();
       lastCheckedValue = null;
       state.testsPassed = false;
       resetChecks(true);
@@ -630,6 +690,8 @@ function createCheckRunner({
 
   const resetState = () => {
     checkSequence += 1;
+    activeCheck?.abort();
+    activeCheck = null;
     checking = false;
     setCheckPending(false);
     lastCheckedValue = null;
@@ -642,7 +704,8 @@ function createCheckRunner({
 
   const canFinish = () => state.testsPassed === true && !checking && lastCheckedValue === editor?.value;
 
-  return { checkCode, noteEdit, resetState, canFinish };
+  return { checkCode, noteEdit, resetState, canFinish, isChecking: () => checking,
+    dispose: () => { disposed = true; resetState(); } };
 }
 
 function updateCheckPending({ checkButton, runButton, pending }) {
@@ -763,7 +826,8 @@ const SAVE_LABELS = {
   unavailable: 'Saved drafts could not be read. Download a copy before leaving.',
   saved: 'Saved on this device',
   saving: 'Saving changes…',
-  error: 'Not saved. Copy or download your code before leaving.'
+  error: 'Not saved. Copy or download your code before leaving.',
+  conflict: 'Another draft may have changed. Download this code before reloading; the saved draft was not overwritten.'
 };
 
 const PREVIEW_LABELS = {
@@ -775,6 +839,19 @@ const PREVIEW_LABELS = {
   error: 'Preview failed',
   unavailable: 'Preview unavailable. Check code or download your source.'
 };
+
+function previewErrorText(error) {
+  if (!error?.message) return '';
+  if (!Number.isInteger(error.line)) return error.message;
+  const column = error.column ? `, column ${error.column}` : '';
+  return `${error.message} (line ${error.line}${column})`;
+}
+
+function previewStatusLabel(state, measured, hasPreviousOutput) {
+  let label = PREVIEW_LABELS[state] || PREVIEW_LABELS.idle;
+  if (state === 'error' && hasPreviousOutput) label += ' · showing previous output';
+  return state === 'current' && measured ? `${measured} px · up to date` : label;
+}
 
 function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, onSaveStatus, onSizeChange }) {
   const root = editor?.closest('[data-workspace]');
@@ -811,6 +888,16 @@ function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, o
   };
   document.addEventListener('pointerdown', closeMenuOnOutside);
   const previewError = root?.querySelector('[data-preview-error]');
+  const consolePanel = root?.querySelector('[data-run-console]');
+  const consoleLines = root?.querySelector('[data-console-lines]');
+  const showConsole = (result) => {
+    if (!consolePanel || !consoleLines) return;
+    const logs = result?.logs || [];
+    const lines = logs.map((entry) => '[' + entry.level + '] ' + entry.text);
+    if (result?.droppedLogs) lines.push('Additional entries omitted: ' + result.droppedLogs);
+    consoleLines.textContent = lines.join('\n');
+    consolePanel.hidden = !lines.length;
+  };
   const previewStatus = root?.querySelector('[data-preview-status]');
   const viewport = root?.querySelector('[data-preview-viewport]');
   const previewStage = root?.querySelector('[data-preview-stage]');
@@ -844,7 +931,7 @@ function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, o
     if (!saveStatus) return;
     saveStatus.dataset.state = state;
     saveStatus.textContent = SAVE_LABELS[state] || SAVE_LABELS.saved;
-    const failed = state === 'error' || state === 'unavailable';
+    const failed = state === 'error' || state === 'unavailable' || state === 'conflict';
     if (saveRecovery) saveRecovery.hidden = !failed;
     if (saveAnnouncer && saveAnnouncer.textContent !== (failed ? SAVE_LABELS[state] : '')) {
       saveAnnouncer.textContent = failed ? SAVE_LABELS[state] : '';
@@ -853,9 +940,10 @@ function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, o
   };
 
   const setPreviewState = (state, error, hasPreviousOutput = false) => {
+    if (state === 'running' || state === 'stale') showConsole(null);
     if (previewError) {
       previewError.hidden = !error;
-      previewError.textContent = error?.message || '';
+      previewError.textContent = previewErrorText(error);
     }
     if (previewEmpty) {
       previewEmpty.hidden = state !== 'idle' || Boolean(root?.querySelector('iframe')?.srcdoc);
@@ -863,11 +951,7 @@ function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, o
     if (previewStatus) {
       previewStatus.dataset.state = state;
       const measured = viewport ? Math.round(viewport.getBoundingClientRect().width) : 0;
-      let label = PREVIEW_LABELS[state] || PREVIEW_LABELS.idle;
-      if (state === 'error' && hasPreviousOutput) label += ' · showing previous output';
-      previewStatus.textContent = state === 'current' && measured
-        ? `${measured} px · up to date`
-        : label;
+      previewStatus.textContent = previewStatusLabel(state, measured, hasPreviousOutput);
     }
   };
 
@@ -1039,6 +1123,7 @@ function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, o
     },
     setSaveState,
     setPreviewState,
+    showConsole,
     setPanel,
     updateViewport,
     showSplit: () => {
@@ -1162,10 +1247,10 @@ function wireWorkspace({
     event.preventDefault();
     if (event.shiftKey && checkButton) void shell.check();
     else void shell.run();
-  });
+  }, options);
 
-  runButton?.addEventListener('click', () => void shell.run());
-  checkButton?.addEventListener('click', () => void shell.check());
+  runButton?.addEventListener('click', () => void shell.run(), options);
+  checkButton?.addEventListener('click', () => void shell.check(), options);
   return () => listeners.abort();
 }
 
@@ -1196,13 +1281,16 @@ export function mountWorkspace(options) {
 
   const state = { testsPassed: false };
   let shell;
-  const { runPreview, markStale, dispose } = createPreviewRunner({
+  const { runPreview, markStale, cancel: cancelPreview, dispose } = createPreviewRunner({
     editor,
     frame,
-    onBuild,
+    onBuild: (result) => {
+      shell?.showConsole(result);
+      onBuild?.(result);
+    },
     onStatus: (...args) => shell?.setPreviewState(...args),
     isEmpty: !build && language === 'html' ? (value) => !value.trim() : undefined,
-    build: build || ((value) => buildPreviewDocument(value, { language, preview }))
+    build: build || ((value, signal) => buildPreviewDocument(value, { language, preview, signal }))
   });
   const { saveDraft, clearDraft, cancelSave, flushDraft, scheduleSave } = createDraftStore({
     editor,
@@ -1210,13 +1298,16 @@ export function mountWorkspace(options) {
     onSaveStatus: (status) => shell?.setSaveState(status)
   });
   const setCheckPending = (pending) => updateCheckPending({ checkButton, runButton, pending });
-  const { checkCode, noteEdit, resetState, canFinish } = createCheckRunner({
+  const { checkCode, noteEdit, resetState, canFinish, isChecking, dispose: disposeCheck } = createCheckRunner({
     editor,
     language,
     preview,
     tests,
     errorMount,
-    beforeCheck,
+    beforeCheck: () => {
+      cancelPreview();
+      beforeCheck?.();
+    },
     onCheck,
     onEdit: () => {
       markStale();
@@ -1240,6 +1331,8 @@ export function mountWorkspace(options) {
     onReset,
     onRestore: () => {
       markStale();
+      // The pending reset preview belongs to the starter, not the restored code.
+      if (frame && 'srcdoc' in frame) frame.srcdoc = '';
       shell?.setPreviewState('stale');
       onReset?.();
     },
@@ -1255,6 +1348,7 @@ export function mountWorkspace(options) {
     reset: resetHandler.reset,
     checkCode,
     runPreview: () => {
+      if (isChecking()) return null;
       saveDraft();
       return runPreview();
     },
@@ -1284,10 +1378,10 @@ export function mountWorkspace(options) {
   const detachEditorAssistance = editor ? wireEditorAssistance(editor, editorHistory) : null;
   const recoveryListeners = new AbortController();
   editor?.addEventListener('input', () => resetHandler.noteEdit(), { signal: recoveryListeners.signal });
-  shell.root?.querySelector('[data-check-retry]')?.addEventListener('click', () => { void shell.check(); });
+  shell.root?.querySelector('[data-check-retry]')?.addEventListener('click', () => { void shell.check(); }, { signal: recoveryListeners.signal });
   shell.updateViewport();
 
-  resetButton?.addEventListener('click', () => shell.reset());
+  resetButton?.addEventListener('click', () => shell.reset(), { signal: recoveryListeners.signal });
 
   return {
     state,
@@ -1303,7 +1397,10 @@ export function mountWorkspace(options) {
     setPreviewState: shell.setPreviewState,
     showSplit: shell.showSplit,
     dispose: () => {
+      disposeCheck();
       dispose();
+      flushDraft();
+      cancelSave();
       shell.dispose();
       detachWorkspace();
       detachEditorAssistance?.();

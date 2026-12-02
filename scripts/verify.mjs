@@ -3,6 +3,7 @@ import { chromium } from 'playwright';
 import { collectHeaders, startServer } from './dev-server.mjs';
 import { runSeries } from './series.mjs';
 import { curriculumCases, verifyCurriculum } from './verify-curriculum.mjs';
+import { verifyEngine } from './verify-engine.mjs';
 import { verifyAssessment } from './verify-assessment.mjs';
 import { criticalFixtures } from './assessment/fixtures.mjs';
 import { verifyProjects } from './verify-projects.mjs';
@@ -2218,7 +2219,10 @@ async function runBrowserRegressions(browser, base) {
   }
 
   if (wants('curriculum')) await verifyCurriculum(browser, base, lessons, assert);
-  if (wants('assessment')) await verifyAssessment(browser, base, assert);
+  if (wants('assessment')) {
+    await verifyAssessment(browser, base, assert);
+    await verifyEngine(browser, base, assert);
+  }
 }
 
 async function main() {

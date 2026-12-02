@@ -404,7 +404,8 @@ async function importProgress(file) {
       returnFocus: importButton
     });
     if (!confirmed) {
-      setDataStatus('Restore cancelled.');
+      const warning = getProgressReadError();
+      setDataStatus(warning ? `${warning} Restore cancelled.` : 'Restore cancelled.', Boolean(warning));
       return;
     }
   }
@@ -452,7 +453,8 @@ resetButton?.addEventListener('click', async () => {
     returnFocus: resetButton
   });
   if (!confirmed) {
-    setDataStatus('Delete cancelled.');
+    const warning = getProgressReadError();
+    setDataStatus(warning ? `${warning} Delete cancelled.` : 'Delete cancelled.', Boolean(warning));
     return;
   }
 
