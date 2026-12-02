@@ -1,4 +1,5 @@
 import { mkdir, writeFile } from 'node:fs/promises';
+import { readBoundedResponse } from './vendor-policy.mjs';
 
 const SOURCE =
   'https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Public+Sans:wght@400;500;600&family=Shippori+Mincho:wght@500;600&display=swap';
@@ -8,25 +9,27 @@ const FONT_DIR = new URL('../assets/fonts/', import.meta.url);
 const CSS_FILE = new URL('../assets/css/fonts.css', import.meta.url);
 const FONT_HOST = 'fonts.gstatic.com';
 const MAX_FONT_BYTES = 2 * 1024 * 1024;
+const EXPECTED_FAMILIES = new Set(['IBM Plex Mono', 'Public Sans', 'Shippori Mincho']);
+const requestOptions = { headers: { 'user-agent': USER_AGENT }, redirect: 'error' };
 
 const readFont = async (url, family, range) => {
   const source = new URL(url);
-  if (source.protocol !== 'https:' || source.hostname !== FONT_HOST) {
+  if (source.protocol !== 'https:' || source.hostname !== FONT_HOST || source.port || source.username || source.password) {
     throw new Error(`${family} ${range} returned a font from an unexpected host`);
   }
-  const response = await fetch(source, { headers: { 'user-agent': USER_AGENT } });
+  const response = await fetch(source, { ...requestOptions, signal: AbortSignal.timeout(15000) });
   if (!response.ok) throw new Error(`${family} ${range} returned ${response.status}`);
-  const data = Buffer.from(await response.arrayBuffer());
+  const data = await readBoundedResponse(response, MAX_FONT_BYTES);
   if (data.length > MAX_FONT_BYTES || data.subarray(0, 4).toString('latin1') !== 'wOF2') {
     throw new Error(`${family} ${range} did not return a WOFF2 font`);
   }
   return data;
 };
 
-const response = await fetch(SOURCE, { headers: { 'user-agent': USER_AGENT } });
+const response = await fetch(SOURCE, { ...requestOptions, signal: AbortSignal.timeout(15000) });
 if (!response.ok) throw new Error(`Google Fonts returned ${response.status}`);
 
-const css = await response.text();
+const css = new TextDecoder('utf-8', { fatal: true }).decode(await readBoundedResponse(response, 256 * 1024));
 const latinBlocks = [...css.matchAll(/\/\* latin \*\/\s*@font-face\s*\{([^}]+)\}/g)].map(
   ([, body]) => ({
     family: /font-family:\s*'([^']+)'/.exec(body)?.[1],
@@ -38,7 +41,10 @@ const latinBlocks = [...css.matchAll(/\/\* latin \*\/\s*@font-face\s*\{([^}]+)\}
 
 const families = new Map();
 for (const block of latinBlocks) {
-  if (!block.family || !block.weight || !block.url) continue;
+  if (!EXPECTED_FAMILIES.has(block.family) || ![400, 500, 600].includes(block.weight) || !block.url ||
+      !/^U\+[0-9a-f?]+(?:-[0-9a-f]+)?(?:,\s*U\+[0-9a-f?]+(?:-[0-9a-f]+)?)*$/i.test(block.unicodeRange || '')) {
+    throw new Error('Unexpected font metadata. Review the source before refreshing assets.');
+  }
   const family = families.get(block.family) || new Map();
   const face = family.get(block.url) || { weights: [], unicodeRange: block.unicodeRange };
   face.weights.push(block.weight);
@@ -46,6 +52,7 @@ for (const block of latinBlocks) {
   families.set(block.family, family);
 }
 
+if (families.size !== EXPECTED_FAMILIES.size) throw new Error('Incomplete font family response.');
 await mkdir(FONT_DIR, { recursive: true });
 
 const slug = (value) =>
