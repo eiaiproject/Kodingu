@@ -57,7 +57,7 @@ historical XP, drafts, local certificates, native editor, static hosting and zer
 
 Run npm run lint, npm run verify, npm run verify:assessment, npm run audit:ui,
 npm run smoke:browsers and npm run audit:deps. Preserve all previous checks and fixtures.
-The new scripts/verify-engine.mjs is called by Chromium verification and Firefox/WebKit
+The independent Node supervisor scripts/verify-engine-supervised.mjs launches a disposable browser process under a 60-second external deadline and measures a simple repeated Run/Check fixture plus worker-loop containment. Its p50/p95 samples and remaining-frame count are evidence for that fixture only, not full curriculum/device benchmarks or production DOM termination. The new scripts/verify-engine.mjs is called by Chromium verification and Firefox/WebKit
 smoke. It exercises actual module execution, bounded logs, live form snapshots, cancellation,
 project CSS/data/title context, unsupported script type, CSS profile, connected preview
 supersession and two-tab conflicts. Do not equate authored fixture success with universal
@@ -70,7 +70,7 @@ does not assert that tests passed.
 |---|---|
 | EE-01 baseline | Pinned; no independent full local baseline execution |
 | EE-02 termination | Existing fail-closed preflight retained; abort propagation; hard DOM CPU isolation unresolved |
-| EE-03 supervised failure tests | Open: disposable external process watchdog matrix |
+| EE-03 supervised failure tests | Independent watchdog and worker-loop fixture added; DOM-specific nontermination matrix remains open |
 | EE-04 coordination | Check cancels pending preview and blocks Run entry from shell |
 | EE-05 frame load | Bounded load listener/deadline |
 | EE-06 cancellation | Signals propagated to runner, checks, preview; shared fetch work bounded rather than immediately stopped |
@@ -94,7 +94,7 @@ does not assert that tests passed.
 | EE-24 draft | Best-effort conflict guard and truthful failure status |
 | EE-25 diagnostic | Preserve unresolved read warning on cancel |
 | EE-26 editor history | Source-size target; broader IME/selection matrix open |
-| EE-27 performance | Initial limits; measured benchmark and resource evidence open |
+| EE-27 performance | Initial limits and CI fixture samples; representative device/curriculum benchmark and resource evidence open |
 | EE-28 offline | Bounded authored asset fetch/cache entries, shell cache bump; upgrade evidence pending |
 | EE-29 browser matrix | New regression family in three engines; full runtime-failure matrix open |
 | EE-30 acceptance | Draft review, not final sign-off |
