@@ -127,6 +127,19 @@ try {
   });
   for (const [label, value] of Object.entries(results)) assert(value === true, label);
   assert(requests.length === 0, 'blocked runner and detached/preview canaries never reached the local server');
+  // Test the actual certificate rendering sink, not only storage preservation.
+  await page.evaluate(() => {
+    const at = new Date().toISOString();
+    const completed = Object.fromEntries(Array.from({ length: 32 }, (_, index) => [
+      'html-' + String(index + 1).padStart(2, '0'), { at, xp: 0 }
+    ]));
+    localStorage.setItem('kodingu.progress.v1', JSON.stringify({ version: 2, completed }));
+    localStorage.setItem('kodingu.certificate.name', '<b>fixture</b>');
+  });
+  await page.goto(server.url + '/certificate.html?course=html');
+  const certificate = page.locator('#certificate-name-display');
+  assert(await certificate.textContent() === '<b>fixture</b>' && await certificate.locator('b').count() === 0,
+    'certificate name is rendered as literal text, not markup');
   await context.close();
 
   const offline = await browser.newContext();
