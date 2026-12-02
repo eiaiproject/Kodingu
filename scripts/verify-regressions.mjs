@@ -194,8 +194,11 @@ async function checkPartialImport(page, base, assert) {
     const app = await import(new URL('/assets/js/core/app.js', origin).href);
     const { projects } = await import(new URL('/assets/js/data/data-projects.js', origin).href);
     app.recordQuiz('css-01', true);
-    app.toggleProjectRequirement(projects[0], projects[0].requirements[0], true);
+    const project = projects[0];
+    app.toggleProjectRequirement(project, project.requirements[0], true, project.starter);
   }, base);
+  const before = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), progressKey);
+  assert(before.projectChecks['project-recipe']?.length === 1, 'import: fixture starts with one project check');
   const backup = { format: 'kodingu-progress', version: 2, progress: {} };
   const file = { name: 'empty.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(backup)) };
   await page.locator('#import-file').setInputFiles(file);
@@ -203,7 +206,7 @@ async function checkPartialImport(page, base, assert) {
   await page.locator('#confirm-cancel').click();
   await page.locator('#data-status').filter({ hasText: 'cancelled' }).waitFor();
   const partial = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), progressKey);
-  assert(partial.quizzes['css-01'].correct && Object.values(partial.projectChecks)[0].length === 1,
+  assert(partial.quizzes['css-01'].correct && partial.projectChecks['project-recipe']?.length === 1,
     'import: cancelling preserves a quiz and project checklist at zero XP');
   await page.locator('#import-file').setInputFiles(file);
   await page.locator('#confirm-dialog[open]').waitFor();
@@ -290,6 +293,34 @@ async function checkNavigation(browser, base, assert) {
   }
 }
 
+async function checkProjectReviewIsolation(page, base, assert) {
+  const other = await page.context().newPage();
+  const url = base + '/project?project=project-recipe';
+  try {
+    await Promise.all([page.goto(url), other.goto(url)]);
+    await page.locator('#project-editor').fill('<main>Draft A</main>');
+    const boxes = page.locator('.checklist input');
+    await boxes.first().check();
+    await other.locator('#project-editor').fill('<main>Draft B</main>');
+    await runSeries(await other.locator('.checklist input').all(), (input) => input.check());
+    await boxes.nth(1).check();
+    assert(await page.locator('.checklist input:checked').count() === 2 &&
+      await page.locator('#finish-project').isDisabled() && await other.locator('#finish-project').isEnabled(),
+    'project: reviews in two tabs stay bound to their respective drafts');
+    await page.locator('#finish-project').dispatchEvent('click');
+    const progress = await page.evaluate((key) => JSON.parse(localStorage.getItem(key)), progressKey);
+    assert(progress.xp === 0 && !progress.completedProjects['project-recipe'],
+      'project: another tab’s checks cannot authorize completion');
+    await other.reload();
+    await other.locator('#finish-project').waitFor();
+    assert(await other.locator('#finish-project').isDisabled() &&
+      await other.locator('.checklist input:checked').count() === 0,
+    'project: reloading an unfinished draft requires a fresh review');
+  } finally {
+    await other.close();
+  }
+}
+
 async function checkProjectsAndResume(page, base, assert) {
   await page.goto(base + '/project?project=project-recipe');
   const boxes = page.locator('.checklist input');
@@ -309,7 +340,7 @@ async function checkProjectsAndResume(page, base, assert) {
 
   await page.goto(base + '/project?project=project-counter');
   const source = (await page.locator('#project-editor').inputValue())
-    .replace('// Add the behavior here.', "document.querySelector('#add').addEventListener('click', () => { document.querySelector('#count').textContent = '1 note' });");
+    .replace('</script>', "document.querySelector('#add').addEventListener('click', () => { document.querySelector('#count').textContent = '1 note' });</script>");
   await page.locator('#project-editor').fill(source);
   const received = page.waitForEvent('download');
   await page.locator('#download-project').click();
@@ -364,7 +395,7 @@ async function checkCurriculumUpgrade(browser, base, assert) {
     await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
     assert(await page.evaluate(async () => {
       const keys = await caches.keys();
-      return keys.includes('kodingu-v56') && !keys.includes('kodingu-v53') &&
+      return keys.includes('kodingu-v57') && !keys.includes('kodingu-v53') &&
         Boolean(await caches.match('/assets/js/data/lessons/js-15.js'));
     }), 'curriculum upgrade: v53 visited JS-15 is migrated to the new cache');
     await openLesson(page, base, 'js-15');
@@ -1049,6 +1080,9 @@ async function checkDraftRecovery(page, base, assert) {
     };
   });
   await page.locator('#project-editor').fill(source);
+  assert(await page.locator('#finish-project').isDisabled() && !await box.isChecked(),
+    'project: editing clears review before awarding XP');
+  await runSeries(await page.locator('.checklist input').all(), (input) => input.check());
   await page.locator('#finish-project').click();
   assert(await page.locator('#project-editor').inputValue() === source &&
     await page.locator('#finish-heading').evaluate((node) => node === document.activeElement) &&
@@ -1068,7 +1102,7 @@ async function checkDraftRecovery(page, base, assert) {
 export async function verifyRegressions(browser, base, assert) {
   const groups = [
     checkEditor, checkCheckerFailure, checkStorage, checkPartialImport, checkMedia,
-    checkProjectsAndResume, checkResponsiveWorkspace, checkDraftRecovery, checkWorkspaceAccessibility,
+    checkProjectReviewIsolation, checkProjectsAndResume, checkResponsiveWorkspace, checkDraftRecovery, checkWorkspaceAccessibility,
     checkEditorHistory, checkEditorErgonomics, checkResetRecovery, checkWorkspaceBreakpoints
   ];
   await runSeries(groups, async (group) => {

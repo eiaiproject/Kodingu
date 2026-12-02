@@ -491,14 +491,21 @@ export function completeChallenge(candidate) {
   return { completed: true, progress, xpEarned };
 }
 
-export function getProjectChecks(project) {
+// Exact source identity is session-local. Unfinished reviews must be repeated
+// after reload; legacy check arrays cannot establish which source was tested.
+const projectReviews = new Map();
+
+export function getProjectChecks(project, source) {
   const progress = getProgress();
   const requirements = project.requirements || [];
   if (progress.completedProjects[project.id]) return [...requirements];
+  if (project.rubricVersion) {
+    const review = projectReviews.get(project.id);
+    if (!review || review.source !== source || review.version !== project.rubricVersion) return [];
+    return requirements.filter((item) => review.checks.has(item));
+  }
   const saved = progress.projectChecks[project.id];
   const stored = Array.isArray(saved) ? saved : [];
-  // Older builds stored requirement indexes. Resolve them to the requirement
-  // text so editing the list cannot silently move a saved check to another item.
   const requirementSet = new Set(requirements);
   const checks = new Set(
     stored
@@ -508,27 +515,35 @@ export function getProjectChecks(project) {
   return requirements.filter((requirement) => checks.has(requirement));
 }
 
-export function toggleProjectRequirement(project, requirement, checked) {
+export function invalidateProjectReview(project) {
+  projectReviews.delete(project.id);
+}
+
+export function toggleProjectRequirement(project, requirement, checked, source) {
   const progress = getProgress();
   const requirements = project.requirements || [];
   if (progress.completedProjects[project.id] || !requirements.includes(requirement)) {
-    return getProjectChecks(project);
+    return getProjectChecks(project, source);
   }
-  const checks = new Set(getProjectChecks(project));
+  if (project.rubricVersion && typeof source !== 'string') return [];
+  const checks = new Set(getProjectChecks(project, source));
   if (checked) checks.add(requirement);
   else checks.delete(requirement);
+  if (project.rubricVersion) {
+    projectReviews.set(project.id, { source, version: project.rubricVersion, checks });
+  }
   progress.projectChecks[project.id] = requirements.filter((item) => checks.has(item));
   saveProgress(progress);
   return progress.projectChecks[project.id];
 }
 
-export function completeProject(candidate) {
+export function completeProject(candidate, source) {
   const progress = getProgress();
   const project = projects.find((entry) => entry.id === candidate?.id);
   if (!project || progress.completedProjects[project.id]) {
     return { completed: false, progress };
   }
-  const checks = new Set(getProjectChecks(project));
+  const checks = new Set(getProjectChecks(project, source));
   const ready = project.requirements.every((item) => checks.has(item));
   if (!ready) {
     return { completed: false, reason: 'Check every requirement first.', progress };

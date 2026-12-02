@@ -1099,6 +1099,10 @@
   padding-block: var(--space-8);
 }
 
+.theory > details {
+  min-inline-size: 0;
+}
+
 .theory h3 {
   margin-top: var(--space-4);
 }

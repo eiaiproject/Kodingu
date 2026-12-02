@@ -6,6 +6,7 @@ import {
   formatRelativeDate,
   getProgress,
   getProjectChecks,
+  invalidateProjectReview,
   icon,
   initChrome,
   progressBar,
@@ -95,7 +96,8 @@ function completedPanelMarkup(progress) {
   return `
     <section class="finish-panel is-complete" id="finish-panel" aria-labelledby="finish-heading">
       <h2 class="finish-title" id="finish-heading">${icon('CircleCheck', { size: 20 })} Project complete</h2>
-      <p class="muted">Finished ${escapeHtml(formatRelativeDate(entry?.at))}. You earned ${project.xp} XP. The file is still yours to download and keep working on.</p>
+      <p class="muted">Finished ${escapeHtml(formatRelativeDate(entry?.at))}. You earned ${project.xp} XP. This is a historical achievement; your current draft may have changed. Download and test the current file before sharing it.</p>
+      <p><a href="/guides/your-own-website">From Kodingu to your own website</a></p>
       <div class="finish-actions">
         ${next ? `<a class="button button-primary" href="project.html?project=${encodeURIComponent(next.id)}">Next project: ${escapeHtml(next.title)}</a>` : '<a class="button button-primary" href="projects.html">All projects</a>'}
         <a class="button button-secondary" href="projects.html">Project library</a>
@@ -179,7 +181,10 @@ function projectBriefMarkup(project, related) {
           .join('')}
       </ol>
 
-      <p class="project-related">Related lessons: ${related}</p>
+      <p class="project-related">Recommended preparation (optional): ${related}</p>
+      <details><summary>Progressive hints</summary>${project.hints.map((hint, index) => `<details><summary>Hint ${index + 1}</summary><p>${escapeHtml(hint)}</p></details>`).join('')}</details>
+      <details><summary>Reference implementation (optional)</summary><p>${escapeHtml(project.solutionRationale)}</p><p>Read this after attempting your own build. This example never replaces your draft.</p><div class="code-block"><pre><code>${escapeHtml(project.referenceSolution)}</code></pre></div></details>
+      <details><summary>Independent practice and portfolio</summary><p>${escapeHtml(project.transfer)}</p><p>Explain your decisions, what you tested and what remains to improve. Publication is optional.</p><p><a href="/guides/your-own-website">Separate your HTML, CSS and JavaScript</a></p></details>
     </section>
   `;
 }
@@ -223,7 +228,7 @@ function projectChecklistMarkup(project, checks, completed) {
         <h2 id="checklist-heading">Self-check</h2>
         <span class="exercise-kicker">Manual</span>
       </div>
-      <p class="challenge-prompt">Test each requirement in your downloaded page, then check it here. Check every item to finish the project.</p>
+      <p class="challenge-prompt">Test each requirement in your current downloaded page (or a locally saved copy), then check it here. Changes to code or a reload require a new review. These are manual attestations, not automated grades.</p>
       <fieldset class="checklist"${completed ? ' disabled' : ''}>
         <legend class="sr-only">Project requirements</legend>
         ${project.requirements
@@ -231,7 +236,7 @@ function projectChecklistMarkup(project, checks, completed) {
             (requirement, index) => `
               <label class="checklist-item">
                 <input type="checkbox" data-check="${index}"${checks.has(requirement) ? ' checked' : ''}${completed ? ' disabled' : ''}>
-                <span>${escapeHtml(requirement)}</span>
+                <span>${escapeHtml(requirement)}<br><small>${escapeHtml(project.rubric[index].test)} Expected: ${escapeHtml(project.rubric[index].expected)}</small></span>
               </label>
             `
           )
@@ -282,23 +287,28 @@ function renderMain() {
 }
 
 function wireWorkspace(savedDraft) {
+  const editor = document.querySelector('#project-editor');
   const checklist = document.querySelector('.checklist');
   const finishButton = document.querySelector('#finish-project');
   const finishChecks = document.querySelector('#finish-checks');
   const finishHint = document.querySelector('#finish-hint');
 
   const updateChecklistState = () => {
-    const saved = getProjectChecks(project);
+    const saved = getProjectChecks(project, editor?.value);
+    const checked = new Set(saved);
+    checklist?.querySelectorAll('input[data-check]').forEach((input) => {
+      input.checked = checked.has(project.requirements[Number(input.dataset.check)]);
+    });
     const ready = saved.length === project.requirements.length;
     if (finishChecks) finishChecks.textContent = `${saved.length} of ${project.requirements.length} checked`;
     if (finishButton) finishButton.disabled = !ready;
     if (finishHint) {
-      finishHint.textContent = ready ? 'Ready when you are.' : 'Check every requirement before finishing.';
+      finishHint.textContent = ready ? 'Ready when you are.' : 'Test and review the current file before finishing.';
     }
   };
 
   const workspace = mountWorkspace({
-    editor: document.querySelector('#project-editor'),
+    editor,
     frame: document.querySelector('#project-frame'),
     errorMount: document.querySelector('#project-error'),
     runButton: document.querySelector('#run-project'),
@@ -315,16 +325,21 @@ function wireWorkspace(savedDraft) {
       errorMount.textContent = result.error ? `Script error: ${result.error.message}` : '';
     },
     resetMessage: 'Project code reset to the starter.',
-    resetDetails: () => !getProgress().completedProjects[project.id] && getProjectChecks(project).length
+    resetDetails: () => !getProgress().completedProjects[project.id] && getProjectChecks(project, editor?.value).length
       ? 'This also clears your self-checks, and project reset cannot be undone.' : 'Project reset cannot be undone.',
     onReset: () => {
       if (getProgress().completedProjects[project.id]) return;
       document.querySelectorAll('.checklist input').forEach((input) => {
         input.checked = false;
-        toggleProjectRequirement(project, project.requirements[Number(input.dataset.check)], false);
+        toggleProjectRequirement(project, project.requirements[Number(input.dataset.check)], false, editor?.value);
       });
       updateChecklistState();
     }
+  });
+
+  editor?.addEventListener('input', () => {
+    invalidateProjectReview(project);
+    updateChecklistState();
   });
 
   // Restored project scripts are never executed until the learner asks for it.
@@ -334,7 +349,6 @@ function wireWorkspace(savedDraft) {
   updateChecklistState();
 
   document.querySelector('#download-project')?.addEventListener('click', () => {
-    const editor = document.querySelector('#project-editor');
     if (!editor) return;
     try {
       const blob = new Blob([editor.value], { type: 'text/html' });
@@ -358,13 +372,19 @@ function wireWorkspace(savedDraft) {
     const input = event.target.closest('input[data-check]');
     if (!input) return;
     const index = Number(input.dataset.check);
-    toggleProjectRequirement(project, project.requirements[index], input.checked);
+    toggleProjectRequirement(project, project.requirements[index], input.checked, editor?.value);
     updateChecklistState();
   });
 
   finishButton?.addEventListener('click', () => {
     workspace.saveDraft();
-    const result = completeProject(project);
+    const source = editor?.value;
+    if (getProjectChecks(project, source).length !== project.requirements.length) {
+      updateChecklistState();
+      toast('Test and review the current file before finishing.');
+      return;
+    }
+    const result = completeProject(project, source);
     if (!result.completed) {
       toast(result.reason || 'This project is already complete.');
       return;
