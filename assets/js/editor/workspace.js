@@ -1,4 +1,4 @@
-import { buildPreviewDocument, escapeHtml, icon, toast } from '../core/app.js';
+import { buildCssDocument, buildPreviewDocument, escapeHtml, icon, toast } from '../core/app.js';
 import { cssValue, evaluateProbe, textContrast, textOf } from '../data/data-helpers.js';
 import { wireEditorHistory } from './editor-history.js';
 import { preflightError, runJavaScriptLesson } from './js-runner.js';
@@ -192,14 +192,9 @@ async function runDomChecks(language, preview, tests, raw, signal) {
   const css = language === 'css' ? raw : '';
   try {
     const ready = await Promise.allSettled([...widths].map(async (width) => {
-      const frame = await loadHtmlDocument(language === 'css' ? '<!doctype html>' + preview : raw, width, signal);
+      const frame = await loadHtmlDocument(language === 'css' ? buildCssDocument(css, preview) : raw, width, signal);
       frames.set(width, frame);
       if (!frame.contentDocument) throw assessmentError('The assessment document is unavailable.');
-      if (language === 'css') {
-        const style = frame.contentDocument.createElement('style');
-        style.textContent = css;
-        frame.contentDocument.head.append(style);
-      }
     }));
     const failedFrame = ready.find((result) => result.status === 'rejected');
     if (failedFrame) throw failedFrame.reason;
@@ -412,6 +407,7 @@ export function workspaceMarkup({
           </div>
           ${previewNote ? `<p class="preview-note">${escapeHtml(previewNote)}</p>` : ''}
           <output class="editor-error" data-preview-error hidden></output>
+          <details class="preview-note" data-run-console hidden><summary>Console output</summary><pre data-console-lines></pre></details>
           <div class="preview-stage" data-preview-stage aria-label="Preview viewport">
             <div class="preview-viewport" data-preview-viewport data-width="full">
               <iframe id="${frameId}" title="${escapeHtml(frameTitle)}" sandbox="${frameSandbox}" ${frameAllow ? `allow="${escapeHtml(frameAllow)}"` : ''}></iframe>
@@ -529,8 +525,10 @@ function createDraftStore({ editor, draftKey, onSaveStatus }) {
   let savedValue = editor?.value;
   let savedState = 'idle';
   let resetPending = false;
+  let storedValue;
   try {
-    if (draftKey && localStorage.getItem(draftKey) !== null) savedState = 'saved';
+    storedValue = draftKey ? localStorage.getItem(draftKey) : null;
+    if (storedValue !== null) savedState = 'saved';
   } catch {
     savedState = 'unavailable';
   }
@@ -538,12 +536,18 @@ function createDraftStore({ editor, draftKey, onSaveStatus }) {
   const saveDraft = () => {
     if (!draftKey || !editor) return true;
     if (resetPending && editor.value === savedValue) return clearDraft();
-    if (!resetPending && editor.value === savedValue) {
-      onSaveStatus?.(savedState);
-      return true;
-    }
     try {
+      const current = localStorage.getItem(draftKey);
+      if (current !== storedValue && current !== editor.value) {
+        onSaveStatus?.('conflict');
+        return false;
+      }
+      if (!resetPending && editor.value === savedValue && storedValue !== undefined) {
+        onSaveStatus?.(savedState);
+        return savedState !== 'unavailable';
+      }
       localStorage.setItem(draftKey, editor.value);
+      storedValue = editor.value;
       savedValue = editor.value;
       savedState = 'saved';
       resetPending = false;
@@ -559,7 +563,14 @@ function createDraftStore({ editor, draftKey, onSaveStatus }) {
     if (!draftKey) return;
     savedValue = editor?.value;
     try {
+      const current = localStorage.getItem(draftKey);
+      if (current !== storedValue && current !== null) {
+        resetPending = true;
+        onSaveStatus?.('conflict');
+        return false;
+      }
       localStorage.removeItem(draftKey);
+      storedValue = null;
       savedState = 'idle';
       resetPending = false;
       onSaveStatus?.(savedState);
@@ -812,7 +823,8 @@ const SAVE_LABELS = {
   unavailable: 'Saved drafts could not be read. Download a copy before leaving.',
   saved: 'Saved on this device',
   saving: 'Saving changes…',
-  error: 'Not saved. Copy or download your code before leaving.'
+  error: 'Not saved. Copy or download your code before leaving.',
+  conflict: 'Another draft may have changed. Download this code before reloading; the saved draft was not overwritten.'
 };
 
 const PREVIEW_LABELS = {
@@ -860,6 +872,16 @@ function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, o
   };
   document.addEventListener('pointerdown', closeMenuOnOutside);
   const previewError = root?.querySelector('[data-preview-error]');
+  const consolePanel = root?.querySelector('[data-run-console]');
+  const consoleLines = root?.querySelector('[data-console-lines]');
+  const showConsole = (result) => {
+    if (!consolePanel || !consoleLines) return;
+    const logs = result?.logs || [];
+    const lines = logs.map((entry) => '[' + entry.level + '] ' + entry.text);
+    if (result?.droppedLogs) lines.push('Additional entries omitted: ' + result.droppedLogs);
+    consoleLines.textContent = lines.join('\n');
+    consolePanel.hidden = !lines.length;
+  };
   const previewStatus = root?.querySelector('[data-preview-status]');
   const viewport = root?.querySelector('[data-preview-viewport]');
   const previewStage = root?.querySelector('[data-preview-stage]');
@@ -893,7 +915,7 @@ function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, o
     if (!saveStatus) return;
     saveStatus.dataset.state = state;
     saveStatus.textContent = SAVE_LABELS[state] || SAVE_LABELS.saved;
-    const failed = state === 'error' || state === 'unavailable';
+    const failed = state === 'error' || state === 'unavailable' || state === 'conflict';
     if (saveRecovery) saveRecovery.hidden = !failed;
     if (saveAnnouncer && saveAnnouncer.textContent !== (failed ? SAVE_LABELS[state] : '')) {
       saveAnnouncer.textContent = failed ? SAVE_LABELS[state] : '';
@@ -902,9 +924,10 @@ function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, o
   };
 
   const setPreviewState = (state, error, hasPreviousOutput = false) => {
+    if (state === 'running' || state === 'stale') showConsole(null);
     if (previewError) {
       previewError.hidden = !error;
-      previewError.textContent = error?.message || '';
+      previewError.textContent = error?.message ? error.message + (Number.isInteger(error.line) ? ' (line ' + error.line + (error.column ? ', column ' + error.column : '') + ')' : '') : '';
     }
     if (previewEmpty) {
       previewEmpty.hidden = state !== 'idle' || Boolean(root?.querySelector('iframe')?.srcdoc);
@@ -1088,6 +1111,7 @@ function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, o
     },
     setSaveState,
     setPreviewState,
+    showConsole,
     setPanel,
     updateViewport,
     showSplit: () => {
@@ -1248,7 +1272,10 @@ export function mountWorkspace(options) {
   const { runPreview, markStale, cancel: cancelPreview, dispose } = createPreviewRunner({
     editor,
     frame,
-    onBuild,
+    onBuild: (result) => {
+      shell?.showConsole(result);
+      onBuild?.(result);
+    },
     onStatus: (...args) => shell?.setPreviewState(...args),
     isEmpty: !build && language === 'html' ? (value) => !value.trim() : undefined,
     build: build || ((value, signal) => buildPreviewDocument(value, { language, preview, signal }))
