@@ -7,8 +7,14 @@ const MAX_SOURCE = 512 * 1024;
 const MAX_SNAPSHOT = 2 * 1024 * 1024;
 const policyMeta = (policy) => `<meta http-equiv="Content-Security-Policy" content="${policy}">`;
 const COMMON_POLICY = "connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; font-src 'none'; img-src data:; media-src data:";
-const PREFLIGHT_POLICY = policyMeta(COMMON_POLICY + "; worker-src blob:");
-const RUNNER_POLICY = policyMeta(COMMON_POLICY + "; worker-src 'none'");
+// Exact bootstrap paths (and local blob scripts) replace the broad script
+// and stylesheet source grants inherited from the application.
+function executionPolicy(bootstrap, workerSource) {
+  const script = window.location.origin + '/assets/js/editor/' + bootstrap;
+  return policyMeta(COMMON_POLICY + "; style-src 'unsafe-inline'; script-src " + script + " blob:; worker-src " + workerSource);
+}
+const PREFLIGHT_POLICY = executionPolicy('preflight-frame.js', 'blob:');
+const RUNNER_POLICY = executionPolicy('runner-frame.js', "'none'");
 
 function abortError() {
   const error = new Error('The execution was cancelled.');
