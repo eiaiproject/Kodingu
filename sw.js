@@ -287,7 +287,10 @@ self.addEventListener('fetch', (event) => {
   const { request } = event;
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
-  if (!eligibleUrl(url)) return;
+  if (url.origin !== self.location.origin) return;
+  // Unknown navigation still needs the offline fallback. It is never stored
+  // because storeInCache independently checks eligibility.
+  if (request.mode !== 'navigate' && !eligibleUrl(url)) return;
   const holdsCode = /\.(?:js|css)$/.test(url.pathname);
   let handler = cacheFirst;
   if (url.pathname === '/tour.mp4' && request.headers.has('Range')) handler = videoRange;
