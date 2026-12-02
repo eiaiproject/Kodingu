@@ -1,4 +1,4 @@
-import { cssHas, textOf, textsOf } from './data-helpers.js';
+import { cssHas, cssValue, parseColor, textOf, textsOf } from './data-helpers.js';
 import { courses } from './course-index.js';
 
 function courseLessonCount(courseId) {
@@ -26,24 +26,28 @@ const quotePreview = `<figure class="quote">
 
 const tabsPreview = `<div class="tabs">
   <div role="tablist" aria-label="Project views">
-    <button role="tab" id="tab-notes" aria-controls="panel-notes" aria-selected="true" type="button">Notes</button>
-    <button role="tab" id="tab-list" aria-controls="panel-list" aria-selected="false" type="button">List</button>
+    <button role="tab" id="tab-notes" aria-controls="panel-notes" aria-selected="true" tabindex="0" type="button">Notes</button>
+    <button role="tab" id="tab-list" aria-controls="panel-list" aria-selected="false" tabindex="-1" type="button">List</button>
   </div>
-  <section role="tabpanel" id="panel-notes" aria-labelledby="tab-notes">
+  <section role="tabpanel" id="panel-notes" aria-labelledby="tab-notes" tabindex="0">
     <p>Notes are open by default.</p>
   </section>
-  <section role="tabpanel" id="panel-list" aria-labelledby="tab-list" hidden>
+  <section role="tabpanel" id="panel-list" aria-labelledby="tab-list" tabindex="0" hidden>
     <ul><li>Read the brief</li><li>Write the page</li></ul>
   </section>
 </div>`;
 
 const wordCountPreview = `<label for="note">Note</label>
 <textarea id="note" rows="4"></textarea>
-<p id="count">0 words</p>`;
+<p id="count" aria-live="polite">0 words</p>`;
 
 export const extraChallenges = [
   {
     id: 'extra-html-01',
+    preparation: ["html-04","html-10","html-17"],
+    relatedProject: "project-recipe",
+    transfer: "Create a different event with a real date and schedule target.",
+    solutionRationale: "The time element separates machine-readable date from display text; a fragment points to a unique target.",
     language: 'html',
     title: 'A session card',
     minutes: 12,
@@ -51,13 +55,14 @@ export const extraChallenges = [
     summary: 'Build a small conference card with a time element and a real link.',
     objective: 'Mark up one event card with a heading, a machine-readable date, and a same-page link.',
     prompt:
-      'Build an article for a session called "A quieter web". It takes place on November 14, 2026 in Room 2. Add a time element with a datetime attribute, and a link to #schedule that says "See the schedule".',
+      'Build an article for a session called "A quieter web". It takes place on November 14, 2026 in Room 2. Add a time element with a datetime attribute, and a link to #schedule that says "See the schedule". Add a schedule section with that ID, a heading and useful schedule text.',
     requirements: [
       'Use an article element.',
       'The card has an h2 that says "A quieter web".',
       'Use a time element with datetime="2026-11-14" and the text "November 14".',
       'Include the text "Room 2".',
-      'Add a link to #schedule with the text "See the schedule".'
+      'Add a link to #schedule with the text "See the schedule".',
+      'Provide one visible schedule section with id="schedule" and a heading.'
     ],
     starter: `<!-- Build the session card here. -->\n`,
     solution: `<article class="session">
@@ -66,8 +71,12 @@ export const extraChallenges = [
   <p><time datetime="2026-11-14">November 14</time> · Room 2 · 09:30</p>
   <p>A session about interfaces that leave room for the work.</p>
   <a href="#schedule">See the schedule</a>
-</article>`,
-    hint: 'The datetime attribute carries the machine-readable date. The visible text can be shorter and more readable.',
+</article>
+<section id="schedule">
+  <h2>Schedule</h2>
+  <p>09:30 — A quieter web, Room 2.</p>
+</section>`,
+    hint: 'The datetime attribute carries the machine-readable date. The visible text can be shorter and more readable. Match the fragment to a unique section ID.',
     tests: [
       {
         label: 'There is an article element.',
@@ -93,11 +102,24 @@ export const extraChallenges = [
         label: 'The link points to #schedule and says "See the schedule".',
         run: ({ doc }) =>
           textOf(doc, 'article a[href="#schedule"]') === 'See the schedule'
+      },
+      {
+        label: 'The schedule link has a unique visible section target.',
+        run: ({ doc }) => {
+          const target = doc.querySelector('section#schedule');
+          return doc.querySelectorAll('[id="schedule"]').length === 1 &&
+            Boolean(target && !target.closest('[hidden]') && textOf(doc, '#schedule h2') &&
+              textOf(doc, '#schedule p'));
+        }
       }
     ]
   },
   {
     id: 'extra-html-02',
+    preparation: ["html-14","html-15"],
+    relatedProject: null,
+    transfer: "Build a new table of books and page counts, retaining header associations.",
+    solutionRationale: "A caption describes the table; scope identifies column and row headers.",
     language: 'html',
     title: 'A data table',
     minutes: 14,
@@ -155,7 +177,7 @@ export const extraChallenges = [
       {
         label: 'The row headers are HTML, CSS, and JavaScript.',
         run: ({ doc }) => {
-          const headers = textsOf(doc, 'tbody th[scope="row"]');
+          const headers = textsOf(doc, 'tbody th[scope="row" i]');
           return headers.join('|') === 'HTML|CSS|JavaScript';
         }
       },
@@ -177,6 +199,10 @@ export const extraChallenges = [
   },
   {
     id: 'extra-css-01',
+    preparation: ["css-09","css-11","css-13"],
+    relatedProject: "project-studio",
+    transfer: "Restyle the ticket for another event and test both sides of the breakpoint.",
+    solutionRationale: "Grid controls layout; the custom property supplies the inherited ink color.",
     language: 'css',
     title: 'A ticket stub',
     minutes: 14,
@@ -184,10 +210,10 @@ export const extraChallenges = [
     summary: 'Style a two-part ticket with a custom property, a strong edge, and a mobile stack.',
     objective: 'Use grid, a custom property, and one media query to build a ticket layout.',
     prompt:
-      'Style the ticket. Use a grid with the code on the right, set a custom property --ticket-ink to #1f1d1a, give the left edge a 4px solid #b23a2f border, and space the code with 0.2em letter spacing. At 480px and below, stack the ticket into one column.',
+      'Style the ticket. Use a grid with the code on the right, set and use a custom property --ticket-ink to #1f1d1a for the ticket text, give the left edge a 4px solid #b23a2f border, and space the code with 0.2em letter spacing. At 480px and below, stack the ticket into one column.',
     preview: ticketPreview,
     requirements: [
-      'Set --ticket-ink to #1f1d1a on .ticket.',
+      'Set --ticket-ink to #1f1d1a on .ticket and use it for the ticket text color.',
       'Make .ticket a grid with two columns.',
       'Add a 4px solid #b23a2f left border.',
       'Set .ticket-code letter spacing to 0.2em.',
@@ -219,7 +245,9 @@ export const extraChallenges = [
     tests: [
       {
         label: 'The ticket declares --ticket-ink as #1f1d1a.',
-        run: ({ css }) => cssHas(css, '.ticket', '--ticket-ink', '#1f1d1a')
+        run: ({ css, computed }) => cssHas(css, '.ticket', '--ticket-ink', '#1f1d1a') &&
+          cssHas(css, '.ticket', 'color', 'var(--ticket-ink)') &&
+          computed('.ticket').color === 'rgb(31, 29, 26)'
       },
       {
         label: 'The ticket uses a two-column grid above 480px, with the code to the right.',
@@ -248,7 +276,7 @@ export const extraChallenges = [
       },
       {
         label: 'At 480px and below, the ticket uses one grid column and the code follows the text.',
-        run: ({ at }) => [479, 480].every((width) => {
+        run: ({ at, css }) => Boolean(cssValue(css, '.ticket', 'grid-template-columns', '(max-width: 480px)')) && [479, 480].every((width) => {
           const { computed, layout } = at(width);
           const style = computed('.ticket');
           const code = layout('.ticket-code');
@@ -261,6 +289,10 @@ export const extraChallenges = [
   },
   {
     id: 'extra-css-02',
+    preparation: ["css-05","css-06","css-11"],
+    relatedProject: "project-reading",
+    transfer: "Apply the same quote treatment to a longer quotation.",
+    solutionRationale: "A maximum width and logical margins constrain measure while padding adapts to available space.",
     language: 'css',
     title: 'A responsive quote',
     minutes: 12,
@@ -308,32 +340,41 @@ export const extraChallenges = [
     tests: [
       {
         label: 'The quote has a maximum width of 34rem.',
-        run: ({ css }) => cssHas(css, '.quote', 'max-width', '34rem')
+        run: ({ computed }) => computed('.quote').maxWidth === '544px'
       },
       {
         label: 'The quote is centered with margin-inline: auto.',
-        run: ({ css }) => cssHas(css, '.quote', 'margin-inline', 'auto')
+        run: ({ layout }) => {
+          const box = layout('.quote');
+          const body = layout('body');
+          return Math.abs(box.x + box.width / 2 - body.x - body.width / 2) < 1;
+        }
       },
       {
         label: 'The quote has visible top and bottom borders and 1.5rem padding above 640px.',
         widths: [639, 640, 641],
         run: ({ at }) => [641, 1024].every((width) => {
           const style = at(width).computed('.quote');
-          return Number.parseFloat(style.borderTopWidth) > 0 && Number.parseFloat(style.borderBottomWidth) > 0 &&
+          return ['Top', 'Bottom'].every((side) => {
+            const color = parseColor(style['border' + side + 'Color']);
+            return Number.parseFloat(style['border' + side + 'Width']) > 0 &&
+              !['none', 'hidden'].includes(style['border' + side + 'Style']) && Boolean(color && color.a !== 0);
+          }) &&
             ['Top', 'Right', 'Bottom', 'Left'].every((side) => style['padding' + side] === '24px');
         })
       },
       {
         label: 'The blockquote margin is 0.',
-        run: ({ css }) => cssHas(css, '.quote blockquote', 'margin', '0')
+        run: ({ computed }) => ['Top', 'Right', 'Bottom', 'Left'].every((side) =>
+          computed('.quote blockquote')['margin' + side] === '0px')
       },
       {
         label: 'The caption color is #6b655b.',
-        run: ({ css }) => cssHas(css, '.quote figcaption', 'color', '#6b655b')
+        run: ({ computed }) => computed('.quote figcaption').color === 'rgb(107, 101, 91)'
       },
       {
         label: 'At 640px and below, the quote has 1rem padding on every side.',
-        run: ({ at }) => [639, 640].every((width) => {
+        run: ({ at, css }) => Boolean(cssValue(css, '.quote', 'padding', '(max-width: 640px)')) && [639, 640].every((width) => {
           const style = at(width).computed('.quote');
           return ['Top', 'Right', 'Bottom', 'Left'].every((side) => style['padding' + side] === '16px');
         })
@@ -342,37 +383,55 @@ export const extraChallenges = [
   },
   {
     id: 'extra-js-01',
+    preparation: ["js-06","js-07"],
+    relatedProject: "project-studio",
+    transfer: "Add a third tab in a separate local copy and verify wrapping and focus.",
+    solutionRationale: "One selection function keeps selected state, focus order and panel visibility consistent.",
     language: 'js',
     title: 'A tab switcher',
     minutes: 16,
     xp: 35,
     summary: 'Make two tab buttons swap their panels without reloading the page.',
-    objective: 'Connect click events to aria-selected and the hidden property.',
+    objective: 'Synchronize selected tabs, panel visibility and keyboard navigation.',
     prompt:
-      'Make the tabs switch. Clicking a tab sets aria-selected on both tabs and shows only its panel. The Notes tab starts selected. Use addEventListener.',
+      'Make the tabs switch on click and on ArrowLeft or ArrowRight (wrapping at the ends). Home selects the first tab; End selects the last. Move focus on keyboard navigation. Keep aria-selected, tabindex and hidden synchronized. Notes starts selected. Use addEventListener.',
     preview: tabsPreview,
     requirements: [
       'Select every element with role="tab".',
-      'Select every element with role="tabpanel".',
+      'Keep only the selected tab in the sequential tab order using tabindex.',
       'On click, set aria-selected to true on the clicked tab and false on the other.',
       'Show the matching panel and hide the other one with the hidden property.',
-      'Keep the Notes tab selected on first load.'
+      'Keep the Notes tab selected on first load.',
+      'Use ArrowLeft and ArrowRight to select and focus the adjacent tab, wrapping at the ends; Home and End select and focus the first and last.'
     ],
     starter: `// Make the tabs switch.\n\n`,
-    solution: `const tabs = document.querySelectorAll('[role="tab"]');
-const panels = document.querySelectorAll('[role="tabpanel"]');
+    solution: `const tabs = [...document.querySelectorAll('[role="tab"]')];
 
-tabs.forEach((tab) => {
-  tab.addEventListener('click', () => {
-    tabs.forEach((item) => {
-      const selected = item === tab;
-      item.setAttribute('aria-selected', String(selected));
-      const panel = document.querySelector('#' + item.getAttribute('aria-controls'));
-      panel.hidden = !selected;
-    });
+function selectTab(tab) {
+  tabs.forEach((item) => {
+    const selected = item === tab;
+    item.setAttribute('aria-selected', String(selected));
+    item.tabIndex = selected ? 0 : -1;
+    const panel = document.getElementById(item.getAttribute('aria-controls'));
+    panel.hidden = !selected;
+  });
+}
+
+tabs.forEach((tab, index) => {
+  tab.addEventListener('click', () => selectTab(tab));
+  tab.addEventListener('keydown', (event) => {
+    let next;
+    if (event.key === 'ArrowRight') next = (index + 1) % tabs.length;
+    else if (event.key === 'ArrowLeft') next = (index - 1 + tabs.length) % tabs.length;
+    else if (event.key === 'Home') next = 0;
+    else if (event.key === 'End') next = tabs.length - 1;
+    else return;
+    event.preventDefault();
+    selectTab(tabs[next]);
+    tabs[next].focus();
   });
 });`,
-    hint: 'Each tab already has aria-controls pointing at its panel id. Use that attribute instead of hard-coding the panel names.',
+    hint: 'Use aria-controls to find the panel. One selectTab function can update all states. For arrow keys, compute the next index, prevent the default action, select the tab and focus it.',
     tests: [
       {
         label: 'The script runs without errors.',
@@ -382,7 +441,10 @@ tabs.forEach((tab) => {
         label: 'The Notes tab starts selected.',
         run: ({ doc }) =>
           doc.querySelector('#tab-notes')?.getAttribute('aria-selected') === 'true' &&
-          doc.querySelector('#panel-notes')?.hidden === false
+          doc.querySelector('#panel-notes')?.hidden === false &&
+          doc.querySelector('#tab-list')?.getAttribute('aria-selected') === 'false' &&
+          doc.querySelector('#panel-list')?.hidden === true &&
+          doc.querySelector('#tab-notes')?.tabIndex === 0 && doc.querySelector('#tab-list')?.tabIndex === -1
       },
       {
         label: 'Clicking List selects it and hides the notes panel.',
@@ -392,7 +454,8 @@ tabs.forEach((tab) => {
             doc.querySelector('#tab-list').getAttribute('aria-selected') === 'true' &&
             doc.querySelector('#tab-notes').getAttribute('aria-selected') === 'false' &&
             doc.querySelector('#panel-list').hidden === false &&
-            doc.querySelector('#panel-notes').hidden === true
+            doc.querySelector('#panel-notes').hidden === true &&
+            doc.querySelector('#tab-list').tabIndex === 0 && doc.querySelector('#tab-notes').tabIndex === -1
           );
         }
       },
@@ -404,18 +467,41 @@ tabs.forEach((tab) => {
           return (
             doc.querySelector('#tab-notes').getAttribute('aria-selected') === 'true' &&
             doc.querySelector('#panel-list').hidden === true &&
-            doc.querySelector('#panel-notes').hidden === false
+            doc.querySelector('#panel-notes').hidden === false &&
+            doc.querySelector('#tab-list').getAttribute('aria-selected') === 'false' &&
+            doc.querySelector('#tab-notes').tabIndex === 0 && doc.querySelector('#tab-list').tabIndex === -1
           );
         }
       },
       {
         label: 'The source uses addEventListener.',
         run: ({ raw }) => raw.includes('addEventListener')
+      },
+      {
+        label: 'Keyboard events switch tabs and maintain selection and panel state.',
+        run: ({ doc }) => {
+          const tabs = [...doc.querySelectorAll('[role="tab"]')];
+          let active = 0;
+          for (const [key, next] of [['ArrowLeft', 1], ['ArrowRight', 0], ['End', 1], ['Home', 0], ['ArrowRight', 1]]) {
+            const event = new KeyboardEvent('keydown', { key, bubbles: true, cancelable: true });
+            tabs[active].dispatchEvent(event);
+            if (!event.defaultPrevented || !tabs.every((tab, index) =>
+              tab.getAttribute('aria-selected') === String(index === next) &&
+              tab.tabIndex === (index === next ? 0 : -1) &&
+              doc.getElementById(tab.getAttribute('aria-controls')).hidden === (index !== next))) return false;
+            active = next;
+          }
+          return true;
+        }
       }
     ]
   },
   {
     id: 'extra-js-02',
+    preparation: ["js-02","js-04","js-07"],
+    relatedProject: "project-counter",
+    transfer: "Adapt the counter into a character counter or reading-note tool.",
+    solutionRationale: "Trimming and splitting on whitespace derives count from current input on every event.",
     language: 'js',
     title: 'A word count',
     minutes: 14,
@@ -423,7 +509,7 @@ tabs.forEach((tab) => {
     summary: 'Count words as the learner types, with the right singular and plural label.',
     objective: 'Listen for input events, split text into words, and write a live count.',
     prompt:
-      'Count the words in the textarea. The count starts at "0 words". Typing "one two three" should show "3 words", and one word should show "1 word". Ignore extra spaces.',
+      'Count the words in the textarea. The count starts at "0 words". Typing "one two three" should show "3 words", and one word should show "1 word". Ignore extra whitespace, including tabs and line breaks. This exercise counts whitespace-separated tokens, not linguistic words in every language.',
     preview: wordCountPreview,
     requirements: [
       'Select the textarea and the count paragraph.',
@@ -480,6 +566,18 @@ note.addEventListener('input', () => {
       {
         label: 'The source listens for the input event.',
         run: ({ raw }) => raw.includes('addEventListener') && raw.includes('input')
+      },
+      {
+        label: 'Mixed whitespace and sequential edits keep the count current.',
+        run: ({ doc }) => {
+          const note = doc.querySelector('#note');
+          for (const [value, expected] of [['alpha\\tbeta\\ngamma  delta', '4 words'], ['', '0 words'], ['  lantern  ', '1 word'], ['a b c d e', '5 words'], ['\\t\\n', '0 words']]) {
+            note.value = value;
+            note.dispatchEvent(new Event('input', { bubbles: true }));
+            if (textOf(doc, '#count') !== expected) return false;
+          }
+          return true;
+        }
       }
     ]
   }
