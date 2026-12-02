@@ -294,7 +294,7 @@ Keep the deployment footprint limited to static assets. Do not weaken the CSP, s
 
 Kodingu is built to be usable with a keyboard and readable without JavaScript. The site includes skip links, visible focus styles, labelled controls, semantic landmarks, reduced-motion handling, and contrast-checked colors. Automated checks cover focus, overflow, touch targets, prose measure, and contrast; they are not a formal WCAG certification or a screen-reader study.
 
-All learner data stays in the browser. The site does not require an account or send learning data to a server. **Back up progress** downloads a JSON file containing progress and the certificate name; drafts are not included. **Restore backup** replaces progress and leaves drafts untouched. **Delete learning data** removes progress, drafts, the last lesson visit, and the certificate name after confirmation.
+Learning records are stored in the browser. See the [privacy and safety notice](https://kodingu.pages.dev/privacy) for local data, hosting request metadata, backup privacy, deletion scope, and execution limits. The site does not require an account or send learning data to a server. **Back up progress** downloads a JSON file containing progress and the certificate name; drafts are not included. **Restore backup** replaces progress and leaves drafts untouched. **Delete learning data** removes progress, drafts, the last lesson visit, and the certificate name after confirmation.
 
 The site ships a Content Security Policy and sandboxed previews. It does not load third-party analytics or runtime libraries. Interactive checks run only against the learner's current document. A downloaded project runs outside the Kodingu sandbox, and the project UI says so.
 
