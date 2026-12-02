@@ -23,13 +23,20 @@ const GEOMETRY = {
   ellipse: ['cx', 'cy', 'rx', 'ry']
 };
 
+function readTokens(source, pattern) {
+  const tokens = [];
+  let match;
+  while ((match = pattern.exec(source)) !== null) tokens.push(match);
+  return tokens;
+}
+
 export function validateIconBody(body) {
   if (typeof body !== 'string' || !body.trim() || body.length > 32768) return false;
-  const elements = Array.from(body.trim().matchAll(/\s*(<([a-z]+)(\s[^<>]*)\/>)/gy));
+  const elements = readTokens(body.trim(), /\s*(<([a-z]+)(\s[^<>]*)\/>)/y);
   if (!elements.length || elements.map((match) => match[1]).join(' ') !== body.replace(/\s+/g, ' ').trim()) return false;
   return elements.every(([, , tag, attributes]) => {
     if (!Object.hasOwn(GEOMETRY, tag)) return false;
-    const attrs = Array.from(attributes.trim().matchAll(/ ?([a-z][a-z0-9]*)="([^"]*)"/gy));
+    const attrs = readTokens(attributes.trim(), / ?([a-z][a-z0-9]*)="([^"]*)"/y);
     if (!attrs.length || attrs.map(([, key, value]) => key + '="' + value + '"').join(' ') !== attributes.trim()) return false;
     if (new Set(attrs.map((match) => match[1])).size !== attrs.length) return false;
     return attrs.every(([, key, value]) => GEOMETRY[tag].includes(key) &&
