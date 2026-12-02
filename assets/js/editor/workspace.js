@@ -70,7 +70,7 @@ export function resetChecks(stale = false) {
     : 'Choose Check code to test this draft.');
 }
 
-async function loadHtmlDocument(html, width = 1024, signal) {
+async function loadHtmlDocument(html, signal, width = 1024) {
   const frame = document.createElement('iframe');
   // Off-screen instead of hidden: a display:none frame has no layout boxes,
   // which would make the layout() check report a zero width.
@@ -192,7 +192,7 @@ async function runDomChecks(language, preview, tests, raw, signal) {
   const css = language === 'css' ? raw : '';
   try {
     const ready = await Promise.allSettled([...widths].map(async (width) => {
-      const frame = await loadHtmlDocument(language === 'css' ? buildCssDocument(css, preview) : raw, width, signal);
+      const frame = await loadHtmlDocument(language === 'css' ? buildCssDocument(css, preview) : raw, signal, width);
       frames.set(width, frame);
       if (!frame.contentDocument) throw assessmentError('The assessment document is unavailable.');
     }));
@@ -223,29 +223,32 @@ export async function runChecks({ language, preview, tests, raw, signal }) {
   const interrupted = (error) => ({ error, results: tests.map(() => false) });
   if (signal?.aborted) return interrupted(new DOMException('Execution cancelled.', 'AbortError'));
   if (!tests.length) return interrupted(assessmentError('There are no checks available for this exercise.'));
-  if (language === 'js') {
-    const probes = tests.flatMap((test) => typeof test.preflight === 'string' ? [test.preflight] : []);
-    const preflightSource = [String(raw || ''), ...probes].join('\n;\n');
-    const error = await preflightError(preflightSource, signal);
-    if (error) return interrupted(error);
-    const runs = [];
-    // Fresh contexts preserve test independence; cap concurrent DOM frames.
-    for (let offset = 0; offset < tests.length; offset += 3) {
-      if (signal?.aborted) return interrupted(new DOMException('Execution cancelled.', 'AbortError'));
-      runs.push(...await Promise.all(tests.slice(offset, offset + 3).map((test) =>
-        runJavaScriptLesson(raw, preview, [test], { preflight: false, signal }))));
-      const failure = runs.find((run) => run.error);
-      if (failure) return interrupted(failure.error);
-    }
-    const failedRun = runs.find((run) => run.error);
-    if (failedRun) return interrupted(failedRun.error);
-    return { error: null, results: runs.map((run) => run.results[0] === true) };
-  }
+  if (language === 'js') return runJavaScriptChecks({ preview, tests, raw, signal });
   try {
     return await runDomChecks(language, preview, tests, raw, signal);
   } catch (error) {
     return interrupted(error?.name === 'AssessmentError' ? error : assessmentError('An assessment check could not finish.'));
   }
+}
+
+async function runJavaScriptChecks({ preview, tests, raw, signal }) {
+  const interrupted = (error) => ({ error, results: tests.map(() => false) });
+  const probes = tests.flatMap((test) => typeof test.preflight === 'string' ? [test.preflight] : []);
+  const preflightSource = [String(raw || ''), ...probes].join('\n;\n');
+  const error = await preflightError(preflightSource, signal);
+  if (error) return interrupted(error);
+  const runs = [];
+  // Fresh contexts preserve test independence; cap concurrent DOM frames.
+  for (let offset = 0; offset < tests.length; offset += 3) {
+    if (signal?.aborted) return interrupted(new DOMException('Execution cancelled.', 'AbortError'));
+    runs.push(...await Promise.all(tests.slice(offset, offset + 3).map((test) =>
+      runJavaScriptLesson(raw, preview, [test], { preflight: false, signal }))));
+    const failure = runs.find((run) => run.error);
+    if (failure) return interrupted(failure.error);
+  }
+  const failedRun = runs.find((run) => run.error);
+  if (failedRun) return interrupted(failedRun.error);
+  return { error: null, results: runs.map((run) => run.results[0] === true) };
 }
 
 function checkItemsMarkup(tests) {
@@ -837,6 +840,19 @@ const PREVIEW_LABELS = {
   unavailable: 'Preview unavailable. Check code or download your source.'
 };
 
+function previewErrorText(error) {
+  if (!error?.message) return '';
+  if (!Number.isInteger(error.line)) return error.message;
+  const column = error.column ? `, column ${error.column}` : '';
+  return `${error.message} (line ${error.line}${column})`;
+}
+
+function previewStatusLabel(state, measured, hasPreviousOutput) {
+  let label = PREVIEW_LABELS[state] || PREVIEW_LABELS.idle;
+  if (state === 'error' && hasPreviousOutput) label += ' · showing previous output';
+  return state === 'current' && measured ? `${measured} px · up to date` : label;
+}
+
 function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, onSaveStatus, onSizeChange }) {
   const root = editor?.closest('[data-workspace]');
   const saveStatus = root?.querySelector('[data-save-status]');
@@ -927,7 +943,7 @@ function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, o
     if (state === 'running' || state === 'stale') showConsole(null);
     if (previewError) {
       previewError.hidden = !error;
-      previewError.textContent = error?.message ? error.message + (Number.isInteger(error.line) ? ' (line ' + error.line + (error.column ? ', column ' + error.column : '') + ')' : '') : '';
+      previewError.textContent = previewErrorText(error);
     }
     if (previewEmpty) {
       previewEmpty.hidden = state !== 'idle' || Boolean(root?.querySelector('iframe')?.srcdoc);
@@ -935,11 +951,7 @@ function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, o
     if (previewStatus) {
       previewStatus.dataset.state = state;
       const measured = viewport ? Math.round(viewport.getBoundingClientRect().width) : 0;
-      let label = PREVIEW_LABELS[state] || PREVIEW_LABELS.idle;
-      if (state === 'error' && hasPreviousOutput) label += ' · showing previous output';
-      previewStatus.textContent = state === 'current' && measured
-        ? `${measured} px · up to date`
-        : label;
+      previewStatus.textContent = previewStatusLabel(state, measured, hasPreviousOutput);
     }
   };
 

@@ -7,9 +7,9 @@ export async function verifyEngine(browser, base, assert) {
     await page.goto(base);
     const observations = await page.evaluate(async () => {
       const { runJavaScriptLesson, validateRunnerResult, preflightJavaScript } =
-        await import('/assets/js/editor/js-runner.js');
-      const { runChecks, createPreviewRunner } = await import('/assets/js/editor/workspace.js');
-      const { buildProjectPreview, buildPreviewDocument } = await import('/assets/js/core/preview.js');
+        await import('/assets/js/editor/js-runner.js'); // NOSONAR: browser URL
+      const { runChecks, createPreviewRunner } = await import('/assets/js/editor/workspace.js'); // NOSONAR: browser URL
+      const { buildProjectPreview, buildPreviewDocument } = await import('/assets/js/core/preview.js'); // NOSONAR: browser URL
       const source = "console.log('hello', 42); console.warn('notice'); document.querySelector('input').value = 'Ada';";
       const result = await runJavaScriptLesson(source, '<input value="initial">');
       const logged = !result.error && result.logs?.[0]?.text === 'hello 42' &&

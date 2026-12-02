@@ -180,18 +180,23 @@ export function validateRunnerResult(payload, count) {
   );
 }
 
+function resultError(payload, valid) {
+  if (valid && payload.error === null) return null;
+  const error = new Error(valid
+    ? payload.error.message.slice(0, 240)
+    : 'The assessment returned an incomplete or invalid result.');
+  error.name = valid ? payload.error.name.slice(0, 64) : 'AssessmentError';
+  if (valid && Number.isInteger(payload.error.line) && payload.error.line > 0) {
+    error.line = payload.error.line;
+    if (Number.isInteger(payload.error.column) && payload.error.column >= 0) error.column = payload.error.column;
+  }
+  return error;
+}
+
 function resultFromPayload(payload, source, preview, tests) {
   const valid = validateRunnerResult(payload, tests.length);
   const doc = valid ? new DOMParser().parseFromString(payload.html, 'text/html') : blankDocument(preview);
-  let error = null;
-  if (!valid || payload.error !== null) {
-    error = new Error(valid ? payload.error.message.slice(0, 240) : 'The assessment returned an incomplete or invalid result.');
-    error.name = valid ? payload.error.name.slice(0, 64) : 'AssessmentError';
-    if (valid && Number.isInteger(payload.error.line) && payload.error.line > 0) {
-      error.line = payload.error.line;
-      if (Number.isInteger(payload.error.column) && payload.error.column >= 0) error.column = payload.error.column;
-    }
-  }
+  const error = resultError(payload, valid);
   const results = valid && !error ? payload.results.map(({ passed }) => passed) : tests.map(() => false);
   return { doc, raw: source, css: '', error, results, logs: valid ? (payload.logs || []) : [], droppedLogs: valid ? (payload.droppedLogs || 0) : 0 };
 }
@@ -208,8 +213,9 @@ export async function runJavaScriptLesson(raw, preview = '', tests = [], options
     };
   }
 
-  const error = options.signal?.aborted ? abortError() :
-    options.preflight === false ? null : await preflightError(source, options.signal);
+  let error = null;
+  if (options.signal?.aborted) error = abortError();
+  else if (options.preflight !== false) error = await preflightError(source, options.signal);
   if (error) {
     return {
       doc: blankDocument(preview),

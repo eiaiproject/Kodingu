@@ -4,8 +4,19 @@ import { chromium, firefox, webkit } from 'playwright';
 import { startServer } from './dev-server.mjs';
 
 const engines = { chromium, firefox, webkit };
-const name = process.argv[2] || 'chromium';
-if (!Object.hasOwn(engines, name)) throw new Error('Unknown browser engine');
+
+// The child receives an allowlisted literal, never raw argv.
+function engineName(argument) {
+  switch (argument) {
+    case 'firefox': return 'firefox';
+    case 'webkit': return 'webkit';
+    case 'chromium':
+    case undefined: return 'chromium';
+    default: throw new Error('Unknown browser engine');
+  }
+}
+
+const name = engineName(process.argv[2]);
 
 async function childRun() {
   const server = await startServer({ port: 0 });
@@ -16,8 +27,8 @@ async function childRun() {
     const page = await context.newPage();
     await page.goto(server.url);
     const evidence = await page.evaluate(async () => {
-      const { runJavaScriptLesson, preflightJavaScript } = await import('/assets/js/editor/js-runner.js');
-      const { runChecks } = await import('/assets/js/editor/workspace.js');
+      const { runJavaScriptLesson, preflightJavaScript } = await import('/assets/js/editor/js-runner.js'); // NOSONAR: browser URL
+      const { runChecks } = await import('/assets/js/editor/workspace.js'); // NOSONAR: browser URL
       const initialFrames = document.querySelectorAll('iframe').length;
       const start = performance.now();
       // The external parent deadline also applies if a browser stops responding.
@@ -28,7 +39,7 @@ async function childRun() {
       let correct = true;
       for (let index = 0; index < 12; index += 1) {
         const began = performance.now();
-        const result = await runJavaScriptLesson(source, '<p>waiting</p>');
+        const result = await runJavaScriptLesson(source, '<p>waiting</p>'); // NOSONAR: sequential timing
         samples.push(performance.now() - began);
         correct &&= result.error === null && result.doc.querySelector('p')?.textContent === 'ready';
       }
