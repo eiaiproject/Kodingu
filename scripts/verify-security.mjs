@@ -47,17 +47,23 @@ try {
       run: async () => {
         const url = new URL('/cover.jpg?security-canary=runner', document.baseURI);
         const connectionDenied = await fetch(url).then(() => false, () => true);
-        const imageDenied = await new Promise((resolve) => {
-          const img = document.createElement('img');
-          img.onload = () => resolve(false);
-          img.onerror = () => resolve(true);
-          setTimeout(() => resolve(false), 1500);
-          img.src = url.href;
-          document.body.append(img);
+        const denied = (tag, address) => new Promise((resolve) => {
+          const node = document.createElement(tag);
+          const done = (blocked) => {
+            node.remove();
+            resolve(blocked);
+          };
+          node.onload = () => done(false);
+          node.onerror = () => done(true);
+          setTimeout(() => done(false), 1500);
+          node.src = address;
+          document.body.append(node);
         });
-        // Keep the returned snapshot free of attempted resource URLs.
-        document.querySelectorAll('img').forEach((img) => img.remove());
-        return connectionDenied && imageDenied;
+        const [imageDenied, scriptDenied] = await Promise.all([
+          denied('img', url.href),
+          denied('script', new URL('/assets/js/core/theme-init.js?security-canary=script', document.baseURI).href)
+        ]);
+        return connectionDenied && imageDenied && scriptDenied;
       }
     }]);
     const quota = await runJavaScriptLesson('const fixture = true;', '', [{
@@ -100,11 +106,12 @@ try {
     const evidence = await page.evaluate(async () => {
       await fetch('/README.md?security-canary=not-cacheable');
       await fetch('/cover.jpg?security-canary=unknown-query');
+      await fetch('/lesson.html?course=html&lesson=html-99');
       const names = await caches.keys();
       const cache = await caches.open(names.find((name) => /^kodingu-v\d+$/.test(name)));
       const keys = await cache.keys();
       return {
-        privateVariantsAbsent: !keys.some((request) => request.url.includes('security-canary')),
+        privateVariantsAbsent: !keys.some((request) => request.url.includes('security-canary') || request.url.includes('html-99')),
         shellPresent: Boolean(await cache.match('/privacy.html'))
       };
     });
