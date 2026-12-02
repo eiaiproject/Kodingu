@@ -1,10 +1,14 @@
 const HISTORY_LIMIT = 100;
 const GROUP_DELAY = 750;
+const HISTORY_SOURCE_BUDGET = 2 * 1024 * 1024; // Logical UTF-16 code units, not a heap estimate.
 const GROUPABLE_INPUTS = new Set(['insertText', 'deleteContentBackward', 'deleteContentForward']);
 
 function pushSnapshot(stack, snapshot) {
   stack.push(snapshot);
-  if (stack.length > HISTORY_LIMIT) stack.shift();
+  let total = stack.reduce((size, entry) => size + entry.value.length, 0);
+  while (stack.length > HISTORY_LIMIT || (stack.length > 1 && total > HISTORY_SOURCE_BUDGET)) {
+    total -= stack.shift().value.length;
+  }
 }
 
 function historyAction(inputType) {
