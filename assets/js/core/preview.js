@@ -38,6 +38,16 @@ export async function buildProjectPreview(raw, signal) {
   return { html: '<!DOCTYPE html>' + result.doc.documentElement.outerHTML, error: result.error, logs: result.logs || [], droppedLogs: result.droppedLogs || 0 };
 }
 
+// CSS lessons use the same standards-mode fixture for preview and checks.
+export function buildCssDocument(raw, preview) {
+  if (/<\/style[\s/>]/i.test(raw)) throw new Error('The CSS contains a closing style tag. Enter CSS declarations without HTML tags.');
+  const doc = new DOMParser().parseFromString('<!DOCTYPE html>' + preview, 'text/html');
+  const style = doc.createElement('style');
+  style.textContent = raw;
+  doc.head.append(style);
+  return '<!DOCTYPE html>' + doc.documentElement.outerHTML;
+}
+
 export async function buildPreviewDocument(raw, options = {}) {
   const style = `<style>
     html { color-scheme: light; }
@@ -60,10 +70,12 @@ export async function buildPreviewDocument(raw, options = {}) {
   }
   if (options.language === 'css') {
     const preview = options.preview || '<h1>Preview</h1><p>Write a rule and run it.</p>';
-    return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">${style}<style>${source}</style></head><body>${preview}</body></html>`;
+    return buildCssDocument(source, preview);
   }
-  if (/<\/head>/i.test(source)) {
-    return source.replace(/<\/head>/i, `${style}</head>`);
-  }
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">${style}</head><body>${source}</body></html>`;
+  // Parse as a document rather than guessing from a closing head tag.
+  // HTML teaching previews retain the readability stylesheet; the checker
+  // still inspects the learner's raw document and never credits injected CSS.
+  const doc = new DOMParser().parseFromString(source, 'text/html');
+  doc.head.insertAdjacentHTML('beforeend', style);
+  return '<!DOCTYPE html>' + doc.documentElement.outerHTML;
 }
