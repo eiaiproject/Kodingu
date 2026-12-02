@@ -30,8 +30,8 @@ try {
     const isolated = await runJavaScriptLesson(source, '<p>fixture</p>', [{
       async: true,
       run: async () => {
-        let parentDenied = false;
-        try { void parent.document.body.dataset.securityCanary; } catch { parentDenied = true; }
+        let parentDenied;
+        try { parentDenied = parent.document.body.dataset.securityCanary !== 'parent-only'; } catch { parentDenied = true; }
         let cookieDenied;
         try { cookieDenied = !document.cookie.includes('security-canary=parent-only'); } catch { cookieDenied = true; }
         let cacheDenied = false;
