@@ -1,3 +1,4 @@
+import { parseLearnerDocument } from '../core/inert-document.js';
 const CHANNEL = 'kodingu-runner';
 const PREFLIGHT_CHANNEL = 'kodingu-preflight';
 const TIMEOUT = 10000;
@@ -36,9 +37,8 @@ function withAbort(promise, signal) {
 }
 
 function blankDocument(preview) {
-  return new DOMParser().parseFromString(
-    `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"></head><body>${preview}</body></html>`,
-    'text/html'
+  return parseLearnerDocument(
+    `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"></head><body>${preview}</body></html>`
   );
 }
 
@@ -165,7 +165,7 @@ function runnerDocument(source, preview, requestId, tests, documentProfile) {
 <script data-kodingu-runner src="/assets/js/editor/runner-frame.js"></script>
 `;
   if (documentProfile) {
-    const doc = new DOMParser().parseFromString(documentProfile, 'text/html');
+    const doc = parseLearnerDocument(documentProfile);
     doc.head.insertAdjacentHTML('afterbegin', RUNNER_POLICY);
     doc.body.dataset.kodinguRunnerId = requestId;
     doc.body.insertAdjacentHTML('beforeend', bootstrap);
@@ -207,7 +207,7 @@ function resultError(payload, valid) {
 
 function resultFromPayload(payload, source, preview, tests) {
   const valid = validateRunnerResult(payload, tests.length);
-  const doc = valid ? new DOMParser().parseFromString(payload.html, 'text/html') : blankDocument(preview);
+  const doc = valid ? parseLearnerDocument(payload.html) : blankDocument(preview);
   const error = resultError(payload, valid);
   const results = valid && !error ? payload.results.map(({ passed }) => passed) : tests.map(() => false);
   return { doc, raw: source, css: '', error, results, logs: valid ? (payload.logs || []) : [], droppedLogs: valid ? (payload.droppedLogs || 0) : 0 };
