@@ -25,10 +25,6 @@ jobs:
           node-version: ${{ matrix.node-version }}
           cache: npm
       - run: npm ci --ignore-scripts
-      - name: Inspect public Sonar issue metadata
-        if: matrix.node-version == 22
-        run: |
-          node --input-type=module -e 'try { const r = await fetch("https://sonarcloud.io/api/issues/search?componentKeys=eiaiproject_Kodingu&pullRequest=33&resolved=false", { signal: AbortSignal.timeout(10000) }); if (!r.ok) console.log("Sonar API status:", r.status); else { const data = await r.json(); console.log(JSON.stringify(data.issues?.map(({ rule, component, line, message }) => ({ rule, component, line, message })) ?? [])); } } catch (error) { console.log("Public Sonar metadata unavailable:", error.message); }'
       - run: npm run audit:deps
       - run: npm run lint
       - run: node scripts/verify-vendor-policy.mjs
