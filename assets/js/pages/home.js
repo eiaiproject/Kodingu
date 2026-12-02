@@ -1,4 +1,5 @@
 import { courses, getAllLessons } from '../data/course-index.js';
+import { restrictedPreviewMarkup } from '../core/inert-document.js';
 import { projects } from '../data/data-projects.js';
 import {
   buildPreviewDocument,
@@ -125,7 +126,7 @@ function initDemo() {
 
   const update = async (announce = false) => {
     const source = code.value;
-    frame.srcdoc = await buildPreviewDocument(source);
+    frame.srcdoc = restrictedPreviewMarkup(await buildPreviewDocument(source));
     if (announce && status) status.textContent = source.trim() ? 'Preview updated.' : 'Preview updated. The page is empty.';
   };
 

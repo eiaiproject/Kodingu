@@ -127,6 +127,13 @@ try {
   });
   for (const [label, value] of Object.entries(results)) assert(value === true, label);
   assert(requests.length === 0, 'blocked runner and detached/preview canaries never reached the local server');
+  await page.goto(server.url);
+  await page.locator('#demo-code').fill('<p>Demo fixture</p><img src="/README.md?security-canary=demo">');
+  await page.locator('#demo-run').click();
+  const demo = page.frameLocator('#demo-frame');
+  await demo.getByText('Demo fixture', { exact: true }).waitFor();
+  await demo.locator('img').evaluate((img) => img.decode().catch(() => {}));
+  assert(requests.length === 0, 'home demo renders learner markup and blocks unlisted resources');
   // Test the actual certificate rendering sink, not only storage preservation.
   await page.evaluate(() => {
     const at = new Date().toISOString();
