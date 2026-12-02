@@ -28,9 +28,9 @@ globalThis.caches = {
 async function checkCacheWrite(response, expected) {
   writes.length = 0;
   globalThis.fetch = async () => response;
-  let result;
-  handlers.get('fetch')({ request: new Request(moduleUrl), respondWith(promise) { result = promise; } });
-  assert.equal(await result, response);
+  const result = Promise.withResolvers();
+  handlers.get('fetch')({ request: new Request(moduleUrl), respondWith: result.resolve });
+  assert.equal(await result.promise, response);
   assert.deepEqual(writes, expected ? [moduleUrl] : []);
   await response.arrayBuffer();
 }
@@ -41,8 +41,8 @@ await checkCacheWrite(js('small', { 'content-length': '3000000' }), false);
 await checkCacheWrite(js('x'.repeat(2 * 1024 * 1024 + 1)), false);
 
 globalThis.fetch = async () => { throw new Error('offline fixture'); };
-let migration;
-handlers.get('activate')({ waitUntil(promise) { migration = promise; } });
-await migration;
+const migration = Promise.withResolvers();
+handlers.get('activate')({ waitUntil: migration.resolve });
+await migration.promise;
 assert.deepEqual(writes, [mediaUrl], 'only eligible public media may migrate after refresh failure');
 console.log('PASS cache security: MIME, private responses, decoded body budgets and migration policy');
