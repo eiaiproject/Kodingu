@@ -17,6 +17,8 @@
     "smoke:browsers": "node scripts/smoke-browsers.mjs",
     "audit:deps": "npm audit --audit-level=high",
     "audit:runtime": "npm audit --omit=dev",
+    "verify:cache-security": "node scripts/verify-cache-security.mjs",
+    "verify:headers": "node scripts/verify-production-headers.mjs",
     "fonts": "node scripts/fetch-fonts.mjs",
     "icons": "node scripts/fetch-icons.mjs",
     "favicon": "node scripts/make-favicon.mjs",
