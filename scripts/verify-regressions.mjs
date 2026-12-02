@@ -393,11 +393,13 @@ async function checkCurriculumUpgrade(browser, base, assert) {
     }, { draft, progress, at });
     await page.goto(base + '/');
     await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
-    assert(await page.evaluate(async () => {
+    const cacheName = (await readFile(new URL('../sw.js', import.meta.url), 'utf8'))
+      .match(/const CACHE = '([^']+)'/)[1];
+    assert(await page.evaluate(async (current) => {
       const keys = await caches.keys();
-      return keys.includes('kodingu-v57') && !keys.includes('kodingu-v53') &&
+      return keys.includes(current) && !keys.includes('kodingu-v53') &&
         Boolean(await caches.match('/assets/js/data/lessons/js-15.js'));
-    }), 'curriculum upgrade: v53 visited JS-15 is migrated to the new cache');
+    }, cacheName), 'curriculum upgrade: v53 visited JS-15 is migrated to the new cache');
     await openLesson(page, base, 'js-15');
     const state = await page.evaluate(() => ({
       completed: JSON.parse(localStorage.getItem('kodingu.progress.v1')),

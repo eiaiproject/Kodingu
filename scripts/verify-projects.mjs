@@ -51,13 +51,14 @@ async function reading(page, assert, label) {
     const body = getComputedStyle(document.body);
     const quote = getComputedStyle(document.querySelector('blockquote'));
     const link = getComputedStyle(document.querySelector('a'));
+    const bodySize = Number.parseFloat(body.fontSize);
     return {
       centered: Math.abs(box.left + box.width / 2 - innerWidth / 2) < 1,
       width: box.width,
-      ratio: parseFloat(body.lineHeight) / parseFloat(body.fontSize),
-      lede: parseFloat(getComputedStyle(document.querySelector('.lede')).fontSize) > parseFloat(body.fontSize),
+      ratio: Number.parseFloat(body.lineHeight) / bodySize,
+      lede: Number.parseFloat(getComputedStyle(document.querySelector('.lede')).fontSize) > bodySize,
       quote: ['Top', 'Bottom'].every((side) =>
-        parseFloat(quote['border' + side + 'Width']) > 0 &&
+        Number.parseFloat(quote['border' + side + 'Width']) > 0 &&
         quote['border' + side + 'Style'] === 'solid' && quote['padding' + side] === '16px'),
       link: link.color === 'rgb(178, 58, 47)' && link.textDecorationLine.includes('underline')
     };
