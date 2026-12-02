@@ -401,13 +401,13 @@ const cases = {
   },
   'extra-html-01': {
     kind: 'structural',
-    note: 'Adds a real #schedule target so the existing jump link resolves.',
-    build: (source) => source + '\n<section id="schedule">\n  <h2>Schedule</h2>\n</section>'
+    note: 'Uses a different heading and schedule description while preserving the real target.',
+    build: swap('<h2>Schedule</h2>', '<h2>Conference schedule</h2>')
   },
   'extra-html-02': {
     kind: 'structural',
-    note: 'Adds an explicit colgroup while preserving every required header and row cell.',
-    build: swap('<table>\n  <caption>', '<table>\n  <colgroup><col span="2"></colgroup>\n  <caption>')
+    note: 'Uses uppercase scope values while preserving the required header associations.',
+    build: (source) => source.replaceAll('scope="row"', 'scope="ROW"').replaceAll('scope="col"', 'scope="COL"')
   },
   'extra-css-01': {
     kind: 'semantic',
