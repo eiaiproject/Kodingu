@@ -47,14 +47,29 @@ async function childRun() {
       const check = await runChecks({ language: 'js', raw: source, preview: '<p>waiting</p>',
         tests: Array.from({ length: 6 }, () => ({ run: ({ doc }) => doc.querySelector('p').textContent === 'ready' })) });
       const checkMs = performance.now() - checkStart;
+      const largeSource = '/*' + 'x'.repeat(128 * 1024) + '*/\n' + source;
+      const largeStart = performance.now();
+      const large = await runJavaScriptLesson(largeSource, '<p>waiting</p>');
+      const largeSourceMs = performance.now() - largeStart;
+      const domStart = performance.now();
+      const dom = await runJavaScriptLesson('const list = document.querySelector("ul"); for (let i = 0; i < 1000; i += 1) { const item = document.createElement("li"); item.textContent = String(i); list.append(item); }', '<ul></ul>');
+      const largeDomMs = performance.now() - domStart;
+      const cssStart = performance.now();
+      const css = await runChecks({ language: 'css', raw: 'p { margin: 2px; } @media(max-width: 500px) { p { margin: 8px; } }', preview: '<p>read</p>', tests: [{ widths: [390], run: ({ computed, at }) => computed('p').marginTop === '2px' && at(390).computed('p').marginTop === '8px' }] });
+      const responsiveCssMs = performance.now() - cssStart;
       samples.sort((a, b) => a - b);
       return { preflight, loopMs, correct, samples: samples.length, runP50Ms: samples[5],
         runP95Ms: samples[Math.ceil(samples.length * 0.95) - 1], checkMs,
+        largeSourceMs, largeDomMs, responsiveCssMs,
+        largeSourcePassed: !large.error && large.doc.querySelector('p')?.textContent === 'ready',
+        largeDomPassed: !dom.error && dom.doc.querySelectorAll('li').length === 1000,
+        responsiveCssPassed: !css.error && css.results[0] === true,
         checkPassed: !check.error && check.results.length === 6 && check.results.every(Boolean),
         remainingFrames: document.querySelectorAll('iframe').length - initialFrames };
     });
     console.log(JSON.stringify({ engine: name, node: process.version, browser: browser.version(), ...evidence }));
     if (evidence.preflight !== 'timeout' || !evidence.correct || !evidence.checkPassed ||
+        !evidence.largeSourcePassed || !evidence.largeDomPassed || !evidence.responsiveCssPassed ||
         evidence.remainingFrames !== 0) throw new Error('Supervised engine contract failed');
   } finally {
     await browser?.close();
