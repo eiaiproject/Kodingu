@@ -5,6 +5,7 @@ const PREFLIGHT_TIMEOUT = 6000;
 let sequence = 0;
 const MAX_SOURCE = 512 * 1024;
 const MAX_SNAPSHOT = 2 * 1024 * 1024;
+const RUNNER_POLICY = "<meta http-equiv=\"Content-Security-Policy\" content=\"connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'\">";
 
 function abortError() {
   const error = new Error('The execution was cancelled.');
@@ -16,7 +17,10 @@ function withAbort(promise, signal) {
   if (!signal) return promise;
   if (signal.aborted) return Promise.reject(abortError());
   return new Promise((resolve, reject) => {
-    const abort = () => reject(abortError());
+    const abort = () => {
+      signal.removeEventListener('abort', abort);
+      reject(abortError());
+    };
     signal.addEventListener('abort', abort, { once: true });
     promise.then(resolve, reject).finally(() => signal.removeEventListener('abort', abort));
   });
@@ -64,7 +68,7 @@ function preflightDocument(source, token, workerSource) {
     workerSource,
     targetOrigin: window.location.origin
   }).replaceAll('<', String.raw`\u003c`);
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"></head><body data-kodingu-preflight-token="${token}" data-kodingu-preflight-target-origin="${window.location.origin}">
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">${RUNNER_POLICY}</head><body data-kodingu-preflight-token="${token}" data-kodingu-preflight-target-origin="${window.location.origin}">
 <script data-kodingu-preflight type="application/json" id="kodingu-preflight-source">${encodedPayload}</script>
 <script data-kodingu-preflight src="/assets/js/editor/preflight-frame.js"></script>
 </body></html>`;
@@ -153,11 +157,12 @@ function runnerDocument(source, preview, requestId, tests, documentProfile) {
 `;
   if (documentProfile) {
     const doc = new DOMParser().parseFromString(documentProfile, 'text/html');
+    doc.head.insertAdjacentHTML('afterbegin', RUNNER_POLICY);
     doc.body.dataset.kodinguRunnerId = requestId;
     doc.body.insertAdjacentHTML('beforeend', bootstrap);
     return '<!DOCTYPE html>' + doc.documentElement.outerHTML;
   }
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"></head><body data-kodingu-runner-id="${requestId}">${preview}${bootstrap}</body></html>`;
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">${RUNNER_POLICY}</head><body data-kodingu-runner-id="${requestId}">${preview}${bootstrap}</body></html>`;
 }
 
 export function validateRunnerResult(payload, count) {
