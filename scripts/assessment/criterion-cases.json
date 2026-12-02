@@ -157,6 +157,18 @@
       "There is one table.",
       "</table>",
       "</table><table></table>"
+    ],
+    [
+      "wrong-row-scope",
+      "The row headers are HTML, CSS, and JavaScript.",
+      "scope=\"row\"",
+      "scope=\"col\""
+    ],
+    [
+      "wrong-count",
+      "The lesson counts are 32, 19, and 19.",
+      "<td>32</td>",
+      "<td>31</td>"
     ]
   ],
   "extra-css-02": [
@@ -165,14 +177,62 @@
       "At 640px and below, the quote has 1rem padding on every side.",
       "padding: 1rem",
       "padding: 0"
+    ],
+    [
+      "width-override",
+      "The quote has a maximum width of 34rem.",
+      "@media",
+      "figure.quote { max-width: 60rem; }\n@media"
+    ],
+    [
+      "centering-override",
+      "The quote is centered with margin-inline: auto.",
+      "@media",
+      "figure.quote { margin-inline: 0; }\n@media"
+    ],
+    [
+      "transparent-border",
+      "The quote has visible top and bottom borders and 1.5rem padding above 640px.",
+      "border-top: 1px solid #b9b0a1;",
+      "border-top: 1px solid transparent;"
+    ],
+    [
+      "margin-override",
+      "The blockquote margin is 0.",
+      "@media",
+      "figure.quote blockquote { margin: 40px; }\n@media"
+    ],
+    [
+      "caption-override",
+      "The caption color is #6b655b.",
+      "@media",
+      "figure.quote figcaption { color: red; }\n@media"
     ]
   ],
   "extra-js-01": [
     [
       "initial-tab",
       "The Notes tab starts selected.",
-      "tabs.forEach((tab)",
-      "tabs[0].setAttribute('aria-selected', 'false');\ntabs.forEach((tab)"
+      "tabs.forEach((tab, index)",
+      "tabs[0].setAttribute('aria-selected', 'false');\ntabs.forEach((tab, index)"
+    ],
+    [
+      "keyboard",
+      "Keyboard events switch tabs and maintain selection and panel state.",
+      "event.key === 'ArrowRight'",
+      "event.key === 'x'"
+    ],
+    [
+      "roving",
+      "Clicking List selects it and hides the notes panel.",
+      "item.tabIndex = selected ? 0 : -1;",
+      "item.tabIndex = 0;"
+    ],
+    [
+      "panel",
+      "Clicking List selects it and hides the notes panel.",
+      "panel.hidden = !selected;",
+      "panel.hidden = false;"
     ]
   ],
   "js-01": [
@@ -287,6 +347,84 @@
       "Number() converts the string count and the result uses that conversion.",
       "${lessons} lessons",
       "3 lessons"
+    ]
+  ],
+  "extra-html-01": [
+    [
+      "missing-schedule",
+      "The schedule link has a unique visible section target.",
+      "id=\"schedule\"",
+      "id=\"other\""
+    ],
+    [
+      "duplicate-target",
+      "The schedule link has a unique visible section target.",
+      "</section>",
+      "</section><div id=\"schedule\"></div>"
+    ],
+    [
+      "hidden-schedule",
+      "The schedule link has a unique visible section target.",
+      "<section id=\"schedule\">",
+      "<section id=\"schedule\" hidden>"
+    ],
+    [
+      "wrong-link",
+      "The link points to #schedule and says \"See the schedule\".",
+      "href=\"#schedule\"",
+      "href=\"#other\""
+    ]
+  ],
+  "extra-css-01": [
+    [
+      "unused-ink",
+      "The ticket declares --ticket-ink as #1f1d1a.",
+      "color: var(--ticket-ink);",
+      "color: #1f1d1a;"
+    ],
+    [
+      "ink-override",
+      "The ticket declares --ticket-ink as #1f1d1a.",
+      "@media",
+      "article.ticket { color: red; }\n@media"
+    ],
+    [
+      "desktop-grid",
+      "The ticket uses a two-column grid above 480px, with the code to the right.",
+      "grid-template-columns: 1fr auto;",
+      "grid-template-columns: 1fr;"
+    ],
+    [
+      "wrong-spacing",
+      "The ticket code has 0.2em letter spacing.",
+      "letter-spacing: 0.2em;",
+      "letter-spacing: 0;"
+    ],
+    [
+      "wrong-breakpoint",
+      "At 480px and below, the ticket uses one grid column and the code follows the text.",
+      "max-width: 480px",
+      "max-width: 481px"
+    ]
+  ],
+  "extra-js-02": [
+    [
+      "mixed-whitespace",
+      "Mixed whitespace and sequential edits keep the count current.",
+      "split(/\\s+/)",
+      "split(' ')"
+    ],
+    [
+      "empty-label",
+      "An empty note shows \"0 words\".",
+      ".filter(Boolean)",
+      ""
+    ],
+    [
+      "plural",
+      "One word shows \"1 word\".",
+      "? 'word' : 'words'",
+      "? 'words' : 'words'"
     ]
   ]
 }
