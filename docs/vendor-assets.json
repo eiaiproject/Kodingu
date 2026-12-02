@@ -1,0 +1,42 @@
+{
+  "baseline": "ad76d505d66fb244c2193db782c899f84e6f184b",
+  "description": "Hashes of the exact committed vendor bytes, not upstream signature attestation. Review and update intentionally when refreshing assets.",
+  "assets": [
+    {
+      "path": "assets/fonts/ibm-plex-mono-400.woff2",
+      "bytes": 10052,
+      "sha256": "c36f509c0a8f9f85f29cb44bc8701d8a9e0b14c499e77a884f789ead7093a7ac",
+      "source": "Google Fonts, existing Latin subset"
+    },
+    {
+      "path": "assets/fonts/ibm-plex-mono-500.woff2",
+      "bytes": 10060,
+      "sha256": "a76f53ca6612e7b3828eec2311098675b7f9849ae4169a8bcef6302aec02a6c0",
+      "source": "Google Fonts, existing Latin subset"
+    },
+    {
+      "path": "assets/fonts/public-sans.woff2",
+      "bytes": 26636,
+      "sha256": "c1b6da516e0062e9c2f341b3a51dd2d621d946da72f06c6cfe05fd9d2dd8622d",
+      "source": "Google Fonts, existing Latin subset"
+    },
+    {
+      "path": "assets/fonts/shippori-mincho-500.woff2",
+      "bytes": 28724,
+      "sha256": "7e2b2f7dffbc18bebdd739c1d580243b892447465cd33627d7510f8ef50ae962",
+      "source": "Google Fonts, existing Latin subset"
+    },
+    {
+      "path": "assets/fonts/shippori-mincho-600.woff2",
+      "bytes": 28556,
+      "sha256": "766aefd5a6e44e59467dedfa0b000a088576ba03c861f05bfa329bc1ff651828",
+      "source": "Google Fonts, existing Latin subset"
+    },
+    {
+      "path": "assets/js/core/icons.js",
+      "bytes": 2650,
+      "sha256": "a1fa5abb19597a9555650bc8dd217f7e01f0679dbf3fe99cfb437239b227fdf0",
+      "source": "lucide-static@1.78.0"
+    }
+  ]
+}
