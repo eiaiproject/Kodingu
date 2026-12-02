@@ -6,8 +6,36 @@ export function parseLearnerDocument(source) {
   const doc = document.implementation.createHTMLDocument('');
   if (doc.defaultView !== null) throw new Error('Detached document unavailable.');
   doc.open();
-  doc.write(String(source ?? '')); // NOSONAR: deliberately detached, never the active document
+  doc.write(String(source ?? ''));
   doc.close();
   if (doc.defaultView !== null) throw new Error('Detached document became active.');
   return doc;
+}
+
+const IMAGE_PATHS = ['/cover.jpg', '/field-notes.jpg', '/field-notes-480.jpg', '/field-notes-960.jpg', '/images/seal.svg'];
+const MEDIA_PATHS = ['/tour.mp4', '/tour-en.vtt'];
+const FRAME_PATHS = ['/notes/field-notes', '/notes/field-notes.html'];
+
+export function restrictedPreviewMarkup(source) {
+  const doc = parseLearnerDocument(source);
+  // A meta policy can only further restrict the inherited host policy. Keep
+  // the explicit authored media exceptions, not the whole application origin.
+  const urls = (paths) => paths.map((path) => location.origin + path).join(' ');
+  const policy = doc.createElement('meta');
+  policy.httpEquiv = 'Content-Security-Policy';
+  policy.content = [
+    "script-src 'none'", "worker-src 'none'", "connect-src 'none'",
+    "object-src 'none'", "base-uri 'none'", "form-action 'none'",
+    "font-src 'none'", "style-src 'unsafe-inline'",
+    'img-src data: ' + urls(IMAGE_PATHS),
+    'media-src data: ' + urls(MEDIA_PATHS),
+    'frame-src ' + urls(FRAME_PATHS)
+  ].join('; ');
+  policy.dataset.kodinguPreviewPolicy = '';
+  // Refresh can navigate even in a script-disabled sandbox. Do not alter the
+  // original source or download. Ordinary learner links remain available.
+  doc.querySelectorAll('meta[http-equiv="refresh" i]').forEach((node) => node.remove());
+  doc.head.prepend(policy);
+  const doctype = doc.doctype ? new XMLSerializer().serializeToString(doc.doctype) : '';
+  return doctype + doc.documentElement.outerHTML;
 }
