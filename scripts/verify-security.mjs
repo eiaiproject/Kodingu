@@ -32,11 +32,11 @@ try {
       run: async () => {
         let parentDenied = false;
         try { void parent.document.body.dataset.securityCanary; } catch { parentDenied = true; }
-        let cookieDenied = false;
+        let cookieDenied;
         try { cookieDenied = !document.cookie.includes('security-canary=parent-only'); } catch { cookieDenied = true; }
         let cacheDenied = false;
         try { await caches.keys(); } catch { cacheDenied = true; }
-        let serviceWorkerDenied = false;
+        let serviceWorkerDenied;
         try { serviceWorkerDenied = !await navigator.serviceWorker?.getRegistration(); } catch { serviceWorkerDenied = true; }
         return parentDenied && cookieDenied && cacheDenied && serviceWorkerDenied &&
           localStorage.getItem('security-canary') === null && localStorage.getItem('fixture') === 'temporary';
