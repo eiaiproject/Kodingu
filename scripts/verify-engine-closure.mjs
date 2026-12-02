@@ -32,7 +32,7 @@ export async function verifyEngineClosure(page, base, assert) {
       observed.converted === true && observed.logs.some((args) => args[0] === 7) && doc.querySelector('p').textContent === '7');
     const pass = (value) => !value.error && value.results[0] === true;
     const microtask = await runJavaScriptLesson('Promise.resolve().then(() => { document.querySelector("p").textContent = "settled"; });', '<p>pending</p>');
-    const rejected = await runChecks({ language: 'js', raw: '', preview: '<p></p>', tests: [
+    const rejected = await runChecks({ language: 'js', raw: 'const value = 1;', preview: '<p></p>', tests: [
       { async: true, run: async () => { throw new Error('fixture rejection'); } }
     ] });
     const overflow = await run('for (let i = 0; i < 2050; i += 1) [1].map(x => x);', '<p></p>', 'topic-map', () => true);
