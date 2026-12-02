@@ -1,3 +1,5 @@
+import { verifyEngineClosure } from './verify-engine-closure.mjs';
+
 // Engine-specific browser regression tests. These exercise the production
 // modules under the dev server's actual _headers, not a mocked runner.
 export async function verifyEngine(browser, base, assert) {
@@ -88,6 +90,7 @@ export async function verifyEngine(browser, base, assert) {
       await second.locator('.save-recovery [data-download-draft]').isVisible(),
     'engine: conflicting tabs preserve both sources and offer download');
     await second.close();
+    await verifyEngineClosure(page, base, assert);
   } finally {
     await context.close();
   }
