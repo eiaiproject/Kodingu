@@ -5,12 +5,12 @@ import { ICONS } from '../assets/js/core/icons.js';
 import { readBoundedResponse, validateIconBody } from './vendor-policy.mjs';
 
 const manifest = JSON.parse(await readFile(new URL('../docs/vendor-assets.json', import.meta.url), 'utf8'));
-for (const entry of manifest.assets) {
+await Promise.all(manifest.assets.map(async (entry) => {
   const bytes = await readFile(new URL('../' + entry.path, import.meta.url));
   assert.equal(bytes.length, entry.bytes, entry.path + ' byte size');
   assert.equal(createHash('sha256').update(bytes).digest('hex'), entry.sha256, entry.path + ' digest');
   if (entry.path.endsWith('.woff2')) assert.equal(bytes.subarray(0, 4).toString(), 'wOF2');
-}
+}));
 for (const [name, body] of Object.entries(ICONS)) assert(validateIconBody(body), name);
 for (const invalid of ['<path d="M1 1" onclick="test" />', '<foreignObject />', '<path d="M1 1" href="x" />', '<path d="M1 1" d="M2 2" />']) {
   assert(!validateIconBody(invalid));
