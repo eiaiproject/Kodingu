@@ -1,4 +1,4 @@
-const CACHE = 'kodingu-v63';
+const CACHE = 'kodingu-v64';
 
 const SHELL = [
   'index.html',
@@ -32,6 +32,7 @@ const SHELL = [
   'assets/js/core/chrome.js',
   'assets/js/core/diagram.js',
   'assets/js/core/html.js',
+  'assets/js/core/inert-document.js',
   'assets/js/core/offline.js',
   'assets/js/core/preview.js',
   'assets/js/core/seo.js',
@@ -129,14 +130,62 @@ function eligibleUrl(url) {
     /^\/assets\/js\/data\/data-[a-z-]+\.js$/.test(path);
 }
 
-function eligibleResponse(response) {
+const MIME_TYPES = {
+  '.js': ['text/javascript', 'application/javascript'],
+  '.css': ['text/css'],
+  '.jpg': ['image/jpeg'],
+  '.svg': ['image/svg+xml'],
+  '.woff2': ['font/woff2', 'application/font-woff2'],
+  '.mp4': ['video/mp4'],
+  '.vtt': ['text/vtt']
+};
+
+function resourceType(url) {
+  const extension = /\.[a-z0-9]+$/.exec(url.pathname)?.[0];
+  return MIME_TYPES[extension] || ['text/html'];
+}
+
+function resourceBudget(url) {
+  return url.pathname.endsWith('.mp4') ? 16 * 1024 * 1024 : 2 * 1024 * 1024;
+}
+
+function eligibleResponse(response, url) {
   if (!response.ok || response.status !== 200 || response.type === 'opaque' || response.type === 'opaqueredirect') return false;
   if (response.url && !eligibleUrl(new URL(response.url))) return false;
+  const type = (response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+  if (!resourceType(url).includes(type)) return false;
+  if (response.url && !resourceType(new URL(response.url)).includes(type)) return false;
+  const length = response.headers.get('content-length');
+  if (length !== null && (!/^\d+$/.test(length) || Number(length) > resourceBudget(url))) return false;
   return !/(?:^|,)\s*(?:private|no-store)\b/i.test(response.headers.get('cache-control') || '');
 }
 
+// A length header alone is not a decoded-body budget. Count a clone's
+// streamed bytes, retaining the original response for the requesting page.
+async function cacheableResponse(response, url) {
+  if (!eligibleResponse(response, url) || !response.body) return false;
+  const reader = response.clone().body.getReader();
+  let bytes = 0;
+  try {
+    while (true) {
+      const { done, value } = await reader.read();
+      if (done) return true;
+      bytes += value.byteLength;
+      if (bytes > resourceBudget(url)) {
+        // Do not await cancellation of a tee while its other branch is unread.
+        reader.cancel().catch(() => {});
+        return false;
+      }
+    }
+  } catch {
+    return false;
+  } finally {
+    reader.releaseLock();
+  }
+}
+
 async function storeInCache(cache, request, response) {
-  if (!cache || !eligibleUrl(new URL(request.url)) || !eligibleResponse(response)) return;
+  if (!cache || !eligibleUrl(new URL(request.url)) || !await cacheableResponse(response, new URL(request.url))) return;
   try {
     await cache.put(request, response.clone());
   } catch (error) {
@@ -159,7 +208,7 @@ async function cacheDirect(cache, input) {
   const url = canonicalUrl(input);
   if (!eligibleUrl(url)) throw new Error('Resource is not eligible for offline caching.');
   const response = await fetch(url, { redirect: 'error', cache: 'reload' });
-  if (!eligibleResponse(response)) throw new Error(`Response not eligible for ${url.pathname}`);
+  if (!await cacheableResponse(response, url)) throw new Error(`Response not eligible for ${url.pathname}`);
   await cache.put(input, response);
 }
 
@@ -190,7 +239,9 @@ async function migrateVisitedResource(current, old, request) {
     else await cacheDirect(current, request.url);
   } catch {
     const saved = await old.match(request);
-    if (!saved || !eligibleResponse(saved)) return;
+    // Never revive stale executable or HTML documents across a security cache
+    // upgrade. Keep only eligible non-document media if refresh failed.
+    if (!PUBLIC_MEDIA.has(url.pathname) || url.search || !saved || !await cacheableResponse(saved, url)) return;
     const copy = saved.redirected ? new Response(saved.body, {
       status: saved.status, statusText: saved.statusText, headers: saved.headers
     }) : saved;
