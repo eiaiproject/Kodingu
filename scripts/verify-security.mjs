@@ -16,13 +16,15 @@ const assert = (condition, label) => {
 };
 try {
   browser = await engines[name].launch();
-  const context = await browser.newContext({ serviceWorkers: 'block' });
+  const context = await browser.newContext();
   const page = await context.newPage();
-  await page.goto(server.url);
+  await page.goto(server.url + '/404.html');
+  // Use the same real CSP as learning pages; the canary is not persisted beyond this context.
   const results = await page.evaluate(async () => {
     const { runJavaScriptLesson, validateRunnerResult } = await import('/assets/js/editor/js-runner.js'); // NOSONAR: browser module
     const app = await import('/assets/js/core/app.js'); // NOSONAR: browser module
     localStorage.setItem('security-canary', 'parent-only');
+    document.cookie = 'security-canary=parent-only; SameSite=Strict';
     document.body.dataset.securityCanary = 'parent-only';
     const source = 'localStorage.setItem("fixture", "temporary");';
     const isolated = await runJavaScriptLesson(source, '<p>fixture</p>', [{
@@ -31,11 +33,11 @@ try {
         let parentDenied = false;
         try { void parent.document.body.dataset.securityCanary; } catch { parentDenied = true; }
         let cookieDenied = false;
-        try { void document.cookie; } catch { cookieDenied = true; }
+        try { cookieDenied = !document.cookie.includes('security-canary=parent-only'); } catch { cookieDenied = true; }
         let cacheDenied = false;
         try { await caches.keys(); } catch { cacheDenied = true; }
         let serviceWorkerDenied = false;
-        try { serviceWorkerDenied = !navigator.serviceWorker; } catch { serviceWorkerDenied = true; }
+        try { serviceWorkerDenied = !await navigator.serviceWorker?.getRegistration(); } catch { serviceWorkerDenied = true; }
         return parentDenied && cookieDenied && cacheDenied && serviceWorkerDenied &&
           localStorage.getItem('security-canary') === null && localStorage.getItem('fixture') === 'temporary';
       }
