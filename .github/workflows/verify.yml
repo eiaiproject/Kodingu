@@ -28,6 +28,8 @@ jobs:
       - run: ./node_modules/.bin/playwright install --with-deps chromium
       - run: node scripts/verify-engine-supervised.mjs chromium
         if: matrix.node-version == 24
+      - run: node scripts/verify-engine-dom-probes.mjs chromium
+        if: matrix.node-version == 24
       - run: npm run verify
       - run: npm run verify:assessment
       - run: npm run audit:ui
@@ -47,4 +49,6 @@ jobs:
       - run: node scripts/assessment/corpus.mjs /tmp/assessment-webkit.json webkit
       - run: node scripts/verify-engine-supervised.mjs firefox
       - run: node scripts/verify-engine-supervised.mjs webkit
+      - run: node scripts/verify-engine-dom-probes.mjs firefox
+      - run: node scripts/verify-engine-dom-probes.mjs webkit
       - run: npm run smoke:browsers
