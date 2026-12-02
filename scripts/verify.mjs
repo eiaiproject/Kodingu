@@ -5,6 +5,7 @@ import { runSeries } from './series.mjs';
 import { curriculumCases, verifyCurriculum } from './verify-curriculum.mjs';
 import { verifyAssessment } from './verify-assessment.mjs';
 import { criticalFixtures } from './assessment/fixtures.mjs';
+import { verifyProjects } from './verify-projects.mjs';
 import { verifyRegressions } from './verify-regressions.mjs';
 import { courses, getAllLessons } from '../assets/js/data/data.js';
 import { courses as indexCourses } from '../assets/js/data/course-index.js';
@@ -319,7 +320,7 @@ function checkLessonContent() {
   }
   assert(tests === 389, `389 automated checks in lesson content (found ${tests})`);
   const challengeTests = extraChallenges.reduce((sum, challenge) => sum + challenge.tests.length, 0);
-  assert(tests + challengeTests === 423, `423 checks across lessons and challenges (found ${tests + challengeTests})`);
+  assert(tests + challengeTests === 426, `426 checks across lessons and challenges (found ${tests + challengeTests})`);
 }
 
 function checkProjects() {
@@ -2281,6 +2282,7 @@ async function main() {
   if (wants('projects')) {
     console.log(`\nGuided projects (${projects.length})`);
     await runSeries(projects, (project) => runProject(page, server.url, project));
+    await verifyProjects(browser, server.url, assert);
   }
 
   if (wants('pages')) {

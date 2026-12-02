@@ -1336,6 +1336,9 @@
     ],
     "Add a link to #schedule with the text \"See the schedule\".": [
       "The link points to #schedule and says \"See the schedule\"."
+    ],
+    "Provide one visible schedule section with id=\"schedule\" and a heading.": [
+      "The schedule link has a unique visible section target."
     ]
   },
   "extra-html-02": {
@@ -1359,7 +1362,7 @@
     ]
   },
   "extra-css-01": {
-    "Set --ticket-ink to #1f1d1a on .ticket.": [
+    "Set --ticket-ink to #1f1d1a on .ticket and use it for the ticket text color.": [
       "The ticket declares --ticket-ink as #1f1d1a."
     ],
     "Make .ticket a grid with two columns.": [
@@ -1398,7 +1401,7 @@
       "Clicking List selects it and hides the notes panel.",
       "Clicking Notes switches back."
     ],
-    "Select every element with role=\"tabpanel\".": [
+    "Keep only the selected tab in the sequential tab order using tabindex.": [
       "Clicking List selects it and hides the notes panel.",
       "Clicking Notes switches back."
     ],
@@ -1412,6 +1415,9 @@
     ],
     "Keep the Notes tab selected on first load.": [
       "The Notes tab starts selected."
+    ],
+    "Use ArrowLeft and ArrowRight to select and focus the adjacent tab, wrapping at the ends; Home and End select and focus the first and last.": [
+      "Keyboard events switch tabs and maintain selection and panel state."
     ]
   },
   "extra-js-02": {
@@ -1426,7 +1432,8 @@
     "Split the trimmed value on whitespace.": [
       "Typing three words shows \"3 words\".",
       "One word shows \"1 word\".",
-      "An empty note shows \"0 words\"."
+      "An empty note shows \"0 words\".",
+      "Mixed whitespace and sequential edits keep the count current."
     ],
     "Show \"1 word\" for one word and \"3 words\" for three.": [
       "Typing three words shows \"3 words\".",
@@ -1434,7 +1441,8 @@
     ],
     "Show \"0 words\" when the textarea is empty.": [
       "The count starts at \"0 words\".",
-      "An empty note shows \"0 words\"."
+      "An empty note shows \"0 words\".",
+      "Mixed whitespace and sequential edits keep the count current."
     ]
   }
 }

@@ -172,6 +172,8 @@ export async function runJavaScriptLesson(raw, preview = '', tests = [], options
   const requestId = `kodingu-run-${++sequence}`;
   const frame = document.createElement('iframe');
   frame.setAttribute('sandbox', 'allow-scripts');
+  // Lesson code moves focus in keyboard interactions such as roving tabindex.
+  frame.setAttribute('allow', 'focus-without-user-activation *');
   frame.setAttribute('aria-hidden', 'true');
   frame.tabIndex = -1;
   frame.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;border:0;';

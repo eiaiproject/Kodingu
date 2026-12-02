@@ -77,37 +77,44 @@ export const projects = [
       {
         "id": "header",
         "test": "Inspect main and header; read the introduction.",
-        "expected": "One meaningful h1 and useful introductory paragraph in header."
+        "expected": "One meaningful h1 and useful introductory paragraph in header.",
+        "requirement": "The page has a header with one h1 and a short intro paragraph."
       },
       {
         "id": "ingredients",
         "test": "Read and inspect the list.",
-        "expected": "At least four meaningful li elements in a ul."
+        "expected": "At least four meaningful li elements in a ul.",
+        "requirement": "The ingredients use a ul with at least four li items."
       },
       {
         "id": "steps",
         "test": "Read the directions in order.",
-        "expected": "At least three actionable li elements in an ol."
+        "expected": "At least three actionable li elements in an ol.",
+        "requirement": "The steps use an ol with at least three li items."
       },
       {
         "id": "note",
         "test": "Read the supplementary note.",
-        "expected": "A useful aside, not placeholder text."
+        "expected": "A useful aside, not placeholder text.",
+        "requirement": "A cook's note sits in an aside."
       },
       {
         "id": "navigation",
         "test": "Scroll down; activate the link by pointer and keyboard.",
-        "expected": "The page returns to its top."
+        "expected": "The page returns to its top.",
+        "requirement": "A same-page link returns to the top of the page."
       },
       {
         "id": "document",
         "test": "Inspect the head and open the saved file.",
-        "expected": "Meaningful title, language, UTF-8 and viewport metadata."
+        "expected": "Meaningful title, language, UTF-8 and viewport metadata.",
+        "requirement": "The head has a title that names the recipe."
       },
       {
         "id": "responsive",
         "test": "Open at 320/390px and at desktop width.",
-        "expected": "Text wraps, no overflow, link reachable."
+        "expected": "Text wraps, no overflow, link reachable.",
+        "requirement": "The downloaded page has correct viewport metadata and no horizontal overflow."
       }
     ],
     hints: ["Which information has a meaningful order?","Group title and intro in header; use aside for a supplementary note.","A list item uses <li>One ingredient</li>; a fragment link should identify a real target."],
@@ -300,37 +307,44 @@ export const projects = [
       {
         "id": "measure",
         "test": "Open at 1280px and 390px; inspect width.",
-        "expected": "Centered 38rem maximum, fluid on narrow screens."
+        "expected": "Centered 38rem maximum, fluid on narrow screens.",
+        "requirement": "The article has a maximum width of 38rem and is centered."
       },
       {
         "id": "rhythm",
         "test": "Compare computed line-height with body font size.",
-        "expected": "Ratio at least 1.65."
+        "expected": "Ratio at least 1.65.",
+        "requirement": "The body line height is at least 1.65."
       },
       {
         "id": "lede",
         "test": "Compare lede and body font sizes.",
-        "expected": "Lede larger."
+        "expected": "Lede larger.",
+        "requirement": "The lede is larger than the body text."
       },
       {
         "id": "quote",
         "test": "Inspect both borders and vertical padding.",
-        "expected": "Visible top and bottom borders; 1rem on both vertical sides."
+        "expected": "Visible top and bottom borders; 1rem on both vertical sides.",
+        "requirement": "The blockquote has a top and bottom border and 1rem of vertical padding."
       },
       {
         "id": "links",
         "test": "Tab to the link; inspect underline and foreground.",
-        "expected": "Accent underlined link and visible focus."
+        "expected": "Accent underlined link and visible focus.",
+        "requirement": "Links use the accent color and a visible underline."
       },
       {
         "id": "spacing",
         "test": "Compare 639, 640 and 641px.",
-        "expected": "1rem padding at or below 640px, wider above."
+        "expected": "1rem padding at or below 640px, wider above.",
+        "requirement": "A max-width 640px media query reduces the article padding to 1rem."
       },
       {
         "id": "document",
         "test": "Open the downloaded page on mobile and activate the top link.",
-        "expected": "Correct metadata, no overflow, working link."
+        "expected": "Correct metadata, no overflow, working link.",
+        "requirement": "The downloaded page has correct metadata, no horizontal overflow, and a working top link."
       }
     ],
     hints: ["A maximum width lets the article shrink.","Use unitless line-height and compare computed lede and body font sizes.","Center with auto margins; test both sides of the media-query boundary."],
@@ -580,32 +594,38 @@ export const projects = [
       {
         "id": "add",
         "test": "Open the file and add twice.",
-        "expected": "Two numbered notes, matching count."
+        "expected": "Two numbered notes, matching count.",
+        "requirement": "Add note increases the count and appends an li that says \"Note 1\", \"Note 2\", and so on."
       },
       {
         "id": "plural",
         "test": "Compare first and second additions.",
-        "expected": "1 note, then 2 notes."
+        "expected": "1 note, then 2 notes.",
+        "requirement": "The label says \"1 note\" or \"2 notes\" with the right plural."
       },
       {
         "id": "reset",
         "test": "Reset after two adds, then add again.",
-        "expected": "0 notes and empty list; next add is Note 1."
+        "expected": "0 notes and empty list; next add is Note 1.",
+        "requirement": "Reset returns the label to \"0 notes\" and removes every list item."
       },
       {
         "id": "disabled",
         "test": "Check initially, after Add and Reset.",
-        "expected": "Reset disabled only when empty."
+        "expected": "Reset disabled only when empty.",
+        "requirement": "Reset is disabled when the list is empty and enabled when a note exists."
       },
       {
         "id": "events",
         "test": "Inspect handlers; use keyboard and pointer.",
-        "expected": "Both native buttons work with visible focus and no errors."
+        "expected": "Both native buttons work with visible focus and no errors.",
+        "requirement": "Both buttons use a click listener."
       },
       {
         "id": "document",
         "test": "Open at 320/390px and desktop.",
-        "expected": "Correct metadata, no clipping or horizontal overflow."
+        "expected": "Correct metadata, no clipping or horizontal overflow.",
+        "requirement": "The downloaded page has correct metadata and fits a narrow screen."
       }
     ],
     hints: ["Keep state outside handlers.","Derive all output from one count; consider one render function.","Create li elements with createElement and textContent; clear before rebuilding."],
@@ -861,42 +881,50 @@ export const projects = [
       {
         "id": "landmarks",
         "test": "Inspect landmarks and headings.",
-        "expected": "One site header, main and footer; meaningful hierarchy."
+        "expected": "One site header, main and footer; meaningful hierarchy.",
+        "requirement": "The page uses one header, one main, and one footer."
       },
       {
         "id": "navigation",
         "test": "Activate both navigation links.",
-        "expected": "Unique existing section targets."
+        "expected": "Unique existing section targets.",
+        "requirement": "The nav links point to #work and #contact, and both sections exist."
       },
       {
         "id": "grid",
         "test": "Open at 719, 720, 721 and 1280px.",
-        "expected": "One work column below 720px, two at and above; at least two cards."
+        "expected": "One work column below 720px, two at and above; at least two cards.",
+        "requirement": "The work grid has two columns on wide screens and one below 720px."
       },
       {
         "id": "skip",
         "test": "From fresh load, Tab then Enter on Skip to content.",
-        "expected": "Focus moves to main."
+        "expected": "Focus moves to main.",
+        "requirement": "A skip link moves focus to #main."
       },
       {
         "id": "focus",
         "test": "Tab through controls.",
-        "expected": "Every control has visible keyboard focus."
+        "expected": "Every control has visible keyboard focus.",
+        "requirement": "Every focusable control has a visible focus outline."
       },
       {
         "id": "disclosure",
         "test": "Activate the contact button twice, by pointer and keyboard.",
-        "expected": "Visibility, aria-expanded and meaningful label agree in both states."
+        "expected": "Visibility, aria-expanded and meaningful label agree in both states.",
+        "requirement": "The Contact note button toggles a hidden paragraph and updates aria-expanded and its label."
       },
       {
         "id": "responsive",
         "test": "Open at 320 and 390px, scroll to footer.",
-        "expected": "No horizontal overflow, clipped navigation or unreachable section."
+        "expected": "No horizontal overflow, clipped navigation or unreachable section.",
+        "requirement": "The page has no horizontal overflow at 390px."
       },
       {
         "id": "content",
         "test": "Read the site as a visitor and inspect head.",
-        "expected": "Meaningful original or fictional content, no placeholders, correct metadata."
+        "expected": "Meaningful original or fictional content, no placeholders, correct metadata.",
+        "requirement": "The page contains meaningful original or fictional content, no placeholders, and correct metadata."
       }
     ],
     hints: ["Start with semantic landmarks and unique navigation targets.","Start with one grid column; add min-width: 720px. Use tabindex=\"-1\" on the main skip target.","Invert hidden, update aria-expanded and the button text in one handler."],

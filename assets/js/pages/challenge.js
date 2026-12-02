@@ -162,9 +162,11 @@ function challengeBriefMarkup(challenge) {
         <span class="exercise-kicker">${escapeHtml(challenge.language.toUpperCase())}</span>
       </div>
       <p class="challenge-prompt">${escapeHtml(challenge.prompt)}</p>
+      <p>Recommended preparation (optional): ${challenge.preparation.map((id) => `<a href="lesson.html?course=${encodeURIComponent(challenge.language)}&amp;lesson=${encodeURIComponent(id)}">${escapeHtml(id.toUpperCase())}</a>`).join(' · ')}</p>
       <ul class="requirements">
         ${challenge.requirements.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
       </ul>
+      <details><summary>Try a variation</summary><p>${escapeHtml(challenge.transfer)}</p>${challenge.relatedProject ? `<p><a href="project.html?project=${encodeURIComponent(challenge.relatedProject)}">Continue to the related project</a></p>` : ''}</details>
     </section>
   `;
 }
@@ -204,7 +206,7 @@ function challengeWorkspaceMarkup(challenge, meta, draft) {
         </div>
         <div class="hint" id="hint" hidden>${escapeHtml(challenge.hint)}</div>
         <div class="solution" id="solution" hidden>
-          <p class="solution-note">One way to do it. Your page may differ and still pass.</p>
+          <p class="solution-note">One way to do it. Your page may differ and still pass. ${escapeHtml(challenge.solutionRationale)}</p>
           ${codeBlock(challenge.solution, challenge.language)}
         </div>
       </div>

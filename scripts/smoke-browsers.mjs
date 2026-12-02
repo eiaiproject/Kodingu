@@ -1,5 +1,6 @@
 import { firefox, webkit } from 'playwright';
 import { startServer } from './dev-server.mjs';
+import { verifyProjects } from './verify-projects.mjs';
 import { runSeries } from './series.mjs';
 
 const pages = [
@@ -141,6 +142,7 @@ await runSeries([['Firefox', firefox], ['WebKit', webkit]], async ([name, type])
 
   check(!pageErrors.length, `${name}: no page or console errors`, pageErrors.slice(0, 3).join(' | '));
   await context.close();
+  await verifyProjects(browser, server.url, check);
   await browser.close();
 });
 
