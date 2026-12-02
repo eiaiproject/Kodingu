@@ -543,8 +543,14 @@ function createDraftStore({ editor, draftKey, onSaveStatus }) {
   const saveDraft = () => {
     if (!draftKey || !editor) return true;
     if (resetPending && editor.value === savedValue) return clearDraft();
+    let current;
     try {
-      const current = localStorage.getItem(draftKey);
+      current = localStorage.getItem(draftKey);
+    } catch {
+      onSaveStatus?.('unavailable');
+      return false;
+    }
+    try {
       // A failed initial read is not evidence of a conflicting saved draft.
       // Adopt only an empty slot or the exact current source; never overwrite
       // an unknown nonempty revision.

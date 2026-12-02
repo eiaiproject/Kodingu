@@ -85,7 +85,9 @@ async function supervise(probe) {
       clearTimeout(timer);
       // A supervised termination is evidence of a residual limitation, NOT
       // evidence that the production runner can interrupt arbitrary DOM code.
-      const status = expired ? 'external-watchdog-expired' : code === 0 && result ? 'runner-returned-error' : 'unexpected-failure';
+      let status = 'unexpected-failure';
+      if (expired) status = 'external-watchdog-expired';
+      else if (code === 0 && result) status = 'runner-returned-error';
       const evidence = { engine, probe, ready, entered, status, result: result ?? null };
       console.log(JSON.stringify(evidence));
       resolve(ready && (status === 'external-watchdog-expired' || status === 'runner-returned-error'));
