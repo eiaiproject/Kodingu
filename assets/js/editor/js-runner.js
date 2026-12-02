@@ -5,7 +5,16 @@ const PREFLIGHT_TIMEOUT = 6000;
 let sequence = 0;
 const MAX_SOURCE = 512 * 1024;
 const MAX_SNAPSHOT = 2 * 1024 * 1024;
-const RUNNER_POLICY = "<meta http-equiv=\"Content-Security-Policy\" content=\"connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'\">";
+const policyMeta = (policy) => `<meta http-equiv="Content-Security-Policy" content="${policy}">`;
+const COMMON_POLICY = "connect-src 'none'; object-src 'none'; form-action 'none'; base-uri 'none'; frame-src 'none'; font-src 'none'; img-src data:; media-src data:";
+// Exact bootstrap paths (and local blob scripts) replace the broad script
+// and stylesheet source grants inherited from the application.
+function executionPolicy(bootstrap, workerSource) {
+  const script = window.location.origin + '/assets/js/editor/' + bootstrap;
+  return policyMeta(COMMON_POLICY + "; style-src 'unsafe-inline'; script-src " + script + " blob:; worker-src " + workerSource);
+}
+const PREFLIGHT_POLICY = executionPolicy('preflight-frame.js', 'blob:');
+const RUNNER_POLICY = executionPolicy('runner-frame.js', "'none'");
 
 function abortError() {
   const error = new Error('The execution was cancelled.');
@@ -68,7 +77,7 @@ function preflightDocument(source, token, workerSource) {
     workerSource,
     targetOrigin: window.location.origin
   }).replaceAll('<', String.raw`\u003c`);
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">${RUNNER_POLICY}</head><body data-kodingu-preflight-token="${token}" data-kodingu-preflight-target-origin="${window.location.origin}">
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">${PREFLIGHT_POLICY}</head><body data-kodingu-preflight-token="${token}" data-kodingu-preflight-target-origin="${window.location.origin}">
 <script data-kodingu-preflight type="application/json" id="kodingu-preflight-source">${encodedPayload}</script>
 <script data-kodingu-preflight src="/assets/js/editor/preflight-frame.js"></script>
 </body></html>`;
@@ -173,7 +182,10 @@ export function validateRunnerResult(payload, count) {
         typeof entry.text === 'string' && entry.text.length <= 512))) return false;
   if (payload.droppedLogs !== undefined && (!Number.isInteger(payload.droppedLogs) || payload.droppedLogs < 0 || payload.droppedLogs > 1000000)) return false;
   const validError = payload.error === null || (
-    payload.error && typeof payload.error.name === 'string' && typeof payload.error.message === 'string'
+    payload.error && typeof payload.error.name === 'string' && payload.error.name.length <= 64 &&
+    typeof payload.error.message === 'string' && payload.error.message.length <= 240 &&
+    (payload.error.line === undefined || (Number.isSafeInteger(payload.error.line) && payload.error.line > 0)) &&
+    (payload.error.column === undefined || (Number.isSafeInteger(payload.error.column) && payload.error.column >= 0))
   );
   return Boolean(validError) && Array.from(payload.results).every((result, index) =>
     result?.id === index && typeof result.passed === 'boolean'
@@ -231,7 +243,7 @@ export async function runJavaScriptLesson(raw, preview = '', tests = [], options
   const frame = document.createElement('iframe');
   frame.setAttribute('sandbox', 'allow-scripts');
   // Lesson code moves focus in keyboard interactions such as roving tabindex.
-  frame.setAttribute('allow', 'focus-without-user-activation *');
+  if (tests.length) frame.setAttribute('allow', 'focus-without-user-activation *');
   frame.setAttribute('aria-hidden', 'true');
   frame.tabIndex = -1;
   frame.style.cssText = 'position:fixed;left:0;top:0;width:' + (options.documentProfile ? '1024px;height:768px' : '1px;height:1px') + ';border:0;opacity:0;pointer-events:none;z-index:-1;';

@@ -18,6 +18,10 @@ export const CERTIFICATE_NAME_KEY = 'kodingu.certificate.name';
 
 const ALL_LESSONS = courses.flatMap((course) => getAllLessons(course));
 const LESSON_BY_ID = new Map(ALL_LESSONS.map((lesson) => [lesson.id, lesson]));
+const CHALLENGE_BY_ID = new Map(extraChallenges.map((item) => [item.id, item]));
+const PROJECT_BY_ID = new Map(projects.map((item) => [item.id, item]));
+const DEFAULT_CATALOGS = { challenges: CHALLENGE_BY_ID, projects: PROJECT_BY_ID };
+const safeKey = (key) => /^[a-z0-9-]{1,100}$/.test(key) && !['constructor', 'prototype'].includes(key);
 
 let storageOk;
 let memoryProgress = null;
@@ -92,6 +96,7 @@ function completionMap(value, catalog = null) {
   const source = objectOrEmpty(value);
   const result = {};
   for (const [id, entry] of Object.entries(source)) {
+    if (!safeKey(id)) continue;
     const item = catalog?.get(id);
     if (catalog && !item) continue;
     if (!entry || typeof entry !== 'object' || Array.isArray(entry)) continue;
@@ -103,14 +108,14 @@ function completionMap(value, catalog = null) {
   return result;
 }
 
-function projectCheckMap(value) {
+function projectCheckMap(value, strict = false) {
   const source = objectOrEmpty(value);
   return Object.fromEntries(
     Object.entries(source)
-      .filter(([, checks]) => Array.isArray(checks))
+      .filter(([id, checks]) => safeKey(id) && Array.isArray(checks) && (!strict || PROJECT_BY_ID.has(id)))
       .map(([id, checks]) => [
         id,
-        checks.filter((entry) => typeof entry === 'string' || Number.isInteger(entry))
+        checks.filter((entry) => (typeof entry === 'string' && entry.length <= 512) || (Number.isInteger(entry) && entry >= 0 && entry < 100)).slice(0, 100)
       ])
   );
 }
@@ -175,7 +180,7 @@ function normalizeStreak(value, lastLessonDay) {
   return Number.isFinite(gap) && gap >= 0 ? streak : 0;
 }
 
-function normalizeProgress(parsed, catalogs = {}) {
+function normalizeProgress(parsed, catalogs = DEFAULT_CATALOGS, strict = false) {
   const data = objectOrEmpty(parsed);
   const lastLessonDay = normalizeDayKey(data.lastLessonDay);
   const streak = data.lastLessonDay && !lastLessonDay
@@ -189,7 +194,7 @@ function normalizeProgress(parsed, catalogs = {}) {
     completed: completionMap(data.completed, LESSON_BY_ID),
     completedChallenges: completionMap(data.completedChallenges, catalogs.challenges),
     completedProjects: completionMap(data.completedProjects, catalogs.projects),
-    projectChecks: projectCheckMap(data.projectChecks),
+    projectChecks: projectCheckMap(data.projectChecks, strict),
     quizzes: quizMap(data.quizzes),
     history: historyEntries(data.history, catalogs),
     activity: activityEntries(data.activity)
@@ -211,7 +216,7 @@ const PROGRESS_MIGRATIONS = {
   2: (data) => data
 };
 
-export function migrateProgress(parsed, { strict = false, catalogs = {} } = {}) {
+export function migrateProgress(parsed, { strict = false, catalogs = DEFAULT_CATALOGS } = {}) {
   let data = objectOrEmpty(parsed);
   let version = Number(data.version);
   if (!Number.isInteger(version) || version < 0) version = 0;
@@ -219,7 +224,7 @@ export function migrateProgress(parsed, { strict = false, catalogs = {} } = {}) 
     if (strict) {
       throw new Error(`This file uses progress version ${version}. This site supports version ${PROGRESS_VERSION}.`);
     }
-    return normalizeProgress({ ...data, version: PROGRESS_VERSION }, catalogs);
+    return normalizeProgress({ ...data, version: PROGRESS_VERSION }, catalogs, strict);
   }
   while (version < PROGRESS_VERSION) {
     const migrate = PROGRESS_MIGRATIONS[version];
@@ -227,7 +232,11 @@ export function migrateProgress(parsed, { strict = false, catalogs = {} } = {}) 
     data = migrate(data);
     version += 1;
   }
-  return normalizeProgress({ ...data, version: PROGRESS_VERSION }, catalogs);
+  const normalized = normalizeProgress({ ...data, version: PROGRESS_VERSION }, catalogs, strict);
+  // Preserve pre-versioned legacy totals until the dedicated migration audit.
+  // Current version records and imports derive XP from known completions.
+  if (strict || parsed?.version === PROGRESS_VERSION) normalized.xp = completionXp(normalized);
+  return normalized;
 }
 
 export function getProgressReadError() {

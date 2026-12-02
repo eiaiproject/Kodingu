@@ -178,26 +178,35 @@
   // Sandboxed previews have an opaque origin, so the real localStorage throws.
   // A memory store lets storage lessons run without weakening the sandbox.
   const installStorage = () => {
-    try {
-      window.localStorage.getItem('kodingu.storage.check');
-      return;
-    } catch (error) {
-      // Fall through to the temporary store.
-    }
+    // Never expose actual persistent storage through the learning shim, even
+    // if a future browser changes its sandbox storage behavior.
     const values = new Map();
+    let total = 0;
+    const MAX_STORAGE_UNITS = 512 * 1024;
     const storage = {
       getItem(key) {
         const value = values.get(String(key));
         return value === undefined ? null : value;
       },
       setItem(key, value) {
-        values.set(String(key), String(value));
+        const name = String(key);
+        const text = String(value);
+        const previous = values.has(name) ? name.length + values.get(name).length : 0;
+        const next = total - previous + name.length + text.length;
+        if (next > MAX_STORAGE_UNITS || (!values.has(name) && values.size >= 1024)) {
+          throw new DOMException('Temporary learning storage is full.', 'QuotaExceededError');
+        }
+        values.set(name, text);
+        total = next;
       },
       removeItem(key) {
-        values.delete(String(key));
+        const name = String(key);
+        if (values.has(name)) total -= name.length + values.get(name).length;
+        values.delete(name);
       },
       clear() {
         values.clear();
+        total = 0;
       },
       key(index) {
         return Array.from(values.keys())[Number(index)] ?? null;

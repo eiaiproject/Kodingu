@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Privacy and safety · Kodingu</title>
+  <meta name="description" content="How Kodingu handles local learning data, backups and browser execution.">
+  <meta name="robots" content="noindex, follow">
+  <link rel="canonical" href="https://kodingu.pages.dev/privacy">
+  <meta name="theme-color" content="#F8F7F4" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#181918" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/assets/fonts/public-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/assets/fonts/shippori-mincho-500.woff2" as="font" type="font/woff2" crossorigin>
+  <script src="/assets/js/core/theme-init.js"></script>
+  <link rel="stylesheet" href="/assets/css/fonts.css">
+  <link rel="stylesheet" href="/assets/css/base.css">
+  <link rel="stylesheet" href="/assets/css/app.css">
+  <link rel="stylesheet" href="/assets/css/static.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header static-header">
+    <div class="shell header-inner">
+      <a class="brand" href="/index.html" aria-label="Kodingu home">
+        <span class="brand-mark" aria-hidden="true"><svg class="icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="m16 18 6-6-6-6" /> <path d="m8 6-6 6 6 6" /></svg></span>
+        <span class="brand-word">Kodingu</span>
+      </a>
+      <nav class="site-nav static-nav" aria-label="Main">
+        <a href="/catalog.html">Learn</a>
+        <a href="/projects.html">Projects</a>
+        <a href="/practice.html">Practice</a>
+        <a href="/progress.html">Progress</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <div class="shell static-page">
+      <article class="static-article">
+        <header class="lesson-head">
+          <p class="section-label">Privacy and safety</p>
+          <h1>Your learning data</h1>
+        </header>
+        <section class="theory" aria-label="Privacy notice">
+          <h2>What stays on this device</h2>
+          <p>Kodingu has no learner account or learning-data API. Your progress, quiz results, history, activity, code drafts, optional certificate name and preferences are stored in this browser. The offline cache stores public learning resources and may reveal which lessons you visited. This storage is not an encrypted vault.</p>
+          <p>Use fictional examples. Do not enter passwords, API keys, private documents or other sensitive personal information in the editor. Anyone who uses the same browser profile may be able to see your saved work.</p>
+          <h2>Network and hosting</h2>
+          <p>Kodingu is hosted on Cloudflare Pages. Loading the site sends ordinary web requests to the hosting infrastructure, which may process IP addresses, requested URLs and browser metadata. The application does not include third-party analytics or submit your progress or drafts to a learning server. Hosting settings and retention are separate from browser storage.</p>
+          <p>Preview restrictions limit learner scripts and resources; they are not a guarantee of complete network or CPU isolation. Avoid running code you do not understand. If a script makes the page unresponsive, close the affected tab using browser controls and reopen the lesson. A draft that could not be saved may be lost. Downloaded HTML runs outside Kodingu's sandbox.</p>
+          <h2>Backups and certificates</h2>
+          <p>A progress backup is a local JSON file containing learning records and your optional certificate name. It can also contain an unreadable older record as raw recovery text. Code drafts are not included. Keep backup files private and download important drafts separately. Only restore files you trust. Certificates are local completion records, not verified credentials.</p>
+          <h2>Delete your data</h2>
+          <p>Use <a href="/progress.html#data-note">Delete learning data</a> to remove progress, drafts, certificate name, last lesson and recovery records from this browser. Preferences and offline resources remain. To remove those too, use your browser's site-data controls for Kodingu. Close other Kodingu tabs first to avoid saving old work again. Deletion does not erase copies you have exported or hosting logs.</p>
+          <h2>Questions and security reports</h2>
+          <p>For a suspected security issue, use the <a href="https://github.com/eiaiproject/Kodingu/security/advisories/new" rel="noopener noreferrer">private GitHub vulnerability reporting page</a>. Do not include real learner data in a report. For general privacy questions, contact the maintainer through the <a href="https://github.com/eiaiproject/Kodingu" rel="noopener noreferrer">project repository</a>.</p>
+        </section>
+      </article>
+    </div>
+  </main>
+</body>
+</html>

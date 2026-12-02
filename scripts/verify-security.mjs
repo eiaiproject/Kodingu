@@ -1,0 +1,128 @@
+import { chromium, firefox, webkit } from 'playwright';
+import { startServer } from './dev-server.mjs';
+
+const engines = { chromium, firefox, webkit };
+const name = process.argv[2] || 'chromium';
+if (!Object.hasOwn(engines, name)) throw new Error('Choose chromium, firefox or webkit');
+const server = await startServer({ port: 0 });
+const requests = [];
+server.server.on('request', (request) => {
+  if (request.url.includes('security-canary')) requests.push(request.url);
+});
+let browser;
+const assert = (condition, label) => {
+  if (!condition) throw new Error('Security regression: ' + label);
+  console.log('PASS security: ' + label);
+};
+try {
+  browser = await engines[name].launch();
+  const context = await browser.newContext();
+  const page = await context.newPage();
+  await page.goto(server.url + '/404.html');
+  // Use the same real CSP as learning pages; the canary is not persisted beyond this context.
+  const results = await page.evaluate(async () => {
+    const { runJavaScriptLesson, validateRunnerResult } = await import('/assets/js/editor/js-runner.js'); // NOSONAR: browser module
+    const app = await import('/assets/js/core/app.js'); // NOSONAR: browser module
+    localStorage.setItem('security-canary', 'parent-only');
+    document.cookie = 'security-canary=parent-only; SameSite=Strict';
+    document.body.dataset.securityCanary = 'parent-only';
+    const source = 'localStorage.setItem("fixture", "temporary");';
+    const isolated = await runJavaScriptLesson(source, '<p>fixture</p>', [{
+      async: true,
+      run: async () => {
+        let parentDenied;
+        try { parentDenied = parent.document.body.dataset.securityCanary !== 'parent-only'; } catch { parentDenied = true; }
+        let cookieDenied;
+        try { cookieDenied = !document.cookie.includes('security-canary=parent-only'); } catch { cookieDenied = true; }
+        let cacheDenied = false;
+        try { await caches.keys(); } catch { cacheDenied = true; }
+        let serviceWorkerDenied;
+        try { serviceWorkerDenied = !await navigator.serviceWorker?.getRegistration(); } catch { serviceWorkerDenied = true; }
+        return parentDenied && cookieDenied && cacheDenied && serviceWorkerDenied &&
+          localStorage.getItem('security-canary') === null && localStorage.getItem('fixture') === 'temporary';
+      }
+    }]);
+    const resource = await runJavaScriptLesson('const fixture = true;', '<p>fixture</p>', [{
+      async: true,
+      run: async () => {
+        const url = new URL('/cover.jpg?security-canary=runner', document.baseURI);
+        const connectionDenied = await fetch(url).then(() => false, () => true);
+        const denied = (tag, address) => new Promise((resolve) => {
+          const node = document.createElement(tag);
+          const done = (blocked) => {
+            node.remove();
+            resolve(blocked);
+          };
+          node.onload = () => done(false);
+          node.onerror = () => done(true);
+          setTimeout(() => done(false), 1500);
+          node.src = address;
+          document.body.append(node);
+        });
+        const [imageDenied, scriptDenied] = await Promise.all([
+          denied('img', url.href),
+          denied('script', new URL('/assets/js/core/theme-init.js?security-canary=script', document.baseURI).href)
+        ]);
+        return connectionDenied && imageDenied && scriptDenied;
+      }
+    }]);
+    const quota = await runJavaScriptLesson('const fixture = true;', '', [{
+      run: () => {
+        let rejected = false;
+        try { localStorage.setItem('fixture', 'x'.repeat(600 * 1024)); } catch (error) {
+          rejected = error.name === 'QuotaExceededError';
+        }
+        return rejected && localStorage.getItem('fixture') === null;
+      }
+    }]);
+    const at = new Date().toISOString();
+    const input = JSON.parse('{"version":2,"xp":9999,"completedChallenges":{"__proto__":{"xp":999},"constructor":{"xp":999},"unknown":{"xp":999}},"completedProjects":{"unknown":{"xp":999}},"projectChecks":{"__proto__":[0],"constructor":[1]}}');
+    input.completed = { 'html-01': { at, xp: 999 } };
+    localStorage.setItem('kodingu.progress.v1', JSON.stringify(input));
+    const progress = app.getProgress();
+    const restored = await app.importProgressPayload({ format: 'kodingu-progress', version: 2, progress: input, profile: { certificateName: '<b>fixture</b>' } });
+    const envelope = { html: '', error: null, results: [] };
+    return {
+      isolation: !isolated.error && isolated.results[0] === true && localStorage.getItem('security-canary') === 'parent-only',
+      resource: !resource.error && resource.results[0] === true,
+      temporaryQuota: !quota.error && quota.results[0] === true,
+      envelope: validateRunnerResult(envelope, 0) && !validateRunnerResult({ ...envelope, error: { name: 'Error', message: 'x'.repeat(241) } }, 0) &&
+        !validateRunnerResult({ ...envelope, error: { name: 'Error', message: 'x', line: -1 } }, 0),
+      normalization: progress.xp === 25 && restored.xp === 25 && Object.keys(restored.completedChallenges).length === 0 &&
+        Object.keys(progress.completedProjects).length === 0 && !Object.hasOwn(progress.projectChecks, '__proto__') &&
+        !Object.hasOwn(progress.projectChecks, 'constructor'),
+      textName: localStorage.getItem('kodingu.certificate.name') === '<b>fixture</b>'
+    };
+  });
+  for (const [label, value] of Object.entries(results)) assert(value === true, label);
+  assert(requests.length === 0, 'blocked runner canary never reached the local server');
+  await context.close();
+
+  const offline = await browser.newContext();
+  try {
+    const page = await offline.newPage();
+    await page.goto(server.url);
+    await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+    const evidence = await page.evaluate(async () => {
+      await fetch('/README.md?security-canary=not-cacheable');
+      await fetch('/cover.jpg?security-canary=unknown-query');
+      await fetch('/lesson.html?course=html&lesson=html-99');
+      const names = await caches.keys();
+      const cache = await caches.open(names.find((name) => /^kodingu-v\d+$/.test(name)));
+      const keys = await cache.keys();
+      return {
+        privateVariantsAbsent: !keys.some((request) => request.url.includes('security-canary') || request.url.includes('html-99')),
+        shellPresent: Boolean(await cache.match('/privacy.html'))
+      };
+    });
+    assert(evidence.privateVariantsAbsent && evidence.shellPresent, 'cache scope excludes unknown routes and queries');
+    await page.goto(server.url + '/privacy.html');
+    assert(await page.getByRole('heading', { name: 'Your learning data', exact: true }).isVisible(), 'privacy notice accessible');
+  } finally {
+    await offline.close();
+  }
+  console.log(JSON.stringify({ engine: name, results, runnerCanaryRequests: 0, cacheScope: true }));
+} finally {
+  await browser?.close();
+  await server.close();
+}

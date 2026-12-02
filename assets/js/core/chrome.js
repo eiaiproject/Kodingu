@@ -359,7 +359,7 @@ export function renderFooter() {
           <a href="/progress.html">Progress</a>
           <a href="/index.html#method">Method</a>
         </nav>
-        <p class="footer-note">Icons from <a href="https://lucide.dev" rel="noopener">Lucide</a>. Progress stays in this browser.</p>
+        <p class="footer-note">Icons from <a href="https://lucide.dev" rel="noopener">Lucide</a>. Progress stays in this browser. <a href="/privacy.html">Privacy and safety</a>.</p>
       </div>
     </footer>
   `;

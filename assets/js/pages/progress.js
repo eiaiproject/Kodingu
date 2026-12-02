@@ -446,7 +446,7 @@ resetButton?.addEventListener('click', async () => {
     body: `
       <p>This deletes the progress, XP, streak, quiz answers, project checklists, history, activity, and certificate name stored in this browser.</p>
       <p>It also deletes any saved lesson, challenge, and project code drafts and your last lesson visit.</p>
-      <p>This cannot be undone. Back up progress first if you want a copy. A backup does not include code drafts.</p>
+      <p>This cannot be undone. Back up progress first if you want a copy. A backup does not include code drafts. Preferences and offline content remain. Close other Kodingu tabs first.</p>
     `,
     confirmLabel: 'Delete learning data',
     backup: true,

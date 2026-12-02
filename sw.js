@@ -1,4 +1,4 @@
-const CACHE = 'kodingu-v62';
+const CACHE = 'kodingu-v63';
 
 const SHELL = [
   'index.html',
@@ -13,6 +13,7 @@ const SHELL = [
   'projects.html',
   'project.html',
   'progress.html',
+  'privacy.html',
   'certificate.html',
   'guides/your-own-website.html',
   'offline.html',
@@ -81,8 +82,61 @@ async function matchCache(cache, request) {
   }
 }
 
+// Only public learning resources are eligible. Do not cache arbitrary routes,
+// source-control files, unknown query variants, or private responses.
+const PUBLIC_MEDIA = new Set(['/cover.jpg', '/field-notes.jpg', '/field-notes-480.jpg', '/field-notes-960.jpg', '/images/seal.svg', '/tour.mp4', '/tour-en.vtt']);
+const COURSE_LIMITS = { html: 32, css: 19, js: 19 };
+const CHALLENGES = new Set(['extra-html-01', 'extra-html-02', 'extra-css-01', 'extra-css-02', 'extra-js-01', 'extra-js-02']);
+const PROJECTS = new Set(['project-recipe', 'project-reading', 'project-counter', 'project-studio']);
+
+function knownLesson(id) {
+  const match = /^(html|css|js)-(\d{2})$/.exec(id);
+  return Boolean(match && Number(match[2]) >= 1 && Number(match[2]) <= COURSE_LIMITS[match[1]]);
+}
+
+function eligibleQuery(url, page) {
+  const params = url.searchParams;
+  const keys = [...params.keys()];
+  if (new Set(keys).size !== keys.length) return false;
+  const course = params.get('course');
+  switch (page) {
+    case 'course.html':
+    case 'certificate.html':
+      return keys.length === 1 && Object.hasOwn(COURSE_LIMITS, course);
+    case 'lesson.html': {
+      const lesson = params.get('lesson');
+      return keys.length === 2 && Object.hasOwn(COURSE_LIMITS, course) && knownLesson(lesson) && lesson.startsWith(course + '-');
+    }
+    case 'challenge.html':
+      return keys.length === 1 && CHALLENGES.has(params.get('challenge'));
+    case 'project.html':
+      return keys.length === 1 && PROJECTS.has(params.get('project'));
+    default:
+      return false;
+  }
+}
+
+function eligibleUrl(url) {
+  if (url.origin !== self.location.origin || url.username || url.password || url.search.length > 160) return false;
+  const path = url.pathname;
+  const page = htmlFile(url).slice(1);
+  if (url.search) return eligibleQuery(url, page);
+  const reading = /^\/lessons\/([^/]+?)(?:\.html)?$/.exec(path);
+  const module = /^\/assets\/js\/data\/lessons\/([^/]+)\.js$/.exec(path);
+  return SHELL.includes(path.slice(1)) || SHELL.includes(page) || PUBLIC_MEDIA.has(path) ||
+    Boolean(reading && knownLesson(reading[1])) || Boolean(module && knownLesson(module[1])) ||
+    /^\/notes\/field-notes(?:\.html)?$/.test(path) ||
+    /^\/assets\/js\/data\/data-[a-z-]+\.js$/.test(path);
+}
+
+function eligibleResponse(response) {
+  if (!response.ok || response.status !== 200 || response.type === 'opaque' || response.type === 'opaqueredirect') return false;
+  if (response.url && !eligibleUrl(new URL(response.url))) return false;
+  return !/(?:^|,)\s*(?:private|no-store)\b/i.test(response.headers.get('cache-control') || '');
+}
+
 async function storeInCache(cache, request, response) {
-  if (!cache || !response.ok) return;
+  if (!cache || !eligibleUrl(new URL(request.url)) || !eligibleResponse(response)) return;
   try {
     await cache.put(request, response.clone());
   } catch (error) {
@@ -103,8 +157,9 @@ function htmlFile(url) {
 
 async function cacheDirect(cache, input) {
   const url = canonicalUrl(input);
+  if (!eligibleUrl(url)) throw new Error('Resource is not eligible for offline caching.');
   const response = await fetch(url, { redirect: 'error', cache: 'reload' });
-  if (!response.ok) throw new Error(`HTTP ${response.status} for ${url.pathname}`);
+  if (!eligibleResponse(response)) throw new Error(`Response not eligible for ${url.pathname}`);
   await cache.put(input, response);
 }
 
@@ -128,14 +183,14 @@ function isVisitedResource(url) {
 
 async function migrateVisitedResource(current, old, request) {
   const url = new URL(request.url);
-  if (!isVisitedResource(url) || await current.match(request)) return;
+  if (!eligibleUrl(url) || !isVisitedResource(url) || await current.match(request)) return;
   try {
     const shell = await current.match(htmlFile(url));
     if (shell) await current.put(request, shell);
     else await cacheDirect(current, request.url);
   } catch {
     const saved = await old.match(request);
-    if (!saved) return;
+    if (!saved || !eligibleResponse(saved)) return;
     const copy = saved.redirected ? new Response(saved.body, {
       status: saved.status, statusText: saved.statusText, headers: saved.headers
     }) : saved;
@@ -173,8 +228,9 @@ self.addEventListener('message', (event) => {
     return;
   }
   if (data?.type !== 'cache-page' || typeof data.url !== 'string') return;
-  const url = new URL(data.url);
-  if (url.origin !== self.location.origin) return;
+  let url;
+  try { url = new URL(data.url); } catch { return; }
+  if (!eligibleUrl(url)) return;
   event.waitUntil(
     caches
       .open(CACHE)
@@ -255,6 +311,9 @@ self.addEventListener('fetch', (event) => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
+  // Unknown navigation still needs the offline fallback. It is never stored
+  // because storeInCache independently checks eligibility.
+  if (request.mode !== 'navigate' && !eligibleUrl(url)) return;
   const holdsCode = /\.(?:js|css)$/.test(url.pathname);
   let handler = cacheFirst;
   if (url.pathname === '/tour.mp4' && request.headers.has('Range')) handler = videoRange;
