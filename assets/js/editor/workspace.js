@@ -1331,6 +1331,8 @@ export function mountWorkspace(options) {
     onReset,
     onRestore: () => {
       markStale();
+      // The pending reset preview belongs to the starter, not the restored code.
+      if (frame && 'srcdoc' in frame) frame.srcdoc = '';
       shell?.setPreviewState('stale');
       onReset?.();
     },
