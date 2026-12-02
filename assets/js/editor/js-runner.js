@@ -163,6 +163,10 @@ function runnerDocument(source, preview, requestId, tests, documentProfile) {
 export function validateRunnerResult(payload, count) {
   if (!payload || typeof payload.html !== 'string' || payload.html.length > MAX_SNAPSHOT ||
       !Array.isArray(payload.results) || payload.results.length !== count) return false;
+  if (payload.logs !== undefined && (!Array.isArray(payload.logs) || payload.logs.length > 100 ||
+      !Array.from(payload.logs).every((entry) => entry && ['log', 'info', 'warn', 'error'].includes(entry.level) &&
+        typeof entry.text === 'string' && entry.text.length <= 512))) return false;
+  if (payload.droppedLogs !== undefined && (!Number.isInteger(payload.droppedLogs) || payload.droppedLogs < 0 || payload.droppedLogs > 1000000)) return false;
   const validError = payload.error === null || (
     payload.error && typeof payload.error.name === 'string' && typeof payload.error.message === 'string'
   );
@@ -178,9 +182,13 @@ function resultFromPayload(payload, source, preview, tests) {
   if (!valid || payload.error !== null) {
     error = new Error(valid ? payload.error.message.slice(0, 240) : 'The assessment returned an incomplete or invalid result.');
     error.name = valid ? payload.error.name.slice(0, 64) : 'AssessmentError';
+    if (valid && Number.isInteger(payload.error.line) && payload.error.line > 0) {
+      error.line = payload.error.line;
+      if (Number.isInteger(payload.error.column) && payload.error.column >= 0) error.column = payload.error.column;
+    }
   }
   const results = valid && !error ? payload.results.map(({ passed }) => passed) : tests.map(() => false);
-  return { doc, raw: source, css: '', error, results };
+  return { doc, raw: source, css: '', error, results, logs: valid ? (payload.logs || []) : [], droppedLogs: valid ? (payload.droppedLogs || 0) : 0 };
 }
 
 export async function runJavaScriptLesson(raw, preview = '', tests = [], options = {}) {
