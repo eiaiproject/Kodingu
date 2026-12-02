@@ -85,30 +85,53 @@ async function matchCache(cache, request) {
 // Only public learning resources are eligible. Do not cache arbitrary routes,
 // source-control files, unknown query variants, or private responses.
 const PUBLIC_MEDIA = new Set(['/cover.jpg', '/field-notes.jpg', '/field-notes-480.jpg', '/field-notes-960.jpg', '/images/seal.svg', '/tour.mp4', '/tour-en.vtt']);
+const COURSE_LIMITS = { html: 32, css: 19, js: 19 };
+const CHALLENGES = new Set(['extra-html-01', 'extra-html-02', 'extra-css-01', 'extra-css-02', 'extra-js-01', 'extra-js-02']);
+const PROJECTS = new Set(['project-recipe', 'project-reading', 'project-counter', 'project-studio']);
+
+function knownLesson(id) {
+  const match = /^(html|css|js)-(\d{2})$/.exec(id);
+  return Boolean(match && Number(match[2]) >= 1 && Number(match[2]) <= COURSE_LIMITS[match[1]]);
+}
+
+function eligibleQuery(url, page) {
+  const params = url.searchParams;
+  const keys = [...params.keys()];
+  if (new Set(keys).size !== keys.length) return false;
+  const course = params.get('course');
+  switch (page) {
+    case 'course.html':
+    case 'certificate.html':
+      return keys.length === 1 && Object.hasOwn(COURSE_LIMITS, course);
+    case 'lesson.html': {
+      const lesson = params.get('lesson');
+      return keys.length === 2 && Object.hasOwn(COURSE_LIMITS, course) && knownLesson(lesson) && lesson.startsWith(course + '-');
+    }
+    case 'challenge.html':
+      return keys.length === 1 && CHALLENGES.has(params.get('challenge'));
+    case 'project.html':
+      return keys.length === 1 && PROJECTS.has(params.get('project'));
+    default:
+      return false;
+  }
+}
+
 function eligibleUrl(url) {
   if (url.origin !== self.location.origin || url.username || url.password || url.search.length > 160) return false;
   const path = url.pathname;
   const page = htmlFile(url).slice(1);
-  if (url.search) {
-    const keys = { 'lesson.html': ['course', 'lesson'], 'course.html': ['course'], 'challenge.html': ['challenge'], 'project.html': ['project'], 'certificate.html': ['course'] }[page];
-    if (!keys) return false;
-    const seen = new Set();
-    for (const [key, value] of url.searchParams) {
-      if (!keys.includes(key) || seen.has(key) || !/^[a-z0-9-]{1,48}$/.test(value)) return false;
-      seen.add(key);
-    }
-    return true;
-  }
+  if (url.search) return eligibleQuery(url, page);
+  const reading = /^\/lessons\/([^/]+?)(?:\.html)?$/.exec(path);
+  const module = /^\/assets\/js\/data\/lessons\/([^/]+)\.js$/.exec(path);
   return SHELL.includes(path.slice(1)) || SHELL.includes(page) || PUBLIC_MEDIA.has(path) ||
-    /^\/lessons\/(?:html|css|js)-\d{2}(?:\.html)?$/.test(path) ||
-    /^\/assets\/js\/data\/lessons\/(?:html|css|js)-\d{2}\.js$/.test(path) ||
+    Boolean(reading && knownLesson(reading[1])) || Boolean(module && knownLesson(module[1])) ||
     /^\/notes\/field-notes(?:\.html)?$/.test(path) ||
     /^\/assets\/js\/data\/data-[a-z-]+\.js$/.test(path);
 }
 
 function eligibleResponse(response) {
   if (!response.ok || response.status !== 200 || response.type === 'opaque' || response.type === 'opaqueredirect') return false;
-  if (response.url && new URL(response.url).origin !== self.location.origin) return false;
+  if (response.url && !eligibleUrl(new URL(response.url))) return false;
   return !/(?:^|,)\s*(?:private|no-store)\b/i.test(response.headers.get('cache-control') || '');
 }
 
