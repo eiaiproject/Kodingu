@@ -135,7 +135,7 @@ export async function preflightError(source, signal) {
   return new Error('The JavaScript checker could not start. Try Run or Check again.');
 }
 
-function runnerDocument(source, preview, requestId, tests) {
+function runnerDocument(source, preview, requestId, tests, documentProfile) {
   const encodedPayload = JSON.stringify({
     source,
     targetOrigin: window.location.origin,
@@ -147,10 +147,17 @@ function runnerDocument(source, preview, requestId, tests) {
       async: test.async === true
     }))
   }).replaceAll('<', String.raw`\u003c`);
-  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"></head><body data-kodingu-runner-id="${requestId}">${preview}
+  const bootstrap = `
 <script data-kodingu-runner type="application/json" id="kodingu-runner-source">${encodedPayload}</script>
 <script data-kodingu-runner src="/assets/js/editor/runner-frame.js"></script>
-</body></html>`;
+`;
+  if (documentProfile) {
+    const doc = new DOMParser().parseFromString(documentProfile, 'text/html');
+    doc.body.dataset.kodinguRunnerId = requestId;
+    doc.body.insertAdjacentHTML('beforeend', bootstrap);
+    return '<!DOCTYPE html>' + doc.documentElement.outerHTML;
+  }
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"></head><body data-kodingu-runner-id="${requestId}">${preview}${bootstrap}</body></html>`;
 }
 
 export function validateRunnerResult(payload, count) {
@@ -208,8 +215,8 @@ export async function runJavaScriptLesson(raw, preview = '', tests = [], options
   frame.setAttribute('allow', 'focus-without-user-activation *');
   frame.setAttribute('aria-hidden', 'true');
   frame.tabIndex = -1;
-  frame.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;border:0;';
-  frame.srcdoc = runnerDocument(source, preview, requestId, tests);
+  frame.style.cssText = 'position:fixed;left:-9999px;top:0;width:' + (options.documentProfile ? '1024px;height:768px' : '1px;height:1px') + ';border:0;';
+  frame.srcdoc = runnerDocument(source, preview, requestId, tests, options.documentProfile);
 
   return new Promise((resolve) => {
     let settled = false;
