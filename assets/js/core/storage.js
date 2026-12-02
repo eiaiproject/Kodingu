@@ -493,15 +493,17 @@ export function completeChallenge(candidate) {
 
 // Exact source identity is session-local. Unfinished reviews must be repeated
 // after reload; legacy check arrays cannot establish which source was tested.
-const projectReviewSources = new Map();
+const projectReviews = new Map();
 
 export function getProjectChecks(project, source) {
   const progress = getProgress();
   const requirements = project.requirements || [];
   if (progress.completedProjects[project.id]) return [...requirements];
-  if (project.rubricVersion && (typeof source !== 'string' ||
-      projectReviewSources.get(project.id)?.source !== source ||
-      projectReviewSources.get(project.id)?.version !== project.rubricVersion)) return [];
+  if (project.rubricVersion) {
+    const review = projectReviews.get(project.id);
+    if (!review || review.source !== source || review.version !== project.rubricVersion) return [];
+    return requirements.filter((item) => review.checks.has(item));
+  }
   const saved = progress.projectChecks[project.id];
   const stored = Array.isArray(saved) ? saved : [];
   const requirementSet = new Set(requirements);
@@ -514,7 +516,7 @@ export function getProjectChecks(project, source) {
 }
 
 export function invalidateProjectReview(project) {
-  projectReviewSources.delete(project.id);
+  projectReviews.delete(project.id);
 }
 
 export function toggleProjectRequirement(project, requirement, checked, source) {
@@ -525,11 +527,11 @@ export function toggleProjectRequirement(project, requirement, checked, source) 
   }
   if (project.rubricVersion && typeof source !== 'string') return [];
   const checks = new Set(getProjectChecks(project, source));
-  if (project.rubricVersion) {
-    projectReviewSources.set(project.id, { source, version: project.rubricVersion });
-  }
   if (checked) checks.add(requirement);
   else checks.delete(requirement);
+  if (project.rubricVersion) {
+    projectReviews.set(project.id, { source, version: project.rubricVersion, checks });
+  }
   progress.projectChecks[project.id] = requirements.filter((item) => checks.has(item));
   saveProgress(progress);
   return progress.projectChecks[project.id];
