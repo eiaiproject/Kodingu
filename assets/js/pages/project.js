@@ -236,7 +236,7 @@ function projectChecklistMarkup(project, checks, completed) {
             (requirement, index) => `
               <label class="checklist-item">
                 <input type="checkbox" data-check="${index}"${checks.has(requirement) ? ' checked' : ''}${completed ? ' disabled' : ''}>
-                <span>${escapeHtml(requirement)}<br><small>${escapeHtml(project.rubric[index].test)} Expected: ${escapeHtml(project.rubric[index].expected)}</small></span>
+                <span>${escapeHtml(requirement)}<br><small>${escapeHtml(project.rubric.find((item) => item.requirement === requirement).test)} Expected: ${escapeHtml(project.rubric.find((item) => item.requirement === requirement).expected)}</small></span>
               </label>
             `
           )
