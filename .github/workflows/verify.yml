@@ -25,8 +25,6 @@ jobs:
           node-version: ${{ matrix.node-version }}
           cache: npm
       - run: npm ci --ignore-scripts
-      - name: Collect patched dependency metadata
-        run: npm view cross-spawn@7.1.0 version dist.integrity dist.tarball dependencies engines --json
       - run: npm run audit:deps
       - run: npm run lint
       - run: ./node_modules/.bin/playwright install --with-deps chromium
