@@ -22,10 +22,29 @@ try {
   // Use the same real CSP as learning pages; the canary is not persisted beyond this context.
   const results = await page.evaluate(async () => {
     const { runJavaScriptLesson, validateRunnerResult } = await import('/assets/js/editor/js-runner.js'); // NOSONAR: browser module
+    const { parseLearnerDocument, restrictedPreviewMarkup } = await import('/assets/js/core/inert-document.js');
     const app = await import('/assets/js/core/app.js'); // NOSONAR: browser module
     localStorage.setItem('security-canary', 'parent-only');
     document.cookie = 'security-canary=parent-only; SameSite=Strict';
     document.body.dataset.securityCanary = 'parent-only';
+    const address = location.origin + '/README.md?security-canary=detached';
+    const markup = '<!doctype html><html lang="en"><head><title>Fixture</title><link rel="stylesheet" href="' + address + '"><meta http-equiv="refresh" content="0;url=' + address + '"></head><body class="fixture"><img src="' + address + '"><iframe src="' + address + '"></iframe><script src="' + address + '"></script></body></html>';
+    const detached = parseLearnerDocument(markup);
+    const restricted = restrictedPreviewMarkup(markup);
+    const parsing = detached.defaultView === null && detached.title === 'Fixture' &&
+      detached.body.className === 'fixture' && detached.querySelector('img').getAttribute('src') === address &&
+      !restricted.includes('http-equiv="refresh"');
+    // Exercise the actual visible profile as well as the detached parser.
+    const frame = document.createElement('iframe');
+    frame.setAttribute('sandbox', '');
+    const loaded = new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('Preview fixture timed out')), 4000);
+      frame.addEventListener('load', () => { clearTimeout(timer); resolve(); }, { once: true });
+    });
+    frame.srcdoc = restricted;
+    document.body.append(frame);
+    await loaded;
+    frame.remove();
     const source = 'localStorage.setItem("fixture", "temporary");';
     const isolated = await runJavaScriptLesson(source, '<p>fixture</p>', [{
       async: true,
@@ -38,7 +57,15 @@ try {
         try { await caches.keys(); } catch { cacheDenied = true; }
         let serviceWorkerDenied;
         try { serviceWorkerDenied = !await navigator.serviceWorker?.getRegistration(); } catch { serviceWorkerDenied = true; }
-        return parentDenied && cookieDenied && cacheDenied && serviceWorkerDenied &&
+        let indexedDbDenied = false;
+        try {
+          indexedDbDenied = await new Promise((resolve) => {
+            const request = indexedDB.open('security-canary');
+            request.onerror = () => resolve(true);
+            request.onsuccess = () => { request.result.close(); resolve(false); };
+          });
+        } catch { indexedDbDenied = true; }
+        return parentDenied && cookieDenied && cacheDenied && serviceWorkerDenied && indexedDbDenied &&
           localStorage.getItem('security-canary') === null && localStorage.getItem('fixture') === 'temporary';
       }
     }]);
@@ -83,11 +110,15 @@ try {
     const restored = await app.importProgressPayload({ format: 'kodingu-progress', version: 2, progress: input, profile: { certificateName: '<b>fixture</b>' } });
     const envelope = { html: '', error: null, results: [] };
     return {
+      detachedParsing: parsing,
       isolation: !isolated.error && isolated.results[0] === true && localStorage.getItem('security-canary') === 'parent-only',
       resource: !resource.error && resource.results[0] === true,
       temporaryQuota: !quota.error && quota.results[0] === true,
       envelope: validateRunnerResult(envelope, 0) && !validateRunnerResult({ ...envelope, error: { name: 'Error', message: 'x'.repeat(241) } }, 0) &&
-        !validateRunnerResult({ ...envelope, error: { name: 'Error', message: 'x', line: -1 } }, 0),
+        !validateRunnerResult({ ...envelope, error: { name: 'Error', message: 'x', line: -1 } }, 0) &&
+        !validateRunnerResult({ ...envelope, extra: {} }, 0) &&
+        !validateRunnerResult({ ...envelope, logs: [{ level: 'log', text: 'x', extra: {} }] }, 0) &&
+        !validateRunnerResult({ ...envelope, results: [{ id: 0, passed: true, extra: {} }] }, 1),
       normalization: progress.xp === 25 && restored.xp === 25 && Object.keys(restored.completedChallenges).length === 0 &&
         Object.keys(progress.completedProjects).length === 0 && !Object.hasOwn(progress.projectChecks, '__proto__') &&
         !Object.hasOwn(progress.projectChecks, 'constructor'),
@@ -95,7 +126,7 @@ try {
     };
   });
   for (const [label, value] of Object.entries(results)) assert(value === true, label);
-  assert(requests.length === 0, 'blocked runner canary never reached the local server');
+  assert(requests.length === 0, 'blocked runner and detached/preview canaries never reached the local server');
   await context.close();
 
   const offline = await browser.newContext();
