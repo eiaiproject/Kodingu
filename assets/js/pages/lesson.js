@@ -641,9 +641,9 @@ function wireLesson(lesson, savedDraft) {
     language,
     preview: lesson.preview,
     tests: lesson.challenge.tests,
-    build: lesson.previewAssets ? async (raw) => {
+    build: lesson.previewAssets ? async (raw, signal) => {
       const { embedLessonMedia } = await import('../editor/lesson-media.js');
-      return embedLessonMedia(await buildPreviewDocument(raw), lesson);
+      return embedLessonMedia(await buildPreviewDocument(raw, { signal }), lesson, signal);
     } : undefined,
     starter: lesson.challenge.starter,
     draftKey: `kodingu.draft.${lesson.id}`,
