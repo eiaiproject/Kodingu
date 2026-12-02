@@ -196,7 +196,7 @@ function projectWorkspaceMarkup(project, draft) {
         <h2 id="workspace-heading">Workspace</h2>
         <span class="exercise-kicker">Single file</span>
       </div>
-      <p class="challenge-prompt">Edit one complete HTML file. To try buttons and other interactions, choose Download and open the saved HTML file in your browser. The in-page preview is a snapshot. The downloaded file runs its scripts outside Kodingu’s sandbox.</p>
+      <p class="challenge-prompt">If you started with an older draft, keep your work and check that the head contains <code>&lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;</code>. Edit one complete HTML file. To try buttons and other interactions, choose Download and open the saved HTML file in your browser. The in-page preview is a snapshot. The downloaded file runs its scripts outside Kodingu’s sandbox.</p>
 
       ${workspaceMarkup({
         file: 'project.html',
@@ -228,7 +228,7 @@ function projectChecklistMarkup(project, checks, completed) {
         <h2 id="checklist-heading">Self-check</h2>
         <span class="exercise-kicker">Manual</span>
       </div>
-      <p class="challenge-prompt">Test each requirement in your current downloaded page (or a locally saved copy), then check it here. Changes to code or a reload require a new review. These are manual attestations, not automated grades.</p>
+      <p class="challenge-prompt">${completed ? 'This locked checklist records a historical completion, not verification of your current source or of newly added criteria. Test the current downloaded file before sharing.' : 'Test each requirement in your current downloaded page (or a locally saved copy), then check it here. Changes to code or a reload require a new review. These are manual attestations, not automated grades.'}</p>
       <fieldset class="checklist"${completed ? ' disabled' : ''}>
         <legend class="sr-only">Project requirements</legend>
         ${project.requirements
@@ -266,11 +266,12 @@ function renderMain() {
   const savedDraft = readDraft();
   const draft = savedDraft ?? project.starter;
   const next = nextProject();
+  const practice = { 'project-recipe': ['extra-html-01'], 'project-reading': ['extra-css-02'], 'project-counter': ['extra-js-02'], 'project-studio': ['extra-css-01', 'extra-js-01'] }[project.id] || [];
   const related = project.related
     .map(
       (item) => `<a href="lesson.html?course=${encodeURIComponent(item.course)}&amp;lesson=${encodeURIComponent(item.lesson)}">${escapeHtml(item.label)}</a>`
     )
-    .join(' ');
+    .join(' ') + practice.map((id) => ` <a href="challenge.html?challenge=${encodeURIComponent(id)}">${escapeHtml({ 'extra-html-01': 'Session card', 'extra-css-02': 'Responsive quote', 'extra-js-02': 'Word count', 'extra-css-01': 'Ticket stub', 'extra-js-01': 'Tab switcher' }[id])}</a>`).join('');
   const finishMarkup = completed ? completedPanelMarkup(progress) : unfinishedPanelMarkup(checks);
 
   main.innerHTML = `
