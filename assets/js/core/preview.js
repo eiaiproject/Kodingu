@@ -32,9 +32,13 @@ export async function buildProjectPreview(raw, signal) {
     doc.head.append(viewport);
   }
   const html = '<!DOCTYPE html>' + doc.documentElement.outerHTML;
+  if (html.length > 2 * 1024 * 1024) return { html: '', error: new Error('This project is too large for the snapshot. Download and open it locally.'), logs: [] };
   if (unsupported) return { html, error: new Error('This snapshot supports inline classic scripts only. Download the project to test other script types or external scripts.'), logs: [] };
   if (!scripts.some((script) => script.trim())) return { html, error: null, logs: [] };
   const result = await runJavaScriptLesson(scripts.join('\n;\n'), doc.body.innerHTML, [], { signal, documentProfile: html });
+  // Concatenated scripts do not have an exact mapping to original HTML lines.
+  if (result.error) { delete result.error.line; delete result.error.column; }
+  result.doc.querySelectorAll('meta[http-equiv="Content-Security-Policy" i]').forEach((node) => node.remove());
   return { html: '<!DOCTYPE html>' + result.doc.documentElement.outerHTML, error: result.error, logs: result.logs || [], droppedLogs: result.droppedLogs || 0 };
 }
 
