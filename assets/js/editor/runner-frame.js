@@ -7,18 +7,39 @@
   let testResults = [];
   let testSources = [];
   const resultEvent = new Event('kodingu-checks-ready');
+  const logs = [];
+  let droppedLogs = 0;
+  let learnerUrl = '';
+  const MAX_SNAPSHOT = 2 * 1024 * 1024;
 
   const finish = () => {
     if (finished) return;
     finished = true;
     document.querySelectorAll('[data-kodingu-runner]').forEach((node) => node.remove());
     if (!targetOrigin) return;
+    // Reflect live form state only for the displayed snapshot. Event listeners,
+    // focus, canvas pixels and storage are intentionally not serialized.
+    if (!testSources.length) {
+      document.querySelectorAll('input').forEach((node) => {
+        if (!['password', 'file'].includes(node.type)) node.setAttribute('value', node.value);
+        node.toggleAttribute('checked', node.checked);
+      });
+      document.querySelectorAll('textarea').forEach((node) => { node.textContent = node.value; });
+      document.querySelectorAll('option').forEach((node) => node.toggleAttribute('selected', node.selected));
+    }
+    let html = '<!DOCTYPE html>' + document.documentElement.outerHTML;
+    if (html.length > MAX_SNAPSHOT) {
+      html = '';
+      state.error = { name: 'AssessmentError', message: 'The result is too large for the learning preview. Download your source to test locally.' };
+    }
     parent.postMessage(
       {
         channel: 'kodingu-runner',
         id: requestId,
-        html: '<!DOCTYPE html>' + document.documentElement.outerHTML,
+        html,
         error: state.error,
+        logs,
+        droppedLogs,
         results: state.error ? testSources.map(({ id }) => ({ id, passed: false })) : testResults
       },
       targetOrigin
@@ -30,7 +51,8 @@
     const error = event.error;
     state.error = {
       name: error?.name || 'Error',
-      message: error?.message || String(event.message || 'Script error')
+      message: error?.message || String(event.message || 'Script error'),
+      ...(event.filename === learnerUrl && event.lineno > 0 ? { line: event.lineno, column: event.colno || 0 } : {})
     };
   });
 
@@ -53,8 +75,9 @@
   testSources = Array.isArray(payload.tests) ? payload.tests : [];
   targetOrigin = String(payload.targetOrigin || '');
 
-  const execute = (code, onDone) => {
+  const execute = (code, onDone, isLearner = false) => {
     const url = URL.createObjectURL(new Blob([code], { type: 'text/javascript' }));
+    if (isLearner) learnerUrl = url;
     const script = document.createElement('script');
     script.dataset.kodinguRunner = '';
     script.src = url;
@@ -72,7 +95,9 @@
 
   const runTests = () => {
     if (!testSources.length) {
-      finish();
+      // A task boundary gives immediate microtasks/rejections a chance to
+      // settle. Arbitrary timers and background promises are not awaited.
+      window.setTimeout(finish, 0);
       return;
     }
     // Built-in checks travel as data and run through the fixed evaluator below.
@@ -284,7 +309,23 @@
       });
       break;
   }
-  execute(source, runTests);
+  if (!testSources.length) {
+    // Do not traverse arbitrary objects or invoke learner-defined conversion
+    // hooks while collecting diagnostics. Only primitive values are expanded.
+    const describe = (value) => {
+      if (value === null) return 'null';
+      if (typeof value === 'object') return '[object]';
+      if (typeof value === 'function') return '[function]';
+      return String(value).slice(0, 512);
+    };
+    for (const level of ['log', 'info', 'warn', 'error']) {
+      console[level] = (...args) => {
+        if (logs.length >= 100) { droppedLogs = Math.min(droppedLogs + 1, 1000000); return; }
+        logs.push({ level, text: args.slice(0, 10).map(describe).join(' ').slice(0, 512) });
+      };
+    }
+  }
+  execute(source, runTests, true);
   window.setTimeout(() => {
     if (finished) return;
     state.error = state.error || {
