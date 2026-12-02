@@ -79,7 +79,6 @@ export async function buildPreviewDocument(raw, options = {}) {
   // Parse as a document rather than guessing from a closing head tag.
   // HTML teaching previews retain the readability stylesheet; the checker
   // still inspects the learner's raw document and never credits injected CSS.
-  // codeql[js/xss-through-dom] the result is rendered in a sandboxed iframe.
   const doc = new DOMParser().parseFromString(source, 'text/html');
   // Place the baseline before the learner's styles so authored rules still win.
   doc.head.insertAdjacentHTML('afterbegin', style);
