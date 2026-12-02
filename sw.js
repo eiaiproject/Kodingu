@@ -1,4 +1,4 @@
-const CACHE = 'kodingu-v64';
+const CACHE = 'kodingu-v65';
 
 const SHELL = [
   'index.html',

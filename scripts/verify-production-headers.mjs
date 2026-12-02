@@ -7,8 +7,7 @@ assert(origin.protocol === 'https:' && !origin.username && !origin.password &&
   origin.pathname === '/' && !origin.search && !origin.hash, 'Pass an HTTPS origin, without credentials or a path');
 const routes = ['/', '/lesson?course=html&lesson=html-01', '/privacy', '/certificate?course=html',
   '/assets/js/editor/runner-frame.js', '/sw.js', '/notes/field-notes', '/cover.jpg', '/tour.mp4', '/tour-en.vtt'];
-const evidence = [];
-for (const path of routes) {
+const evidence = await Promise.all(routes.map(async (path) => {
   const response = await fetch(new URL(path, origin), { redirect: 'manual', signal: AbortSignal.timeout(15000) });
   const headers = response.headers;
   const csp = headers.get('content-security-policy') || '';
@@ -29,8 +28,8 @@ for (const path of routes) {
     checks.cors = headers.get('access-control-allow-origin') === '*';
   }
   if (response.body) await response.body.cancel();
-  evidence.push({ path, status: response.status, checks, hsts: headers.get('strict-transport-security'),
-    contentType: headers.get('content-type'), passed: Object.values(checks).every(Boolean) });
-}
+  return { path, status: response.status, checks, hsts: headers.get('strict-transport-security'),
+    contentType: headers.get('content-type'), passed: Object.values(checks).every(Boolean) };
+}));
 console.log(JSON.stringify({ origin: origin.origin, checkedAt: new Date().toISOString(), evidence }, null, 2));
 assert(evidence.every((entry) => entry.passed), 'Production header parity check failed; review the reported route and policy.');

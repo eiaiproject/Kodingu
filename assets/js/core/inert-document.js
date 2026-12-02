@@ -3,11 +3,7 @@
 // Never adopt its nodes into the application document; serialize only to a
 // restricted frame. Keep the full document parser for head/body attributes.
 export function parseLearnerDocument(source) {
-  const doc = document.implementation.createHTMLDocument('');
-  if (doc.defaultView !== null) throw new Error('Detached document unavailable.');
-  doc.open();
-  doc.write(String(source ?? ''));
-  doc.close();
+  const doc = new DOMParser().parseFromString(String(source ?? ''), 'text/html');
   if (doc.defaultView !== null) throw new Error('Detached document became active.');
   return doc;
 }

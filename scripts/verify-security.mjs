@@ -22,7 +22,7 @@ try {
   // Use the same real CSP as learning pages; the canary is not persisted beyond this context.
   const results = await page.evaluate(async () => {
     const { runJavaScriptLesson, validateRunnerResult } = await import('/assets/js/editor/js-runner.js'); // NOSONAR: browser module
-    const { parseLearnerDocument, restrictedPreviewMarkup } = await import('/assets/js/core/inert-document.js');
+    const { parseLearnerDocument, restrictedPreviewMarkup } = await import('./assets/js/core/inert-document.js');
     const app = await import('/assets/js/core/app.js'); // NOSONAR: browser module
     localStorage.setItem('security-canary', 'parent-only');
     document.cookie = 'security-canary=parent-only; SameSite=Strict';
@@ -57,7 +57,7 @@ try {
         try { await caches.keys(); } catch { cacheDenied = true; }
         let serviceWorkerDenied;
         try { serviceWorkerDenied = !await navigator.serviceWorker?.getRegistration(); } catch { serviceWorkerDenied = true; }
-        let indexedDbDenied = false;
+        let indexedDbDenied;
         try {
           indexedDbDenied = await new Promise((resolve) => {
             const request = indexedDB.open('security-canary');
