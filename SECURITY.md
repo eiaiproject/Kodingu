@@ -17,3 +17,9 @@ learners. Include the page or file, the steps to reproduce, and what you
 expected to happen.
 
 Reports are reviewed as time allows. There is no bug bounty.
+
+## Handling and limitations
+
+Use disposable browser profiles and synthetic data to reproduce issues. Never include real learner data, credentials, or private backups. Maintainers should record affected versions, confidentiality/integrity/availability impact, verification evidence, a fix or mitigation, and release/cache-update status before coordinating disclosure. No response-time SLA is promised.
+
+Sandboxed DOM code is not guaranteed to be interruptible. The external watchdog tests characterize this availability risk; they do not provide production process isolation. If a tab becomes unresponsive, close it using browser controls. Do not run untrusted downloaded projects. See the [privacy and safety notice](https://kodingu.pages.dev/privacy).
