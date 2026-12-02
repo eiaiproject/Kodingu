@@ -241,7 +241,7 @@ export const extraChallenges = [
     grid-template-columns: 1fr;
   }
 }`,
-    hint: 'A custom property is declared like any other declaration, but its name starts with two dashes. The media query lives after the base rules.',
+    hint: 'Declare --ticket-ink on the ticket, then use color: var(--ticket-ink). The media query lives after the base rules.',
     tests: [
       {
         label: 'The ticket declares --ticket-ink as #1f1d1a.',
@@ -344,10 +344,11 @@ export const extraChallenges = [
       },
       {
         label: 'The quote is centered with margin-inline: auto.',
-        run: ({ layout }) => {
+        run: ({ layout, css }) => {
           const box = layout('.quote');
           const body = layout('body');
-          return Math.abs(box.x + box.width / 2 - body.x - body.width / 2) < 1;
+          return cssHas(css, '.quote', 'margin-inline', 'auto') &&
+            Math.abs(box.x + box.width / 2 - body.x - body.width / 2) < 1;
         }
       },
       {
