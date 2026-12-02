@@ -70,7 +70,8 @@ const evidenceLimits = {
   'js-13.req-3': 'The returned function is invoked. Its arrow syntax is not enforced by the callable check.',
   'js-16.req-1': 'The destructuring pattern and outputs are checked separately.',
   'extra-js-01.req-1': 'Tab selection is inferred from both click paths.',
-  'extra-js-01.req-2': 'Panel selection is inferred from the hidden states after clicks.'
+  'extra-js-01.req-2': 'The selected tab alone has tabindex 0; click paths verify its state.',
+  'extra-js-01.req-6': 'The learner checker dispatches keyboard events and verifies state; native focus is tested on the authored reference in verify-projects.mjs.'
 };
 const contracts = exercises.map((entry) => {
   const challenge = entry.challenge || entry;
