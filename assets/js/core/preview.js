@@ -35,7 +35,7 @@ export async function buildProjectPreview(raw, signal) {
   if (unsupported) return { html, error: new Error('This snapshot supports inline classic scripts only. Download the project to test other script types or external scripts.'), logs: [] };
   if (!scripts.some((script) => script.trim())) return { html, error: null, logs: [] };
   const result = await runJavaScriptLesson(scripts.join('\n;\n'), doc.body.innerHTML, [], { signal, documentProfile: html });
-  return { html: '<!DOCTYPE html>' + result.doc.documentElement.outerHTML, error: result.error, logs: result.logs || [] };
+  return { html: '<!DOCTYPE html>' + result.doc.documentElement.outerHTML, error: result.error, logs: result.logs || [], droppedLogs: result.droppedLogs || 0 };
 }
 
 export async function buildPreviewDocument(raw, options = {}) {
@@ -56,7 +56,7 @@ export async function buildPreviewDocument(raw, options = {}) {
     const preview = options.preview || '<h1>Preview</h1><p>Write a script and run it.</p>';
     const result = await runJavaScriptLesson(source, preview, [], { signal: options.signal });
     const html = result.doc.documentElement.outerHTML.replace('</head>', `${style}</head>`);
-    return { html, error: result.error, logs: result.logs || [] };
+    return { html, error: result.error, logs: result.logs || [], droppedLogs: result.droppedLogs || 0 };
   }
   if (options.language === 'css') {
     const preview = options.preview || '<h1>Preview</h1><p>Write a rule and run it.</p>';
