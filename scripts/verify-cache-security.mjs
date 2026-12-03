@@ -21,10 +21,12 @@ const writes = [];
 const urlOf = (input) => new URL(input.url || input, origin).href;
 class MemoryCache {
   entries = new Map();
+  failWrites = false;
   async match(input) { return this.entries.get(urlOf(input))?.clone(); }
   async keys() { return [...this.entries.keys()].map((url) => new Request(url)); }
   async delete(input) { return this.entries.delete(urlOf(input)); }
   async put(input, response) {
+    if (this.failWrites) throw new DOMException('Full', 'QuotaExceededError');
     const url = urlOf(input);
     const body = await response.arrayBuffer();
     this.entries.set(url, new Response(body, { status: response.status, headers: response.headers }));
@@ -62,7 +64,7 @@ const media = () => new Response('public image', { headers: { 'content-type': 'i
 const mime = (path) => ({
   '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2'
 })[/\.[a-z0-9]+$/.exec(path)?.[0]] || 'text/html';
-const shellResponse = (input) => new Response('fixture', { headers: { 'content-type': mime(new URL(input).pathname) } });
+const shellResponse = (input) => new Response(new URL(input).pathname === '/offline' ? 'offline fallback' : 'fixture', { headers: { 'content-type': mime(new URL(input).pathname) } });
 
 const old = await caches.open('kodingu-v1');
 await old.put(moduleUrl, js('old code'));
@@ -112,6 +114,9 @@ async function checkCacheWrite(response, expected) {
 }
 
 await checkCacheWrite(js('const x = 1;'), true);
+current.failWrites = true;
+await checkCacheWrite(js('quota failure does not break the online response'), false);
+current.failWrites = false;
 await checkCacheWrite(new Response('<p>wrong type</p>', { headers: { 'content-type': 'text/html' } }), false);
 await checkCacheWrite(js('small', { 'cache-control': 'private' }), false);
 await checkCacheWrite(js('small', { 'content-length': '3000000' }), false);
@@ -158,7 +163,7 @@ const unknown = new Request(origin + '/lesson?course=html&lesson=invalid');
 Object.defineProperty(unknown, 'mode', { value: 'navigate' });
 globalThis.fetch = async () => { throw new Error('offline'); };
 const fallback = fetchEvent(unknown);
-assert.equal(await (await fallback.response).text(), 'fixture');
+assert.equal(await (await fallback.response).text(), 'offline fallback', 'unknown query cannot receive a valid lesson shell');
 await fallback.background;
 
 // Runtime entry pressure evicts old non-shell entries, never the shell.
