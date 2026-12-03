@@ -1379,6 +1379,13 @@ async function checkBackupDownloads(page, base, assert) {
     'backup: saved empty draft survives UI download and restore');
 }
 
+async function waitForWorkerState(page, predicate, arg, deadline = Date.now() + 30000) {
+  if (await page.evaluate(predicate, arg)) return;
+  if (Date.now() >= deadline) throw new Error('Timed out waiting for service worker state.');
+  await new Promise((resolve) => setTimeout(resolve, 50));
+  await waitForWorkerState(page, predicate, arg, deadline);
+}
+
 async function checkWorkerLifecycle(browser, assert) {
   // A dedicated same-origin fixture with an observer outside the controlled
   // scope lets us inspect a waiting worker without keeping it waiting.
@@ -1407,7 +1414,7 @@ async function checkWorkerLifecycle(browser, assert) {
     const observer = await context.newPage();
     await observer.goto(base + '/observer');
     await observer.evaluate(() => navigator.serviceWorker.register('/sw.js', { scope: '/controlled/' }));
-    await observer.waitForFunction(async () =>
+    await waitForWorkerState(observer, async () =>
       (await navigator.serviceWorker.getRegistration('/controlled/'))?.active?.state === 'activated');
     const first = await context.newPage();
     const second = await context.newPage();
@@ -1421,7 +1428,7 @@ async function checkWorkerLifecycle(browser, assert) {
       const registration = await navigator.serviceWorker.getRegistration('/controlled/');
       await registration.update();
     });
-    await observer.waitForFunction(async (next) => {
+    await waitForWorkerState(observer, async (next) => {
       const registration = await navigator.serviceWorker.getRegistration('/controlled/');
       return !registration?.installing && !registration?.waiting && !(await caches.keys()).includes(next);
     }, `kodingu-v${version + 1}`);
@@ -1434,7 +1441,7 @@ async function checkWorkerLifecycle(browser, assert) {
       const registration = await navigator.serviceWorker.getRegistration('/controlled/');
       await registration.update();
     });
-    await observer.waitForFunction(async () =>
+    await waitForWorkerState(observer, async () =>
       (await navigator.serviceWorker.getRegistration('/controlled/'))?.waiting?.state === 'installed');
     const names = await observer.evaluate(() => caches.keys());
     assert(names.includes(`kodingu-v${version}`) && names.includes(`kodingu-v${version + 2}`),
@@ -1444,7 +1451,7 @@ async function checkWorkerLifecycle(browser, assert) {
       (await navigator.serviceWorker.getRegistration('/controlled/'))?.waiting?.state === 'installed'),
       'worker lifecycle: closing one of two tabs does not force activation');
     await second.close();
-    await observer.waitForFunction(async ({ old, next }) => {
+    await waitForWorkerState(observer, async ({ old, next }) => {
       const registration = await navigator.serviceWorker.getRegistration('/controlled/');
       const keys = await caches.keys();
       return registration?.active?.state === 'activated' && !registration.waiting &&

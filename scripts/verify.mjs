@@ -1352,6 +1352,7 @@ async function checkUnitProgressReset(page) {
       JSON.stringify({ savedAt: new Date().toISOString(), raw: '{not json' })
     );
   });
+  await page.reload();
   await page.click('#reset-progress');
   await page.waitForSelector('#confirm-dialog[open]', { timeout: 5000 });
   const deleteDialog = await page.evaluate(() => ({
