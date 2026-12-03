@@ -55,6 +55,8 @@ jobs:
           cache: npm
       - run: npm ci --ignore-scripts
       - run: ./node_modules/.bin/playwright install firefox webkit
+      # Firefox requires the container user's own home directory.
+      - run: echo "HOME=/root" >> "$GITHUB_ENV"
       - run: node scripts/assessment/corpus.mjs /tmp/assessment-firefox.json firefox
       - run: node scripts/assessment/corpus.mjs /tmp/assessment-webkit.json webkit
       - run: node scripts/verify-engine-supervised.mjs firefox
