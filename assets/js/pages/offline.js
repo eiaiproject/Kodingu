@@ -125,4 +125,4 @@ navigator.serviceWorker?.addEventListener('controllerchange', () => {
 window.addEventListener('pageshow', () => { void showWaitingUpdate(); });
 window.addEventListener('focus', () => { void showWaitingUpdate(); });
 await renderStatus();
-void showWaitingUpdate();
+await showWaitingUpdate();

@@ -1,4 +1,4 @@
-const CACHE = 'kodingu-v73';
+const CACHE = 'kodingu-v74';
 const CACHE_BODY_TIMEOUT = 5000;
 const CACHE_FETCH_TIMEOUT = 15000;
 const NETWORK_HEADER_TIMEOUT = 8000;
@@ -218,10 +218,10 @@ function boundedPut(cache, request, response) {
     const keys = await cache.keys();
     const runtime = keys.filter((key) => !pinnedRequest(key) && key.url !== request.url);
     if (!pinnedRequest(request)) {
-      while (runtime.length >= MAX_RUNTIME_ENTRIES) {
-        const victim = runtime.shift();
+      const victims = runtime.slice(0, Math.max(0, runtime.length - MAX_RUNTIME_ENTRIES + 1));
+      await inSequence(victims, async (victim) => {
         if (!await cache.delete(victim)) throw new Error('Cache eviction failed.');
-      }
+      });
     }
     await cache.put(request, response);
   });
@@ -273,14 +273,24 @@ async function cacheDirect(cache, input, { shell = false, timeout = CACHE_FETCH_
   }
 }
 
+function inSequence(items, visit) {
+  return items.reduce((done, item) => done.then(() => visit(item)), Promise.resolve());
+}
+
+async function visitBatches(items, visit, index = 0) {
+  if (index >= items.length) return;
+  const proceed = await visit(items.slice(index, index + CACHE_BATCH_SIZE));
+  if (proceed) await visitBatches(items, visit, index + CACHE_BATCH_SIZE);
+}
+
 async function requireCompleteShell(cache) {
   if (!cache) throw new Error('Offline cache unavailable.');
-  for (const path of SHELL) {
+  await inSequence(SHELL, async (path) => {
     const response = await cache.match(path);
     if (!response || !eligibleResponse(response, canonicalUrl(path))) {
       throw new Error(`Required offline resource missing: ${path}`);
     }
-  }
+  });
 }
 
 async function precache() {
@@ -289,12 +299,13 @@ async function precache() {
   const existed = (await caches.keys()).includes(CACHE);
   const cache = await caches.open(CACHE);
   try {
-    for (let index = 0; index < SHELL.length; index += CACHE_BATCH_SIZE) {
-      const batch = await Promise.allSettled(SHELL.slice(index, index + CACHE_BATCH_SIZE)
+    await visitBatches(SHELL, async (paths) => {
+      const batch = await Promise.allSettled(paths
         .map((path) => cacheDirect(cache, path, { shell: true })));
       const failed = batch.find((result) => result.status === 'rejected');
       if (failed) throw failed.reason;
-    }
+      return true;
+    });
     await requireCompleteShell(cache);
   } catch (error) {
     if (!existed) {
@@ -344,24 +355,24 @@ async function migrateVisitedPages(current) {
   let attempted = 0;
   // Refresh visited executable/document resources; never serve an old cache
   // as a fallback. Migration is optional and stops at the work budget.
-  for (const key of previous) {
+  await inSequence(previous, async (key) => {
     try {
       const old = await caches.open(key);
       const requests = (await old.keys()).filter((request) => {
         const url = new URL(request.url);
         return eligibleUrl(url) && isVisitedResource(url);
       });
-      for (let index = 0; index < requests.length && Date.now() < deadline &&
-          attempted < MAX_RUNTIME_ENTRIES; index += CACHE_BATCH_SIZE) {
-        const batch = requests.slice(index, index + Math.min(CACHE_BATCH_SIZE, MAX_RUNTIME_ENTRIES - attempted));
+      await visitBatches(requests.slice(0, MAX_RUNTIME_ENTRIES - attempted), async (batch) => {
+        if (Date.now() >= deadline) return false;
         attempted += batch.length;
         await Promise.allSettled(batch.map((request) => migrateVisitedResource(current, old, request, deadline)));
-      }
+        return true;
+      });
     } catch (error) {
       console.warn('Kodingu: visited resources could not be migrated.', error);
     }
     try { await caches.delete(key); } catch { /* Old namespaces are never read by fetch handlers. */ }
-  }
+  });
 }
 
 async function activate() {
@@ -515,7 +526,7 @@ async function videoRange(request) {
   const file = await cached.blob();
   const suffix = !range[1];
   const start = suffix ? Math.max(0, file.size - Number(range[2])) : Number(range[1]);
-  const end = suffix ? file.size - 1 : Math.min(range[2] ? Number(range[2]) : file.size - 1, file.size - 1);
+  const end = suffix || !range[2] ? file.size - 1 : Math.min(Number(range[2]), file.size - 1);
   const headers = new Headers(cached.headers);
   headers.set('Accept-Ranges', 'bytes');
   headers.delete('Content-Encoding');
