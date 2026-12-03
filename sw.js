@@ -1,6 +1,10 @@
-const CACHE = 'kodingu-v72';
+const CACHE = 'kodingu-v73';
 const CACHE_BODY_TIMEOUT = 5000;
 const CACHE_FETCH_TIMEOUT = 15000;
+const NETWORK_HEADER_TIMEOUT = 8000;
+const MIGRATION_BUDGET = 30000;
+const MAX_RUNTIME_ENTRIES = 192;
+const CACHE_BATCH_SIZE = 6;
 
 const SHELL = [
   'index.html',
@@ -128,8 +132,7 @@ function eligibleUrl(url) {
   const module = /^\/assets\/js\/data\/lessons\/([^/]+)\.js$/.exec(path);
   return SHELL.includes(path.slice(1)) || SHELL.includes(page) || PUBLIC_MEDIA.has(path) ||
     Boolean(reading && knownLesson(reading[1])) || Boolean(module && knownLesson(module[1])) ||
-    /^\/notes\/field-notes(?:\.html)?$/.test(path) ||
-    /^\/assets\/js\/data\/data-[a-z-]+\.js$/.test(path);
+    /^\/notes\/field-notes(?:\.html)?$/.test(path);
 }
 
 const MIME_TYPES = {
@@ -153,7 +156,11 @@ function resourceBudget(url) {
 
 function eligibleResponse(response, url) {
   if (!response.ok || response.status !== 200 || response.type === 'opaque' || response.type === 'opaqueredirect') return false;
-  if (response.url && !eligibleUrl(new URL(response.url))) return false;
+  if (response.url) {
+    const finalUrl = new URL(response.url);
+    // A redirect to another allowed page is not the requested resource.
+    if (!eligibleUrl(finalUrl) || routeIdentity(finalUrl) !== routeIdentity(url)) return false;
+  }
   const type = (response.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
   if (!resourceType(url).includes(type)) return false;
   if (response.url && !resourceType(new URL(response.url)).includes(type)) return false;
@@ -196,12 +203,40 @@ async function cacheableResponse(response, url) {
   }
 }
 
+// Serialize the count/eviction/write section within this worker. The cap is
+// an entry bound, not a browser storage quota or a transactional guarantee.
+let writeQueue = Promise.resolve();
+
+function pinnedRequest(request) {
+  const url = new URL(request.url);
+  return !url.search && SHELL.includes(url.pathname.slice(1));
+}
+
+function boundedPut(cache, request, response) {
+  const write = writeQueue.then(async () => {
+    const keys = await cache.keys();
+    const runtime = keys.filter((key) => !pinnedRequest(key) && key.url !== request.url);
+    if (!pinnedRequest(request)) {
+      while (runtime.length >= MAX_RUNTIME_ENTRIES) {
+        const victim = runtime.shift();
+        if (!await cache.delete(victim)) throw new Error('Cache eviction failed.');
+      }
+    }
+    await cache.put(request, response);
+  });
+  writeQueue = write.catch(() => {});
+  return write;
+}
+
 async function storeInCache(cache, request, response) {
-  if (!cache || !eligibleUrl(new URL(request.url)) || !await cacheableResponse(response, new URL(request.url))) return;
   try {
-    await cache.put(request, response.clone());
+    if (!cache || !eligibleUrl(new URL(request.url)) ||
+        !await cacheableResponse(response, new URL(request.url))) return;
+    await boundedPut(cache, request, response);
   } catch (error) {
     console.warn('Kodingu: a response could not be cached.', error);
+  } finally {
+    if (response.body && !response.bodyUsed) response.body.cancel().catch(() => {});
   }
 }
 
@@ -211,27 +246,66 @@ function canonicalUrl(input) {
   return url;
 }
 
+function routeIdentity(input) {
+  const url = canonicalUrl(input);
+  url.hash = '';
+  url.searchParams.sort();
+  return url.href;
+}
+
 function htmlFile(url) {
   const path = canonicalUrl(url).pathname;
   return path.endsWith('/') ? path + 'index.html' : path + '.html';
 }
 
-async function cacheDirect(cache, input) {
+async function cacheDirect(cache, input, { shell = false, timeout = CACHE_FETCH_TIMEOUT } = {}) {
   const url = canonicalUrl(input);
   if (!eligibleUrl(url)) throw new Error('Resource is not eligible for offline caching.');
-  const response = await fetch(url, { redirect: 'error', cache: 'reload', signal: AbortSignal.timeout(CACHE_FETCH_TIMEOUT) });
-  if (!await cacheableResponse(response, url)) throw new Error(`Response not eligible for ${url.pathname}`);
-  await cache.put(input, response);
+  const response = await fetch(url, { redirect: 'error', cache: 'reload', signal: AbortSignal.timeout(timeout) });
+  try {
+    if (!await cacheableResponse(response, url)) throw new Error(`Response not eligible for ${url.pathname}`);
+    const request = new Request(new URL(input, self.location.href));
+    if (shell) await cache.put(request, response);
+    else await boundedPut(cache, request, response);
+  } finally {
+    if (response.body && !response.bodyUsed) response.body.cancel().catch(() => {});
+  }
+}
+
+async function requireCompleteShell(cache) {
+  if (!cache) throw new Error('Offline cache unavailable.');
+  for (const path of SHELL) {
+    const response = await cache.match(path);
+    if (!response || !eligibleResponse(response, canonicalUrl(path))) {
+      throw new Error(`Required offline resource missing: ${path}`);
+    }
+  }
 }
 
 async function precache() {
-  const cache = await openCache();
-  if (!cache) return;
-  await Promise.all(SHELL.map((path) => cacheDirect(cache, path)));
+  // Each release, including a rollback, needs a distinct cache version.
+  // Never delete an existing namespace on a failed same-version retry.
+  const existed = (await caches.keys()).includes(CACHE);
+  const cache = await caches.open(CACHE);
+  try {
+    for (let index = 0; index < SHELL.length; index += CACHE_BATCH_SIZE) {
+      const batch = await Promise.allSettled(SHELL.slice(index, index + CACHE_BATCH_SIZE)
+        .map((path) => cacheDirect(cache, path, { shell: true })));
+      const failed = batch.find((result) => result.status === 'rejected');
+      if (failed) throw failed.reason;
+    }
+    await requireCompleteShell(cache);
+  } catch (error) {
+    if (!existed) {
+      try { await caches.delete(CACHE); } catch { /* Preserve the installation error. */ }
+    }
+    throw error;
+  }
 }
 
+// Do not force activation: a new worker waits until old controlled tabs close.
 self.addEventListener('install', (event) => {
-  event.waitUntil(precache().then(() => self.skipWaiting()));
+  event.waitUntil(precache());
 });
 
 function isVisitedResource(url) {
@@ -242,13 +316,13 @@ function isVisitedResource(url) {
     (search && SHELL.includes(htmlFile(url).slice(1)));
 }
 
-async function migrateVisitedResource(current, old, request) {
+async function migrateVisitedResource(current, old, request, deadline) {
   const url = new URL(request.url);
   if (!eligibleUrl(url) || !isVisitedResource(url) || await current.match(request)) return;
   try {
     const shell = await current.match(htmlFile(url));
-    if (shell) await current.put(request, shell);
-    else await cacheDirect(current, request.url);
+    if (shell) await boundedPut(current, request, shell);
+    else await cacheDirect(current, request.url, { timeout: Math.max(1, Math.min(CACHE_FETCH_TIMEOUT, deadline - Date.now())) });
   } catch {
     const saved = await old.match(request);
     // Never revive stale executable or HTML documents across a security cache
@@ -257,30 +331,55 @@ async function migrateVisitedResource(current, old, request) {
     const copy = saved.redirected ? new Response(saved.body, {
       status: saved.status, statusText: saved.statusText, headers: saved.headers
     }) : saved;
-    await current.put(request, copy);
+    await boundedPut(current, request, copy);
   }
 }
 
-async function migrateVisitedPages() {
-  const current = await caches.open(CACHE);
+async function migrateVisitedPages(current) {
   const previous = (await caches.keys())
     .filter((key) => /^kodingu-v\d+$/.test(key) && key !== CACHE)
     .sort((a, b) => Number(b.split('-v')[1]) - Number(a.split('-v')[1]));
-  // Prefer a newer cache when multiple versions contain the same URL.
-  await previous.reduce(async (migration, key) => {
-    await migration;
-    const old = await caches.open(key);
-    const requests = await old.keys();
-    await requests.reduce(async (copied, request) => {
-      await copied;
-      await migrateVisitedResource(current, old, request);
-    }, Promise.resolve());
-    await caches.delete(key);
-  }, Promise.resolve());
+  const deadline = Date.now() + MIGRATION_BUDGET;
+  let attempted = 0;
+  // Refresh visited executable/document resources; never serve an old cache
+  // as a fallback. Migration is optional and stops at the work budget.
+  for (const key of previous) {
+    try {
+      const old = await caches.open(key);
+      const requests = (await old.keys()).filter((request) => {
+        const url = new URL(request.url);
+        return eligibleUrl(url) && isVisitedResource(url);
+      });
+      for (let index = 0; index < requests.length && Date.now() < deadline &&
+          attempted < MAX_RUNTIME_ENTRIES; index += CACHE_BATCH_SIZE) {
+        const batch = requests.slice(index, index + Math.min(CACHE_BATCH_SIZE, MAX_RUNTIME_ENTRIES - attempted));
+        attempted += batch.length;
+        await Promise.allSettled(batch.map((request) => migrateVisitedResource(current, old, request, deadline)));
+      }
+    } catch (error) {
+      console.warn('Kodingu: visited resources could not be migrated.', error);
+    }
+    try { await caches.delete(key); } catch { /* Old namespaces are never read by fetch handlers. */ }
+  }
+}
+
+async function activate() {
+  const current = await openCache();
+  try {
+    await requireCompleteShell(current);
+  } catch (error) {
+    // Eviction can happen between install and activation. Do not destroy
+    // older namespaces when the new shell is incomplete.
+    console.warn('Kodingu: offline shell is incomplete; reconnect to repair it.', error);
+    return;
+  }
+  try { await migrateVisitedPages(current); }
+  catch (error) { console.warn('Kodingu: offline migration could not finish.', error); }
+  await self.clients.claim();
 }
 
 self.addEventListener('activate', (event) => {
-  event.waitUntil(migrateVisitedPages().then(() => self.clients.claim()));
+  event.waitUntil(activate());
 });
 
 self.addEventListener('message', (event) => {
@@ -306,32 +405,71 @@ self.addEventListener('message', (event) => {
   );
 });
 
-async function networkFirst(request) {
-  const cache = await openCache();
+// Bound waiting for response headers without imposing an eight-second
+// deadline on a body that the page has already started consuming.
+async function fetchWithDeadline(request) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), NETWORK_HEADER_TIMEOUT);
   try {
-    const response = await fetch(request);
-    await storeInCache(cache, request, response);
-    return response;
-  } catch (error) {
-    const url = new URL(request.url);
+    return await fetch(request, { signal: AbortSignal.any([request.signal, controller.signal]) });
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+function scheduleCache(cache, request, response, schedule) {
+  if (!cache || !eligibleUrl(new URL(request.url)) || !eligibleResponse(response, new URL(request.url))) return;
+  // Clone before returning the online response. Cache failure must not
+  // delay the page or turn a successful fetch into an error.
+  try { schedule(storeInCache(cache, request, response.clone())); } catch { /* Uncacheable response. */ }
+}
+
+async function navigationFallback(cache, request) {
+  const url = new URL(request.url);
+  if (eligibleUrl(url)) {
     const canonical = canonicalUrl(url);
     const file = htmlFile(url);
-    const cached =
-      (await matchCache(cache, request)) ||
+    const cached = (await matchCache(cache, request)) ||
       (await matchCache(cache, canonical)) ||
       (await matchCache(cache, file + url.search)) ||
-      (await matchCache(cache, file)) ||
-      (await matchCache(cache, 'offline.html'));
+      (await matchCache(cache, file));
+    if (cached) return cached;
+  }
+  return matchCache(cache, 'offline.html');
+}
+
+async function networkFirst(request, schedule) {
+  const cache = await openCache();
+  try {
+    const response = await fetchWithDeadline(request);
+    if (response.status >= 500 && eligibleUrl(new URL(request.url))) {
+      const cached = await navigationFallback(cache, request);
+      if (cached) {
+        response.body?.cancel().catch(() => {});
+        return cached;
+      }
+    }
+    scheduleCache(cache, request, response, schedule);
+    return response;
+  } catch (error) {
+    const cached = await navigationFallback(cache, request);
     if (cached) return cached;
     throw error;
   }
 }
 
-async function networkFirstAsset(request) {
+async function networkFirstAsset(request, schedule) {
   const cache = await openCache();
   try {
-    const response = await fetch(request);
-    await storeInCache(cache, request, response);
+    const response = await fetchWithDeadline(request);
+    if (response.status >= 500) {
+      const cached = await matchCache(cache, request);
+      if (cached) {
+        response.body?.cancel().catch(() => {});
+        return cached;
+      }
+    }
+    scheduleCache(cache, request, response, schedule);
     return response;
   } catch (error) {
     const cached = await matchCache(cache, request);
@@ -340,23 +478,24 @@ async function networkFirstAsset(request) {
   }
 }
 
-async function cacheFirst(request) {
+async function cacheFirst(request, schedule) {
   const cache = await openCache();
   const cached = await matchCache(cache, request);
   if (cached) return cached;
-  const response = await fetch(request);
-  await storeInCache(cache, request, response);
+  const response = await fetchWithDeadline(request);
+  scheduleCache(cache, request, response, schedule);
   return response;
 }
 
 async function videoRange(request) {
   const cached = await matchCache(await openCache(), request.url);
-  if (!cached) return fetch(request);
-  const range = /^bytes=(\d+)-(\d*)$/.exec(request.headers.get('Range'));
-  if (!range) return cached;
+  if (!cached) return fetchWithDeadline(request);
+  const range = /^bytes=(\d*)-(\d*)$/.exec(request.headers.get('Range'));
+  if (!range || (!range[1] && !range[2])) return cached;
   const file = await cached.blob();
-  const start = Number(range[1]);
-  const end = Math.min(range[2] ? Number(range[2]) : file.size - 1, file.size - 1);
+  const suffix = !range[1];
+  const start = suffix ? Math.max(0, file.size - Number(range[2])) : Number(range[1]);
+  const end = suffix ? file.size - 1 : Math.min(range[2] ? Number(range[2]) : file.size - 1, file.size - 1);
   const headers = new Headers(cached.headers);
   headers.set('Accept-Ranges', 'bytes');
   if (start > end) {
@@ -382,5 +521,8 @@ self.addEventListener('fetch', (event) => {
   if (url.pathname === '/tour.mp4' && request.headers.has('Range')) handler = videoRange;
   else if (request.mode === 'navigate') handler = networkFirst;
   else if (holdsCode) handler = networkFirstAsset;
-  event.respondWith(handler(request));
+  const pending = [];
+  const response = handler(request, (work) => pending.push(work));
+  event.respondWith(response);
+  event.waitUntil(response.then(() => Promise.allSettled(pending), () => Promise.allSettled(pending)));
 });
