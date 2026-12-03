@@ -32,11 +32,12 @@
   <main id="main" class="shell page-head" tabindex="-1">
     <p class="section-label">Offline</p>
     <h1>You are offline.</h1>
-    <p class="lede">Kodingu could not reach the network. Cached pages may still be available, and your progress stays in this browser.</p>
+    <p class="lede">Kodingu could not load this page. Your connection may be unavailable or slow. Saved pages may still work, and your progress stays in this browser.</p>
     <nav class="hero-actions" aria-label="Offline">
       <button class="button button-primary" id="offline-retry" type="button" hidden>Retry</button>
       <a class="button button-secondary" href="/catalog.html">Open the catalog</a>
     </nav>
+    <output id="offline-update" hidden>An update is ready. Save your work and close all Kodingu tabs, then reopen the site. Your tab will not reload automatically.</output>
     <div class="offline-status" id="offline-status" aria-live="polite">
       <p>Reconnect to load a page that is unavailable offline.</p>
     </div>

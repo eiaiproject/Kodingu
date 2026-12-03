@@ -14,10 +14,14 @@ const sharedModules = [
   '/assets/js/core/chrome.js',
   '/assets/js/core/html.js',
   '/assets/js/core/icons.js',
+  '/assets/js/core/inert-document.js',
   '/assets/js/core/preview.js',
   '/assets/js/core/seo.js',
   '/assets/js/core/storage.js',
   '/assets/js/data/course-index.js',
+  '/assets/js/data/data-challenges.js',
+  '/assets/js/data/data-projects.js',
+  '/assets/js/data/data-helpers.js',
   '/assets/js/editor/js-runner.js'
 ];
 const pageModules = (page, extra = []) => [...sharedModules, `/assets/js/pages/${page}.js`, ...extra];
@@ -47,7 +51,8 @@ if (last) {
     paths: [`/lesson${params}`, `/lesson.html${params}`],
     navigate: `/lesson${params}`,
     requires: pageModules('lesson', [
-      ...exerciseModules, ...runner, '/assets/js/core/offline.js',
+      ...exerciseModules, ...runner, '/assets/js/core/offline.js', '/assets/js/core/diagram.js',
+      '/assets/js/data/quiz-feedback.js',
       `/assets/js/data/lessons/${lesson}.js`
     ]),
     label: 'Last lesson'
@@ -63,7 +68,7 @@ if (last) {
   });
 }
 
-const result = await probeCachedPaths(candidates.flatMap(({ paths, requires }) => [...paths, ...requires]));
+let probeGeneration = 0;
 
 function message(text) {
   const paragraph = document.createElement('p');
@@ -71,7 +76,11 @@ function message(text) {
   return paragraph;
 }
 
-if (status) {
+async function renderStatus() {
+  if (!status) return;
+  const generation = ++probeGeneration;
+  const result = await probeCachedPaths(candidates.flatMap(({ paths, requires }) => [...paths, ...requires]));
+  if (generation !== probeGeneration) return;
   status.replaceChildren();
   if (!result.supported) {
     status.append(message('Kodingu could not check which pages are saved. Try the catalog or retry after reconnecting.'));
@@ -98,3 +107,22 @@ if (status) {
     }
   }
 }
+
+// Connection hints do not prove reachability. Do not reload automatically or
+// interrupt another learning tab when a new worker is waiting.
+const update = document.querySelector('#offline-update');
+async function showWaitingUpdate() {
+  if (!update || !navigator.serviceWorker) return;
+  try {
+    const registration = await navigator.serviceWorker.getRegistration();
+    update.hidden = !registration?.waiting;
+  } catch { update.hidden = true; }
+}
+navigator.serviceWorker?.addEventListener('controllerchange', () => {
+  void renderStatus();
+  void showWaitingUpdate();
+});
+window.addEventListener('pageshow', () => { void showWaitingUpdate(); });
+window.addEventListener('focus', () => { void showWaitingUpdate(); });
+await renderStatus();
+await showWaitingUpdate();
