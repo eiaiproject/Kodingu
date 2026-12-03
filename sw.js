@@ -206,6 +206,7 @@ async function cacheableResponse(response, url) {
 // Serialize the count/eviction/write section within this worker. The cap is
 // an entry bound, not a browser storage quota or a transactional guarantee.
 let writeQueue = Promise.resolve();
+const pendingWrites = new Map();
 
 function pinnedRequest(request) {
   const url = new URL(request.url);
@@ -397,7 +398,20 @@ self.addEventListener('message', (event) => {
     caches
       .open(CACHE)
       .then(async (cache) => {
-        if (!await cache.match(url.href)) await cacheDirect(cache, url.href);
+        const identity = routeIdentity(url);
+        await pendingWrites.get(identity);
+        if (await cache.match(url.href)) return;
+        // A controlled navigation may have cached the equivalent .html
+        // alias before the document's load message reached the worker.
+        if (resourceType(url).includes('text/html')) {
+          const alias = await cache.match(htmlFile(url) + url.search) || await cache.match(canonicalUrl(url));
+          if (alias && eligibleResponse(alias, url)) {
+            const copy = alias.redirected ? new Response(alias.body, { status: alias.status, headers: alias.headers }) : alias;
+            await boundedPut(cache, new Request(url), copy);
+            return;
+          }
+        }
+        await cacheDirect(cache, url.href);
       })
       .catch(() => {
         // The page is still usable online when its offline copy cannot be stored.
@@ -421,7 +435,13 @@ function scheduleCache(cache, request, response, schedule) {
   if (!cache || !eligibleUrl(new URL(request.url)) || !eligibleResponse(response, new URL(request.url))) return;
   // Clone before returning the online response. Cache failure must not
   // delay the page or turn a successful fetch into an error.
-  try { schedule(storeInCache(cache, request, response.clone())); } catch { /* Uncacheable response. */ }
+  const identity = routeIdentity(request.url);
+  if (pendingWrites.has(identity)) return;
+  try {
+    const work = storeInCache(cache, request, response.clone()).finally(() => pendingWrites.delete(identity));
+    pendingWrites.set(identity, work);
+    schedule(work);
+  } catch { /* Uncacheable response. */ }
 }
 
 async function navigationFallback(cache, request) {
@@ -498,6 +518,7 @@ async function videoRange(request) {
   const end = suffix ? file.size - 1 : Math.min(range[2] ? Number(range[2]) : file.size - 1, file.size - 1);
   const headers = new Headers(cached.headers);
   headers.set('Accept-Ranges', 'bytes');
+  headers.delete('Content-Encoding');
   if (start > end) {
     headers.set('Content-Range', `bytes */${file.size}`);
     headers.delete('Content-Length');
