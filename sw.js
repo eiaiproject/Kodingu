@@ -1,4 +1,4 @@
-const CACHE = 'kodingu-v70';
+const CACHE = 'kodingu-v71';
 const CACHE_BODY_TIMEOUT = 5000;
 const CACHE_FETCH_TIMEOUT = 15000;
 
