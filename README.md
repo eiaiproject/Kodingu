@@ -262,7 +262,11 @@ Then run the checks that match the change:
 | `npm run assessment:evidence` | Regenerate the ignored assessment ledgers, fixture manifest, and acceptance reports |
 | `npm run audit:ui` | Layout, overflow, prose measure, contrast, focus, touch targets, duplicate IDs, and reduced-motion behavior |
 | `npm run smoke:browsers` | Key page and interaction checks in Firefox and WebKit |
-| `npm run audit:deps` | Production dependency audit; the site has no runtime dependencies |
+| `npm run audit:deps` | Audit development and runtime dependencies at high severity; the site has no runtime dependencies |
+| `npm run audit:runtime` | Runtime-only dependency audit |
+| `npm run verify:cache-security` | Service worker response, size, time budget and migration regressions |
+| `node scripts/verify-header-policy.mjs` | Offline fixtures for production header parity |
+| `npm run verify:headers -- https://kodingu.pages.dev` | Owner-run read-only production header and MIME parity |
 | `git diff --check` | Whitespace errors in the working diff |
 
 `npm run verify` is the main gate and takes several minutes because it drives Chromium through every learning flow. The UI audit includes negative fixtures, so a broken prose or overflow detector is caught as well as a real layout failure.

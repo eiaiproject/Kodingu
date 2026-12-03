@@ -29,6 +29,7 @@ jobs:
       - run: npm run lint
       - run: node scripts/verify-vendor-policy.mjs
       - run: npm run verify:cache-security
+      - run: node scripts/verify-header-policy.mjs
       - run: ./node_modules/.bin/playwright install --with-deps chromium
       - run: node scripts/verify-engine-supervised.mjs chromium
         if: matrix.node-version == 24

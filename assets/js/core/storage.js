@@ -27,6 +27,7 @@ let storageOk;
 let memoryProgress = null;
 let progressReadError = null;
 let corruptRaw = null;
+let protectedProgressSlot = false;
 
 export function storageAvailable() {
   if (storageOk !== undefined) return storageOk;
@@ -272,7 +273,13 @@ export function getProgressRecovery() {
 function preserveCorruptRaw() {
   if (typeof corruptRaw !== 'string') return true;
   try {
-    if (!localStorage.getItem(CORRUPT_KEY)) {
+    const previous = localStorage.getItem(CORRUPT_KEY);
+    if (previous) {
+      // One recovery slot cannot safely hold two distinct unreadable records.
+      let previousRaw = previous;
+      try { previousRaw = JSON.parse(previous)?.raw ?? previous; } catch { /* legacy raw backup */ }
+      if (previousRaw !== corruptRaw) return false;
+    } else {
       localStorage.setItem(
         CORRUPT_KEY,
         JSON.stringify({ savedAt: new Date().toISOString(), raw: corruptRaw })
@@ -291,11 +298,24 @@ export function getProgress() {
   let raw = null;
   try {
     raw = localStorage.getItem(STORAGE_KEY);
+    protectedProgressSlot = false;
     progressReadError = null;
     if (!raw) return defaultProgress();
-    return migrateProgress(JSON.parse(raw));
+    const parsed = JSON.parse(raw);
+    if (Number(parsed?.version) > PROGRESS_VERSION) {
+      protectedProgressSlot = true;
+      corruptRaw = raw;
+      progressReadError = 'Saved progress uses a newer version. Back it up and reload an updated Kodingu before replacing it.';
+      return defaultProgress();
+    }
+    return migrateProgress(parsed);
   } catch (error) {
-    if (raw === null) return defaultProgress();
+    if (raw === null) {
+      protectedProgressSlot = true;
+      storageOk = false;
+      progressReadError = 'Saved progress could not be read. New work stays in this tab. Back up available progress and reload before replacing it.';
+      return defaultProgress();
+    }
     corruptRaw = raw;
     progressReadError = 'Saved progress could not be read. Export it to keep a copy, then reset progress.';
     console.warn('Kodingu: saved progress could not be read.', error);
@@ -303,9 +323,23 @@ export function getProgress() {
   }
 }
 
+// An unsuccessful read is not evidence of an empty slot. Recover automatic
+// writes only after a successful read proves that the protected slot is empty.
+function canWriteProgress() {
+  if (!protectedProgressSlot) return true;
+  try {
+    if (localStorage.getItem(STORAGE_KEY) !== null) return false;
+    protectedProgressSlot = false;
+    progressReadError = null;
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 export function saveProgress(progress) {
   memoryProgress = progress;
-  if (preserveCorruptRaw()) {
+  if (canWriteProgress() && preserveCorruptRaw()) {
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
       memoryProgress = null;
@@ -314,6 +348,9 @@ export function saveProgress(progress) {
       storageOk = false;
       console.warn('Kodingu: progress will stay in memory because local storage could not be written.', error);
     }
+  } else {
+    storageOk = false;
+    progressReadError ||= 'Saved progress could not be safely replaced. New work stays in this tab. Back up progress before reloading.';
   }
   window.dispatchEvent(new CustomEvent('kodingu:progress', { detail: progress }));
 }
@@ -333,6 +370,7 @@ export function resetProgress() {
   }
   memoryProgress = null;
   corruptRaw = null;
+  protectedProgressSlot = false;
   progressReadError = null;
   storageOk = undefined;
   window.dispatchEvent(new CustomEvent('kodingu:progress', { detail: defaultProgress() }));
@@ -389,6 +427,15 @@ export async function importProgressPayload(payload) {
   const certificateName = typeof profile.certificateName === 'string'
     ? profile.certificateName.trim().slice(0, 60)
     : '';
+  // A validated, explicitly requested restore may replace a readable slot,
+  // but must not silently replace a record whose current contents are unknown.
+  if (protectedProgressSlot) {
+    try { localStorage.getItem(STORAGE_KEY); } catch {
+      throw new Error('Saved progress could not be read. Reload before restoring this backup.');
+    }
+    protectedProgressSlot = false;
+    storageOk = undefined;
+  }
   if (storageAvailable()) {
     try {
       if (certificateName) localStorage.setItem(CERTIFICATE_NAME_KEY, certificateName);
