@@ -1,4 +1,6 @@
-const CACHE = 'kodingu-v67';
+const CACHE = 'kodingu-v68';
+const CACHE_BODY_TIMEOUT = 5000;
+const CACHE_FETCH_TIMEOUT = 15000;
 
 const SHELL = [
   'index.html',
@@ -166,9 +168,18 @@ async function cacheableResponse(response, url) {
   if (!eligibleResponse(response, url) || !response.body) return false;
   const reader = response.clone().body.getReader();
   let bytes = 0;
+  let timer;
+  const deadline = new Promise((resolve) => {
+    timer = setTimeout(() => resolve(null), CACHE_BODY_TIMEOUT);
+  });
   try {
     while (true) {
-      const { done, value } = await reader.read();
+      const chunk = await Promise.race([reader.read(), deadline]);
+      if (chunk === null) {
+        reader.cancel().catch(() => {});
+        return false;
+      }
+      const { done, value } = chunk;
       if (done) return true;
       bytes += value.byteLength;
       if (bytes > resourceBudget(url)) {
@@ -180,6 +191,7 @@ async function cacheableResponse(response, url) {
   } catch {
     return false;
   } finally {
+    clearTimeout(timer);
     reader.releaseLock();
   }
 }
@@ -207,7 +219,7 @@ function htmlFile(url) {
 async function cacheDirect(cache, input) {
   const url = canonicalUrl(input);
   if (!eligibleUrl(url)) throw new Error('Resource is not eligible for offline caching.');
-  const response = await fetch(url, { redirect: 'error', cache: 'reload' });
+  const response = await fetch(url, { redirect: 'error', cache: 'reload', signal: AbortSignal.timeout(CACHE_FETCH_TIMEOUT) });
   if (!await cacheableResponse(response, url)) throw new Error(`Response not eligible for ${url.pathname}`);
   await cache.put(input, response);
 }

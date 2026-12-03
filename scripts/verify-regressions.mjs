@@ -1101,9 +1101,68 @@ async function checkDraftRecovery(page, base, assert) {
   assert(true, 'HTML-25: the legacy video solution still passes all five checks');
 }
 
+async function checkProtectedProgress(page, base, assert) {
+  await page.goto(base + '/progress');
+  await page.locator('#data-status').waitFor({ state: 'attached' });
+  const result = await page.evaluate(async () => {
+    const app = await import(new URL('/assets/js/core/app.js', location.origin).href);
+    const key = 'kodingu.progress.v1';
+    const saved = JSON.stringify({ version: 2, completed: {
+      'html-01': { at: new Date().toISOString(), xp: 25 }
+    } });
+    localStorage.setItem(key, saved);
+    const read = Storage.prototype.getItem;
+    Storage.prototype.getItem = function (name) {
+      if (name === key) throw new DOMException('Read blocked', 'SecurityError');
+      return read.call(this, name);
+    };
+    try {
+      app.recordQuiz('css-01', true);
+    } finally {
+      Storage.prototype.getItem = read;
+    }
+    app.recordQuiz('js-01', true);
+    const protectedRead = localStorage.getItem(key) === saved &&
+      app.getProgress().quizzes['css-01']?.correct === true &&
+      app.getProgress().quizzes['js-01']?.correct === true &&
+      !app.storageAvailable() && Boolean(app.getProgressReadError());
+    localStorage.removeItem(key);
+    app.recordQuiz('html-02', true);
+    const recoveredEmpty = JSON.parse(localStorage.getItem(key)).quizzes['html-02']?.correct === true &&
+      app.storageAvailable();
+    const future = JSON.stringify({ version: 99, futureField: 'keep me' });
+    localStorage.setItem(key, future);
+    app.recordQuiz('html-03', true);
+    const futurePreserved = localStorage.getItem(key) === future &&
+      app.createProgressExport().recovery?.raw === future;
+    return { protectedRead, recoveredEmpty, futurePreserved };
+  });
+  assert(result.protectedRead, 'storage: failed reads never overwrite unknown nonempty progress');
+  assert(result.recoveredEmpty, 'storage: an empty slot can recover pending session progress');
+  assert(result.futurePreserved, 'storage: future schema records remain intact and exportable');
+}
+
+async function checkRecoveryCollision(page, base, assert) {
+  await page.goto(base + '/progress');
+  const result = await page.evaluate(async () => {
+    const app = await import(new URL('/assets/js/core/app.js', location.origin).href);
+    const key = 'kodingu.progress.v1';
+    const recoveryKey = 'kodingu.progress.corrupt.v1';
+    const older = JSON.stringify({ savedAt: null, raw: '{older' });
+    localStorage.setItem(recoveryKey, older);
+    localStorage.setItem(key, '{newer');
+    app.recordQuiz('html-01', true);
+    return localStorage.getItem(recoveryKey) === older &&
+      localStorage.getItem(key) === '{newer' &&
+      app.createProgressExport().recovery?.raw === '{newer' &&
+      !app.storageAvailable();
+  });
+  assert(result, 'storage: distinct corrupt records are not silently replaced');
+}
+
 export async function verifyRegressions(browser, base, assert) {
   const groups = [
-    checkEditor, checkCheckerFailure, checkStorage, checkPartialImport, checkMedia,
+    checkEditor, checkCheckerFailure, checkStorage, checkProtectedProgress, checkRecoveryCollision, checkPartialImport, checkMedia,
     checkProjectReviewIsolation, checkProjectsAndResume, checkResponsiveWorkspace, checkDraftRecovery, checkWorkspaceAccessibility,
     checkEditorHistory, checkEditorErgonomics, checkResetRecovery, checkWorkspaceBreakpoints
   ];
