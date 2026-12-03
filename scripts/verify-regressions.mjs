@@ -1160,9 +1160,120 @@ async function checkRecoveryCollision(page, base, assert) {
   assert(result, 'storage: distinct corrupt records are not silently replaced');
 }
 
+async function checkProgressRevisionConflict(page, base, assert) {
+  await page.goto(base + '/progress');
+  await page.locator('#header-stats').waitFor({ state: 'attached' });
+  const other = await page.context().newPage();
+  try {
+    await other.goto(base + '/progress');
+    await other.locator('#header-stats').waitFor({ state: 'attached' });
+    await other.evaluate(async () => {
+      const app = await import(new URL('/assets/js/core/app.js', location.origin).href);
+      app.completeLesson({ id: 'html-01' });
+    });
+    await page.waitForFunction(() => document.querySelector('#header-stats [data-stat="xp"]')?.textContent.includes('25'));
+    assert(true, 'progress: header totals refresh after another tab saves');
+    await page.evaluate(async () => {
+      const app = await import(new URL('/assets/js/core/app.js', location.origin).href);
+      const write = Storage.prototype.setItem;
+      Storage.prototype.setItem = function (key, value) {
+        if (key === 'kodingu.progress.v1') throw new DOMException('Full', 'QuotaExceededError');
+        return write.call(this, key, value);
+      };
+      try { app.recordQuiz('css-01', true); } finally { Storage.prototype.setItem = write; }
+    });
+    await other.evaluate(async () => {
+      const app = await import(new URL('/assets/js/core/app.js', location.origin).href);
+      app.completeLesson({ id: 'html-02' });
+    });
+    const result = await page.evaluate(async () => {
+      const app = await import(new URL('/assets/js/core/app.js', location.origin).href);
+      app.recordQuiz('js-01', true);
+      const stored = JSON.parse(localStorage.getItem('kodingu.progress.v1'));
+      const pending = app.createProgressExport().progress;
+      return {
+        stored: stored.xp === 50 && Boolean(stored.completed['html-02']) && !stored.quizzes['css-01'],
+        pending: pending.quizzes['css-01']?.correct === true && pending.quizzes['js-01']?.correct === true,
+        warning: app.getProgressReadError()?.includes('another tab') && !app.storageAvailable()
+      };
+    });
+    assert(result.stored && result.pending && result.warning, 'progress: pending memory never overwrites a newer tab revision');
+    await other.evaluate(async () => {
+      const app = await import(new URL('/assets/js/core/app.js', location.origin).href);
+      app.resetProgress();
+    });
+    const deletion = await page.evaluate(async () => {
+      const app = await import(new URL('/assets/js/core/app.js', location.origin).href);
+      app.recordQuiz('html-03', true);
+      return localStorage.getItem('kodingu.progress.v1') === null &&
+        app.createProgressExport().progress.quizzes['html-03']?.correct === true;
+    });
+    assert(deletion, 'progress: pending memory does not resurrect a record deleted by another tab');
+  } finally {
+    await other.close();
+  }
+}
+
+async function checkRestoreCommitOrder(page, base, assert) {
+  await page.goto(base + '/progress');
+  const result = await page.evaluate(async () => {
+    const app = await import(new URL('/assets/js/core/app.js', location.origin).href);
+    const key = 'kodingu.progress.v1';
+    const nameKey = 'kodingu.certificate.name';
+    const recoveryKey = 'kodingu.progress.corrupt.v1';
+    app.completeLesson({ id: 'html-01' });
+    localStorage.setItem(nameKey, 'Original');
+    const recovery = JSON.stringify({ savedAt: null, raw: '{old record' });
+    localStorage.setItem(recoveryKey, recovery);
+    const backup = { format: 'kodingu-progress', version: 2, progress: {}, profile: { certificateName: 'Restored' } };
+    const before = app.readProgressRevision();
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (name, value) {
+      if (name === key) throw new DOMException('Full', 'QuotaExceededError');
+      return write.call(this, name, value);
+    };
+    let failed = false;
+    try { await app.importProgressPayload(backup); } catch { failed = true; }
+    finally { Storage.prototype.setItem = write; }
+    const unchanged = failed && localStorage.getItem(key) === before.progress &&
+      localStorage.getItem(nameKey) === 'Original' && localStorage.getItem(recoveryKey) === recovery &&
+      app.getProgress().xp === 25;
+    localStorage.setItem(nameKey, 'Other tab');
+    let staleRejected = false;
+    try { await app.importProgressPayload(backup, { expectedRevision: before }); } catch { staleRejected = true; }
+    const stalePreserved = staleRejected && localStorage.getItem(key) === before.progress && localStorage.getItem(nameKey) === 'Other tab';
+    Storage.prototype.setItem = function (name, value) {
+      if (name === nameKey) throw new DOMException('Full', 'QuotaExceededError');
+      return write.call(this, name, value);
+    };
+    let restored;
+    try { restored = await app.importProgressPayload(backup); } finally { Storage.prototype.setItem = write; }
+    const partial = restored.restoreWarning?.includes('certificate name') &&
+      JSON.parse(localStorage.getItem(key)).xp === 0 && localStorage.getItem(nameKey) === 'Other tab' &&
+      localStorage.getItem(recoveryKey) === recovery;
+    return { unchanged, stalePreserved, partial };
+  });
+  assert(result.unchanged, 'restore: failed progress write leaves prior progress, profile and recovery intact');
+  assert(result.stalePreserved, 'restore: changed revision rejects a stale confirmation');
+  assert(result.partial, 'restore: failed certificate write reports partial success and preserves recovery');
+}
+
+async function checkInvalidProgressRecord(page, base, assert) {
+  await page.goto(base + '/progress');
+  const result = await page.evaluate(async () => {
+    const app = await import(new URL('/assets/js/core/app.js', location.origin).href);
+    localStorage.setItem('kodingu.progress.v1', '[]');
+    app.recordQuiz('html-01', true);
+    const backup = app.createProgressExport();
+    return backup.recovery?.raw === '[]' && backup.progress.quizzes['html-01']?.correct === true;
+  });
+  assert(result, 'storage: non-object JSON is preserved as unreadable recovery');
+}
+
 export async function verifyRegressions(browser, base, assert) {
   const groups = [
-    checkEditor, checkCheckerFailure, checkStorage, checkProtectedProgress, checkRecoveryCollision, checkPartialImport, checkMedia,
+    checkEditor, checkCheckerFailure, checkStorage, checkProtectedProgress, checkRecoveryCollision,
+    checkProgressRevisionConflict, checkRestoreCommitOrder, checkInvalidProgressRecord, checkPartialImport, checkMedia,
     checkProjectReviewIsolation, checkProjectsAndResume, checkResponsiveWorkspace, checkDraftRecovery, checkWorkspaceAccessibility,
     checkEditorHistory, checkEditorErgonomics, checkResetRecovery, checkWorkspaceBreakpoints
   ];

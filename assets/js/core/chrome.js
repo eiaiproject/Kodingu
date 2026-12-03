@@ -330,9 +330,11 @@ export function renderHeader() {
     if (!storedTheme()) applyTheme();
   });
   window.addEventListener('storage', (event) => {
-    if (event.key !== THEME_KEY) return;
-    themeOverride = undefined;
-    applyTheme();
+    if (event.key === THEME_KEY || event.key === null) {
+      themeOverride = undefined;
+      applyTheme();
+    }
+    if (event.key === null || event.key.startsWith('kodingu.')) refreshHeaderStats();
   });
 
   wireHeaderNav(mount.querySelector('#site-nav'), mount.querySelector('#nav-toggle'));

@@ -19,6 +19,7 @@ import {
   MAX_IMPORT_BYTES,
   pluralize,
   progressBar,
+  readProgressRevision,
   resetProgress,
   setPageTitle,
   storageAvailable,
@@ -391,6 +392,13 @@ async function importProgress(file) {
     return;
   }
 
+  let expectedRevision;
+  try {
+    expectedRevision = readProgressRevision();
+  } catch (error) {
+    setDataStatus(error.message, true);
+    return;
+  }
   const { progress, profile, recovery } = createProgressExport();
   if (hasLearningData(progress, profile, recovery)) {
     const confirmed = await confirmAction({
@@ -398,9 +406,11 @@ async function importProgress(file) {
       body: `
         <p>This replaces the progress, quiz answers, project checklists, certificate name, history, and activity in this browser with the file you chose.</p>
         <p>Your lesson, challenge, and project code drafts are not in the backup and will stay as they are.</p>
+        <p>Back up the current progress first if you want to keep it. Close other Kodingu tabs before restoring.</p>
         <p>If the file is not a Kodingu backup, nothing changes.</p>
       `,
       confirmLabel: 'Restore backup',
+      backup: true,
       returnFocus: importButton
     });
     if (!confirmed) {
@@ -411,11 +421,16 @@ async function importProgress(file) {
   }
 
   try {
-    const progress = await importProgressPayload(payload);
+    const restored = await importProgressPayload(payload, { expectedRevision });
     renderAll();
     renderDataNote();
-    setDataStatus(`Restored ${progress.xp} XP and ${Object.keys(progress.completed).length} finished lessons.`);
-    toast('Backup restored.');
+    if (restored.restoreWarning) {
+      setDataStatus(restored.restoreWarning, true);
+      toast('Progress restored with a warning.');
+    } else {
+      setDataStatus(`Restored ${restored.xp} XP and ${Object.keys(restored.completed).length} finished lessons.`);
+      toast('Backup restored.');
+    }
   } catch (error) {
     setDataStatus(error.message || 'That file could not be restored.', true);
     toast('Restore failed.');
@@ -482,4 +497,5 @@ function refreshFromStorage(event) {
 }
 
 window.addEventListener('storage', refreshFromStorage);
+window.addEventListener('kodingu:progress', () => refreshFromStorage());
 window.addEventListener('pageshow', () => refreshFromStorage());
