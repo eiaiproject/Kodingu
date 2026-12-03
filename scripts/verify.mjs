@@ -1715,7 +1715,7 @@ async function checkProgressTotals(page, base) {
     JSON.stringify(progressPage)
   );
   assert(
-    progressPage.dataLabels.join('|') === 'Back up progress|Restore backup|Delete learning data',
+    progressPage.dataLabels.join('|') === 'Back up progress|Restore backup|Download recovery records|Back up drafts|Restore drafts|Delete learning data',
     'progress: data controls use backup and delete language',
     progressPage.dataLabels.join('|')
   );
