@@ -1270,10 +1270,113 @@ async function checkInvalidProgressRecord(page, base, assert) {
   assert(result, 'storage: non-object JSON is preserved as unreadable recovery');
 }
 
+async function checkStorageClosure(page, base, assert) {
+  await page.goto(base + '/progress');
+  const result = await page.evaluate(async () => {
+    const app = await import(new URL('/assets/js/core/app.js', location.origin).href);
+    const key = 'kodingu.progress.v1';
+    const recoveryKey = 'kodingu.progress.corrupt.v1';
+    const draftKey = 'kodingu.draft.html-01';
+    const second = 'kodingu.challengeDraft.extra-html-01';
+    const third = 'kodingu.projectDraft.project-recipe';
+    localStorage.setItem(draftKey, '<script>throw Error("not executed")</script>');
+    localStorage.setItem(second, '');
+    localStorage.setItem(third, '<main>Project</main>');
+    const backup = app.createDraftExport();
+    const roundtrip = backup.drafts.length === 3 && backup.drafts.some(({ key, source }) => key === second && source === '');
+    localStorage.setItem(draftKey, 'different');
+    localStorage.removeItem(second);
+    localStorage.removeItem(third);
+    const write = Storage.prototype.setItem;
+    Storage.prototype.setItem = function (name, value) {
+      if (name === third) throw new DOMException('Full', 'QuotaExceededError');
+      return write.call(this, name, value);
+    };
+    let restored;
+    try { restored = app.importDraftPayload(backup); } finally { Storage.prototype.setItem = write; }
+    const partial = restored.restored === 1 && restored.conflicts === 1 && restored.failed === 1 &&
+      localStorage.getItem(draftKey) === 'different' && localStorage.getItem(second) === '';
+    let invalid = false;
+    try { app.importDraftPayload({ ...backup, drafts: [...backup.drafts, { key, source: 'bad' }] }); }
+    catch { invalid = true; }
+    const validation = invalid && localStorage.getItem(key) === null && localStorage.getItem(third) === null;
+    localStorage.setItem(key, JSON.stringify({ version: 0, xp: 100 }));
+    const before = localStorage.getItem(key);
+    const legacy = app.getProgress().xp === 100;
+    app.recordQuiz('html-01', true);
+    const canonical = legacy && app.getProgress().xp === 0 && app.createRecoveryExport().records[0]?.raw === before;
+    localStorage.setItem(recoveryKey, '{old recovery');
+    localStorage.setItem(key, '{new recovery');
+    const recovery = app.createRecoveryExport().records.map(({ raw }) => raw);
+    const both = recovery.includes('{old recovery') && recovery.includes('{new recovery');
+    const revision = app.readDeletionRevision();
+    localStorage.setItem(draftKey, 'newer');
+    const stale = !app.resetProgress({ expectedRevision: revision }) && localStorage.getItem(draftKey) === 'newer';
+    const remove = Storage.prototype.removeItem;
+    Storage.prototype.removeItem = function (name) {
+      if (name === draftKey) throw new DOMException('Blocked', 'SecurityError');
+      return remove.call(this, name);
+    };
+    let deletion;
+    try { deletion = !app.resetProgress() && app.getDeletionWarning()?.includes('Some learning data') &&
+      localStorage.getItem(second) === null && localStorage.getItem(key) === '{new recovery'; }
+    finally { Storage.prototype.removeItem = remove; }
+    return { roundtrip, partial, validation, canonical, both, stale, deletion };
+  });
+  for (const [name, pass] of Object.entries(result)) assert(pass, 'storage closure: ' + name);
+}
+
+async function checkCrossTabRestoreReview(page, base, assert) {
+  await page.goto(base + '/project?project=project-recipe');
+  const other = await page.context().newPage();
+  try {
+    await other.goto(base + '/progress');
+    await page.locator('#project-editor').fill('<main>Review this source</main>');
+    await runSeries(await page.locator('.checklist input').all(), (input) => input.check());
+    assert(await page.locator('#finish-project').isEnabled(), 'review boundary: original local review is ready');
+    await other.evaluate(async () => {
+      const app = await import(new URL('/assets/js/core/app.js', location.origin).href);
+      await app.importProgressPayload({ format: 'kodingu-progress', version: 2, progress: {} });
+    });
+    await page.waitForFunction(() => document.querySelector('#finish-project')?.disabled &&
+      !document.querySelector('.checklist input:checked'));
+    assert(true, 'review boundary: restore in another tab invalidates the unfinished review');
+  } finally { await other.close(); }
+}
+
+async function checkBackupDownloads(page, base, assert) {
+  await page.goto(base + '/progress');
+  await page.evaluate(() => {
+    localStorage.setItem('kodingu.draft.html-01', '');
+    localStorage.setItem('kodingu.progress.v1', '{' + 'x'.repeat(1024 * 1024));
+    localStorage.setItem('kodingu.progress.corrupt.v1', '{older');
+  });
+  await page.reload();
+  const progressDownload = page.waitForEvent('download');
+  await page.locator('#export-progress').click();
+  const progressText = await readFile(await (await progressDownload).path(), 'utf8');
+  assert(Buffer.byteLength(progressText) <= 1024 * 1024 && !JSON.parse(progressText).recovery,
+    'backup: oversized recovery does not make progress backup unrestorable');
+  const recoveryDownload = page.waitForEvent('download');
+  await page.locator('#export-recovery').click();
+  const evidence = JSON.parse(await readFile(await (await recoveryDownload).path(), 'utf8'));
+  assert(evidence.records.length === 2 && evidence.records.some(({ raw }) => raw === '{older'),
+    'backup: separate evidence download keeps both raw recovery records');
+  const draftDownload = page.waitForEvent('download');
+  await page.locator('#export-drafts').click();
+  const drafts = await readFile(await (await draftDownload).path(), 'utf8');
+  await page.evaluate(() => localStorage.removeItem('kodingu.draft.html-01'));
+  await page.locator('#draft-file').setInputFiles({ name: 'drafts.json', mimeType: 'application/json', buffer: Buffer.from(drafts) });
+  await page.locator('#data-status').filter({ hasText: '1 restored' }).waitFor();
+  assert(await page.evaluate(() => localStorage.getItem('kodingu.draft.html-01') === ''),
+    'backup: saved empty draft survives UI download and restore');
+}
+
 export async function verifyRegressions(browser, base, assert) {
   const groups = [
     checkEditor, checkCheckerFailure, checkStorage, checkProtectedProgress, checkRecoveryCollision,
     checkProgressRevisionConflict, checkRestoreCommitOrder, checkInvalidProgressRecord, checkPartialImport, checkMedia,
+    checkStorageClosure, checkCrossTabRestoreReview, checkBackupDownloads,
     checkProjectReviewIsolation, checkProjectsAndResume, checkResponsiveWorkspace, checkDraftRecovery, checkWorkspaceAccessibility,
     checkEditorHistory, checkEditorErgonomics, checkResetRecovery, checkWorkspaceBreakpoints
   ];
