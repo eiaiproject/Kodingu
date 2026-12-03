@@ -1,4 +1,5 @@
 import { readFile } from 'node:fs/promises';
+import { createServer } from 'node:http';
 import { fileURLToPath } from 'node:url';
 import { courses, getAllLessons } from '../assets/js/data/data.js';
 import { startServer } from './dev-server.mjs';
@@ -1372,6 +1373,84 @@ async function checkBackupDownloads(page, base, assert) {
     'backup: saved empty draft survives UI download and restore');
 }
 
+async function checkWorkerLifecycle(browser, assert) {
+  // A dedicated same-origin fixture with an observer outside the controlled
+  // scope lets us inspect a waiting worker without keeping it waiting.
+  const source = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
+  const version = Number(source.match(/const CACHE = 'kodingu-v(\d+)'/)[1]);
+  let servedVersion = version;
+  let broken = false;
+  const types = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+  const server = createServer((request, response) => {
+    const path = new URL(request.url, 'http://localhost').pathname;
+    if (path === '/sw.js') {
+      response.writeHead(200, { 'Content-Type': 'text/javascript', 'Cache-Control': 'no-store' });
+      response.end(source.replace(/const CACHE = 'kodingu-v\d+'/,
+        `const CACHE = 'kodingu-v${servedVersion}'`));
+      return;
+    }
+    const ext = /\.[a-z0-9]+$/.exec(path)?.[0];
+    const type = broken && path === '/offline' ? 'text/javascript' : types[ext] || 'text/html';
+    response.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'max-age=0' });
+    response.end(type === 'text/html' ? '<!doctype html><title>Lifecycle fixture</title>' : 'fixture');
+  });
+  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  const context = await browser.newContext();
+  try {
+    const observer = await context.newPage();
+    await observer.goto(base + '/observer');
+    await observer.evaluate(() => navigator.serviceWorker.register('/sw.js', { scope: '/controlled/' }));
+    await observer.waitForFunction(async () =>
+      (await navigator.serviceWorker.getRegistration('/controlled/'))?.active?.state === 'activated');
+    const first = await context.newPage();
+    const second = await context.newPage();
+    await Promise.all([first.goto(base + '/controlled/one'), second.goto(base + '/controlled/two')]);
+    await first.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+    await second.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+
+    servedVersion = version + 1;
+    broken = true;
+    await observer.evaluate(async () => {
+      const registration = await navigator.serviceWorker.getRegistration('/controlled/');
+      await registration.update();
+    });
+    await observer.waitForFunction(async (next) => {
+      const registration = await navigator.serviceWorker.getRegistration('/controlled/');
+      return !registration?.installing && !registration?.waiting && !(await caches.keys()).includes(next);
+    }, `kodingu-v${version + 1}`);
+    assert(await observer.evaluate(async (name) => (await caches.keys()).includes(name), `kodingu-v${version}`),
+      'worker lifecycle: a failed update keeps the previous active cache');
+
+    servedVersion = version + 2;
+    broken = false;
+    await observer.evaluate(async () => {
+      const registration = await navigator.serviceWorker.getRegistration('/controlled/');
+      await registration.update();
+    });
+    await observer.waitForFunction(async () =>
+      (await navigator.serviceWorker.getRegistration('/controlled/'))?.waiting?.state === 'installed');
+    const names = await observer.evaluate(() => caches.keys());
+    assert(names.includes(`kodingu-v${version}`) && names.includes(`kodingu-v${version + 2}`),
+      'worker lifecycle: a complete update waits while old tabs remain controlled');
+    await first.close();
+    assert(await observer.evaluate(async () =>
+      (await navigator.serviceWorker.getRegistration('/controlled/'))?.waiting?.state === 'installed'),
+      'worker lifecycle: closing one of two tabs does not force activation');
+    await second.close();
+    await observer.waitForFunction(async ({ old, next }) => {
+      const registration = await navigator.serviceWorker.getRegistration('/controlled/');
+      const keys = await caches.keys();
+      return registration?.active?.state === 'activated' && !registration.waiting &&
+        keys.includes(next) && !keys.includes(old);
+    }, { old: `kodingu-v${version}`, next: `kodingu-v${version + 2}` });
+    assert(true, 'worker lifecycle: after both tabs close the complete update activates and retires the old cache');
+  } finally {
+    await context.close();
+    await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
+  }
+}
+
 export async function verifyRegressions(browser, base, assert) {
   const groups = [
     checkEditor, checkCheckerFailure, checkStorage, checkProtectedProgress, checkRecoveryCollision,
@@ -1394,4 +1473,5 @@ export async function verifyRegressions(browser, base, assert) {
   await checkNavigation(browser, base, assert);
   await checkRedirectedOffline(browser, assert);
   await checkCurriculumUpgrade(browser, base, assert);
+  await checkWorkerLifecycle(browser, assert);
 }
