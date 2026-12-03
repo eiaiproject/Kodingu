@@ -422,6 +422,9 @@ async function checkCurriculumUpgrade(browser, base, assert) {
     assert(dimensions.every((width, index) => width === [720, 480, 960][index]),
       'html-24: all supplied URLs decode at their expected intrinsic widths', JSON.stringify(dimensions));
     await previewSolution(page, base, 'html-24');
+    // Online responses now precede the background cache write.
+    await page.waitForFunction(async (paths) =>
+      (await Promise.all(paths.map((path) => caches.match('/' + path)))).every(Boolean), assets);
     await context.setOffline(true);
     const frame = await previewSolution(page, base, 'html-24');
     const image = await frame.locator('img').evaluate(async (node) => {
@@ -541,6 +544,9 @@ async function checkRedirectedOffline(browser, assert) {
     await openLesson(page, server.url, 'html-01');
     assert((await page.locator('#lesson-title').textContent()).includes(lessonById.get('html-01').title),
       'offline: the migrated reading and interactive lesson both open without a connection');
+    await page.goto(server.url + '/lesson?course=html&lesson=html-99');
+    await page.getByRole('heading', { name: 'You are offline.' }).waitFor();
+    assert(true, 'offline: an unknown lesson query does not reuse the cached lesson shell');
     await page.goto(server.url + '/lessons/missing/deeper');
     await page.getByRole('link', { name: 'Open the catalog' }).click();
     await page.getByRole('heading', { level: 1, name: 'One language at a time.' }).waitFor();
