@@ -300,6 +300,10 @@ function markProgressConflict() {
   progressReadError = 'Saved progress changed in another tab. New work stays in this tab. Back up this tab and the saved progress separately before reloading.';
 }
 
+function hasFutureProgressVersion(record) {
+  return Number(record?.version) > PROGRESS_VERSION;
+}
+
 function parseProgressRecord(raw) {
   const parsed = JSON.parse(raw);
   if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
@@ -327,7 +331,7 @@ export function getProgress() {
     progressReadError = null;
     if (raw === null) return defaultProgress();
     const parsed = parseProgressRecord(raw);
-    if (Number(parsed?.version) > PROGRESS_VERSION) {
+    if (hasFutureProgressVersion(parsed)) {
       protectedProgressSlot = true;
       corruptRaw = raw;
       progressReadError = 'Saved progress uses a newer version. Back it up and reload an updated Kodingu before replacing it.';
@@ -458,7 +462,7 @@ function preserveRestoreRecovery(raw) {
   if (raw === null) return;
   try {
     const parsed = parseProgressRecord(raw);
-    if (!(Number(parsed.version) > PROGRESS_VERSION)) return;
+    if (!hasFutureProgressVersion(parsed)) return;
   } catch {
     // Invalid JSON and non-object records also need recovery.
   }
