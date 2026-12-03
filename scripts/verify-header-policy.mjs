@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { inspectHeaders } from './verify-production-headers.mjs';
 
 const source = await readFile(new URL('../_headers', import.meta.url), 'utf8');
-const policies = [...source.matchAll(/^  Content-Security-Policy: (.+)$/gm)].map((match) => match[1]);
+const policies = [...source.matchAll(/^ {2}Content-Security-Policy: (.+)$/gm)].map((match) => match[1]);
 assert.equal(policies.length, 2);
 const fixture = (csp, overrides = {}) => new Response(null, { headers: {
   'content-security-policy': csp,
