@@ -1461,17 +1461,18 @@ async function checkUnitStorageFallback(page) {
       throw new DOMException('QuotaExceededError');
     };
     try {
-      app.saveProgress({ ...app.getProgress(), xp: 99 });
+      app.completeLesson({ id: 'html-02' });
     } catch (error) {
       threw = true;
     } finally {
       Storage.prototype.setItem = originalSetItem;
     }
     localStorage.removeItem('kodingu.progress.v1');
-    return { threw, xp: app.getProgress().xp };
+    const progress = app.getProgress();
+    return { threw, xp: progress.xp, lessonXp: progress.completed['html-02']?.xp };
   });
   assert(
-    !storageFallback.threw && storageFallback.xp === 99,
+    !storageFallback.threw && storageFallback.xp === 50 && storageFallback.lessonXp === 25,
     `progress: a failed storage write keeps progress in memory (found ${JSON.stringify(storageFallback)})`
   );
   await page.evaluate(() => localStorage.removeItem('kodingu.progress.v1'));
