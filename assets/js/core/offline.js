@@ -28,7 +28,9 @@ export async function probeCachedPaths(paths) {
     if (typeof name !== 'string' || !CACHE_NAME.test(name)) return missing;
     const results = await Promise.all([...new Set(paths)].map(async (path) => {
       const response = await caches.match(path, { cacheName: name });
-      return response?.ok && !response.redirected ? path : null;
+      const mime = (response?.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
+      const accepted = path.endsWith('.js') ? ['text/javascript', 'application/javascript'] : ['text/html'];
+      return response?.status === 200 && !response.redirected && accepted.includes(mime) ? path : null;
     }));
     if (navigator.serviceWorker.controller !== worker) return missing;
     return { supported: true, cached: results.filter(Boolean) };
