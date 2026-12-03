@@ -14,6 +14,7 @@ const DRAFT_PREFIXES = [
 export const PROGRESS_FORMAT = 'kodingu-progress';
 export const PROGRESS_VERSION = 2;
 export const MAX_IMPORT_BYTES = 1024 * 1024;
+export const MAX_DRAFT_BACKUP_BYTES = 16 * 1024 * 1024;
 export const CERTIFICATE_NAME_KEY = 'kodingu.certificate.name';
 
 const ALL_LESSONS = courses.flatMap((course) => getAllLessons(course));
@@ -30,6 +31,9 @@ let corruptRaw = null;
 let protectedProgressSlot = false;
 // Undefined means the slot has not been read successfully; null means empty.
 let observedProgressRaw;
+let revisionConflict = false;
+let deletionWarning = null;
+let reviewBoundary;
 
 export function storageAvailable() {
   if (storageOk !== undefined) return storageOk;
@@ -246,14 +250,12 @@ export function getProgressReadError() {
   return progressReadError;
 }
 
-function recoveryRecord() {
-  if (typeof corruptRaw === 'string') {
-    return { savedAt: null, raw: corruptRaw };
-  }
+function storedRecoveryRecord() {
   try {
     const stored = localStorage.getItem(CORRUPT_KEY);
-    if (!stored) return null;
-    const parsed = JSON.parse(stored);
+    if (stored === null) return null;
+    let parsed;
+    try { parsed = JSON.parse(stored); } catch { return { savedAt: null, raw: stored }; }
     if (parsed && typeof parsed === 'object' && typeof parsed.raw === 'string') {
       return {
         savedAt: typeof parsed.savedAt === 'string' ? parsed.savedAt : null,
@@ -268,6 +270,17 @@ function recoveryRecord() {
   }
 }
 
+function recoveryRecord() {
+  return typeof corruptRaw === 'string' ? { savedAt: null, raw: corruptRaw } : storedRecoveryRecord();
+}
+
+export function createRecoveryExport() {
+  getProgress();
+  const records = [recoveryRecord(), storedRecoveryRecord()].filter(Boolean);
+  return { format: 'kodingu-recovery', version: 1,
+    records: records.filter((record, index) => records.findIndex((other) => other.raw === record.raw) === index) };
+}
+
 export function getProgressRecovery() {
   return recoveryRecord();
 }
@@ -276,7 +289,7 @@ function preserveCorruptRaw() {
   if (typeof corruptRaw !== 'string') return true;
   try {
     const previous = localStorage.getItem(CORRUPT_KEY);
-    if (previous) {
+    if (previous !== null) {
       // One recovery slot cannot safely hold two distinct unreadable records.
       let previousRaw = previous;
       try { previousRaw = JSON.parse(previous)?.raw ?? previous; } catch { /* legacy raw backup */ }
@@ -296,6 +309,7 @@ function preserveCorruptRaw() {
 }
 
 function markProgressConflict() {
+  revisionConflict = true;
   storageOk = false;
   progressReadError = 'Saved progress changed in another tab. New work stays in this tab. Back up this tab and the saved progress separately before reloading.';
 }
@@ -312,22 +326,50 @@ function parseProgressRecord(raw) {
   return parsed;
 }
 
+// Review epochs are local envelope metadata, not portable progress.
+function reviewEpoch(raw) {
+  try {
+    const epoch = JSON.parse(raw)?.reviewEpoch;
+    return typeof epoch === 'string' ? epoch : null;
+  } catch { return null; }
+}
+
+function observeReviewBoundary(raw) {
+  if (reviewBoundary !== undefined &&
+      (reviewEpoch(reviewBoundary) !== reviewEpoch(raw) || (reviewBoundary !== null && raw === null))) {
+    projectReviews.clear();
+  }
+  reviewBoundary = raw;
+}
+
+function serializeProgress(progress, epoch = reviewEpoch(observedProgressRaw)) {
+  return JSON.stringify(epoch ? { ...progress, reviewEpoch: epoch } : progress);
+}
+
+function checkMemoryProgressRevision() {
+  if (protectedProgressSlot || observedProgressRaw === undefined) return;
+  try {
+    const current = localStorage.getItem(STORAGE_KEY);
+    observeReviewBoundary(current);
+    if (current !== observedProgressRaw) markProgressConflict();
+  } catch {
+    // Keep the in-memory work and existing warning when reads fail again.
+  }
+}
+
 export function getProgress() {
   if (memoryProgress) {
-    if (!protectedProgressSlot && observedProgressRaw !== undefined) {
-      try {
-        if (localStorage.getItem(STORAGE_KEY) !== observedProgressRaw) markProgressConflict();
-      } catch {
-        // Keep the in-memory work and existing warning when reads fail again.
-      }
-    }
+    checkMemoryProgressRevision();
     return memoryProgress;
   }
   let raw = null;
   try {
     raw = localStorage.getItem(STORAGE_KEY);
     observedProgressRaw = raw;
+    observeReviewBoundary(raw);
+    revisionConflict = false;
     protectedProgressSlot = false;
+    corruptRaw = null;
     progressReadError = null;
     if (raw === null) return defaultProgress();
     const parsed = parseProgressRecord(raw);
@@ -337,7 +379,12 @@ export function getProgress() {
       progressReadError = 'Saved progress uses a newer version. Back it up and reload an updated Kodingu before replacing it.';
       return defaultProgress();
     }
-    return migrateProgress(parsed);
+    const progress = migrateProgress(parsed);
+    if (progress.xp !== completionXp(progress)) {
+      corruptRaw = raw;
+      progressReadError = 'Legacy XP includes an unverified total. The original record will be kept as recovery; new saves use completed work.';
+    }
+    return progress;
   } catch (error) {
     if (raw === null) {
       observedProgressRaw = undefined;
@@ -357,6 +404,7 @@ export function getProgress() {
 // work from a failed write must not overwrite a newer revision or resurrect a
 // record deleted by another tab. Only initially unknown slots can adopt empty.
 function canWriteProgress() {
+  if (revisionConflict) return false;
   try {
     const current = localStorage.getItem(STORAGE_KEY);
     if (protectedProgressSlot || observedProgressRaw === undefined) {
@@ -379,9 +427,11 @@ export function saveProgress(progress) {
   memoryProgress = progress;
   if (canWriteProgress() && preserveCorruptRaw()) {
     try {
-      const raw = JSON.stringify(progress);
+      progress.xp = completionXp(progress);
+      const raw = serializeProgress(progress);
       localStorage.setItem(STORAGE_KEY, raw);
       observedProgressRaw = raw;
+      observeReviewBoundary(raw);
       memoryProgress = null;
       storageOk = true;
       progressReadError = null;
@@ -397,28 +447,104 @@ export function saveProgress(progress) {
   window.dispatchEvent(new CustomEvent('kodingu:progress', { detail: progress }));
 }
 
-export function resetProgress() {
+function draftKeys() {
+  const keys = [];
+  for (let index = 0; index < localStorage.length; index += 1) {
+    const key = localStorage.key(index);
+    if (key && DRAFT_PREFIXES.some((prefix) => key.startsWith(prefix))) keys.push(key);
+  }
+  return keys.sort((first, second) => first.localeCompare(second));
+}
+
+export function readDeletionRevision() {
+  return [...draftKeys(), CERTIFICATE_NAME_KEY, CORRUPT_KEY, LAST_LESSON_KEY, STORAGE_KEY]
+    .map((key) => [key, localStorage.getItem(key)]);
+}
+
+export function getDeletionWarning() {
+  return deletionWarning;
+}
+
+export function resetProgress({ expectedRevision = null } = {}) {
+  deletionWarning = null;
+  let removed = 0;
   try {
-    const keys = [CERTIFICATE_NAME_KEY, CORRUPT_KEY, LAST_LESSON_KEY];
-    for (let index = 0; index < localStorage.length; index += 1) {
-      const key = localStorage.key(index);
-      if (key && DRAFT_PREFIXES.some((prefix) => key.startsWith(prefix))) keys.push(key);
+    const revision = readDeletionRevision();
+    if (expectedRevision && JSON.stringify(expectedRevision) !== JSON.stringify(revision)) {
+      deletionWarning = 'Delete could not finish. Learning data changed while the confirmation was open. Review it and try again.';
+      return false;
     }
-    for (const key of keys) localStorage.removeItem(key);
-    localStorage.removeItem(STORAGE_KEY);
+    for (const [key, value] of revision) {
+      if (localStorage.getItem(key) !== value) throw new Error('Learning data changed.');
+      if (value === null) continue;
+      localStorage.removeItem(key);
+      removed += 1;
+    }
   } catch (error) {
+    deletionWarning = removed
+      ? 'Delete could not finish. Some learning data was already removed; back up what remains and retry.'
+      : 'Delete could not finish. Check browser storage permissions and try again.';
+    projectReviews.clear();
     console.warn('Kodingu: the saved progress could not be removed.', error);
     return false;
   }
   memoryProgress = null;
   corruptRaw = null;
   protectedProgressSlot = false;
+  revisionConflict = false;
   observedProgressRaw = null;
+  observeReviewBoundary(null);
   progressReadError = null;
   storageOk = undefined;
   projectReviews.clear();
   window.dispatchEvent(new CustomEvent('kodingu:progress', { detail: defaultProgress() }));
   return true;
+}
+
+function validDraftKey(key) {
+  return typeof key === 'string' && DRAFT_PREFIXES.some((prefix) =>
+    key.startsWith(prefix) && safeKey(key.slice(prefix.length)));
+}
+
+function validateDraftBackup(payload) {
+  if (payload?.format !== 'kodingu-drafts' || payload.version !== 1 ||
+      !Array.isArray(payload.drafts)) throw new Error('Choose a Kodingu draft backup.');
+  const seen = new Set();
+  for (const draft of payload.drafts) {
+    if (!draft || !validDraftKey(draft.key) || typeof draft.source !== 'string' || seen.has(draft.key)) {
+      throw new Error('The draft backup contains an invalid or duplicate entry.');
+    }
+    seen.add(draft.key);
+  }
+  if (new Blob([JSON.stringify(payload)]).size > MAX_DRAFT_BACKUP_BYTES) {
+    throw new Error('The draft backup exceeds the 16 MiB limit. Download individual code files instead.');
+  }
+}
+
+export function createDraftExport() {
+  const payload = {
+    format: 'kodingu-drafts', version: 1, exportedAt: new Date().toISOString(),
+    drafts: draftKeys().map((key) => ({ key, source: localStorage.getItem(key) }))
+  };
+  validateDraftBackup(payload);
+  return payload;
+}
+
+export function importDraftPayload(payload) {
+  validateDraftBackup(payload);
+  const result = { restored: 0, unchanged: 0, conflicts: 0, failed: 0 };
+  for (const { key, source } of payload.drafts) {
+    try {
+      const current = localStorage.getItem(key);
+      if (current === source) result.unchanged += 1;
+      else if (current !== null) result.conflicts += 1;
+      else {
+        localStorage.setItem(key, source);
+        result.restored += 1;
+      }
+    } catch { result.failed += 1; }
+  }
+  return result;
 }
 
 export function createProgressExport() {
@@ -500,16 +626,18 @@ export async function importProgressPayload(payload, { expectedRevision = null }
   preserveRestoreRecovery(revision.progress);
   // Commit progress first. A failed progress write must not modify the profile,
   // clear recovery, replace pending memory work, or report a successful restore.
-  const raw = JSON.stringify(progress);
+  const raw = serializeProgress(progress, Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'));
   try {
     localStorage.setItem(STORAGE_KEY, raw);
   } catch {
     throw new Error('Progress could not be restored to browser storage. Your previous progress and certificate name were not replaced.');
   }
   observedProgressRaw = raw;
+  observeReviewBoundary(raw);
   memoryProgress = null;
   corruptRaw = null;
   protectedProgressSlot = false;
+  revisionConflict = false;
   progressReadError = null;
   storageOk = true;
   projectReviews.clear();
@@ -626,6 +754,13 @@ export function completeChallenge(candidate) {
 // Exact source identity is session-local. Unfinished reviews must be repeated
 // after reload; legacy check arrays cannot establish which source was tested.
 const projectReviews = new Map();
+
+window.addEventListener('storage', (event) => {
+  if (event.key !== STORAGE_KEY && event.key !== null) return;
+  const next = event.key === null ? null : event.newValue;
+  if (event.key === null || next === null || reviewEpoch(event.oldValue) !== reviewEpoch(next)) projectReviews.clear();
+  if (memoryProgress && !protectedProgressSlot && observedProgressRaw !== undefined && next !== observedProgressRaw) markProgressConflict();
+});
 
 export function getProjectChecks(project, source) {
   const progress = getProgress();

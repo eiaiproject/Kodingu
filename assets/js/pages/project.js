@@ -343,6 +343,10 @@ function wireWorkspace(savedDraft) {
     updateChecklistState();
   });
 
+  window.addEventListener('storage', (event) => {
+    if (event.key === null || event.key === 'kodingu.progress.v1') updateChecklistState();
+  });
+
   // Restored project scripts are never executed until the learner asks for it.
   if (savedDraft === null) {
     void workspace.runPreview();

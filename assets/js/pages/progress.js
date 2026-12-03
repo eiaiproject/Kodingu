@@ -2,6 +2,12 @@ import { courses, getAllLessons, getCourse } from '../data/course-index.js';
 import { projects } from '../data/data-projects.js';
 import {
   createProgressExport,
+  createDraftExport,
+  createRecoveryExport,
+  getDeletionWarning,
+  importDraftPayload,
+  MAX_DRAFT_BACKUP_BYTES,
+  readDeletionRevision,
   currentStreak,
   escapeHtml,
   formatFullDate,
@@ -296,6 +302,8 @@ function renderDataNote() {
     setDataStatus('An older saved record could not be read. A backup keeps its raw text under recovery.raw.');
   }
   note.querySelector('#storage-warning').hidden = storageAvailable();
+  const recoveryButton = document.querySelector('#export-recovery');
+  if (recoveryButton) recoveryButton.hidden = !createRecoveryExport().records.length;
 }
 
 function setDataStatus(message, isError = false) {
@@ -305,22 +313,66 @@ function setDataStatus(message, isError = false) {
   status.classList.toggle('is-error', isError);
 }
 
-function exportProgress() {
-  const payload = createProgressExport();
-  const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+function downloadJson(payload, filename) {
+  const blob = new Blob([JSON.stringify(payload)], { type: 'application/json' });
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.href = url;
-  link.download = `kodingu-progress-${payload.exportedAt.slice(0, 10)}.json`;
+  link.download = filename;
   document.body.append(link);
   link.click();
   link.remove();
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  setDataStatus(
-    payload.recovery
-      ? 'Backup downloaded with the unreadable record under recovery.raw. Code drafts are not included.'
-      : 'Backup downloaded. Code drafts are not included.'
-  );
+}
+
+function exportProgress() {
+  try {
+    const payload = createProgressExport();
+    const recovery = createRecoveryExport();
+    let separateRecovery = recovery.records.length > 1;
+    if (new Blob([JSON.stringify(payload)]).size > MAX_IMPORT_BYTES) {
+      delete payload.recovery;
+      separateRecovery = true;
+    }
+    if (new Blob([JSON.stringify(payload)]).size > MAX_IMPORT_BYTES) {
+      throw new Error('Progress is too large for a restorable backup. Download recovery evidence before changing saved data.');
+    }
+    downloadJson(payload, `kodingu-progress-${payload.exportedAt.slice(0, 10)}.json`);
+    let status = 'Backup downloaded. Code drafts are not included.';
+    if (separateRecovery) {
+      status = 'Progress backup downloaded. Use Download recovery records to keep all separate recovery evidence. Code drafts are not included.';
+    } else if (payload.recovery) {
+      status = 'Backup downloaded with the unreadable record under recovery.raw. Code drafts are not included.';
+    }
+    setDataStatus(status);
+    return true;
+  } catch (error) {
+    setDataStatus(error.message || 'The backup could not be downloaded.', true);
+    return false;
+  }
+}
+
+function exportDrafts() {
+  try {
+    const payload = createDraftExport();
+    downloadJson(payload, `kodingu-drafts-${payload.exportedAt.slice(0, 10)}.json`);
+    setDataStatus(`Backup downloaded: ${payload.drafts.length} saved code drafts. Unsaved editor text is not included.`);
+  } catch (error) {
+    setDataStatus(error.message || 'Saved drafts could not be backed up.', true);
+  }
+}
+
+async function importDrafts(file) {
+  try {
+    if (file.size > MAX_DRAFT_BACKUP_BYTES) throw new Error('That draft backup exceeds 16 MiB.');
+    const payload = JSON.parse(await file.text());
+    const result = importDraftPayload(payload);
+    setDataStatus(`Draft restore: ${result.restored} restored, ${result.unchanged} unchanged, ${result.conflicts} conflicting drafts kept, ${result.failed} failed. Keep the backup file for conflicts or failures.`,
+      Boolean(result.conflicts || result.failed));
+    renderAll();
+  } catch (error) {
+    setDataStatus(error.message || 'That draft backup could not be restored.', true);
+  }
 }
 
 function hasLearningData(progress, profile, recovery) {
@@ -454,14 +506,36 @@ importFile?.addEventListener('change', () => {
   if (file) void importProgress(file);
 });
 
+document.querySelector('#export-drafts')?.addEventListener('click', exportDrafts);
+document.querySelector('#export-recovery')?.addEventListener('click', () => {
+  try {
+    downloadJson(createRecoveryExport(), 'kodingu-recovery.json');
+    setDataStatus('Recovery evidence downloaded. This file is not a restorable backup.');
+  } catch (error) { setDataStatus(error.message || 'Recovery evidence could not be downloaded.', true); }
+});
+const draftFile = document.querySelector('#draft-file');
+document.querySelector('#import-drafts')?.addEventListener('click', () => draftFile?.click());
+draftFile?.addEventListener('change', () => {
+  const file = draftFile.files?.[0];
+  draftFile.value = '';
+  if (file) void importDrafts(file);
+});
+
 const resetButton = document.querySelector('#reset-progress');
 resetButton?.addEventListener('click', async () => {
+  let expectedRevision;
+  try {
+    expectedRevision = readDeletionRevision();
+  } catch {
+    setDataStatus('Delete could not finish. Saved learning data could not be read.', true);
+    return;
+  }
   const confirmed = await confirmAction({
     title: 'Delete learning data?',
     body: `
       <p>This deletes the progress, XP, streak, quiz answers, project checklists, history, activity, and certificate name stored in this browser.</p>
       <p>It also deletes any saved lesson, challenge, and project code drafts and your last lesson visit.</p>
-      <p>This cannot be undone. Back up progress first if you want a copy. A backup does not include code drafts. Preferences and offline content remain. Close other Kodingu tabs first.</p>
+      <p>This cannot be undone. Back up progress first if you want a copy. A progress backup does not include code drafts. Cancel and use Back up drafts to save them first. Preferences and offline content remain. Close other Kodingu tabs first.</p>
     `,
     confirmLabel: 'Delete learning data',
     backup: true,
@@ -473,21 +547,20 @@ resetButton?.addEventListener('click', async () => {
     return;
   }
 
-  const cleared = resetProgress();
+  const cleared = resetProgress({ expectedRevision });
   renderAll();
   renderDataNote();
   if (cleared) {
     setDataStatus('');
     toast('Progress, drafts, and certificate name cleared.');
   } else {
-    setDataStatus('Delete could not finish. Check browser storage permissions and try again.', true);
+    setDataStatus(getDeletionWarning() || 'Delete could not finish.', true);
   }
 });
 
 const backupFirst = document.querySelector('#confirm-backup');
 backupFirst?.addEventListener('click', () => {
-  exportProgress();
-  backupFirst.textContent = 'Backup downloaded';
+  if (exportProgress()) backupFirst.textContent = 'Backup downloaded';
 });
 
 function refreshFromStorage(event) {
