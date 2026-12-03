@@ -346,17 +346,20 @@ function serializeProgress(progress, epoch = reviewEpoch(observedProgressRaw)) {
   return JSON.stringify(epoch ? { ...progress, reviewEpoch: epoch } : progress);
 }
 
+function checkMemoryProgressRevision() {
+  if (protectedProgressSlot || observedProgressRaw === undefined) return;
+  try {
+    const current = localStorage.getItem(STORAGE_KEY);
+    observeReviewBoundary(current);
+    if (current !== observedProgressRaw) markProgressConflict();
+  } catch {
+    // Keep the in-memory work and existing warning when reads fail again.
+  }
+}
+
 export function getProgress() {
   if (memoryProgress) {
-    if (!protectedProgressSlot && observedProgressRaw !== undefined) {
-      try {
-        const current = localStorage.getItem(STORAGE_KEY);
-        observeReviewBoundary(current);
-        if (current !== observedProgressRaw) markProgressConflict();
-      } catch {
-        // Keep the in-memory work and existing warning when reads fail again.
-      }
-    }
+    checkMemoryProgressRevision();
     return memoryProgress;
   }
   let raw = null;
@@ -450,7 +453,7 @@ function draftKeys() {
     const key = localStorage.key(index);
     if (key && DRAFT_PREFIXES.some((prefix) => key.startsWith(prefix))) keys.push(key);
   }
-  return keys.sort();
+  return keys.sort((first, second) => first.localeCompare(second));
 }
 
 export function readDeletionRevision() {
@@ -504,7 +507,7 @@ function validDraftKey(key) {
 }
 
 function validateDraftBackup(payload) {
-  if (!payload || payload.format !== 'kodingu-drafts' || payload.version !== 1 ||
+  if (payload?.format !== 'kodingu-drafts' || payload.version !== 1 ||
       !Array.isArray(payload.drafts)) throw new Error('Choose a Kodingu draft backup.');
   const seen = new Set();
   for (const draft of payload.drafts) {

@@ -338,11 +338,13 @@ function exportProgress() {
       throw new Error('Progress is too large for a restorable backup. Download recovery evidence before changing saved data.');
     }
     downloadJson(payload, `kodingu-progress-${payload.exportedAt.slice(0, 10)}.json`);
-    setDataStatus(separateRecovery
-      ? 'Progress backup downloaded. Use Download recovery records to keep all separate recovery evidence. Code drafts are not included.'
-      : payload.recovery
-        ? 'Backup downloaded with the unreadable record under recovery.raw. Code drafts are not included.'
-        : 'Backup downloaded. Code drafts are not included.');
+    let status = 'Backup downloaded. Code drafts are not included.';
+    if (separateRecovery) {
+      status = 'Progress backup downloaded. Use Download recovery records to keep all separate recovery evidence. Code drafts are not included.';
+    } else if (payload.recovery) {
+      status = 'Backup downloaded with the unreadable record under recovery.raw. Code drafts are not included.';
+    }
+    setDataStatus(status);
     return true;
   } catch (error) {
     setDataStatus(error.message || 'The backup could not be downloaded.', true);

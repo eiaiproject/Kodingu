@@ -1307,8 +1307,8 @@ async function checkStorageClosure(page, base, assert) {
     const canonical = legacy && app.getProgress().xp === 0 && app.createRecoveryExport().records[0]?.raw === before;
     localStorage.setItem(recoveryKey, '{old recovery');
     localStorage.setItem(key, '{new recovery');
-    const recovery = app.createRecoveryExport().records.map(({ raw }) => raw);
-    const both = recovery.includes('{old recovery') && recovery.includes('{new recovery');
+    const recovery = new Set(app.createRecoveryExport().records.map(({ raw }) => raw));
+    const both = recovery.has('{old recovery') && recovery.has('{new recovery');
     const revision = app.readDeletionRevision();
     localStorage.setItem(draftKey, 'newer');
     const stale = !app.resetProgress({ expectedRevision: revision }) && localStorage.getItem(draftKey) === 'newer';
