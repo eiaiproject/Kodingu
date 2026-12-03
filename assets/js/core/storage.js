@@ -28,6 +28,8 @@ let memoryProgress = null;
 let progressReadError = null;
 let corruptRaw = null;
 let protectedProgressSlot = false;
+// Undefined means the slot has not been read successfully; null means empty.
+let observedProgressRaw;
 
 export function storageAvailable() {
   if (storageOk !== undefined) return storageOk;
@@ -293,16 +295,43 @@ function preserveCorruptRaw() {
   }
 }
 
+function markProgressConflict() {
+  storageOk = false;
+  progressReadError = 'Saved progress changed in another tab. New work stays in this tab. Back up this tab and the saved progress separately before reloading.';
+}
+
+function hasFutureProgressVersion(record) {
+  return Number(record?.version) > PROGRESS_VERSION;
+}
+
+function parseProgressRecord(raw) {
+  const parsed = JSON.parse(raw);
+  if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    throw new Error('Saved progress is not an object.');
+  }
+  return parsed;
+}
+
 export function getProgress() {
-  if (memoryProgress) return memoryProgress;
+  if (memoryProgress) {
+    if (!protectedProgressSlot && observedProgressRaw !== undefined) {
+      try {
+        if (localStorage.getItem(STORAGE_KEY) !== observedProgressRaw) markProgressConflict();
+      } catch {
+        // Keep the in-memory work and existing warning when reads fail again.
+      }
+    }
+    return memoryProgress;
+  }
   let raw = null;
   try {
     raw = localStorage.getItem(STORAGE_KEY);
+    observedProgressRaw = raw;
     protectedProgressSlot = false;
     progressReadError = null;
-    if (!raw) return defaultProgress();
-    const parsed = JSON.parse(raw);
-    if (Number(parsed?.version) > PROGRESS_VERSION) {
+    if (raw === null) return defaultProgress();
+    const parsed = parseProgressRecord(raw);
+    if (hasFutureProgressVersion(parsed)) {
       protectedProgressSlot = true;
       corruptRaw = raw;
       progressReadError = 'Saved progress uses a newer version. Back it up and reload an updated Kodingu before replacing it.';
@@ -311,6 +340,7 @@ export function getProgress() {
     return migrateProgress(parsed);
   } catch (error) {
     if (raw === null) {
+      observedProgressRaw = undefined;
       protectedProgressSlot = true;
       storageOk = false;
       progressReadError = 'Saved progress could not be read. New work stays in this tab. Back up available progress and reload before replacing it.';
@@ -323,14 +353,22 @@ export function getProgress() {
   }
 }
 
-// An unsuccessful read is not evidence of an empty slot. Recover automatic
-// writes only after a successful read proves that the protected slot is empty.
+// Optimistic revision guard, not an atomic cross-tab transaction. In-memory
+// work from a failed write must not overwrite a newer revision or resurrect a
+// record deleted by another tab. Only initially unknown slots can adopt empty.
 function canWriteProgress() {
-  if (!protectedProgressSlot) return true;
   try {
-    if (localStorage.getItem(STORAGE_KEY) !== null) return false;
-    protectedProgressSlot = false;
-    progressReadError = null;
+    const current = localStorage.getItem(STORAGE_KEY);
+    if (protectedProgressSlot || observedProgressRaw === undefined) {
+      if (current !== null) return false;
+      protectedProgressSlot = false;
+      observedProgressRaw = null;
+      return true;
+    }
+    if (current !== observedProgressRaw) {
+      markProgressConflict();
+      return false;
+    }
     return true;
   } catch {
     return false;
@@ -341,11 +379,15 @@ export function saveProgress(progress) {
   memoryProgress = progress;
   if (canWriteProgress() && preserveCorruptRaw()) {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      const raw = JSON.stringify(progress);
+      localStorage.setItem(STORAGE_KEY, raw);
+      observedProgressRaw = raw;
       memoryProgress = null;
       storageOk = true;
+      progressReadError = null;
     } catch (error) {
       storageOk = false;
+      progressReadError ||= 'New progress could not be saved. Back up this tab before leaving or reloading.';
       console.warn('Kodingu: progress will stay in memory because local storage could not be written.', error);
     }
   } else {
@@ -371,8 +413,10 @@ export function resetProgress() {
   memoryProgress = null;
   corruptRaw = null;
   protectedProgressSlot = false;
+  observedProgressRaw = null;
   progressReadError = null;
   storageOk = undefined;
+  projectReviews.clear();
   window.dispatchEvent(new CustomEvent('kodingu:progress', { detail: defaultProgress() }));
   return true;
 }
@@ -396,7 +440,39 @@ export function createProgressExport() {
   };
 }
 
-export async function importProgressPayload(payload) {
+// Capture all three persisted records before the confirmation dialog. Keep
+// raw values local; never include them in errors or diagnostic messages.
+export function readProgressRevision() {
+  try {
+    return {
+      progress: localStorage.getItem(STORAGE_KEY),
+      profile: localStorage.getItem(CERTIFICATE_NAME_KEY),
+      recovery: localStorage.getItem(CORRUPT_KEY)
+    };
+  } catch {
+    throw new Error('Saved learning data could not be read. Reload before restoring a backup.');
+  }
+}
+
+function sameProgressRevision(first, second) {
+  return first.progress === second.progress && first.profile === second.profile && first.recovery === second.recovery;
+}
+
+function preserveRestoreRecovery(raw) {
+  if (raw === null) return;
+  try {
+    const parsed = parseProgressRecord(raw);
+    if (!hasFutureProgressVersion(parsed)) return;
+  } catch {
+    // Invalid JSON and non-object records also need recovery.
+  }
+  corruptRaw = raw;
+  if (!preserveCorruptRaw()) {
+    throw new Error('The unreadable record could not be preserved. Back up available records before replacing progress.');
+  }
+}
+
+export async function importProgressPayload(payload, { expectedRevision = null } = {}) {
   if (!payload || typeof payload !== 'object' || payload.format !== PROGRESS_FORMAT) {
     throw new Error('This file is not a Kodingu progress export.');
   }
@@ -407,19 +483,9 @@ export async function importProgressPayload(payload) {
     throw new Error('This export does not include a progress object.');
   }
 
-  const [{ extraChallenges }, { projects }] = await Promise.all([
-    import('../data/data-challenges.js'),
-    import('../data/data-projects.js')
-  ]);
   const progress = migrateProgress(
     { ...payload.progress, version: payload.version },
-    {
-      strict: true,
-      catalogs: {
-        challenges: new Map(extraChallenges.map((item) => [item.id, item])),
-        projects: new Map(projects.map((item) => [item.id, item]))
-      }
-    }
+    { strict: true }
   );
   // An export cannot invent XP: totals come from the work that survived validation.
   progress.xp = completionXp(progress);
@@ -427,28 +493,38 @@ export async function importProgressPayload(payload) {
   const certificateName = typeof profile.certificateName === 'string'
     ? profile.certificateName.trim().slice(0, 60)
     : '';
-  // A validated, explicitly requested restore may replace a readable slot,
-  // but must not silently replace a record whose current contents are unknown.
-  if (protectedProgressSlot) {
-    try { localStorage.getItem(STORAGE_KEY); } catch {
-      throw new Error('Saved progress could not be read. Reload before restoring this backup.');
-    }
-    protectedProgressSlot = false;
-    storageOk = undefined;
+  const revision = readProgressRevision();
+  if (expectedRevision && !sameProgressRevision(expectedRevision, revision)) {
+    throw new Error('Saved learning data changed while the restore was open. Review the current data and try again.');
   }
-  if (storageAvailable()) {
-    try {
-      if (certificateName) localStorage.setItem(CERTIFICATE_NAME_KEY, certificateName);
-      else localStorage.removeItem(CERTIFICATE_NAME_KEY);
-      localStorage.removeItem(CORRUPT_KEY);
-      corruptRaw = null;
-    } catch (error) {
-      // The progress import still succeeds when the name cannot be stored.
-    }
+  preserveRestoreRecovery(revision.progress);
+  // Commit progress first. A failed progress write must not modify the profile,
+  // clear recovery, replace pending memory work, or report a successful restore.
+  const raw = JSON.stringify(progress);
+  try {
+    localStorage.setItem(STORAGE_KEY, raw);
+  } catch {
+    throw new Error('Progress could not be restored to browser storage. Your previous progress and certificate name were not replaced.');
   }
+  observedProgressRaw = raw;
+  memoryProgress = null;
+  corruptRaw = null;
+  protectedProgressSlot = false;
   progressReadError = null;
-  saveProgress(progress);
-  return progress;
+  storageOk = true;
+  projectReviews.clear();
+
+  // Separate localStorage keys cannot be committed atomically. Report a
+  // partial restore explicitly rather than claiming the certificate was saved.
+  let restoreWarning;
+  try {
+    if (certificateName) localStorage.setItem(CERTIFICATE_NAME_KEY, certificateName);
+    else localStorage.removeItem(CERTIFICATE_NAME_KEY);
+  } catch {
+    restoreWarning = 'Progress restored, but the certificate name could not be saved. Check the name before printing a certificate.';
+  }
+  window.dispatchEvent(new CustomEvent('kodingu:progress', { detail: progress }));
+  return restoreWarning ? { ...progress, restoreWarning } : progress;
 }
 
 export function dayKey(date = new Date()) {
@@ -636,7 +712,7 @@ export function recordQuiz(lessonId, correct) {
 }
 
 export function recordActivity(type, lessonId) {
-  if (!lessonId || (type !== 'visit' && type !== 'check')) return;
+  if (!LESSON_BY_ID.has(lessonId) || (type !== 'visit' && type !== 'check')) return;
   const progress = getProgress();
   const today = dayKey();
   const activity = Array.isArray(progress.activity) ? progress.activity : [];
