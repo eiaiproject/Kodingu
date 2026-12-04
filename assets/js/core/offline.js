@@ -1,6 +1,7 @@
 const CACHE_NAME = /^kodingu-v\d+$/;
+const REPAIR_TIMEOUT = 60000;
 
-function activeCacheName(worker) {
+function workerRequest(worker, type, wait = 1200) {
   return new Promise((resolve) => {
     const channel = new MessageChannel();
     const finish = (name) => {
@@ -8,10 +9,10 @@ function activeCacheName(worker) {
       channel.port1.close();
       resolve(name);
     };
-    const timeout = setTimeout(() => finish(null), 1200);
+    const timeout = setTimeout(() => finish(null), wait);
     channel.port1.onmessage = ({ data }) => finish(data);
     try {
-      worker.postMessage({ type: 'offline-cache-name' }, [channel.port2]);
+      worker.postMessage({ type }, [channel.port2]);
     } catch {
       channel.port2.close();
       finish(null);
@@ -24,12 +25,14 @@ export async function probeCachedPaths(paths) {
   const worker = navigator.serviceWorker?.controller;
   if (typeof caches === 'undefined' || !worker) return missing;
   try {
-    const name = await activeCacheName(worker);
+    const name = await workerRequest(worker, 'offline-cache-name');
     if (typeof name !== 'string' || !CACHE_NAME.test(name)) return missing;
     const results = await Promise.all([...new Set(paths)].map(async (path) => {
       const response = await caches.match(path, { cacheName: name });
       const mime = (response?.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
-      const accepted = path.endsWith('.js') ? ['text/javascript', 'application/javascript'] : ['text/html'];
+      const accepted = path.endsWith('.js') ? ['text/javascript', 'application/javascript'] :
+        path.endsWith('.css') ? ['text/css'] :
+          path.endsWith('.woff2') ? ['font/woff2', 'application/font-woff2'] : ['text/html'];
       return response?.status === 200 && !response.redirected && accepted.includes(mime) ? path : null;
     }));
     if (navigator.serviceWorker.controller !== worker) return missing;
@@ -41,4 +44,12 @@ export async function probeCachedPaths(paths) {
 
 export function offlineReadingPaths(lesson) {
   return [`/lessons/${lesson}.html`, `/lessons/${lesson}`];
+}
+
+export async function repairOfflineCache() {
+  const worker = navigator.serviceWorker?.controller;
+  if (!worker) return null;
+  const result = await workerRequest(worker, 'offline-repair', REPAIR_TIMEOUT);
+  return navigator.serviceWorker.controller === worker && result?.type === 'offline-repair-result'
+    ? result : null;
 }
