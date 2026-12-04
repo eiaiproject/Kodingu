@@ -717,16 +717,16 @@ self.addEventListener('message', (event) => {
         if (await cache.match(url.href)) return;
         await trackWrite(identity, async () => {
           if (await cache.match(url.href)) return;
-        // A controlled navigation may have cached the equivalent .html
-        // alias before the document's load message reached the worker.
-        if (resourceType(url).includes('text/html')) {
-          const alias = await cache.match(htmlFile(url) + url.search) || await cache.match(canonicalUrl(url));
-          if (alias && eligibleResponse(alias, url)) {
-            const copy = alias.redirected ? new Response(alias.body, { status: alias.status, headers: alias.headers }) : alias;
-            await boundedPut(cache, new Request(url), copy);
-            return;
+          // A controlled navigation may have cached the equivalent .html
+          // alias before the document's load message reached the worker.
+          if (resourceType(url).includes('text/html')) {
+            const alias = await cache.match(htmlFile(url) + url.search) || await cache.match(canonicalUrl(url));
+            if (alias && await cacheableResponse(alias, url)) {
+              const copy = alias.redirected ? new Response(alias.body, { status: alias.status, headers: alias.headers }) : alias;
+              await boundedPut(cache, new Request(url), copy);
+              return;
+            }
           }
-        }
           await cacheDirect(cache, url.href);
         });
       })
@@ -788,6 +788,7 @@ async function networkFirst(request, schedule) {
     scheduleCache(cache, request, response, schedule);
     return response;
   } catch (error) {
+    if (request.signal.aborted) throw error;
     const cached = await navigationFallback(cache, request);
     if (cached) return cached;
     throw error;
@@ -808,6 +809,7 @@ async function networkFirstAsset(request, schedule) {
     scheduleCache(cache, request, response, schedule);
     return response;
   } catch (error) {
+    if (request.signal.aborted) throw error;
     const cached = await matchCache(cache, request);
     if (cached) return cached;
     throw error;
