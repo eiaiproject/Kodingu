@@ -1521,6 +1521,12 @@ export async function checkOfflineRepair(browser, base, assert) {
       const active = await caches.open(names.find((name) => /^kodingu-v\d+$/.test(name)));
       await active.delete('/assets/js/core/diagram.js');
     }, key);
+    const missing = await page.evaluate(async () => {
+      const { probeCachedPaths } = await import('/assets/js/core/offline.js');
+      return probeCachedPaths(['/assets/js/core/diagram.js', '/assets/css/app.css']);
+    });
+    assert(missing.supported && missing.cached.includes('/assets/css/app.css') && !missing.cached.includes('/assets/js/core/diagram.js'),
+      'offline readiness: missing modules are not reported as saved');
     await page.locator('#offline-repair').click();
     await page.locator('#offline-repair-status').filter({ hasText: 'Required offline resources are available' }).waitFor({ timeout: 60000 });
     assert(await page.evaluate(async (key) =>
