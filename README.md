@@ -312,7 +312,7 @@ Report security issues privately using [SECURITY.md](SECURITY.md).
 
 **A generated file is out of date.** Run `npm run course-index`, `npm run pages`, and `npm run sitemap` in that order, then rerun `npm run verify`.
 
-**The browser serves an old shell after a change.** A new service worker waits for existing controlled Kodingu tabs to close. Save work, close all Kodingu tabs, and reopen the site. Every deployment that changes the shell, including a rollback, needs a new cache version. The cache retains the required shell and up to 192 visited/runtime entries; browser storage can still be evicted. Unvisited lessons and evicted resources may need a connection. Do not clear site data without backing up progress and drafts.
+**The browser serves an old shell after a change.** A new service worker waits for existing controlled Kodingu tabs to close. Save work, close all Kodingu tabs, and reopen the site. Every deployment that changes the shell, including a rollback, needs a new cache version. The cache retains the required shell and at most 192 runtime entries, subject to a conservative 192 MiB runtime reservation budget. The service worker checks release fingerprints before storing executable or document content. On the offline page, **Repair saved pages** can refill missing resources from the same release without clearing learning data. Browser storage can still be evicted. Unvisited lessons and evicted resources may need a connection. Do not clear site data without backing up progress and drafts.
 
 **A lesson check fails unexpectedly.** Confirm the draft is the current source, the quiz is correct, and the check is not interrupted. Use the checks panel to distinguish a failed criterion from a runtime interruption.
 
