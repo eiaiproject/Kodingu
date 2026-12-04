@@ -44,9 +44,39 @@
     window.addEventListener('load', () => {
       navigator.serviceWorker
         .register('/sw.js')
-        .then(async () => {
-          const registration = await navigator.serviceWorker.ready;
-          registration.active?.postMessage({ type: 'cache-page', url: window.location.href });
+        .then((registration) => {
+          // Keep an empty live region mounted before announcing a waiting
+          // update. Never move focus, reload, or force worker activation.
+          const notice = document.createElement('div');
+          notice.className = 'shell';
+          notice.id = 'worker-update-status';
+          notice.setAttribute('role', 'status');
+          notice.setAttribute('aria-live', 'polite');
+          notice.setAttribute('aria-atomic', 'true');
+          const header = document.querySelector('.site-header');
+          if (header) header.after(notice);
+          else document.body.prepend(notice);
+          const announce = () => {
+            const text = registration.waiting && navigator.serviceWorker.controller
+              ? 'A Kodingu update is ready. Save your work, close all Kodingu tabs, then reopen the site.'
+              : '';
+            if (notice.textContent !== text) notice.textContent = text;
+          };
+          const watch = () => {
+            registration.installing?.addEventListener('statechange', announce);
+            announce();
+          };
+          registration.addEventListener('updatefound', watch);
+          navigator.serviceWorker.addEventListener('controllerchange', announce);
+          window.addEventListener('pageshow', announce);
+          window.addEventListener('focus', announce);
+          watch();
+          const cachePage = () => navigator.serviceWorker.controller?.postMessage({
+            type: 'cache-page', url: window.location.href
+          });
+          navigator.serviceWorker.addEventListener('controllerchange', cachePage);
+          navigator.serviceWorker.ready.then(cachePage).catch(() => {});
+          cachePage();
         })
         .catch((error) => {
           // Offline support is optional; the page still works online.
