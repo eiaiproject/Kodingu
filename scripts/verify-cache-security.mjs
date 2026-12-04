@@ -172,6 +172,18 @@ await stalledEvent.background;
 assert.deepEqual(writes, [], 'stalled body is not cached');
 streamController.close();
 await stalled.arrayBuffer();
+let failingController;
+const truncated = new Response(new ReadableStream({ start(controller) { failingController = controller; } }), {
+  headers: { 'content-type': 'text/javascript' }
+});
+writes.length = 0;
+globalThis.fetch = async () => truncated;
+const interrupted = fetchEvent(new Request(moduleUrl));
+assert.equal(await interrupted.response, truncated);
+failingController.error(new Error('connection dropped during response body'));
+await assert.rejects(truncated.arrayBuffer());
+await interrupted.background;
+assert.deepEqual(writes, [], 'interrupted response body is never cached');
 
 // Network errors and 5xx may use only current eligible cached resources.
 globalThis.fetch = async () => new Response('server error', { status: 503 });
@@ -182,9 +194,21 @@ globalThis.fetch = async () => new Response('gone', { status: 404 });
 const gone = fetchEvent(new Request(moduleUrl));
 assert.equal((await gone.response).status, 404, 'do not hide a definitive 4xx');
 await gone.background;
+for (const status of [401, 403, 429]) {
+  globalThis.fetch = async () => new Response('definitive response', { status });
+  const event = fetchEvent(new Request(moduleUrl));
+  assert.equal((await event.response).status, status, 'do not hide HTTP ' + status);
+  await event.background;
+}
 globalThis.fetch = async (_request, { signal }) => new Promise((_, reject) => {
-  signal.addEventListener('abort', () => reject(signal.reason), { once: true });
+  if (signal.aborted) reject(signal.reason);
+  else signal.addEventListener('abort', () => reject(signal.reason), { once: true });
 });
+const abort = new AbortController();
+abort.abort();
+const cancelled = fetchEvent(new Request(moduleUrl, { signal: abort.signal }));
+await assert.rejects(cancelled.response, { name: 'AbortError' });
+await cancelled.background;
 const timed = fetchEvent(new Request(moduleUrl));
 assert.equal(await (await timed.response).text(), 'const x = 1;', 'header timeout falls back to current cache');
 await timed.background;
