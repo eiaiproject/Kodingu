@@ -1,7 +1,7 @@
 import { restrictedPreviewMarkup } from '../core/inert-document.js';
 import { buildCssDocument, buildPreviewDocument, escapeHtml, icon, toast } from '../core/app.js';
 import { cssValue, evaluateProbe, textContrast, textOf } from '../data/data-helpers.js';
-import { wireEditorHistory } from './editor-history.js';
+import { isEditorComposing, wireEditorHistory } from './editor-history.js';
 import { preflightError, runJavaScriptLesson } from './js-runner.js';
 
 export function renderScriptError(mount, error) {
@@ -381,7 +381,8 @@ export function workspaceMarkup({
           <div class="editor-shell">
             <div class="editor-gutter" data-editor-gutter aria-hidden="true"></div>
             <label class="sr-only" for="${editorId}">${escapeHtml(editorLabel)}</label>
-            <textarea class="editor-code" id="${editorId}" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off">${escapeHtml(value)}</textarea>
+            <span class="sr-only" id="${editorId}-keyboard-help">Tab moves to the next control. Control or Command plus Enter runs the preview.${showCheck ? ' Add Shift to check the code.' : ''} Keyboard shortcuts are listed in More.</span>
+            <textarea class="editor-code" id="${editorId}" aria-describedby="${editorId}-keyboard-help" spellcheck="false" autocomplete="off" autocapitalize="off" wrap="off">${escapeHtml(value)}</textarea>
           </div>
           <output class="editor-error" id="${errorId}" hidden></output>
         </section>
@@ -420,7 +421,7 @@ export function workspaceMarkup({
           ${previewNote ? `<p class="preview-note">${escapeHtml(previewNote)}</p>` : ''}
           <output class="editor-error" data-preview-error hidden></output>
           <details class="preview-note" data-run-console hidden><summary>Console output</summary><pre data-console-lines></pre></details>
-          <div class="preview-stage" data-preview-stage aria-label="Preview viewport">
+          <div class="preview-stage" data-preview-stage role="region" aria-label="Preview viewport">
             <div class="preview-viewport" data-preview-viewport data-width="full">
               <iframe id="${frameId}" title="${escapeHtml(frameTitle)}" sandbox="${frameSandbox}" ${frameAllow ? `allow="${escapeHtml(frameAllow)}"` : ''}></iframe>
             </div>
@@ -430,7 +431,7 @@ export function workspaceMarkup({
 
         ${showChecks ? `
         <section class="ws-pane ws-checks" id="${panelId('checks')}" aria-labelledby="${titleId('checks')}" data-ws-title="${titleId('checks')}" data-ws-panel="checks">
-          <div class="checks-head"><span class="ws-pane-title" id="${titleId('checks')}" tabindex="-1">Checks</span><span id="checks-summary" aria-live="polite">Not run</span></div>
+          <div class="checks-head"><span class="ws-pane-title" id="${titleId('checks')}" tabindex="-1">Checks</span><span id="checks-summary" role="status" aria-live="polite" aria-atomic="true">Not run</span></div>
           <p class="checks-guidance" data-check-guidance>Choose Check code to test this draft.</p>
           <output class="editor-error" data-check-error hidden></output>
           <button class="button button-secondary button-small check-retry" type="button" data-check-retry hidden>Try check again</button>
@@ -641,7 +642,11 @@ function createCheckRunner({
   const checkError = root?.querySelector('[data-check-error]');
   const retryButton = root?.querySelector('[data-check-retry]');
   const setRetryVisible = (visible) => {
-    if (retryButton) retryButton.hidden = !visible;
+    if (!retryButton) return;
+    if (!visible && document.activeElement === retryButton) {
+      root.querySelector('.ws-checks .ws-pane-title')?.focus({ preventScroll: true });
+    }
+    retryButton.hidden = !visible;
   };
   let lastCheckedValue = null;
   let checkSequence = 0;
@@ -734,6 +739,9 @@ function createCheckRunner({
 
 function updateCheckPending({ checkButton, runButton, pending }) {
   if (checkButton) {
+    if (pending && document.activeElement === checkButton) {
+      checkButton.closest('[data-workspace]')?.querySelector('.ws-checks .ws-pane-title')?.focus({ preventScroll: true });
+    }
     checkButton.disabled = pending;
     if (pending) checkButton.setAttribute('aria-busy', 'true');
     else checkButton.removeAttribute('aria-busy');
@@ -898,7 +906,11 @@ function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, o
       root.append(link);
       link.click();
       link.remove();
-      button.closest('.editor-menu')?.removeAttribute('open');
+      const menu = button.closest('.editor-menu');
+      if (menu) {
+        menu.removeAttribute('open');
+        menu.querySelector('summary')?.focus();
+      }
       window.setTimeout(() => URL.revokeObjectURL(url), 1000);
       toast(`Downloaded ${filename}.`);
     }, listenerOptions);
@@ -951,7 +963,32 @@ function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, o
     });
   };
   syncPanelRoles();
-  smallWorkspace.addEventListener('change', syncPanelRoles, listenerOptions);
+  let lastWorkspaceFocus = null;
+  document.addEventListener('focusin', (event) => {
+    lastWorkspaceFocus = root?.contains(event.target) ? event.target : null;
+  }, listenerOptions);
+  smallWorkspace.addEventListener('change', () => {
+    syncPanelRoles();
+    const active = document.activeElement;
+    const previous = root?.contains(active) ? active : active === document.body ? lastWorkspaceFocus : null;
+    if (!previous) return;
+    if (smallWorkspace.matches) {
+      const pane = previous.closest('.ws-pane');
+      if (pane) {
+        setPanel(pane.dataset.wsPanel);
+        if (!previous.getClientRects().length || document.activeElement === document.body) {
+          tabs.find((tab) => tab.dataset.wsTab === pane.dataset.wsPanel)?.focus();
+        }
+      } else if (!previous.getClientRects().length) {
+        tabs.find((tab) => tab.dataset.wsTab === root.dataset.wsPanel)?.focus();
+      }
+    } else if (previous.matches('[data-ws-tab]')) {
+      const pane = panels.find((panel) => panel.dataset.wsPanel === previous.dataset.wsTab);
+      const target = pane?.querySelector('textarea, .ws-pane-title');
+      if (target?.getClientRects().length) target.focus();
+      else root.querySelector('[data-preview-show]:not([hidden])')?.focus();
+    }
+  }, listenerOptions);
 
   const setSaveState = (state) => {
     if (!saveStatus) return;
@@ -1190,7 +1227,7 @@ function wireEditorAssistance(editor, history) {
   const listeners = new AbortController();
 
   editor.addEventListener('keydown', (event) => {
-    if (event.isComposing) return;
+    if (isEditorComposing(editor, event)) return;
 
     const start = editor.selectionStart;
     const end = editor.selectionEnd;
@@ -1268,7 +1305,7 @@ function wireWorkspace({
   }, options);
 
   editor?.addEventListener('keydown', (event) => {
-    if (event.isComposing || event.altKey || !(event.metaKey || event.ctrlKey) || event.key !== 'Enter') return;
+    if (isEditorComposing(editor, event) || event.altKey || !(event.metaKey || event.ctrlKey) || event.key !== 'Enter') return;
     event.preventDefault();
     if (event.shiftKey && checkButton) void shell.check();
     else void shell.run();

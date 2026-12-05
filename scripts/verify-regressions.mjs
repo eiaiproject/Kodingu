@@ -633,7 +633,7 @@ async function checkResponsiveWorkspace(page, base, assert) {
     'quiz: incorrect feedback offers a retry without disclosing the explanation');
   await page.locator('input[name=quiz]').nth(lessonById.get('html-01').quiz.answer).check();
   await page.locator('#quiz-check').click();
-  assert(await page.locator('#quiz-feedback').innerText() === lessonById.get('html-01').quiz.explanation,
+  assert(await page.locator('#quiz-feedback').innerText() === 'Correct. ' + lessonById.get('html-01').quiz.explanation,
     'quiz: the explanation appears after the correct answer');
 
   await openLesson(page, base, 'js-01');
@@ -1538,13 +1538,78 @@ export async function checkOfflineRepair(browser, base, assert) {
   } finally { await context.close(); }
 }
 
+export async function checkAccessibilityInteractions(page, base, assert) {
+  await page.setViewportSize({ width: 390, height: 650 });
+  await page.goto(base + '/catalog.html');
+  const toggle = page.getByRole('button', { name: 'Menu', exact: true });
+  await toggle.press('Enter');
+  const nav = page.getByRole('navigation', { name: 'Main', exact: true });
+  assert(await nav.getByRole('link', { name: 'Learn', exact: true }).evaluate((node) => node === document.activeElement),
+    'AX navigation: opening the mobile disclosure focuses its first link');
+  await page.getByRole('combobox', { name: 'Color theme' }).focus();
+  assert(await toggle.getAttribute('aria-expanded') === 'false',
+    'AX navigation: leaving the menu with keyboard focus closes the disclosure');
+  await toggle.press('Enter');
+  await page.keyboard.press('Escape');
+  assert(await toggle.getAttribute('aria-expanded') === 'false' &&
+    await toggle.evaluate((node) => node === document.activeElement),
+    'AX navigation: Escape restores the menu trigger');
+
+  await openLesson(page, base, 'html-01');
+  const editor = page.locator('#editor-code');
+  const codeTab = page.getByRole('tab', { name: 'Code', exact: true }).first();
+  assert(await editor.getAttribute('aria-describedby') === 'editor-code-keyboard-help' &&
+    (await page.locator('#editor-code-keyboard-help').textContent()).includes('Tab moves to the next control'),
+    'AX editor: keyboard exit and run shortcuts are associated with the native textarea');
+  await editor.fill('composition');
+  const ime = await editor.evaluate((node) => {
+    node.focus();
+    node.setSelectionRange(node.value.length, node.value.length);
+    node.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
+    const accepted = ['Enter', ']', 'z'].map((key, index) => node.dispatchEvent(new KeyboardEvent('keydown', {
+      key, ctrlKey: index > 0, bubbles: true, cancelable: true, isComposing: false
+    })));
+    const runAccepted = node.dispatchEvent(new KeyboardEvent('keydown', {
+      key: 'Enter', ctrlKey: true, bubbles: true, cancelable: true, isComposing: false
+    }));
+    node.dispatchEvent(new CompositionEvent('compositionend', { bubbles: true }));
+    return { accepted, runAccepted, value: node.value };
+  });
+  assert(ime.accepted.every(Boolean) && ime.runAccepted && ime.value === 'composition',
+    'AX editor: composition state prevents indentation, history and run shortcuts from intercepting IME keys');
+  await editor.press('Tab');
+  assert(!await editor.evaluate((node) => node === document.activeElement),
+    'AX editor: Tab exits the textarea without a keyboard trap');
+  await codeTab.focus();
+  await codeTab.press('ArrowLeft');
+  await page.getByRole('tabpanel', { name: 'Quiz', exact: true }).waitFor();
+  assert(await page.getByRole('tab', { name: 'Quiz', exact: true }).evaluate((node) => node === document.activeElement),
+    'AX stages: arrow activation preserves focus on the selected tab');
+  await codeTab.click();
+  assert(await codeTab.evaluate((node) => node === document.activeElement),
+    'AX stages: direct activation preserves tab focus');
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await editor.focus();
+  await page.setViewportSize({ width: 390, height: 320 });
+  await page.waitForFunction(() => document.querySelector('.workspace').dataset.wsPanel === 'code');
+  assert(await editor.isVisible() && await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    'AX reflow: short viewport preserves the active editor without document overflow');
+  const positions = await page.evaluate(() => ['#site-header', '.stage-bar', '.workspace-actions']
+    .map((selector) => getComputedStyle(document.querySelector(selector)).position));
+  assert(positions[0] === 'relative' && positions.slice(1).every((position) => position === 'static'),
+    'AX reflow: short viewport does not stack sticky controls over the learning surface');
+  await page.setViewportSize({ width: 640, height: 360 });
+  assert(await editor.isVisible() && await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    'AX reflow: landscape viewport preserves editor access without document overflow');
+}
+
 export async function verifyRegressions(browser, base, assert) {
   const groups = [
     checkEditor, checkCheckerFailure, checkStorage, checkProtectedProgress, checkRecoveryCollision,
     checkProgressRevisionConflict, checkRestoreCommitOrder, checkInvalidProgressRecord, checkPartialImport, checkMedia,
     checkStorageClosure, checkCrossTabRestoreReview, checkBackupDownloads,
     checkProjectReviewIsolation, checkProjectsAndResume, checkResponsiveWorkspace, checkDraftRecovery, checkWorkspaceAccessibility,
-    checkEditorHistory, checkEditorErgonomics, checkResetRecovery, checkWorkspaceBreakpoints
+    checkEditorHistory, checkEditorErgonomics, checkResetRecovery, checkWorkspaceBreakpoints, checkAccessibilityInteractions
   ];
   await runSeries(groups, async (group) => {
     const context = await browser.newContext({ serviceWorkers: 'block' });

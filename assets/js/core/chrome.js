@@ -283,7 +283,8 @@ function wireHeaderNav(nav, navToggle) {
   });
 
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && navToggle?.getAttribute('aria-expanded') === 'true') {
+    if (!event.defaultPrevented && event.key === 'Escape' && navToggle?.getAttribute('aria-expanded') === 'true') {
+      event.preventDefault();
       closeNav(true);
     }
   });
@@ -293,8 +294,23 @@ function wireHeaderNav(nav, navToggle) {
     if (!event.target.closest('.site-header')) closeNav();
   });
 
-  window.addEventListener('resize', () => {
-    if (window.innerWidth > 860) closeNav();
+  document.addEventListener('focusin', (event) => {
+    if (navToggle?.getAttribute('aria-expanded') !== 'true') return;
+    if (!nav?.contains(event.target) && !navToggle.contains(event.target)) closeNav();
+  });
+
+  const mobile = window.matchMedia('(max-width: 860px)');
+  let lastHeaderFocus = null;
+  document.addEventListener('focusin', (event) => { lastHeaderFocus = event.target; });
+  mobile.addEventListener('change', () => {
+    const focused = document.activeElement;
+    if (mobile.matches && (nav?.contains(focused) ||
+        (focused === document.body && nav?.contains(lastHeaderFocus)))) closeNav(true);
+    else if (!mobile.matches && (focused === navToggle ||
+        (focused === document.body && lastHeaderFocus === navToggle))) {
+      closeNav();
+      nav?.querySelector('a')?.focus();
+    } else if (!mobile.matches) closeNav();
   });
 }
 
