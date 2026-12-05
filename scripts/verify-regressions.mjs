@@ -1596,8 +1596,11 @@ export async function checkAccessibilityInteractions(page, base, assert) {
     'AX reflow: short viewport preserves the active editor without document overflow');
   const positions = await page.evaluate(() => ['#site-header', '.stage-bar', '.workspace-actions']
     .map((selector) => getComputedStyle(document.querySelector(selector)).position));
-  assert(positions.every((position) => position === 'static'),
-    'AX reflow: short landscape does not stack sticky controls over the learning surface');
+  assert(positions[0] === 'relative' && positions.slice(1).every((position) => position === 'static'),
+    'AX reflow: short viewport does not stack sticky controls over the learning surface');
+  await page.setViewportSize({ width: 640, height: 360 });
+  assert(await editor.isVisible() && await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
+    'AX reflow: landscape viewport preserves editor access without document overflow');
 }
 
 export async function verifyRegressions(browser, base, assert) {
