@@ -2,6 +2,12 @@ const HISTORY_LIMIT = 100;
 const GROUP_DELAY = 750;
 const HISTORY_SOURCE_BUDGET = 2 * 1024 * 1024; // Logical UTF-16 code units, not a heap estimate.
 const GROUPABLE_INPUTS = new Set(['insertText', 'deleteContentBackward', 'deleteContentForward']);
+const composingEditors = new WeakSet();
+
+export function isEditorComposing(editor, event) {
+  // Some IMEs report the committing key with isComposing false.
+  return composingEditors.has(editor) || event.isComposing || event.key === 'Process' || event.keyCode === 229;
+}
 
 function pushSnapshot(stack, snapshot) {
   stack.push(snapshot);
@@ -96,7 +102,7 @@ export function wireEditorHistory(editor) {
   editor.addEventListener('beforeinput', (event) => {
     beforeInput = read();
     const action = historyAction(event.inputType);
-    if (!action || !event.cancelable) return;
+    if (!action || !event.cancelable || isEditorComposing(editor, event)) return;
     event.preventDefault();
     applyHistory(action);
   }, options);
@@ -106,16 +112,19 @@ export function wireEditorHistory(editor) {
     const before = beforeInput || current;
     beforeInput = null;
     const action = historyAction(event.inputType);
+    if (compositionStart || event.isComposing) return;
     if (action) move(action, before);
-    else if (!compositionStart) record(before, read(), event.inputType);
+    else record(before, read(), event.inputType);
   }, options);
 
   editor.addEventListener('compositionstart', () => {
     compositionStart = read();
+    composingEditors.add(editor);
     group = null;
   }, options);
 
   editor.addEventListener('compositionend', () => {
+    composingEditors.delete(editor);
     if (!compositionStart) return;
     record(compositionStart, read());
     compositionStart = null;
@@ -123,7 +132,7 @@ export function wireEditorHistory(editor) {
   }, options);
 
   editor.addEventListener('keydown', (event) => {
-    if (event.isComposing || compositionStart || event.altKey || !(event.ctrlKey || event.metaKey)) return;
+    if (isEditorComposing(editor, event) || event.altKey || !(event.ctrlKey || event.metaKey)) return;
     const key = event.key.toLowerCase();
     if (key !== 'z' && !(key === 'y' && event.ctrlKey && !event.shiftKey)) return;
     event.preventDefault();
@@ -154,10 +163,12 @@ export function wireEditorHistory(editor) {
       current = read();
       beforeInput = null;
       compositionStart = null;
+      composingEditors.delete(editor);
       group = null;
       updateActions();
     },
     dispose() {
+      composingEditors.delete(editor);
       listeners.abort();
     }
   };
