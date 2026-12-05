@@ -20,6 +20,13 @@ function workerRequest(worker, type, wait = 1200) {
   });
 }
 
+function acceptedTypes(path) {
+  if (path.endsWith('.js')) return ['text/javascript', 'application/javascript'];
+  if (path.endsWith('.css')) return ['text/css'];
+  if (path.endsWith('.woff2')) return ['font/woff2', 'application/font-woff2'];
+  return ['text/html'];
+}
+
 export async function probeCachedPaths(paths) {
   const missing = { supported: false, cached: [] };
   const worker = navigator.serviceWorker?.controller;
@@ -30,10 +37,7 @@ export async function probeCachedPaths(paths) {
     const results = await Promise.all([...new Set(paths)].map(async (path) => {
       const response = await caches.match(path, { cacheName: name });
       const mime = (response?.headers.get('content-type') || '').split(';')[0].trim().toLowerCase();
-      const accepted = path.endsWith('.js') ? ['text/javascript', 'application/javascript'] :
-        path.endsWith('.css') ? ['text/css'] :
-          path.endsWith('.woff2') ? ['font/woff2', 'application/font-woff2'] : ['text/html'];
-      return response?.status === 200 && !response.redirected && accepted.includes(mime) ? path : null;
+      return response?.status === 200 && !response.redirected && acceptedTypes(path).includes(mime) ? path : null;
     }));
     if (navigator.serviceWorker.controller !== worker) return missing;
     return { supported: true, cached: results.filter(Boolean) };

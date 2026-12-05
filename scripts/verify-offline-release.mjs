@@ -14,8 +14,7 @@ const modules = (await readdir(new URL('assets/js/data/lessons/', root)))
 const paths = [...new Set([...shell, ...readings, ...modules, 'notes/field-notes.html'])].sort((a, b) => a.localeCompare(b));
 const fingerprints = Object.fromEntries(await Promise.all(paths.map(async (path) => {
   const bytes = await readFile(new URL(path, root));
-  // Match Git's blob identifier; this is release consistency, not a signature.
-  const hash = createHash('sha1').update('blob ' + bytes.length + '\0').update(bytes).digest('hex');
+  const hash = createHash('sha256').update(bytes).digest('hex');
   return [path, hash];
 })));
 const generated = 'const RELEASE_HASHES = ' + JSON.stringify(fingerprints, null, 2) + ';';

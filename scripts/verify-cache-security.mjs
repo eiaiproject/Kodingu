@@ -15,11 +15,13 @@ globalThis.self = {
   skipWaiting() { skips += 1; },
   addEventListener: (type, handler) => handlers.set(type, handler)
 };
-const fingerprint = (body) => createHash('sha1').update('blob ' + Buffer.byteLength(body) + '\0').update(body).digest('hex');
+const fingerprint = (body) => createHash('sha256').update(body).digest('hex');
 const block = /const RELEASE_HASHES = \{[\s\S]*?\n\};/;
 const paths = Object.keys(JSON.parse(source.match(block)[0].slice('const RELEASE_HASHES = '.length, -1)));
-const fixtureHashes = Object.fromEntries(paths.map((path) => [path, fingerprint(path === 'offline.html'
-  ? 'offline fallback' : path === 'assets/js/data/lessons/js-01.js' ? 'const x = 1;' : 'fixture')]));
+const fixtureHashes = Object.fromEntries(paths.map((path) => {
+  const bodies = { 'offline.html': 'offline fallback', 'assets/js/data/lessons/js-01.js': 'const x = 1;' };
+  return [path, fingerprint(bodies[path] ?? 'fixture')];
+}));
 const fixtureSource = source.replace(block, 'const RELEASE_HASHES = ' + JSON.stringify(fixtureHashes) + ';');
 await import('data:text/javascript;base64,' + Buffer.from(fixtureSource).toString('base64'));
 
@@ -194,12 +196,15 @@ globalThis.fetch = async () => new Response('gone', { status: 404 });
 const gone = fetchEvent(new Request(moduleUrl));
 assert.equal((await gone.response).status, 404, 'do not hide a definitive 4xx');
 await gone.background;
-for (const status of [401, 403, 429]) {
+async function checkDefinitiveStatus(status) {
   globalThis.fetch = async () => new Response('definitive response', { status });
   const event = fetchEvent(new Request(moduleUrl));
   assert.equal((await event.response).status, status, 'do not hide HTTP ' + status);
   await event.background;
 }
+await checkDefinitiveStatus(401);
+await checkDefinitiveStatus(403);
+await checkDefinitiveStatus(429);
 globalThis.fetch = async (_request, { signal }) => new Promise((_, reject) => {
   if (signal.aborted) reject(signal.reason);
   else signal.addEventListener('abort', () => reject(signal.reason), { once: true });

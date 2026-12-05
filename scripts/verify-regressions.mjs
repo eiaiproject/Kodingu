@@ -1404,7 +1404,7 @@ export async function checkWorkerLifecycle(browser, assert) {
     : 'fixture ' + releaseLabel;
   const fixtureHashes = () => Object.fromEntries(paths.map((path) => {
     const body = bodyOf(path);
-    return [path, createHash('sha1').update('blob ' + Buffer.byteLength(body) + '\0').update(body).digest('hex')];
+    return [path, createHash('sha256').update(body).digest('hex')];
   }));
   const server = createServer((request, response) => {
     const path = new URL(request.url, 'http://localhost').pathname;
@@ -1522,7 +1522,7 @@ export async function checkOfflineRepair(browser, base, assert) {
       await active.delete('/assets/js/core/diagram.js');
     }, key);
     const missing = await page.evaluate(async () => {
-      const { probeCachedPaths } = await import('/assets/js/core/offline.js');
+      const { probeCachedPaths } = await import(new URL('/assets/js/core/offline.js', location.origin).href);
       return probeCachedPaths(['/assets/js/core/diagram.js', '/assets/css/app.css']);
     });
     assert(missing.supported && missing.cached.includes('/assets/css/app.css') && !missing.cached.includes('/assets/js/core/diagram.js'),
