@@ -2978,10 +2978,37 @@
   scroll-margin-top: calc(var(--header-height) + var(--space-10));
 }
 
-.stage-panel:focus,
-.stage-heading:focus,
-.finish-title:focus {
-  outline: none;
+.stage-panel:focus-visible,
+.stage-heading:focus-visible,
+.finish-title:focus-visible,
+.ws-pane-title:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+/* Keep focus rings inside the horizontally scrolling tab strips. */
+.stage-tab:focus-visible,
+.ws-tab:focus-visible {
+  outline-offset: -2px;
+}
+
+@media (forced-colors: active) {
+  .stage-tab[aria-selected="true"],
+  .ws-tab[aria-selected="true"] {
+    border-color: Highlight;
+    color: HighlightText;
+    background: Highlight;
+  }
+
+  .stage-tab:focus-visible,
+  .ws-tab:focus-visible {
+    outline: 2px solid CanvasText;
+  }
+
+  .stage-tab[aria-selected="true"]:focus-visible,
+  .ws-tab[aria-selected="true"]:focus-visible {
+    outline-color: HighlightText;
+  }
 }
 
 .stage-heading,
@@ -4951,4 +4978,18 @@ body[data-course] .site-nav .nav-cta,
   overflow-wrap: anywhere;
   max-block-size: 16rem;
   overflow: auto;
+}
+
+/* In short landscape or zoomed viewports, stacked sticky regions can cover
+   nearly the entire reading area. Keep controls reachable in document flow. */
+@media (max-height: 420px) {
+  .site-header,
+  .stage-bar,
+  .workspace-actions {
+    position: static;
+  }
+
+  .stage-panel {
+    scroll-margin-top: var(--space-3);
+  }
 }
