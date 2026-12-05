@@ -7,7 +7,7 @@ import { verifyEngine } from './verify-engine.mjs';
 import { verifyAssessment } from './verify-assessment.mjs';
 import { criticalFixtures } from './assessment/fixtures.mjs';
 import { verifyProjects } from './verify-projects.mjs';
-import { verifyRegressions } from './verify-regressions.mjs';
+import { verifyRegressions, waitForWorkerState } from './verify-regressions.mjs';
 import { courses, getAllLessons } from '../assets/js/data/data.js';
 import { courses as indexCourses } from '../assets/js/data/course-index.js';
 import { projects } from '../assets/js/data/data-projects.js';
@@ -2128,16 +2128,11 @@ async function checkOffline(base) {
   assert(staticRegistered, 'service worker registers from a static reading page');
 
   if (staticRegistered) {
-    const pageCached = await staticPage
-      .waitForFunction(
-        async () => {
-          const names = await caches.keys();
-          if (!names.length) return false;
-          const cache = await caches.open(names[0]);
-          return Boolean(await cache.match(window.location.href));
-        },
-        { timeout: 5000 }
-      )
+    const pageCached = await waitForWorkerState(staticPage, async () => {
+      if (!navigator.serviceWorker.controller) return false;
+      const pageCached = await caches.match(location.href);
+      return Boolean(pageCached);
+    }, undefined, Date.now() + 5000)
       .then(() => true)
       .catch(() => false);
     assert(pageCached, 'first visit from a static reading page is cached');
@@ -2177,17 +2172,11 @@ async function checkOffline(base) {
   assert(lessonRegistered, 'service worker registers from an interactive lesson');
 
   if (lessonRegistered) {
-    const lessonCached = await lessonPage
-      .waitForFunction(
-        async () => {
-          const names = await caches.keys();
-          if (!names.length) return false;
-          const cache = await caches.open(names[0]);
-          const dataUrl = new URL('/assets/js/data/lessons/html-01.js', location.origin).href;
-          return Boolean(await cache.match(dataUrl)) && Boolean(await cache.match(location.href));
-        },
-        { timeout: 5000 }
-      )
+    const lessonCached = await waitForWorkerState(lessonPage, async () => {
+      if (!navigator.serviceWorker.controller) return false;
+      const pageCached = await caches.match(location.href);
+      return Boolean(pageCached && await caches.match('/assets/js/data/lessons/html-01.js'));
+    }, undefined, Date.now() + 5000)
       .then(() => true)
       .catch(() => false);
     assert(lessonCached, 'first interactive lesson visit caches its page and data module');

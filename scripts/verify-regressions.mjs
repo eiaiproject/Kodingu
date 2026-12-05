@@ -1380,7 +1380,7 @@ async function checkBackupDownloads(page, base, assert) {
     'backup: saved empty draft survives UI download and restore');
 }
 
-async function waitForWorkerState(page, predicate, arg, deadline = Date.now() + 30000) {
+export async function waitForWorkerState(page, predicate, arg, deadline = Date.now() + 30000) {
   if (await page.evaluate(predicate, arg)) return;
   if (Date.now() >= deadline) throw new Error('Timed out waiting for service worker state.');
   await new Promise((resolve) => setTimeout(resolve, 50));
