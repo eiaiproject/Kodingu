@@ -1,4 +1,4 @@
-import { offlineReadingPaths, probeCachedPaths } from '../core/offline.js';
+import { offlineReadingPaths, probeCachedPaths, repairOfflineCache } from '../core/offline.js';
 import { readLastLesson } from '../core/storage.js';
 
 const status = document.querySelector('#offline-status');
@@ -10,6 +10,8 @@ if (retry) {
 const last = readLastLesson();
 
 const sharedModules = [
+  '/assets/css/base.css', '/assets/css/app.css', '/assets/css/fonts.css',
+  '/assets/js/core/theme-init.js',
   '/assets/js/core/app.js',
   '/assets/js/core/chrome.js',
   '/assets/js/core/html.js',
@@ -63,7 +65,7 @@ if (last) {
   });
   candidates.push({
     paths: offlineReadingPaths(lesson),
-    requires: [],
+    requires: ['/assets/css/base.css', '/assets/css/static.css', '/assets/css/fonts.css'],
     label: 'Saved reading for the last lesson'
   });
 }
@@ -108,21 +110,22 @@ async function renderStatus() {
   }
 }
 
-// Connection hints do not prove reachability. Do not reload automatically or
-// interrupt another learning tab when a new worker is waiting.
-const update = document.querySelector('#offline-update');
-async function showWaitingUpdate() {
-  if (!update || !navigator.serviceWorker) return;
-  try {
-    const registration = await navigator.serviceWorker.getRegistration();
-    update.hidden = !registration?.waiting;
-  } catch { update.hidden = true; }
+const repair = document.querySelector('#offline-repair');
+const repairStatus = document.querySelector('#offline-repair-status');
+if (repair) {
+  repair.hidden = false;
+  repair.addEventListener('click', async () => {
+    repair.disabled = true;
+    if (repairStatus) repairStatus.textContent = 'Checking saved resources…';
+    try {
+      const result = await repairOfflineCache();
+      if (repairStatus) repairStatus.textContent = result?.complete
+        ? 'Required offline resources are available. Some visited pages may still need a connection.'
+        : 'Offline repair could not finish. Reconnect, or close all Kodingu tabs to apply a waiting update. Your learning data was not changed.';
+      await renderStatus();
+    } finally { repair.disabled = false; }
+  });
 }
-navigator.serviceWorker?.addEventListener('controllerchange', () => {
-  void renderStatus();
-  void showWaitingUpdate();
-});
-window.addEventListener('pageshow', () => { void showWaitingUpdate(); });
-window.addEventListener('focus', () => { void showWaitingUpdate(); });
+navigator.serviceWorker?.addEventListener('controllerchange', () => { void renderStatus(); });
+window.addEventListener('pageshow', () => { void renderStatus(); });
 await renderStatus();
-await showWaitingUpdate();

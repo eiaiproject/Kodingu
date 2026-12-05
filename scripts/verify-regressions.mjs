@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { createServer } from 'node:http';
+import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { courses, getAllLessons } from '../assets/js/data/data.js';
 import { startServer } from './dev-server.mjs';
@@ -1379,33 +1380,44 @@ async function checkBackupDownloads(page, base, assert) {
     'backup: saved empty draft survives UI download and restore');
 }
 
-async function waitForWorkerState(page, predicate, arg, deadline = Date.now() + 30000) {
+export async function waitForWorkerState(page, predicate, arg, deadline = Date.now() + 30000) {
   if (await page.evaluate(predicate, arg)) return;
   if (Date.now() >= deadline) throw new Error('Timed out waiting for service worker state.');
   await new Promise((resolve) => setTimeout(resolve, 50));
   await waitForWorkerState(page, predicate, arg, deadline);
 }
 
-async function checkWorkerLifecycle(browser, assert) {
+export async function checkWorkerLifecycle(browser, assert) {
   // A dedicated same-origin fixture with an observer outside the controlled
   // scope lets us inspect a waiting worker without keeping it waiting.
   const source = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
   const version = Number(source.match(/const CACHE = 'kodingu-v(\d+)'/)[1]);
   let servedVersion = version;
+  let releaseLabel = 'first';
   let broken = false;
   const types = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+  const block = /const RELEASE_HASHES = \{[\s\S]*?\n\};/;
+  const paths = Object.keys(JSON.parse(source.match(block)[0].slice('const RELEASE_HASHES = '.length, -1)));
+  const typeOf = (path) => types[/\.[a-z0-9]+$/.exec(path)?.[0]] || 'text/html';
+  const bodyOf = (path) => typeOf(path) === 'text/html'
+    ? '<!doctype html><title>Lifecycle fixture</title><p>' + releaseLabel + '</p>'
+    : 'fixture ' + releaseLabel;
+  const fixtureHashes = () => Object.fromEntries(paths.map((path) => {
+    const body = bodyOf(path);
+    return [path, createHash('sha256').update(body).digest('hex')];
+  }));
   const server = createServer((request, response) => {
     const path = new URL(request.url, 'http://localhost').pathname;
     if (path === '/sw.js') {
       response.writeHead(200, { 'Content-Type': 'text/javascript', 'Cache-Control': 'no-store' });
       response.end(source.replace(/const CACHE = 'kodingu-v\d+'/,
-        `const CACHE = 'kodingu-v${servedVersion}'`));
+        `const CACHE = 'kodingu-v${servedVersion}'`).replace(block, 'const RELEASE_HASHES = ' + JSON.stringify(fixtureHashes()) + ';'));
       return;
     }
     const ext = /\.[a-z0-9]+$/.exec(path)?.[0];
     const type = broken && path === '/offline' ? 'text/javascript' : types[ext] || 'text/html';
     response.writeHead(200, { 'Content-Type': type, 'Cache-Control': 'max-age=0' });
-    response.end(type === 'text/html' ? '<!doctype html><title>Lifecycle fixture</title>' : 'fixture');
+    response.end(bodyOf(path));
   });
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
   const base = `http://127.0.0.1:${server.address().port}`;
@@ -1436,6 +1448,7 @@ async function checkWorkerLifecycle(browser, assert) {
       'worker lifecycle: a failed update keeps the previous active cache');
 
     servedVersion = version + 2;
+    releaseLabel = 'second';
     broken = false;
     await observer.evaluate(async () => {
       const registration = await navigator.serviceWorker.getRegistration('/controlled/');
@@ -1446,6 +1459,8 @@ async function checkWorkerLifecycle(browser, assert) {
     const names = await observer.evaluate(() => caches.keys());
     assert(names.includes(`kodingu-v${version}`) && names.includes(`kodingu-v${version + 2}`),
       'worker lifecycle: a complete update waits while old tabs remain controlled');
+    assert(await first.evaluate(async () => (await fetch('/assets/js/core/app.js')).text()) === 'fixture first',
+      'worker lifecycle: a controlled old tab keeps its pinned release code during a waiting update');
     await first.close();
     assert(await observer.evaluate(async () =>
       (await navigator.serviceWorker.getRegistration('/controlled/'))?.waiting?.state === 'installed'),
@@ -1458,10 +1473,69 @@ async function checkWorkerLifecycle(browser, assert) {
         keys.includes(next) && !keys.includes(old);
     }, { old: `kodingu-v${version}`, next: `kodingu-v${version + 2}` });
     assert(true, 'worker lifecycle: after both tabs close the complete update activates and retires the old cache');
+
+    const upgraded = await context.newPage();
+    await upgraded.goto(base + '/controlled/three');
+    await upgraded.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+    assert(await upgraded.evaluate(async () => (await fetch('/assets/js/core/app.js')).text()) === 'fixture second',
+      'worker lifecycle: activated update uses the new release bytes');
+    // Roll back content using a fresh monotonically increasing cache version.
+    servedVersion = version + 3;
+    releaseLabel = 'first';
+    await observer.evaluate(async () => {
+      const registration = await navigator.serviceWorker.getRegistration('/controlled/');
+      await registration.update();
+    });
+    await waitForWorkerState(observer, async () =>
+      (await navigator.serviceWorker.getRegistration('/controlled/'))?.waiting?.state === 'installed');
+    await upgraded.close();
+    await waitForWorkerState(observer, async ({ old, next }) => {
+      const registration = await navigator.serviceWorker.getRegistration('/controlled/');
+      const keys = await caches.keys();
+      return registration?.active?.state === 'activated' && !registration.waiting &&
+        keys.includes(next) && !keys.includes(old);
+    }, { old: `kodingu-v${version + 2}`, next: `kodingu-v${version + 3}` });
+    const rolledBack = await context.newPage();
+    await rolledBack.goto(base + '/controlled/four');
+    await rolledBack.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+    assert(await rolledBack.evaluate(async () => (await fetch('/assets/js/core/app.js')).text()) === 'fixture first',
+      'worker lifecycle: rollback content activates under a fresh cache version');
   } finally {
     await context.close();
     await new Promise((resolve, reject) => server.close((error) => error ? reject(error) : resolve()));
   }
+}
+
+export async function checkOfflineRepair(browser, base, assert) {
+  const context = await browser.newContext();
+  try {
+    const page = await context.newPage();
+    await page.goto(base + '/');
+    await page.waitForFunction(() => Boolean(navigator.serviceWorker.controller));
+    await page.goto(base + '/offline.html');
+    await page.locator('#offline-repair').waitFor();
+    const key = 'kodingu.draft.html-01';
+    await page.evaluate(async (key) => {
+      localStorage.setItem(key, '<p>Keep this draft</p>');
+      const names = await caches.keys();
+      const active = await caches.open(names.find((name) => /^kodingu-v\d+$/.test(name)));
+      await active.delete('/assets/js/core/diagram.js');
+    }, key);
+    const missing = await page.evaluate(async () => {
+      const { probeCachedPaths } = await import(new URL('/assets/js/core/offline.js', location.origin).href);
+      return probeCachedPaths(['/assets/js/core/diagram.js', '/assets/css/app.css']);
+    });
+    assert(missing.supported && missing.cached.includes('/assets/css/app.css') && !missing.cached.includes('/assets/js/core/diagram.js'),
+      'offline readiness: missing modules are not reported as saved');
+    await page.locator('#offline-repair').click();
+    await page.locator('#offline-repair-status').filter({ hasText: 'Required offline resources are available' }).waitFor({ timeout: 60000 });
+    assert(await page.evaluate(async (key) =>
+      Boolean(await caches.match('/assets/js/core/diagram.js')) && localStorage.getItem(key) === '<p>Keep this draft</p>', key),
+      'offline repair: missing shell resource is restored without clearing a saved draft');
+    assert(await page.locator('#worker-update-status').getAttribute('role') === 'status' &&
+      await page.locator('#worker-update-status').getAttribute('aria-live') === 'polite',
+      'offline update: a polite status region is mounted without forcing navigation');
+  } finally { await context.close(); }
 }
 
 export async function verifyRegressions(browser, base, assert) {
@@ -1487,4 +1561,5 @@ export async function verifyRegressions(browser, base, assert) {
   await checkRedirectedOffline(browser, assert);
   await checkCurriculumUpgrade(browser, base, assert);
   await checkWorkerLifecycle(browser, assert);
+  await checkOfflineRepair(browser, base, assert);
 }

@@ -3,6 +3,7 @@ import { startServer } from './dev-server.mjs';
 import { verifyEngine } from './verify-engine.mjs';
 import { verifyProjects } from './verify-projects.mjs';
 import { runSeries } from './series.mjs';
+import { checkWorkerLifecycle, checkOfflineRepair } from './verify-regressions.mjs';
 
 const pages = [
   { path: '/index.html', name: 'home', selector: '#home-courses .path-step', count: 3 },
@@ -145,6 +146,8 @@ await runSeries([['Firefox', firefox], ['WebKit', webkit]], async ([name, type])
   await context.close();
   await verifyProjects(browser, server.url, check);
   await verifyEngine(browser, server.url, check);
+  await checkWorkerLifecycle(browser, check);
+  await checkOfflineRepair(browser, server.url, check);
   await browser.close();
 });
 

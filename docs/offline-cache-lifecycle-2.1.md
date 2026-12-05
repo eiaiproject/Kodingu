@@ -1,0 +1,27 @@
+# Offline & Cache Lifecycle 2.1 — closure pass
+
+Baseline: 5b876b857ba5b79eb870f321e3daa5cfe40ffeb2 (PR #38; 1,385 functional checks; 413 assessment fixtures per engine). Actual baseline cache v74, new cache v75. Keep the static, framework-free local-first architecture, public resource allowlist, progress and draft storage, CSP, sandbox and zero runtime dependencies.
+
+| Gate | Implementation and required evidence |
+| --- | --- |
+| OC-11 deployment consistency | Embed 203 SHA-256 fingerprints (62 shell resources, 70 static readings, 70 lesson modules and field notes) in sw.js. Verify decoded bytes before cache admission and during shell validation/repair. Pinned JS/CSS is cache-first; other eligible online responses can still be delivered before cache validation. Fingerprints detect accidental version skew. CI verifies checked-in bytes via the release script. |
+| OC-12 aggregate byte budget | Active namespace has a conservative 192 MiB runtime reservation budget and 192-entry cap. Each regular runtime entry reserves its validated 2 MiB maximum, video 16 MiB. The 62 pinned shell entries separately reserve at most 124 MiB, giving a logical active-namespace upper bound of 316 MiB decoded body bytes, not a physical disk guarantee. Old retained namespaces and browser overhead are outside this bound. |
+| OC-13 incomplete shell repair | Explicit Repair saved pages action checks shell fingerprints, refetches missing/mismatched resources only from the current release, then rechecks shell completeness. Concurrent repair requests share work. If offline.html is missing and network fails, return a minimal accessible 503 document; no stale executable fallback. Reconnect to access repair controls. |
+| OC-14 interrupted migration | Keep previous namespaces if eligible visited resource refresh is incomplete or entries were evicted; retry via repair. Old HTML/JS are never served or copied. Public media can be migrated under the prior validation policy. Only older version numbers are migration candidates; preserve waiting newer and unrelated caches. |
+| OC-15 concurrent writes | Share pending work by canonical route identity for page-cache messages, runtime background writes and repair. Serialize runtime reservation/eviction/put. Cache Storage is still nontransactional; competing workers, external mutations and browser eviction remain outside this guarantee. |
+| OC-16 network failure matrix | Extend fixtures for mismatched release bytes, caller abort, interrupted body, definitive 401/403/404/429, 5xx fallback, header timeout, stalled body, quota and emergency fallback. Runtime responses remain nonblocking; no hard deadline for consumer body streaming. |
+| OC-17 readiness | Probe current-controller cache and expected MIME, include required CSS and theme modules and static reading CSS. Missing dependency is not ready. This is a snapshot; later eviction and optional media can change availability. |
+| OC-18 update notifications | Common theme-init script mounts an empty polite status region, then announces waiting updates on worker state changes/focus/pageshow without taking focus, auto-reloading or forcing activation. Older loaded releases do not gain the new notice retroactively. |
+| OC-19 upgrade/rollback | Browser fixture uses distinct release content and versions, verifies old-tab pinned code and a rollback to old content under a new monotonic cache version. No real production rollback performed. |
+| OC-20 verification | Cache-security fixture imports release consistency check. Chromium regression and Firefox/WebKit smoke invoke update/rollback and repair fixtures. Check final-head CI, UI audit and production evidence before accepting gates. |
+
+## Release procedure
+
+After changing any fingerprinted resource, run `node scripts/verify-offline-release.mjs --write` and allocate a new cache version, including on rollback. Commit the generated block in sw.js. No deploy build or new runtime dependency. Deploy exact file bytes (disable incompatible CDN transformations); verify production header policy and representative release fingerprints on the actual host. A mismatch rejects offline cache admission; an online page can still receive mixed unversioned network resources. Full versioned URL isolation and authenticated release manifests are separate architecture decisions.
+
+## Residual risks and acceptance
+
+- Runtime reservation is deliberately conservative (ordinary entries can reach 96 before 192 MiB); some visited content may be evicted earlier than in 2.0. Retained prior namespaces can add storage pressure and may remain when an old visited resource cannot be refreshed. Recovery is best-effort, not an atomic migration journal. A repair retry can skip or evict resources under the budget.
+- Cache storage operations and crypto/body verification are not hard real-time; the UI has a 60-second repair request timeout and can report incomplete while worker work finishes. The previous migration soft budget remains. Never clear site data without separate progress/draft backups.
+- Cross-browser fixture execution, physical devices, OS eviction and actual CDN upgrade/rollback still require evidence. CPU containment and localStorage transaction residual risks are unchanged.
+- Git tree inspection verified all 203 embedded fingerprints match the target branch blob IDs. Local checkout failed DNS resolution; the Node release script, lint and browser suites were not independently executed. Final-head CI pending. No production changes, merge or risk acceptance claimed.
