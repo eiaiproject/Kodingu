@@ -4983,7 +4983,10 @@ body[data-course] .site-nav .nav-cta,
 /* In short landscape or zoomed viewports, stacked sticky regions can cover
    nearly the entire reading area. Keep controls reachable in document flow. */
 @media (max-height: 420px) {
-  #site-header,
+  #site-header {
+    position: relative;
+  }
+
   .stage-bar,
   .workspace-actions {
     position: static;
