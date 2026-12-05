@@ -76,7 +76,7 @@ const SHELL = [
 // Regenerate with scripts/verify-offline-release.mjs --write after edits.
 const RELEASE_HASHES = {
   "404.html": "f5fc928b2dbe9863f6729662ad13bfc5ad82337ce5cb45b2e229f7cd6c64ec67",
-  "assets/css/app.css": "785c60535bec632274944a3a42dc419d366334a34be228122ffcd39ba0664fab",
+  "assets/css/app.css": "99ff9d9f55761098ff0a8f7cc960cb1ada186eea0c2b38c9032550fe6674d528",
   "assets/css/base.css": "8ced3c5fe6b80a2d693233607a40b2b31ab24e0a30cece2d5540d6bc38c7c5cf",
   "assets/css/fonts.css": "ddbaa731854ae1ef7ae4ccf75e2d81af31a3a13c2021ae2b3bc4c9632dbee2c8",
   "assets/css/static.css": "e9d84ce6a7562c7adeea972c590650f8306d22fbb77e769bc8d07a1dafb13361",
