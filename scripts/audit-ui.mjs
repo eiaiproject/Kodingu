@@ -610,6 +610,33 @@ const focusIssues = [];
   await context.close();
 }
 
+// Forced colors: selected tab and keyboard focus must retain different
+// system colors. Test the actual computed ring, not just a CSS declaration.
+const forcedFocusContext = await auditedContext({
+  viewport: { width: 390, height: 650 },
+  forcedColors: 'active',
+  serviceWorkers: 'block'
+});
+try {
+  const page = await forcedFocusContext.newPage();
+  await page.goto(server.url + '/lesson.html?course=html&lesson=html-01#code');
+  const tab = page.locator('#tab-code');
+  await tab.focus();
+  await tab.press('ArrowLeft');
+  const evidence = await page.locator('#tab-quiz').evaluate((node) => {
+    const style = getComputedStyle(node);
+    return { selected: node.getAttribute('aria-selected'), focused: node === document.activeElement,
+      ring: style.outlineStyle, width: Number.parseFloat(style.outlineWidth),
+      foreground: style.outlineColor, background: style.backgroundColor };
+  });
+  if (evidence.selected !== 'true' || !evidence.focused || evidence.ring === 'none' ||
+      evidence.width < 2 || evidence.foreground === evidence.background) {
+    focusIssues.push({ page: 'forced colors selected stage', ...evidence });
+  }
+} finally {
+  await forcedFocusContext.close();
+}
+
 const reducedContext = await auditedContext({
   viewport: { width: 390, height: 900 },
   reducedMotion: 'reduce',
