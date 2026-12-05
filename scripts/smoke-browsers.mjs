@@ -3,7 +3,7 @@ import { startServer } from './dev-server.mjs';
 import { verifyEngine } from './verify-engine.mjs';
 import { verifyProjects } from './verify-projects.mjs';
 import { runSeries } from './series.mjs';
-import { checkWorkerLifecycle, checkOfflineRepair } from './verify-regressions.mjs';
+import { checkWorkerLifecycle, checkOfflineRepair, checkAccessibilityInteractions } from './verify-regressions.mjs';
 
 const pages = [
   { path: '/index.html', name: 'home', selector: '#home-courses .path-step', count: 3 },
@@ -144,6 +144,12 @@ await runSeries([['Firefox', firefox], ['WebKit', webkit]], async ([name, type])
 
   check(!pageErrors.length, `${name}: no page or console errors`, pageErrors.slice(0, 3).join(' | '));
   await context.close();
+  const accessibilityContext = await browser.newContext({ serviceWorkers: 'block', reducedMotion: 'reduce' });
+  try {
+    await checkAccessibilityInteractions(await accessibilityContext.newPage(), server.url, check);
+  } finally {
+    await accessibilityContext.close();
+  }
   await verifyProjects(browser, server.url, check);
   await verifyEngine(browser, server.url, check);
   await checkWorkerLifecycle(browser, check);
