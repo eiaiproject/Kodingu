@@ -970,7 +970,8 @@ function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, o
   smallWorkspace.addEventListener('change', () => {
     syncPanelRoles();
     const active = document.activeElement;
-    const previous = root?.contains(active) ? active : active === document.body ? lastWorkspaceFocus : null;
+    const fallbackFocus = active === document.body ? lastWorkspaceFocus : null;
+    const previous = root?.contains(active) ? active : fallbackFocus;
     if (!previous) return;
     if (smallWorkspace.matches) {
       const pane = previous.closest('.ws-pane');
