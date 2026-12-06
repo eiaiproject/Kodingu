@@ -263,7 +263,7 @@ function quizMarkup(lesson, quizDone) {
     )
     .join('');
   const feedback = quizDone
-    ? `<output class="feedback is-pass" role="status" tabindex="-1">${icon('CircleCheck', { size: 16 })}<span>${escapeHtml(lesson.quiz.explanation)}</span></output>`
+    ? `<output class="feedback is-pass" role="status" tabindex="-1">${icon('CircleCheck', { size: 16 })}<span>Correct. ${escapeHtml(lesson.quiz.explanation)}</span></output>`
     : `<output class="feedback" id="quiz-feedback" role="status" tabindex="-1" hidden></output>`;
   return { options, feedback };
 }
@@ -462,9 +462,14 @@ function setupStages(onChange) {
       tab.tabIndex = active ? 0 : -1;
       tab.classList.toggle('is-active', active);
     });
+    const previousFocus = document.activeElement;
+    const focusedPanel = previousFocus?.closest('[data-stage-panel]');
     panels.forEach((panel) => {
       panel.hidden = panel.dataset.stagePanel !== current;
     });
+    if (!focus && focusedPanel?.hidden) {
+      tabs.find((tab) => tab.dataset.stage === current)?.focus({ preventScroll: true });
+    }
     if (push) {
       history.pushState({ stage: current }, '', `#${current}`);
     }
@@ -485,7 +490,10 @@ function setupStages(onChange) {
 
   document.querySelector('.stage-tabs')?.addEventListener('click', (event) => {
     const tab = event.target.closest('.stage-tab');
-    if (tab) show(tab.dataset.stage);
+    if (tab) {
+      tab.focus({ preventScroll: true });
+      show(tab.dataset.stage, { focus: false });
+    }
   });
 
   document.querySelector('.stage-tabs')?.addEventListener('keydown', (event) => {
@@ -555,7 +563,7 @@ function wireQuiz(lesson, updateFinishState) {
       if (feedback) {
         feedback.className = 'feedback is-pass';
         feedback.hidden = false;
-        feedback.innerHTML = `${icon('CircleCheck', { size: 16 })}<span>${escapeHtml(lesson.quiz.explanation)}</span>`;
+        feedback.innerHTML = `${icon('CircleCheck', { size: 16 })}<span>Correct. ${escapeHtml(lesson.quiz.explanation)}</span>`;
         feedback.focus();
       }
       quizCheck.remove();

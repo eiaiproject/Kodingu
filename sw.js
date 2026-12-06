@@ -1,4 +1,4 @@
-const CACHE = 'kodingu-v76';
+const CACHE = 'kodingu-v78';
 const CACHE_BODY_TIMEOUT = 5000;
 const CACHE_FETCH_TIMEOUT = 15000;
 const NETWORK_HEADER_TIMEOUT = 8000;
@@ -76,7 +76,7 @@ const SHELL = [
 // Regenerate with scripts/verify-offline-release.mjs --write after edits.
 const RELEASE_HASHES = {
   "404.html": "f5fc928b2dbe9863f6729662ad13bfc5ad82337ce5cb45b2e229f7cd6c64ec67",
-  "assets/css/app.css": "8f364b3f577adb2325f38cd0f186c6a16adcd3e1e40b643e23acddc980cf644c",
+  "assets/css/app.css": "99ff9d9f55761098ff0a8f7cc960cb1ada186eea0c2b38c9032550fe6674d528",
   "assets/css/base.css": "8ced3c5fe6b80a2d693233607a40b2b31ab24e0a30cece2d5540d6bc38c7c5cf",
   "assets/css/fonts.css": "ddbaa731854ae1ef7ae4ccf75e2d81af31a3a13c2021ae2b3bc4c9632dbee2c8",
   "assets/css/static.css": "e9d84ce6a7562c7adeea972c590650f8306d22fbb77e769bc8d07a1dafb13361",
@@ -86,7 +86,7 @@ const RELEASE_HASHES = {
   "assets/fonts/shippori-mincho-500.woff2": "7e2b2f7dffbc18bebdd739c1d580243b892447465cd33627d7510f8ef50ae962",
   "assets/fonts/shippori-mincho-600.woff2": "766aefd5a6e44e59467dedfa0b000a088576ba03c861f05bfa329bc1ff651828",
   "assets/js/core/app.js": "7bfabcba41d6aa5941bebf975a92276275e5dbb5213c4f83e3d8888c53ce31dd",
-  "assets/js/core/chrome.js": "013c9c4804aae2347159f25556734e58fd5deb58cbf378490f20c3d8367d0102",
+  "assets/js/core/chrome.js": "f5beed644b21bf1a726f69067ac7ce187e17d0301b4dd55ba3d8cb09036bda14",
   "assets/js/core/diagram.js": "5b319839f97e406b4968c904e4d73c8f1d6c4e812d917b4ccd9a0879161e4ca8",
   "assets/js/core/html.js": "a159708b5ace0f0e5be8cfb6e3629ade0349df84ba2ce1b0bcb4437ba17aa4de",
   "assets/js/core/icons.js": "a1fa5abb19597a9555650bc8dd217f7e01f0679dbf3fe99cfb437239b227fdf0",
@@ -171,19 +171,19 @@ const RELEASE_HASHES = {
   "assets/js/data/lessons/js-18.js": "e21d550ce9e218a3760955dd7a600c01c2a6351473c0985232f3c1d35284c35a",
   "assets/js/data/lessons/js-19.js": "a1af103af74cd58bb34253ebce96f3a428e5be2ce46a34a76fd37f780da67a32",
   "assets/js/data/quiz-feedback.js": "309c024e70ffa6daace72bb0cc2ffff95e9ce066ce0918a689e25371e01ae03b",
-  "assets/js/editor/editor-history.js": "0cdfefbe0c892eb805949ad738e24a69557b936342386b1ed71b03e3e264aef8",
+  "assets/js/editor/editor-history.js": "ec83b7986fbf3f1cf723d70dd2f4f2a41992505221f57b990238802e10facb55",
   "assets/js/editor/js-runner.js": "041c6801f0ba2a5eaf23ea29cb4c47720e61beb34468722753b618550721f108",
   "assets/js/editor/lesson-media.js": "7b6673aa4aa532a2294a82bec16a421131867be9ab9ea65f9197603a2776297b",
   "assets/js/editor/preflight-frame.js": "1f3b3148d5124c84fe894c834af89cc3153df4c75e977e79ca87eb84980dd63a",
   "assets/js/editor/preflight-worker.js": "cf238567a33715a60eb97640f5663000e720a78181be4dd3fde2b99207f9be9a",
   "assets/js/editor/runner-frame.js": "2705c5ddae537e634c34d4a003155b41efa460936399592807c10fac8dc11147",
-  "assets/js/editor/workspace.js": "336437176a2f2b5153937182afd9b6e814f0ff6a95f27d927f79163e9e35cd99",
+  "assets/js/editor/workspace.js": "da7008fcd095ebf52043c92465b6e85b780df75d632d2c55b1489122f9caf5b7",
   "assets/js/pages/catalog.js": "ab36f4e33142f2403d1f8016945c741d07d3ed906b0cc7f67a7f74c8d4457548",
   "assets/js/pages/certificate.js": "2826f1a1c70c4ddf3d4bed61346a160e7abf2b632236e6030cee22829f2ce390",
   "assets/js/pages/challenge.js": "7fcb4ae8c5093a6e0fa04416bdd6b0f474b0959b0616f8cc9448e3dd5e75695c",
   "assets/js/pages/course.js": "81c6da445ccdab0d34239f29aba62d649f573e1e0aecd0cfff5a4cf203bfabcd",
   "assets/js/pages/home.js": "23ad1e91e9a6fec8c5c603f5ac40a99acb05c3309d6ed7ae55defb82e8c110e9",
-  "assets/js/pages/lesson.js": "b5e85680d78be9af3a19c99b9bea1e114d0ec056d766aab712f3dbd8f6b3e9a3",
+  "assets/js/pages/lesson.js": "06f627876ca7d2008f8ccd84cc42e563656db317602cbb961c84c4c295e2bfe8",
   "assets/js/pages/not-found.js": "d2ea65cd5b3b3b2eba24382f79185856aa7db24259e951726e351de39204a7cb",
   "assets/js/pages/offline.js": "a1afd6424f848812a39b7be283541cb112d013d9f3fce1781e476aaa1df81f2e",
   "assets/js/pages/practice.js": "62fd13de6f40021606f1d05a81703d58dd71612874581649fc07c76885dd7b30",
