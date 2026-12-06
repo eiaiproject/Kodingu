@@ -1,4 +1,4 @@
-const CACHE = 'kodingu-v77';
+const CACHE = 'kodingu-v78';
 const CACHE_BODY_TIMEOUT = 5000;
 const CACHE_FETCH_TIMEOUT = 15000;
 const NETWORK_HEADER_TIMEOUT = 8000;
@@ -177,7 +177,7 @@ const RELEASE_HASHES = {
   "assets/js/editor/preflight-frame.js": "1f3b3148d5124c84fe894c834af89cc3153df4c75e977e79ca87eb84980dd63a",
   "assets/js/editor/preflight-worker.js": "cf238567a33715a60eb97640f5663000e720a78181be4dd3fde2b99207f9be9a",
   "assets/js/editor/runner-frame.js": "2705c5ddae537e634c34d4a003155b41efa460936399592807c10fac8dc11147",
-  "assets/js/editor/workspace.js": "7b8549c2cb37f0ddbfd5566a257c44679b05cbd683c25ff0b6bb69a9e69f1454",
+  "assets/js/editor/workspace.js": "da7008fcd095ebf52043c92465b6e85b780df75d632d2c55b1489122f9caf5b7",
   "assets/js/pages/catalog.js": "ab36f4e33142f2403d1f8016945c741d07d3ed906b0cc7f67a7f74c8d4457548",
   "assets/js/pages/certificate.js": "2826f1a1c70c4ddf3d4bed61346a160e7abf2b632236e6030cee22829f2ce390",
   "assets/js/pages/challenge.js": "7fcb4ae8c5093a6e0fa04416bdd6b0f474b0959b0616f8cc9448e3dd5e75695c",
