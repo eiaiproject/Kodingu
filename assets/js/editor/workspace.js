@@ -918,13 +918,25 @@ function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, o
   menu?.addEventListener('keydown', (event) => {
     if (event.key !== 'Escape' || !menu.open) return;
     event.stopPropagation();
+    event.preventDefault();
+    const nested = event.target.closest('.shortcuts[open]');
+    if (nested) {
+      nested.open = false;
+      nested.querySelector('summary')?.focus();
+      return;
+    }
     menu.open = false;
     menu.querySelector('summary').focus();
   }, listenerOptions);
   const closeMenuOnOutside = (event) => {
-    if (menu?.open && !menu.contains(event.target)) menu.open = false;
+    if (!menu?.open || menu.contains(event.target)) return;
+    if (menu.contains(document.activeElement)) menu.querySelector('summary')?.focus();
+    menu.open = false;
   };
   document.addEventListener('pointerdown', closeMenuOnOutside, listenerOptions);
+  document.addEventListener('focusin', (event) => {
+    if (menu?.open && !menu.contains(event.target)) menu.open = false;
+  }, listenerOptions);
   const previewError = root?.querySelector('[data-preview-error]');
   const consolePanel = root?.querySelector('[data-run-console]');
   const consoleLines = root?.querySelector('[data-console-lines]');
@@ -996,7 +1008,10 @@ function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, o
     saveStatus.dataset.state = state;
     saveStatus.textContent = SAVE_LABELS[state] || SAVE_LABELS.saved;
     const failed = state === 'error' || state === 'unavailable' || state === 'conflict';
-    if (saveRecovery) saveRecovery.hidden = !failed;
+    if (saveRecovery) {
+      if (!failed && saveRecovery.contains(document.activeElement)) editor.focus({ preventScroll: true });
+      saveRecovery.hidden = !failed;
+    }
     if (saveAnnouncer && saveAnnouncer.textContent !== (failed ? SAVE_LABELS[state] : '')) {
       saveAnnouncer.textContent = failed ? SAVE_LABELS[state] : '';
     }
@@ -1015,7 +1030,8 @@ function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, o
     if (previewStatus) {
       previewStatus.dataset.state = state;
       const measured = viewport ? Math.round(viewport.getBoundingClientRect().width) : 0;
-      previewStatus.textContent = previewStatusLabel(state, measured, hasPreviousOutput);
+      const message = previewStatusLabel(state, measured, hasPreviousOutput);
+      if (previewStatus.textContent !== message) previewStatus.textContent = message;
     }
   };
 
@@ -1046,7 +1062,10 @@ function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, o
   };
 
   tabs.forEach((tab, index) => {
-    tab.addEventListener('click', () => setPanel(tab.dataset.wsTab), listenerOptions);
+    tab.addEventListener('click', () => {
+      tab.focus({ preventScroll: true });
+      setPanel(tab.dataset.wsTab);
+    }, listenerOptions);
     tab.addEventListener('keydown', (event) => {
       const step = Number(event.key === 'ArrowRight') - Number(event.key === 'ArrowLeft');
       if (!step && event.key !== 'Home' && event.key !== 'End') return;
@@ -1071,7 +1090,8 @@ function wireWorkspaceShell({ editor, reset, checkCode, runPreview, saveDraft, o
       else previewStage.removeAttribute('tabindex');
     }
     if (measured && previewStatus?.dataset.state === 'current') {
-      previewStatus.textContent = `${measured} px · up to date`;
+      const message = `${measured} px · up to date`;
+      if (previewStatus.textContent !== message) previewStatus.textContent = message;
     }
   };
 
@@ -1206,9 +1226,16 @@ function createEditorGutter(editor, root) {
   if (!gutter || !editor) return null;
   const listeners = new AbortController();
   let lines = 0;
+  let frame = 0;
   const syncScroll = () => { gutter.scrollTop = editor.scrollTop; };
   const render = () => {
-    const count = editor.value.split('\n').length;
+    cancelAnimationFrame(frame);
+    frame = 0;
+    // Count without allocating an array of the whole source. Coalesce
+    // frequent native input events into one visual update per frame.
+    const value = editor.value;
+    let count = 1;
+    for (let index = value.indexOf('\n'); index !== -1; index = value.indexOf('\n', index + 1)) count += 1;
     if (count !== lines) {
       lines = count;
       const numbers = [];
@@ -1217,10 +1244,15 @@ function createEditorGutter(editor, root) {
     }
     syncScroll();
   };
-  editor.addEventListener('input', render, { signal: listeners.signal });
+  editor.addEventListener('input', () => {
+    if (!frame) frame = requestAnimationFrame(render);
+  }, { signal: listeners.signal });
   editor.addEventListener('scroll', syncScroll, { signal: listeners.signal });
   render();
-  return { render, syncScroll, dispose: () => listeners.abort() };
+  return { render, syncScroll, dispose: () => {
+    cancelAnimationFrame(frame);
+    listeners.abort();
+  } };
 }
 
 function wireEditorAssistance(editor, history) {
