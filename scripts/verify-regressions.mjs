@@ -1603,13 +1603,117 @@ export async function checkAccessibilityInteractions(page, base, assert) {
     'AX reflow: landscape viewport preserves editor access without document overflow');
 }
 
+export async function checkAccessibilityClosure(page, base, assert) {
+  await page.setViewportSize({ width: 390, height: 650 });
+  await page.goto(base + '/progress');
+  const trigger = page.locator('#reset-progress');
+  await trigger.click();
+  const dialog = page.getByRole('dialog', { name: 'Delete learning data?' });
+  await dialog.waitFor();
+  assert(await dialog.getAttribute('aria-describedby') === 'confirm-body' &&
+    await dialog.getByRole('button', { name: 'Cancel', exact: true }).evaluate((node) => node === document.activeElement),
+    'AX closure: modal exposes destructive scope and starts on Cancel');
+  const snapshot = await dialog.ariaSnapshot();
+  assert(snapshot.includes('Delete learning data?') && snapshot.includes('Cancel') && snapshot.includes('Back up first'),
+    'AX closure: browser accessibility snapshot exposes modal name and actions');
+  const downloaded = page.waitForEvent('download');
+  await dialog.getByRole('button', { name: 'Back up first' }).click();
+  await downloaded;
+  assert((await dialog.locator('#confirm-status').textContent()).includes('Backup downloaded') &&
+    await dialog.locator('#confirm-status').getAttribute('role') === 'status',
+    'AX closure: backup feedback is announced inside the active modal');
+  await page.keyboard.press('Escape');
+  await page.waitForFunction(() => !document.querySelector('#confirm-dialog').open &&
+    document.activeElement?.id === 'reset-progress');
+  assert(true, 'AX closure: Escape restores the destructive action trigger');
+  await trigger.click();
+  await dialog.waitFor();
+  assert(await dialog.locator('#confirm-status').textContent() === '',
+    'AX closure: reopening the dialog clears stale backup feedback');
+  await dialog.getByRole('button', { name: 'Cancel', exact: true }).click();
+  await page.locator('#data-status').filter({ hasText: 'Delete cancelled' }).waitFor();
+  // Unsupported dialogs must not silently offer a scope-free confirmation.
+  await page.evaluate(() => {
+    localStorage.setItem('kodingu.draft.html-01', 'keep');
+    document.querySelector('#confirm-dialog').showModal = undefined;
+  });
+  await trigger.click();
+  await page.locator('#data-status').filter({ hasText: 'cannot open the confirmation' }).waitFor();
+  assert(await page.evaluate(() => localStorage.getItem('kodingu.draft.html-01') === 'keep'),
+    'AX closure: unavailable modal fails closed without deleting drafts');
+
+  await openLesson(page, base, 'html-01');
+  const editor = page.locator('#editor-code');
+  await editor.fill('alpha');
+  await editor.evaluate((node) => {
+    node.focus();
+    node.setSelectionRange(0, 5, 'backward');
+    node.dispatchEvent(new CompositionEvent('compositionstart', { bubbles: true }));
+    node.setRangeText('日本', 0, 5, 'end');
+    node.dispatchEvent(new InputEvent('input', { bubbles: true, inputType: 'insertCompositionText', isComposing: true }));
+    node.blur();
+  });
+  // The blur fallback is a next-task recovery, not a native IME test.
+  await page.waitForFunction(() => {
+    const event = new KeyboardEvent('keydown', { key: 'z', ctrlKey: true, bubbles: true, cancelable: true });
+    const node = document.querySelector('#editor-code');
+    return !node.dispatchEvent(event);
+  });
+  assert(await editor.inputValue() === 'alpha' &&
+    await editor.evaluate((node) => node.selectionStart === 0 && node.selectionEnd === 5 && node.selectionDirection === 'backward'),
+    'AX closure: missing compositionend recovers shortcut handling and backward selection on undo');
+  await editor.press('ControlOrMeta+Shift+z');
+  assert(await editor.inputValue() === '日本', 'AX closure: composition redo restores committed source');
+
+  await openMore(page);
+  const more = page.locator('.editor-menu').first();
+  const shortcuts = more.locator('.shortcuts summary');
+  await shortcuts.click();
+  await shortcuts.press('Escape');
+  assert(await more.evaluate((node) => node.open && !node.querySelector('.shortcuts').open &&
+    node.querySelector('.shortcuts summary') === document.activeElement),
+    'AX closure: Escape closes the nested disclosure before the editor menu');
+  await editor.focus();
+  assert(!await more.evaluate((node) => node.open), 'AX closure: keyboard focus leaving More closes the disclosure');
+
+  // Scoped WCAG text spacing fixture for the workspace and learning task.
+  // Native code/preview scrolling and full-page manual review remain separate.
+  await page.evaluate(() => {
+    for (const node of document.querySelectorAll('.workspace, .workspace *, [data-stage-panel="code"] p')) {
+      if (!(node instanceof HTMLElement) || node.closest('.editor-shell, pre, code')) continue;
+      node.style.setProperty('line-height', '1.5', 'important');
+      node.style.setProperty('letter-spacing', '0.12em', 'important');
+      node.style.setProperty('word-spacing', '0.16em', 'important');
+      if (node.matches('p')) node.style.setProperty('margin-block-end', '2em', 'important');
+    }
+  });
+  assert(await editor.isVisible() && await page.locator('#run-code').isVisible() &&
+    await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1),
+    'AX closure: spaced text retains editor and run controls without document overflow');
+  await page.locator('#run-code').click();
+  await page.locator('[data-ws-panel="preview"].ws-pane').waitFor();
+  assert(await page.getByRole('tab', { name: 'Preview', exact: true }).getAttribute('aria-selected') === 'true',
+    'AX closure: run remains operable after text spacing override');
+
+  await page.goto(base + '/project?project=project-recipe');
+  const checks = page.locator('.checklist input');
+  await checks.first().waitFor();
+  await checks.first().check();
+  const count = page.locator('#finish-checks');
+  assert(await count.getAttribute('role') === 'status' && (await count.textContent()).startsWith('1 of '),
+    'AX closure: manual project review count is exposed as a live status');
+  await page.locator('#project-editor').fill('<p>Changed source</p>');
+  assert((await count.textContent()).startsWith('0 of ') && await page.locator('#finish-project').isDisabled(),
+    'AX closure: source change invalidates the review and announces the new count');
+}
+
 export async function verifyRegressions(browser, base, assert) {
   const groups = [
     checkEditor, checkCheckerFailure, checkStorage, checkProtectedProgress, checkRecoveryCollision,
     checkProgressRevisionConflict, checkRestoreCommitOrder, checkInvalidProgressRecord, checkPartialImport, checkMedia,
     checkStorageClosure, checkCrossTabRestoreReview, checkBackupDownloads,
     checkProjectReviewIsolation, checkProjectsAndResume, checkResponsiveWorkspace, checkDraftRecovery, checkWorkspaceAccessibility,
-    checkEditorHistory, checkEditorErgonomics, checkResetRecovery, checkWorkspaceBreakpoints, checkAccessibilityInteractions
+    checkEditorHistory, checkEditorErgonomics, checkResetRecovery, checkWorkspaceBreakpoints, checkAccessibilityInteractions, checkAccessibilityClosure
   ];
   await runSeries(groups, async (group) => {
     const context = await browser.newContext({ serviceWorkers: 'block' });
