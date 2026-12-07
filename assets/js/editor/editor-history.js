@@ -41,6 +41,7 @@ export function wireEditorHistory(editor) {
   let current = read();
   let beforeInput = null;
   let compositionStart = null;
+  let compositionBlurTimer;
   let group = null;
   let notifying = false;
 
@@ -117,18 +118,31 @@ export function wireEditorHistory(editor) {
     else record(before, read(), event.inputType);
   }, options);
 
-  editor.addEventListener('compositionstart', () => {
-    compositionStart = read();
-    composingEditors.add(editor);
-    group = null;
-  }, options);
-
-  editor.addEventListener('compositionend', () => {
+  function finishComposition() {
+    clearTimeout(compositionBlurTimer);
     composingEditors.delete(editor);
     if (!compositionStart) return;
     record(compositionStart, read());
     compositionStart = null;
     beforeInput = null;
+  }
+
+  editor.addEventListener('compositionstart', () => {
+    clearTimeout(compositionBlurTimer);
+    if (!compositionStart) compositionStart = read();
+    composingEditors.add(editor);
+    group = null;
+  }, options);
+
+  editor.addEventListener('compositionend', finishComposition, options);
+  editor.addEventListener('blur', () => {
+    // Prefer the native compositionend, but avoid a permanently stuck
+    // shortcut guard if a platform omits it when the editor loses focus.
+    if (compositionStart) {
+      clearTimeout(compositionBlurTimer);
+      compositionBlurTimer = setTimeout(finishComposition, 0);
+    }
+    group = null;
   }, options);
 
   editor.addEventListener('keydown', (event) => {
@@ -163,11 +177,13 @@ export function wireEditorHistory(editor) {
       current = read();
       beforeInput = null;
       compositionStart = null;
+      clearTimeout(compositionBlurTimer);
       composingEditors.delete(editor);
       group = null;
       updateActions();
     },
     dispose() {
+      clearTimeout(compositionBlurTimer);
       composingEditors.delete(editor);
       listeners.abort();
     }
