@@ -307,9 +307,11 @@ function renderDataNote() {
 }
 
 function setDataStatus(message, isError = false) {
-  const status = document.querySelector('#data-status');
+  // The background document is inert while a modal is open.
+  const status = document.querySelector('#confirm-dialog[open] #confirm-status') ||
+    document.querySelector('#data-status');
   if (!status) return;
-  status.textContent = message;
+  if (status.textContent !== message) status.textContent = message;
   status.classList.toggle('is-error', isError);
 }
 
@@ -395,14 +397,25 @@ function hasLearningData(progress, profile, recovery) {
   );
 }
 
+let confirmationPending = false;
+
 function confirmAction({ title, body, confirmLabel, backup = false, returnFocus = null }) {
   const dialog = document.querySelector('#confirm-dialog');
-  if (!dialog?.showModal) return Promise.resolve(window.confirm(title));
+  if (confirmationPending || dialog?.open) return Promise.resolve(null);
+  // Never omit the destructive scope if the browser cannot show a dialog.
+  if (!dialog?.showModal) {
+    setDataStatus('This browser cannot open the confirmation. Use a supported browser to change saved data.', true);
+    return Promise.resolve(null);
+  }
+  confirmationPending = true;
 
   return new Promise((resolve) => {
     const previous = returnFocus || document.activeElement;
     dialog.querySelector('#confirm-title').textContent = title;
     dialog.querySelector('#confirm-body').innerHTML = body;
+    const status = dialog.querySelector('#confirm-status');
+    status.textContent = '';
+    status.classList.remove('is-error');
     dialog.querySelector('#confirm-action').textContent = confirmLabel;
     const backupButton = dialog.querySelector('#confirm-backup');
     backupButton.hidden = !backup;
@@ -411,17 +424,27 @@ function confirmAction({ title, body, confirmLabel, backup = false, returnFocus 
 
     const onClose = () => {
       dialog.removeEventListener('close', onClose);
-      // WebKit restores focus to main after the close event, so restore the
-      // trigger in the next task and resolve only once focus is back.
+      const confirmed = dialog.returnValue === 'confirm';
+      // WebKit restores focus to main after the close event. Capture the
+      // result first, then restore focus before allowing another dialog.
       window.setTimeout(() => {
-        previous?.focus?.();
-        resolve(dialog.returnValue === 'confirm');
+        if (previous?.isConnected && !previous.disabled && previous.getClientRects().length) previous.focus();
+        else document.querySelector('#main')?.focus();
+        confirmationPending = false;
+        resolve(confirmed);
       }, 0);
     };
 
     dialog.addEventListener('close', onClose);
-    dialog.showModal();
-    dialog.querySelector('#confirm-cancel')?.focus();
+    try {
+      dialog.showModal();
+      dialog.querySelector('#confirm-cancel')?.focus();
+    } catch {
+      dialog.removeEventListener('close', onClose);
+      confirmationPending = false;
+      setDataStatus('Confirmation could not open. Saved data was not changed.', true);
+      resolve(null);
+    }
   });
 }
 
@@ -465,6 +488,7 @@ async function importProgress(file) {
       backup: true,
       returnFocus: importButton
     });
+    if (confirmed === null) return;
     if (!confirmed) {
       const warning = getProgressReadError();
       setDataStatus(warning ? `${warning} Restore cancelled.` : 'Restore cancelled.', Boolean(warning));
@@ -541,6 +565,7 @@ resetButton?.addEventListener('click', async () => {
     backup: true,
     returnFocus: resetButton
   });
+  if (confirmed === null) return;
   if (!confirmed) {
     const warning = getProgressReadError();
     setDataStatus(warning ? `${warning} Delete cancelled.` : 'Delete cancelled.', Boolean(warning));
