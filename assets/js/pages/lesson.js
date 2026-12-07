@@ -405,7 +405,7 @@ function unfinishedPanelMarkup(lesson) {
         <span id="finish-checks"><span class="check-pending"></span> Checks not run</span>
       </div>
       <div class="finish-actions">
-        <button class="button button-primary" id="finish-lesson" type="button" disabled>Finish lesson · +${lesson.xp} XP</button>
+        <button class="button button-primary" id="finish-lesson" type="button" aria-describedby="finish-hint" disabled>Finish lesson · +${lesson.xp} XP</button>
         <span class="finish-hint" id="finish-hint">Answer the quiz and pass every check to finish.</span>
       </div>
       <div class="finish-links">
@@ -602,8 +602,17 @@ function updateFinishRequirements(finishButton, quizCorrect, testsPassed) {
     checks.classList.toggle('is-done', testsPassed);
     checks.innerHTML = `${testsPassed ? completeIcon : pendingIcon} Checks: ${escapeHtml(summary)}`;
   }
-  if (finishButton) finishButton.disabled = !(quizCorrect && testsPassed);
-  if (hint) hint.textContent = finishHint(quizCorrect, testsPassed);
+  const ready = quizCorrect && testsPassed;
+  if (finishButton) {
+    if (!ready && document.activeElement === finishButton) {
+      const heading = document.querySelector('#finish-heading');
+      heading?.setAttribute('tabindex', '-1');
+      heading?.focus({ preventScroll: true });
+    }
+    finishButton.disabled = !ready;
+  }
+  const message = finishHint(quizCorrect, testsPassed);
+  if (hint && hint.textContent !== message) hint.textContent = message;
 }
 
 function updateFinishTabs(lessonId, quizCorrect, testsPassed) {
