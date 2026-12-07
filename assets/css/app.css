@@ -4997,6 +4997,15 @@ body[data-course] .site-nav .nav-cta,
   }
 }
 
+/* Keep the empty modal live region present before its first message. */
+#confirm-status {
+  margin-block-start: 0;
+}
+
+#confirm-status:empty {
+  display: block;
+}
+
 /* Text spacing overrides and long labels must not clip controls. */
 .confirm-form > *,
 .confirm-actions .button,
