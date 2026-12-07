@@ -109,11 +109,12 @@
   <div id="site-footer"></div>
   <output class="toast" id="toast" aria-live="polite"></output>
 
-  <dialog class="confirm-dialog" id="confirm-dialog" aria-labelledby="confirm-title">
+  <dialog class="confirm-dialog" id="confirm-dialog" aria-labelledby="confirm-title" aria-describedby="confirm-body">
     <form method="dialog" class="confirm-form">
       <p class="section-label">Please confirm</p>
       <h2 id="confirm-title">Delete learning data?</h2>
       <div class="confirm-body" id="confirm-body"></div>
+      <output class="data-status" id="confirm-status" role="status" aria-atomic="true"></output>
       <div class="confirm-actions">
         <button class="button button-secondary" id="confirm-cancel" type="submit" value="cancel">Cancel</button>
         <button class="button button-secondary" id="confirm-backup" type="button" hidden>Back up first</button>
