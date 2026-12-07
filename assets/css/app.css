@@ -4996,3 +4996,35 @@ body[data-course] .site-nav .nav-cta,
     scroll-margin-top: var(--space-3);
   }
 }
+
+/* Text spacing overrides and long labels must not clip controls. */
+.confirm-form > *,
+.confirm-actions .button,
+.editor-menu-list > * {
+  min-inline-size: 0;
+  max-inline-size: 100%;
+  overflow-wrap: anywhere;
+}
+
+.confirm-actions .button,
+.editor-menu-list .button {
+  white-space: normal;
+}
+
+@media (forced-colors: active) {
+  .ws-tool[aria-pressed="true"] {
+    border-color: Highlight;
+    background: Highlight;
+    color: HighlightText;
+  }
+
+  .ws-tool[aria-pressed="true"]:focus-visible {
+    outline-color: HighlightText;
+    outline-offset: -2px;
+  }
+
+  .quiz-option:has(input:focus-visible) {
+    outline: 2px solid CanvasText;
+    outline-offset: 2px;
+  }
+}
