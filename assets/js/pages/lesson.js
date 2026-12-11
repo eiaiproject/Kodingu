@@ -1,4 +1,4 @@
-import { distractorHint } from '../data/quiz-feedback.js';
+import { distractorHint, lessonReviews } from '../data/quiz-feedback.js';
 import { getCourse, getAllLessons } from '../data/course-index.js';
 import { renderDiagram } from '../core/diagram.js';
 import {
@@ -268,6 +268,24 @@ function quizMarkup(lesson, quizDone) {
   return { options, feedback };
 }
 
+function recallMarkup(lesson) {
+  const review = lessonReviews[lesson.id];
+  if (!review) return '';
+  return `
+    <details class="module-review lesson-review">
+      <summary>Recall and apply (optional)</summary>
+      <p class="module-review-prompt">Try to explain this without looking back at the reading. Return tomorrow or later in the week and try again.</p>
+      <p class="module-review-prompt" data-recall-prompt>${escapeHtml(review.prompt)}</p>
+      <details class="module-review-answer">
+        <summary>Compare with an explanation</summary>
+        <p data-recall-answer>${escapeHtml(review.answer)}</p>
+        <p>Compare the reasoning, not just the words. If a step was unclear, revisit the reading and try the question again later.</p>
+      </details>
+      <p class="module-review-prompt">This is private practice. It does not award XP or change your quiz, checks or completion.</p>
+    </details>
+  `;
+}
+
 function learnPanelMarkup(lesson) {
   return `
     <section class="stage-panel" id="panel-learn" role="tabpanel" aria-labelledby="tab-learn" data-stage-panel="learn">
@@ -278,6 +296,7 @@ function learnPanelMarkup(lesson) {
       <div class="theory">
         ${lesson.theory.map(renderBlock).join('')}
       </div>
+      ${recallMarkup(lesson)}
       <div class="stage-next">
         <button class="button button-primary" type="button" data-go-stage="code">Write the code ${icon('ArrowRight', { size: 16 })}</button>
         <button class="button button-secondary" type="button" data-go-stage="quiz">Check your reading</button>
@@ -354,7 +373,7 @@ function workspaceSectionMarkup(lesson, languageMeta, draft, language) {
         </div>
         <div class="hint" id="hint" hidden>${escapeHtml(lesson.challenge.hint)}</div>
         <div class="solution" id="solution" hidden>
-          <p class="solution-note">One way to do it. Your page may differ and still pass.</p>
+          <p class="solution-note">One way to do it. Your page may differ and still pass. Try the hint and your own code first; if you use this example, explain why each part works and then rebuild it without looking.</p>
           ${codeBlock(lesson.challenge.solution, language)}
         </div>
       </div>
@@ -384,7 +403,8 @@ function completedPanelMarkup() {
       <h2 class="finish-title" id="finish-heading" data-stage-heading tabindex="-1">${icon('CircleCheck', { size: 20 })} ${allDone ? 'Course complete' : 'Lesson complete'}</h2>
       <p class="muted">Finished ${escapeHtml(formatRelativeDate(entry?.at))}. You earned ${entry?.xp ?? lesson.xp} XP.</p>
       <p>${escapeHtml(lesson.objective)}</p>
-      <p class="muted">Completion is recorded on this device. Editing or checking the draft again does not remove it.</p>
+      <p class="muted">Completion is recorded on this device. Editing or checking the draft again does not remove it. It records this exercise, not independent mastery.</p>
+      <p>Return to Learn another day and try Recall and apply without looking at the answer.</p>
       <div class="finish-actions">
         <a class="button button-primary" href="${nextHref}">${nextLabel}</a>
         ${allDone ? `<a class="button button-secondary" href="certificate.html?course=${encodeURIComponent(course.id)}">Open certificate</a>` : ''}
