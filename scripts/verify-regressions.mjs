@@ -3,6 +3,7 @@ import { createServer } from 'node:http';
 import { createHash } from 'node:crypto';
 import { fileURLToPath } from 'node:url';
 import { courses, getAllLessons } from '../assets/js/data/data.js';
+import { lessonReviews } from '../assets/js/data/quiz-feedback.js';
 import { startServer } from './dev-server.mjs';
 import { runSeries } from './series.mjs';
 
@@ -1708,13 +1709,56 @@ export async function checkAccessibilityClosure(page, base, assert) {
     'AX closure: source change invalidates the review and announces the new count');
 }
 
+export async function checkPedagogicalReview(page, base, assert) {
+  await page.setViewportSize({ width: 390, height: 650 });
+  for (const id of ['html-08', 'css-06', 'js-12']) {
+    await page.goto(base + lessonPath(id) + '#learn');
+    const review = page.locator('.lesson-review');
+    const prompt = review.locator('[data-recall-prompt]');
+    const answer = review.locator('[data-recall-answer]');
+    await review.waitFor();
+    assert(!await prompt.isVisible() && !await answer.isVisible(),
+      'PV: ' + id + ' optional review does not reveal the prompt or answer until requested');
+    const storageSnapshot = () => page.evaluate((lessonId) => ({
+      progress: localStorage.getItem('kodingu.progress.v1'),
+      draft: localStorage.getItem('kodingu.draft.' + lessonId)
+    }), id);
+    const before = await storageSnapshot();
+    const trigger = review.locator(':scope > summary');
+    await trigger.press('Enter');
+    assert(await prompt.isVisible() && !await answer.isVisible() &&
+      await prompt.textContent() === lessonReviews[id].prompt,
+      'PV: ' + id + ' native keyboard disclosure reveals a separate recall prompt');
+    const compare = review.locator('.module-review-answer > summary');
+    await compare.press('Enter');
+    assert(await answer.isVisible() && await answer.textContent() === lessonReviews[id].answer &&
+      await answer.locator('*').count() === 0,
+      'PV: ' + id + ' reference explanation appears only on request and is rendered as text');
+    assert(JSON.stringify(await storageSnapshot()) === JSON.stringify(before),
+      'PV: ' + id + ' recall and reveal do not write progress or drafts');
+    await compare.press('Enter');
+    assert(!await answer.isVisible(), 'PV: ' + id + ' explanation can be hidden for another attempt');
+    await openStage(page, 'complete');
+    assert(await page.locator('#finish-lesson').isDisabled(),
+      'PV: ' + id + ' recall cannot unlock lesson completion');
+    await openStage(page, 'quiz');
+    assert(await page.locator('input[name="quiz"]:checked').count() === 0 &&
+      await page.locator('#quiz-check').isDisabled(),
+      'PV: ' + id + ' scored quiz remains unanswered');
+    await page.goto(base + lessonPath(id) + '#learn');
+    await review.waitFor();
+    assert(!await prompt.isVisible() && !await answer.isVisible(),
+      'PV: ' + id + ' a later visit starts with the optional review closed');
+  }
+}
+
 export async function verifyRegressions(browser, base, assert) {
   const groups = [
     checkEditor, checkCheckerFailure, checkStorage, checkProtectedProgress, checkRecoveryCollision,
     checkProgressRevisionConflict, checkRestoreCommitOrder, checkInvalidProgressRecord, checkPartialImport, checkMedia,
     checkStorageClosure, checkCrossTabRestoreReview, checkBackupDownloads,
     checkProjectReviewIsolation, checkProjectsAndResume, checkResponsiveWorkspace, checkDraftRecovery, checkWorkspaceAccessibility,
-    checkEditorHistory, checkEditorErgonomics, checkResetRecovery, checkWorkspaceBreakpoints, checkAccessibilityInteractions, checkAccessibilityClosure
+    checkEditorHistory, checkEditorErgonomics, checkResetRecovery, checkWorkspaceBreakpoints, checkAccessibilityInteractions, checkAccessibilityClosure, checkPedagogicalReview
   ];
   await runSeries(groups, async (group) => {
     const context = await browser.newContext({ serviceWorkers: 'block' });
