@@ -1619,8 +1619,7 @@ export async function checkAccessibilityClosure(page, base, assert) {
   const downloaded = page.waitForEvent('download');
   await dialog.getByRole('button', { name: 'Back up first' }).click();
   await downloaded;
-  assert((await dialog.locator('#confirm-status').textContent()).includes('Backup downloaded') &&
-    await dialog.locator('#confirm-status').getAttribute('role') === 'status',
+  assert((await dialog.getByRole('status').textContent()).includes('Backup downloaded'),
     'AX closure: backup feedback is announced inside the active modal');
   await page.keyboard.press('Escape');
   await page.waitForFunction(() => !document.querySelector('#confirm-dialog').open &&

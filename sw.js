@@ -1,4 +1,4 @@
-const CACHE = 'kodingu-v79';
+const CACHE = 'kodingu-v80';
 const CACHE_BODY_TIMEOUT = 5000;
 const CACHE_FETCH_TIMEOUT = 15000;
 const NETWORK_HEADER_TIMEOUT = 8000;
@@ -275,7 +275,7 @@ const RELEASE_HASHES = {
   "offline.html": "6a6434ea1de7b1a05028934377d5f52975f75f2e44f6cfbd1dfc02af22088e55",
   "practice.html": "40e8db90089c2665f4c455f3e8cf890c4c491b1dbdd15de3ccc7ae33c42f1fb2",
   "privacy.html": "54e6388bb613a4af2e7005fc3cb2b10e0f09f35885f521f0927749f835c0ad54",
-  "progress.html": "39fd0d5afa56c587e7e6c248a756c75c44c8fba30395614eed54af23d6b20d2c",
+  "progress.html": "1f8c92359e2a22f1c00f2f2ab06ead286b363cd831621ea068893c3968267745",
   "project.html": "759509bb30bff54497e5fa24303eee6a8d08afb201c2bfdcbb0523df50432159",
   "projects.html": "245195689debe441ccfdd1d18539084d27b01e10eb8b3166e50dec11f60416a7"
 };
