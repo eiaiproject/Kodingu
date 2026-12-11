@@ -114,11 +114,11 @@ function unfinishedPanelMarkup(checks) {
       <section class="finish-panel" id="finish-panel" aria-labelledby="finish-heading">
         <h2 class="finish-title" id="finish-heading">Finish this project</h2>
         <div class="finish-status">
-          <span id="finish-checks">${checks.size} of ${project.requirements.length} checked</span>
+          <span id="finish-checks" role="status" aria-atomic="true">${checks.size} of ${project.requirements.length} checked</span>
           <span>Manual self-check</span>
         </div>
         <div class="finish-actions">
-          <button class="button button-primary" id="finish-project" type="button"${ready ? '' : ' disabled'}>
+          <button class="button button-primary" id="finish-project" type="button" aria-describedby="finish-hint"${ready ? '' : ' disabled'}>
             Finish project · +${project.xp} XP
           </button>
           <span class="finish-hint" id="finish-hint">${hint}</span>
@@ -301,11 +301,18 @@ function wireWorkspace(savedDraft) {
       input.checked = checked.has(project.requirements[Number(input.dataset.check)]);
     });
     const ready = saved.length === project.requirements.length;
-    if (finishChecks) finishChecks.textContent = `${saved.length} of ${project.requirements.length} checked`;
-    if (finishButton) finishButton.disabled = !ready;
-    if (finishHint) {
-      finishHint.textContent = ready ? 'Ready when you are.' : 'Test and review the current file before finishing.';
+    const count = `${saved.length} of ${project.requirements.length} checked`;
+    if (finishChecks && finishChecks.textContent !== count) finishChecks.textContent = count;
+    if (finishButton) {
+      if (!ready && document.activeElement === finishButton) {
+        const heading = document.querySelector('#finish-heading');
+        heading?.setAttribute('tabindex', '-1');
+        heading?.focus({ preventScroll: true });
+      }
+      finishButton.disabled = !ready;
     }
+    const hint = ready ? 'Ready when you are.' : 'Test and review the current file before finishing.';
+    if (finishHint && finishHint.textContent !== hint) finishHint.textContent = hint;
   };
 
   const workspace = mountWorkspace({
