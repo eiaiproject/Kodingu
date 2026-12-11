@@ -1,4 +1,4 @@
-const CACHE = 'kodingu-v80';
+const CACHE = 'kodingu-v81';
 const CACHE_BODY_TIMEOUT = 5000;
 const CACHE_FETCH_TIMEOUT = 15000;
 const NETWORK_HEADER_TIMEOUT = 8000;
@@ -170,7 +170,7 @@ const RELEASE_HASHES = {
   "assets/js/data/lessons/js-17.js": "0ccd3e4bc2ad6e1825642a86ae0b2365a517b09af8608b5f0d4ac1af2d9214e2",
   "assets/js/data/lessons/js-18.js": "e21d550ce9e218a3760955dd7a600c01c2a6351473c0985232f3c1d35284c35a",
   "assets/js/data/lessons/js-19.js": "a1af103af74cd58bb34253ebce96f3a428e5be2ce46a34a76fd37f780da67a32",
-  "assets/js/data/quiz-feedback.js": "309c024e70ffa6daace72bb0cc2ffff95e9ce066ce0918a689e25371e01ae03b",
+  "assets/js/data/quiz-feedback.js": "c40e344055e20dbead1449ff21ff04ee92e47ebb95a02cc8a3680123570e9ef9",
   "assets/js/editor/editor-history.js": "28cc1fc563d01c74a6294f0e1b4c749c0b592a526ac4c71356fd2b626dbbd5d2",
   "assets/js/editor/js-runner.js": "041c6801f0ba2a5eaf23ea29cb4c47720e61beb34468722753b618550721f108",
   "assets/js/editor/lesson-media.js": "7b6673aa4aa532a2294a82bec16a421131867be9ab9ea65f9197603a2776297b",
@@ -180,15 +180,15 @@ const RELEASE_HASHES = {
   "assets/js/editor/workspace.js": "2f6fe6e1271f2d748b9fe949dde88906941f499058d9f5a19e53382377154383",
   "assets/js/pages/catalog.js": "ab36f4e33142f2403d1f8016945c741d07d3ed906b0cc7f67a7f74c8d4457548",
   "assets/js/pages/certificate.js": "2826f1a1c70c4ddf3d4bed61346a160e7abf2b632236e6030cee22829f2ce390",
-  "assets/js/pages/challenge.js": "7fcb4ae8c5093a6e0fa04416bdd6b0f474b0959b0616f8cc9448e3dd5e75695c",
+  "assets/js/pages/challenge.js": "c96bd9f4e675e235c8f66f92bc687d184feecc12f7d8542904e1e8274e14eb6d",
   "assets/js/pages/course.js": "81c6da445ccdab0d34239f29aba62d649f573e1e0aecd0cfff5a4cf203bfabcd",
   "assets/js/pages/home.js": "23ad1e91e9a6fec8c5c603f5ac40a99acb05c3309d6ed7ae55defb82e8c110e9",
-  "assets/js/pages/lesson.js": "f7529c6d160ea7f8c08467b1a38688390d7441a6c0fe04623013994473334b42",
+  "assets/js/pages/lesson.js": "40dd5dc18a64860bc9140cd8e26d1095bc6cb730e96e0e07e55c282cdd41f1f7",
   "assets/js/pages/not-found.js": "d2ea65cd5b3b3b2eba24382f79185856aa7db24259e951726e351de39204a7cb",
   "assets/js/pages/offline.js": "a1afd6424f848812a39b7be283541cb112d013d9f3fce1781e476aaa1df81f2e",
   "assets/js/pages/practice.js": "62fd13de6f40021606f1d05a81703d58dd71612874581649fc07c76885dd7b30",
   "assets/js/pages/progress.js": "7c469b3b73c709ce47a0d9a904324279c848e108f013505d6b56efb53e8743da",
-  "assets/js/pages/project.js": "d2dbd674d90350b9d803c69734b19fdca588f350cbf95ef407960cb3dfc1a46f",
+  "assets/js/pages/project.js": "8d34d3550b7d29e86d6992e19ebfbbd68a7518937170b636a258f083761d3747",
   "assets/js/pages/projects.js": "5e984043c9a97c9a654c6082bf4b696541bd823e5a3b89bc65b01a3cde7d12c9",
   "catalog.html": "c14a7dbe959d9f4e942cccdcf7b9b0ecb4073e135039fc640d28ddf3251c63ca",
   "certificate.html": "f0112905dddc9854dc34101dfe9aedbdec9a2b2ca59c4b5b39f24dd2a72563f4",
