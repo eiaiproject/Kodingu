@@ -333,8 +333,8 @@ export const lessonReviews = {
     "answer": "Boolean('0') is true; strict equality is false because the types differ; Number('tea') is NaN. Use Number.isNaN on the converted number."
   },
   "js-13": {
-    "prompt": "Create two counters from a factory whose local count starts at 0 and whose returned function increments it. Call the first twice and the second once. What values come back?",
-    "answer": "Assuming each call increments before returning, the first returns 1 then 2 and the second returns 1. Each function retains the local count of its own factory call."
+    "prompt": "Create two counters from a factory whose local count starts at 0 and whose returned function increments and returns it. Call the first twice and the second once. What values come back?",
+    "answer": "The first returns 1 then 2 and the second returns 1. Each function retains the local count of its own factory call."
   },
   "js-14": {
     "prompt": "Two Note instances have different titles. If a label method uses this.title, why does calling it on each instance give a different result?",
