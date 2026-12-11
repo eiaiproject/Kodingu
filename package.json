@@ -11,6 +11,7 @@
     "pages": "node scripts/make-pages.mjs",
     "verify": "node scripts/verify.mjs",
     "verify:assessment": "node scripts/assessment/corpus.mjs",
+    "verify:pedagogy": "node scripts/verify-pedagogy.mjs",
     "assessment:evidence": "node scripts/assessment/evidence.mjs",
     "lint": "eslint .",
     "audit:ui": "node scripts/audit-ui.mjs",
