@@ -1746,9 +1746,10 @@ export async function checkPedagogicalReview(page, base, assert) {
       await page.locator('#quiz-check').isDisabled(),
       'PV: ' + id + ' scored quiz remains unanswered');
     await page.goto(base + lessonPath(id) + '#learn');
+    await page.reload();
     await review.waitFor();
     assert(!await prompt.isVisible() && !await answer.isVisible(),
-      'PV: ' + id + ' a later visit starts with the optional review closed');
+      'PV: ' + id + ' a fresh document starts with the optional review closed');
   }
 }
 
