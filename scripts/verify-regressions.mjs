@@ -1664,10 +1664,12 @@ export async function checkAccessibilityClosure(page, base, assert) {
   await editor.press('ControlOrMeta+Shift+z');
   assert(await editor.inputValue() === '日本', 'AX closure: composition redo restores committed source');
 
-  await openMore(page);
   const more = page.locator('.editor-menu').first();
+  await more.locator(':scope > summary').press('Enter');
   const shortcuts = more.locator('.shortcuts summary');
-  await shortcuts.click();
+  await shortcuts.waitFor();
+  await shortcuts.press('Enter');
+  await more.locator('.shortcuts[open]').waitFor();
   await shortcuts.press('Escape');
   assert(await more.evaluate((node) => node.open && !node.querySelector('.shortcuts').open &&
     node.querySelector('.shortcuts summary') === document.activeElement),
