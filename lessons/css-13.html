@@ -96,6 +96,19 @@ body {
           <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Use a fallback when a token is optional. Do not use it to hide a token that should always exist; a missing design token is usually a bug.</p></aside>
         </section>
 
+        
+    <details class="module-review lesson-review">
+      <summary>Recall and apply (optional)</summary>
+      <p class="module-review-prompt">Try to explain this without looking back at the reading. Return tomorrow or later in the week and try again.</p>
+      <p class="module-review-prompt" data-recall-prompt>Body defines --ink: navy; a card defines --ink: green. What color does var(--ink) produce for a child inside the card?</p>
+      <details class="module-review-answer" data-recall-explanation>
+        <summary>Compare with an explanation</summary>
+        <p data-recall-answer>Green, unless a more applicable declaration overrides it. Custom properties inherit; a local value on the card replaces the inherited value for its descendants.</p>
+        <p>Compare the reasoning, not just the words. If a step was unclear, revisit the reading and try the question again later.</p>
+      </details>
+      <p class="module-review-prompt">This is private practice. It does not award XP or change your quiz, checks or completion.</p>
+    </details>
+  
         <section class="static-challenge" aria-labelledby="practice-heading">
           <div class="exercise-head">
             <h2 id="practice-heading">Your turn</h2>
