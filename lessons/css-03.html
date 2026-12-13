@@ -103,6 +103,23 @@ p.badge {
           <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Do not fight the cascade with !important. Fix the selector instead. Important is for rare cases like third-party overrides.</p></aside>
         </section>
 
+        
+    <details class="module-review lesson-review">
+      <summary>Recall and apply (optional)</summary>
+      <p class="module-review-prompt">Try to explain this without looking back at the reading. Return tomorrow or later in the week and try again.</p>
+      <p class="module-review-prompt" data-recall-prompt>Within the same author layer and importance, .tag sets color blue and p.tag sets color red earlier in the file. Which wins on &lt;p class=&quot;tag&quot;&gt;, and why?</p>
+      <details class="module-review-answer">
+        <summary>Get a small hint</summary>
+        <p data-recall-cue>Compare selector specificity before comparing the order of the rules.</p>
+      </details>
+      <details class="module-review-answer" data-recall-explanation>
+        <summary>Compare with an explanation</summary>
+        <p data-recall-answer>p.tag wins because it has greater specificity. Source order breaks a tie only after higher-priority cascade criteria and specificity are equal.</p>
+        <p>Compare the reasoning, not just the words. If a step was unclear, revisit the reading and try the question again later.</p>
+      </details>
+      <p class="module-review-prompt">This is private practice. It does not award XP or change your quiz, checks or completion.</p>
+    </details>
+  
         <section class="static-challenge" aria-labelledby="practice-heading">
           <div class="exercise-head">
             <h2 id="practice-heading">Your turn</h2>
