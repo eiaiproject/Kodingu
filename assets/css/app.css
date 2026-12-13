@@ -2467,6 +2467,7 @@
    line sits in its own column. Code examples remain full width so they scroll
    locally instead of widening every paragraph. */
 .theory > p,
+.theory details > p,
 .theory > ul,
 .theory > ol,
 .theory > h3,

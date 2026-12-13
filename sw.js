@@ -1,4 +1,4 @@
-const CACHE = 'kodingu-v82';
+const CACHE = 'kodingu-v83';
 const CACHE_BODY_TIMEOUT = 5000;
 const CACHE_FETCH_TIMEOUT = 15000;
 const NETWORK_HEADER_TIMEOUT = 8000;
@@ -77,7 +77,7 @@ const SHELL = [
 // Regenerate with scripts/verify-offline-release.mjs --write after edits.
 const RELEASE_HASHES = {
   "404.html": "f5fc928b2dbe9863f6729662ad13bfc5ad82337ce5cb45b2e229f7cd6c64ec67",
-  "assets/css/app.css": "c369e749ba92544a3a8d756b6357c3bcd34f830a9aadcd534ff18cdcfc7bfe3c",
+  "assets/css/app.css": "1873b9527544939312457ebde6be65f1719ee809b459617db3c3927968b1fc7a",
   "assets/css/base.css": "8ced3c5fe6b80a2d693233607a40b2b31ab24e0a30cece2d5540d6bc38c7c5cf",
   "assets/css/fonts.css": "ddbaa731854ae1ef7ae4ccf75e2d81af31a3a13c2021ae2b3bc4c9632dbee2c8",
   "assets/css/static.css": "e9d84ce6a7562c7adeea972c590650f8306d22fbb77e769bc8d07a1dafb13361",
