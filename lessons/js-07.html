@@ -106,6 +106,19 @@ button.addEventListener(&#39;click&#39;, () =&gt; {
           <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Do not call the listener when you add it. Pass the function itself, without parentheses after its name. addEventListener(&#39;click&#39;, handleClick()) calls handleClick immediately and passes its return value instead.</p></aside>
         </section>
 
+        
+    <details class="module-review lesson-review">
+      <summary>Recall and apply (optional)</summary>
+      <p class="module-review-prompt">Try to explain this without looking back at the reading. Return tomorrow or later in the week and try again.</p>
+      <p class="module-review-prompt" data-recall-prompt>A click handler runs immediately when the page loads because addEventListener receives update(). What should it receive instead, and why?</p>
+      <details class="module-review-answer" data-recall-explanation>
+        <summary>Compare with an explanation</summary>
+        <p data-recall-answer>Pass update (the function itself), or an arrow function that calls update with the required arguments. Calling update() immediately passes its return value rather than a callback.</p>
+        <p>Compare the reasoning, not just the words. If a step was unclear, revisit the reading and try the question again later.</p>
+      </details>
+      <p class="module-review-prompt">This is private practice. It does not award XP or change your quiz, checks or completion.</p>
+    </details>
+  
         <section class="static-challenge" aria-labelledby="practice-heading">
           <div class="exercise-head">
             <h2 id="practice-heading">Your turn</h2>
