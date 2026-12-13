@@ -184,7 +184,7 @@ function projectBriefMarkup(project, related) {
       <p class="project-related">Recommended preparation (optional): ${related}</p>
       <details><summary>Progressive hints</summary>${project.hints.map((hint, index) => `<details><summary>Hint ${index + 1}</summary><p>${escapeHtml(hint)}</p></details>`).join('')}</details>
       <details><summary>Reference implementation (optional)</summary><p>${escapeHtml(project.solutionRationale)}</p><p>Read this after attempting your own build. This example never replaces your draft.</p><div class="code-block"><pre><code>${escapeHtml(project.referenceSolution)}</code></pre></div></details>
-      <details><summary>Independent practice and portfolio</summary><p>${escapeHtml(project.transfer)}</p><p>Explain your decisions, what you tested and what remains to improve. Publication is optional.</p><p><a href="/guides/your-own-website">Separate your HTML, CSS and JavaScript</a></p></details>
+      <details><summary>Independent practice and portfolio</summary><p>${escapeHtml(project.transfer)}</p><p>Build the variation in a separate local copy without the reference implementation. Explain your decisions, test a normal case and a boundary case, and record what remains to improve. The project self-check is for the original task, not an independent grade of the variation. Publication is optional.</p><p><a href="/guides/your-own-website">Separate your HTML, CSS and JavaScript</a></p></details>
     </section>
   `;
 }

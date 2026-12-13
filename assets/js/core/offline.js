@@ -21,6 +21,7 @@ function workerRequest(worker, type, wait = 1200) {
 }
 
 function acceptedTypes(path) {
+  if (path.endsWith('.json')) return ['application/json'];
   if (path.endsWith('.js')) return ['text/javascript', 'application/javascript'];
   if (path.endsWith('.css')) return ['text/css'];
   if (path.endsWith('.woff2')) return ['font/woff2', 'application/font-woff2'];

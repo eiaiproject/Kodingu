@@ -3,7 +3,7 @@ import { startServer } from './dev-server.mjs';
 import { verifyEngine } from './verify-engine.mjs';
 import { verifyProjects } from './verify-projects.mjs';
 import { runSeries } from './series.mjs';
-import { checkWorkerLifecycle, checkOfflineRepair, checkAccessibilityInteractions, checkAccessibilityClosure } from './verify-regressions.mjs';
+import { checkWorkerLifecycle, checkOfflineRepair, checkAccessibilityInteractions, checkAccessibilityClosure, checkPedagogicalReview } from './verify-regressions.mjs';
 
 const pages = [
   { path: '/index.html', name: 'home', selector: '#home-courses .path-step', count: 3 },
@@ -149,7 +149,10 @@ await runSeries([['Firefox', firefox], ['WebKit', webkit]], async ([name, type])
     const interactionPage = await accessibilityContext.newPage();
     await checkAccessibilityInteractions(interactionPage, server.url, check);
     await interactionPage.close();
-    await checkAccessibilityClosure(await accessibilityContext.newPage(), server.url, check);
+    const closurePage = await accessibilityContext.newPage();
+    await checkAccessibilityClosure(closurePage, server.url, check);
+    await closurePage.close();
+    await checkPedagogicalReview(await accessibilityContext.newPage(), server.url, check);
   } finally {
     await accessibilityContext.close();
   }

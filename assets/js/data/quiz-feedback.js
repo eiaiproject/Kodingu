@@ -75,3 +75,8 @@ export function distractorHint(lessonId, selected, answer) {
   if (!Number.isInteger(selected) || selected < 0 || selected > 2 || selected === answer) return '';
   return hints[lessonId]?.[selected < answer ? selected : selected - 1] || '';
 }
+
+// Optional, ungraded retrieval tasks. Keep these distinct from the scored quiz
+// and fixed code exercise: the learner explains a new example before revealing
+// the reference reasoning. No attempt or answer is persisted.
+export { default as lessonReviews } from './lesson-reviews.json' with { type: 'json' };

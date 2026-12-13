@@ -3,6 +3,8 @@ import { chromium } from 'playwright';
 import { collectHeaders, startServer } from './dev-server.mjs';
 import { runSeries } from './series.mjs';
 import { curriculumCases, verifyCurriculum } from './verify-curriculum.mjs';
+import { verifyPedagogy } from './verify-pedagogy.mjs';
+import { lessonReviews } from '../assets/js/data/quiz-feedback.js';
 import { verifyEngine } from './verify-engine.mjs';
 import { verifyAssessment } from './verify-assessment.mjs';
 import { criticalFixtures } from './assessment/fixtures.mjs';
@@ -410,6 +412,7 @@ async function checkData() {
   checkCatalog();
   checkCurriculumContract();
   checkLessonContent();
+  await verifyPedagogy(assert);
   checkProjects();
   checkChallenges();
   await checkLessonDataModules();
@@ -478,6 +481,14 @@ async function checkCriticalExercise(page, entry, editor, button) {
 
 async function runLesson(page, base, course, lesson) {
   await openPage(page, base, `/lesson.html?course=${course.id}&lesson=${lesson.id}`);
+  await page.locator('.lesson-review').waitFor({ state: 'attached' });
+  const recall = await page.locator('.lesson-review').evaluate((node) => ({
+    closed: !node.open && !node.querySelector('.module-review-answer').open,
+    prompt: node.querySelector('[data-recall-prompt]').textContent,
+    answer: node.querySelector('[data-recall-answer]').textContent
+  }));
+  assert(recall.closed && recall.prompt === lessonReviews[lesson.id].prompt && recall.answer === lessonReviews[lesson.id].answer,
+    `${lesson.id}: optional recall is present and its explanation is closed by default`);
   await openStage(page, 'code');
   await page.waitForSelector('#editor-code', { timeout: 15000 });
   const stageState = await page.evaluate(() => ({

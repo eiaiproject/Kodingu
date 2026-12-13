@@ -166,7 +166,7 @@ function challengeBriefMarkup(challenge) {
       <ul class="requirements">
         ${challenge.requirements.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}
       </ul>
-      <details><summary>Try a variation</summary><p>${escapeHtml(challenge.transfer)}</p>${challenge.relatedProject ? `<p><a href="project.html?project=${encodeURIComponent(challenge.relatedProject)}">Continue to the related project</a></p>` : ''}</details>
+      <details><summary>Try a variation</summary><p>${escapeHtml(challenge.transfer)}</p><p>Try in a separate local copy after the original task. Explain what changed and test a normal case and an edge case. The original checks assess the original task, not this variation.</p>${challenge.relatedProject ? `<p><a href="project.html?project=${encodeURIComponent(challenge.relatedProject)}">Continue to the related project</a></p>` : ''}</details>
     </section>
   `;
 }
