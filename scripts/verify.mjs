@@ -2173,6 +2173,13 @@ async function checkOffline(base) {
       'static reading page reloads offline from its first visit',
       `status ${status}, heading "${heading}"`
     );
+    if (status === 200 && heading === 'A page is a tree') {
+      const recall = staticPage.locator('.lesson-review');
+      await recall.locator(':scope > summary').press('Enter');
+      await recall.locator('[data-recall-explanation] > summary').press('Enter');
+      assert(await recall.locator('[data-recall-answer]').textContent() === lessonReviews['html-01'].answer,
+        'PV closure: cached static reading retains its optional recall explanation offline');
+    }
   }
 
   await staticContext.close();

@@ -1783,6 +1783,53 @@ export async function checkStaticRecall(browser, base, assert) {
   } finally { await context.close(); }
 }
 
+// Exercise representative authored examples in isolated about:blank documents.
+// These are trusted repository examples, not arbitrary learner source.
+export async function checkPedagogicalExamples(browser, assert) {
+  const context = await browser.newContext({ serviceWorkers: 'block' });
+  try {
+    const page = await context.newPage();
+    const example = (id) => lessonById.get(id).theory.find((block) => block.type === 'code').code;
+    await page.setContent(example('html-17'));
+    assert(await page.locator('#summary').count() === 1 &&
+      await page.locator('.note').count() === 2 &&
+      await page.locator('a').getAttribute('href') === '#summary',
+    'PV closure: authored HTML example has one fragment target and two shared-class notes');
+    // Check the invalid duplicate case separately from the valid example.
+    await page.evaluate(() => {
+      const first = document.querySelector('#summary');
+      const second = first.cloneNode(true);
+      second.textContent = 'Duplicate';
+      first.after(second);
+      location.hash = 'summary';
+    });
+    await page.waitForFunction(() => document.querySelector(':target')?.textContent === 'Summary');
+    assert(await page.locator(':target').textContent() === 'Summary',
+      'PV closure: the duplicate-ID fragment resolves to the first matching element');
+
+    await page.goto('about:blank');
+    await page.setContent(lessonById.get('css-06').preview);
+    const [contentBox, borderBox] = example('css-06').split('/* border-box:');
+    await page.addStyleTag({ content: contentBox });
+    const width = () => page.locator('.card').evaluate((node) => node.getBoundingClientRect().width);
+    assert(await width() === 244, 'PV closure: authored content-box example measures 244px');
+    await page.addStyleTag({ content: '/* border-box:' + borderBox });
+    assert(await width() === 200, 'PV closure: authored border-box override measures 200px');
+
+    await page.goto('about:blank');
+    await page.setContent(lessonById.get('js-01').preview);
+    await page.addScriptTag({ content: example('js-01') });
+    assert(await page.locator('#title').textContent() === 'Reading list' &&
+      await page.locator('#summary').textContent() === '4 saved',
+    'PV closure: authored variables example writes the expected values into its supplied HTML');
+    assert(await page.evaluate(() => {
+      const missing = document.querySelector('#missing');
+      try { missing.textContent = 'Missing'; } catch (error) { return error instanceof TypeError; }
+      return false;
+    }), 'PV closure: assigning textContent to a missing match throws a TypeError');
+  } finally { await context.close(); }
+}
+
 export async function verifyRegressions(browser, base, assert) {
   const groups = [
     checkEditor, checkCheckerFailure, checkStorage, checkProtectedProgress, checkRecoveryCollision,
@@ -1808,4 +1855,5 @@ export async function verifyRegressions(browser, base, assert) {
   await checkWorkerLifecycle(browser, assert);
   await checkOfflineRepair(browser, base, assert);
   await checkStaticRecall(browser, base, assert);
+  await checkPedagogicalExamples(browser, assert);
 }

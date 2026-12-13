@@ -139,6 +139,9 @@ export async function verifyPedagogy(assert) {
   assert(sameKeys(Object.keys(cumulativeReviews), modules.map(({ id }) => id)) && !cumulativeIssues.length,
     'PV closure: each module combines current and earlier concepts without future prerequisites',
     cumulativeIssues.map(({ id }) => id).join(', '));
+  const correctedQuizKeys = { 'html-11': 0, 'html-17': 0, 'js-06': 1 };
+  assert(Object.entries(correctedQuizKeys).every(([id, key]) => lessons.find((lesson) => lesson.id === id)?.quiz.answer === key),
+    'PV closure: clarified quiz wording preserves the persisted correct-option indices');
   const cueIssues = lessons.filter(({ recall }) => recall?.cue !== undefined &&
     (!nonempty(recall.cue) || normalize(recall.cue) === normalize(recall.answer) ||
       normalize(recall.cue) === normalize(recall.prompt)));
