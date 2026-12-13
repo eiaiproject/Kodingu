@@ -102,6 +102,19 @@ showLabel(label, Promise.resolve(&#39;{&quot;label&quot;:&quot;Reading list&quot
           <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>The preview captures the final output from these local promises. Loading... is an intermediate value. The snapshot does not show how long any operation took.</p></aside>
         </section>
 
+        
+    <details class="module-review lesson-review">
+      <summary>Recall and apply (optional)</summary>
+      <p class="module-review-prompt">Try to explain this without looking back at the reading. Return tomorrow or later in the week and try again.</p>
+      <p class="module-review-prompt" data-recall-prompt>An awaited promise fulfills with invalid JSON. Why is fulfillment not enough to show a success message, and where should parsing happen?</p>
+      <details class="module-review-answer" data-recall-explanation>
+        <summary>Compare with an explanation</summary>
+        <p data-recall-answer>Fulfillment only means the promise returned a value. Parse the payload inside the try block after await and handle parsing errors or rejection in catch before reporting success.</p>
+        <p>Compare the reasoning, not just the words. If a step was unclear, revisit the reading and try the question again later.</p>
+      </details>
+      <p class="module-review-prompt">This is private practice. It does not award XP or change your quiz, checks or completion.</p>
+    </details>
+  
         <section class="static-challenge" aria-labelledby="practice-heading">
           <div class="exercise-head">
             <h2 id="practice-heading">Your turn</h2>

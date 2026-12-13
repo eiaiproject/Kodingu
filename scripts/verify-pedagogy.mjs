@@ -3,7 +3,7 @@ import { pathToFileURL } from 'node:url';
 import { courses } from '../assets/js/data/data.js';
 import { extraChallenges } from '../assets/js/data/data-challenges.js';
 import { projects } from '../assets/js/data/data-projects.js';
-import { distractorHint, lessonReviews } from '../assets/js/data/quiz-feedback.js';
+import { cumulativeReviews, distractorHint, lessonReviews } from '../assets/js/data/quiz-feedback.js';
 
 // Advisory preparation, never a completion gate. Each listed lesson must
 // precede the module in the published learning path.
@@ -46,6 +46,7 @@ export async function buildPedagogicalInventory() {
     id: module.id, course: course.id, title: module.title,
     preparation: preparation[module.id] || [],
     moduleReview: module.review,
+    cumulativeReview: cumulativeReviews[module.id],
     lessonIds: module.lessons.map((lesson) => lesson.id)
   })));
   const lessons = courses.flatMap((course) => course.modules.flatMap((module) => module.lessons.map((lesson) => ({
@@ -88,6 +89,8 @@ export async function buildPedagogicalInventory() {
       quizPositions, quizHints: lessons.reduce((sum, entry) => sum + entry.quiz.distractorHints.filter(nonempty).length, 0),
       workedExampleLessons: lessons.filter((entry) => entry.theory.some((block) => block.type === 'code')).length,
       recallPrompts: Object.keys(lessonReviews).length,
+      recallCues: Object.values(lessonReviews).filter((review) => nonempty(review.cue)).length,
+      cumulativeReviews: Object.keys(cumulativeReviews).length,
       checks: lessons.reduce((sum, entry) => sum + entry.task.checkLabels.length, 0) +
         challenges.reduce((sum, entry) => sum + entry.checkLabels.length, 0),
       requirementRows: requirements.length,
@@ -123,6 +126,27 @@ export async function verifyPedagogy(assert) {
       lessonOrder.get(id) >= lessonOrder.get(module.lessonIds[0])));
   assert(sameKeys(Object.keys(preparation), modules.map(({ id }) => id)) && !sequenceIssues.length,
     'PV: all modules have review prompts and valid earlier advisory preparation', sequenceIssues.map(({ id }) => id).join(', '));
+  const cumulativeIssues = modules.filter((module) => {
+    const review = module.cumulativeReview;
+    const first = lessonOrder.get(module.lessonIds[0]);
+    const last = lessonOrder.get(module.lessonIds.at(-1));
+    return !nonempty(review?.prompt) || !nonempty(review?.answer) ||
+      !Array.isArray(review.from) || new Set(review.from).size !== review.from.length ||
+      review.from.length < 2 || review.from.some((id) => !lessonOrder.has(id) || lessonOrder.get(id) > last) ||
+      !review.from.some((id) => module.lessonIds.includes(id)) ||
+      (first > 0 && !review.from.some((id) => lessonOrder.get(id) < first));
+  });
+  assert(sameKeys(Object.keys(cumulativeReviews), modules.map(({ id }) => id)) && !cumulativeIssues.length,
+    'PV closure: each module combines current and earlier concepts without future prerequisites',
+    cumulativeIssues.map(({ id }) => id).join(', '));
+  const correctedQuizKeys = { 'html-11': 0, 'html-17': 0, 'js-06': 1 };
+  assert(Object.entries(correctedQuizKeys).every(([id, key]) => lessons.find((lesson) => lesson.id === id)?.quiz.answer === key),
+    'PV closure: clarified quiz wording preserves the persisted correct-option indices');
+  const cueIssues = lessons.filter(({ recall }) => recall?.cue !== undefined &&
+    (!nonempty(recall.cue) || normalize(recall.cue) === normalize(recall.answer) ||
+      normalize(recall.cue) === normalize(recall.prompt)));
+  assert(!cueIssues.length && inventory.totals.recallCues > 0,
+    'PV closure: optional cues are distinct from the prompt and full answer', cueIssues.map(({ id }) => id).join(', '));
   const requirementsIssues = [...lessons.map(({ id, task }) => ({ id, ...task })), ...challenges]
     .filter(({ requirements, checkLabels }) => requirements.some((row) => !row.mapped ||
       (row.checks !== null && (!Array.isArray(row.checks) || !row.checks.length ||

@@ -61,12 +61,12 @@ if (last) {
     label: 'Last lesson'
   }, {
     paths: [`/course-${course}`, `/course-${course}.html`],
-    requires: pageModules('course'),
+    requires: pageModules('course', ['/assets/js/data/quiz-feedback.js', '/assets/js/data/lesson-reviews.json']),
     label: `The ${course.toUpperCase()} course`
   });
   candidates.push({
     paths: offlineReadingPaths(lesson),
-    requires: ['/assets/css/base.css', '/assets/css/static.css', '/assets/css/fonts.css'],
+    requires: ['/assets/css/base.css', '/assets/css/app.css', '/assets/css/static.css', '/assets/css/fonts.css'],
     label: 'Saved reading for the last lesson'
   });
 }

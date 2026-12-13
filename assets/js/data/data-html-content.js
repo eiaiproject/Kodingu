@@ -491,12 +491,12 @@ export const htmlModulesContent = [
         quiz: {
           question: 'A field has placeholder="Email" and no label. What is the accessibility problem?',
           options: [
-            'The field has no label, and the placeholder disappears once someone types.',
+            'The field has no persistent visible label, and the placeholder disappears once someone types.',
             'The placeholder is too short to be a field name.',
             'There is no problem; a placeholder is a label.'
           ],
           answer: 0,
-          explanation: 'A placeholder is a hint, not a name. A label stays available to assistive technology and to anyone who loses their place.'
+          explanation: 'A placeholder is a hint, not a replacement for a persistent label. It may be used as a fallback accessible name, but it disappears visually while typing. An associated label identifies the field reliably.'
         },
         challenge: {
           prompt:
@@ -1164,9 +1164,9 @@ export const htmlModulesContent = [
         quiz: {
           question: 'Two elements share id="summary", and a link points to #summary. What happens?',
           options: [
-            'The document is invalid, and the jump has no reliable single target.',
+            'The document is invalid, and the fragment targets the first matching element in tree order.',
             'The link jumps to both elements in turn.',
-            'The second id is ignored by every browser, so the first always wins.'
+            'The browser makes the second id unique automatically, so both elements remain valid.'
           ],
           answer: 0,
           explanation: 'An id must be unique. With a duplicate, the document is invalid and the fragment targets the first matching ID in document order.'

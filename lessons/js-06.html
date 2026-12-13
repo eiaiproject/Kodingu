@@ -93,6 +93,23 @@ document.querySelectorAll(&#39;.note&#39;).forEach((note, index) =&gt; {
           <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>The selector syntax is the same one CSS uses. A hash finds an id, a dot finds a class, and a bare word finds an element. A missing match returns null, not an empty element.</p></aside>
         </section>
 
+        
+    <details class="module-review lesson-review">
+      <summary>Recall and apply (optional)</summary>
+      <p class="module-review-prompt">Try to explain this without looking back at the reading. Return tomorrow or later in the week and try again.</p>
+      <p class="module-review-prompt" data-recall-prompt>document.querySelector(&#39;#total&#39;) returns null after a markup change. What does that mean, and how would you avoid a crash before setting textContent?</p>
+      <details class="module-review-answer">
+        <summary>Get a small hint</summary>
+        <p data-recall-cue>What value is returned before you try to assign the property?</p>
+      </details>
+      <details class="module-review-answer" data-recall-explanation>
+        <summary>Compare with an explanation</summary>
+        <p data-recall-answer>There is no matching element. Check the selector and page structure, then use an explicit guard such as if (element) element.textContent = &#39;Total&#39;;. Optional chaining cannot be used as an assignment target. The guard prevents an error but does not repair the missing element.</p>
+        <p>Compare the reasoning, not just the words. If a step was unclear, revisit the reading and try the question again later.</p>
+      </details>
+      <p class="module-review-prompt">This is private practice. It does not award XP or change your quiz, checks or completion.</p>
+    </details>
+  
         <section class="static-challenge" aria-labelledby="practice-heading">
           <div class="exercise-head">
             <h2 id="practice-heading">Your turn</h2>

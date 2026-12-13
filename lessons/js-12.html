@@ -96,6 +96,23 @@ document.querySelector(&#39;#check&#39;).textContent =
           <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>NaN is a number by type, and null reports as object. typeof cannot tell an array from an object either; Array.isArray does that job. Use the specific check for the value you have.</p></aside>
         </section>
 
+        
+    <details class="module-review lesson-review">
+      <summary>Recall and apply (optional)</summary>
+      <p class="module-review-prompt">Try to explain this without looking back at the reading. Return tomorrow or later in the week and try again.</p>
+      <p class="module-review-prompt" data-recall-prompt>Predict Boolean(&#39;0&#39;), &#39;0&#39; === 0, and Number(&#39;tea&#39;). How would you detect the last conversion failed?</p>
+      <details class="module-review-answer">
+        <summary>Get a small hint</summary>
+        <p data-recall-cue>Consider the type and the value separately, and use a specific test for a failed numeric conversion.</p>
+      </details>
+      <details class="module-review-answer" data-recall-explanation>
+        <summary>Compare with an explanation</summary>
+        <p data-recall-answer>Boolean(&#39;0&#39;) is true; strict equality is false because the types differ; Number(&#39;tea&#39;) is NaN. Use Number.isNaN on the converted number.</p>
+        <p>Compare the reasoning, not just the words. If a step was unclear, revisit the reading and try the question again later.</p>
+      </details>
+      <p class="module-review-prompt">This is private practice. It does not award XP or change your quiz, checks or completion.</p>
+    </details>
+  
         <section class="static-challenge" aria-labelledby="practice-heading">
           <div class="exercise-head">
             <h2 id="practice-heading">Your turn</h2>

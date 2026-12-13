@@ -37,7 +37,7 @@ export const lesson = {
     },
     {
       "type": "p",
-      "text": "Use const for a binding that will not be reassigned, and let for one that will. total moves from 1 to 4; the same line would throw with const. The last two lines write into the page: document.querySelector('#title') finds the element with id title, and textContent replaces its text. Selectors get their own lesson later, so read those two lines as find the element, then set its text."
+      "text": "Use const for a binding that will not be reassigned, and let for one that will. total moves from 1 to 4; the same line would throw with const. The last two lines write into the page: document.querySelector('#title') finds the element with id title, and textContent replaces its text. Selectors get their own lesson later. For now, separate the two jobs: querySelector finds an existing element in the supplied HTML, and textContent replaces its displayed text. The # prefix selects an id. If that id is missing, querySelector returns null; changing the match then throws. Keep the supplied selectors unchanged while practicing variables."
     },
     {
       "type": "p",
