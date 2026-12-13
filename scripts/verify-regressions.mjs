@@ -1729,7 +1729,12 @@ export async function checkPedagogicalReview(page, base, assert) {
     assert(await prompt.isVisible() && !await answer.isVisible() &&
       await prompt.textContent() === lessonReviews[id].prompt,
       'PV: ' + id + ' native keyboard disclosure reveals a separate recall prompt');
-    const compare = review.locator('.module-review-answer > summary');
+    const cue = review.locator('[data-recall-cue]');
+    assert(await cue.count() === 1 && !await cue.isVisible(), 'PV closure: ' + id + ' cue starts hidden');
+    await review.getByText('Get a small hint', { exact: true }).press('Enter');
+    assert(await cue.isVisible() && await cue.textContent() === lessonReviews[id].cue && !await answer.isVisible(),
+      'PV closure: ' + id + ' cue supports recall without revealing the full answer');
+    const compare = review.locator('[data-recall-explanation] > summary');
     await compare.press('Enter');
     assert(await answer.isVisible() && await answer.textContent() === lessonReviews[id].answer &&
       await answer.locator('*').count() === 0,
@@ -1751,6 +1756,31 @@ export async function checkPedagogicalReview(page, base, assert) {
     assert(!await prompt.isVisible() && !await answer.isVisible(),
       'PV: ' + id + ' a fresh document starts with the optional review closed');
   });
+}
+
+export async function checkStaticRecall(browser, base, assert) {
+  const context = await browser.newContext({ javaScriptEnabled: false, serviceWorkers: 'block', viewport: { width: 390, height: 650 } });
+  try {
+    const page = await context.newPage();
+    await runSeries(['html-08', 'css-06', 'js-12'], async (id) => {
+      await page.goto(base + '/lessons/' + id + '.html');
+      const review = page.locator('.lesson-review');
+      const prompt = review.locator('[data-recall-prompt]');
+      const answer = review.locator('[data-recall-answer]');
+      const cue = review.locator('[data-recall-cue]');
+      assert(!await prompt.isVisible() && !await answer.isVisible() && !await cue.isVisible(),
+        'PV closure: ' + id + ' static reading starts with recall closed without JavaScript');
+      await review.locator(':scope > summary').press('Enter');
+      assert(await prompt.isVisible() && await prompt.textContent() === lessonReviews[id].prompt &&
+        !await answer.isVisible(), 'PV closure: ' + id + ' static prompt is keyboard accessible and matches interactive content');
+      await review.getByText('Get a small hint', { exact: true }).press('Enter');
+      assert(await cue.isVisible() && await cue.textContent() === lessonReviews[id].cue && !await answer.isVisible(),
+        'PV closure: ' + id + ' static cue is separate from the answer');
+      await review.locator('[data-recall-explanation] > summary').press('Enter');
+      assert(await answer.isVisible() && await answer.textContent() === lessonReviews[id].answer &&
+        await answer.locator('*').count() === 0, 'PV closure: ' + id + ' static explanation is escaped and available without JavaScript');
+    });
+  } finally { await context.close(); }
 }
 
 export async function verifyRegressions(browser, base, assert) {
@@ -1777,4 +1807,5 @@ export async function verifyRegressions(browser, base, assert) {
   await checkCurriculumUpgrade(browser, base, assert);
   await checkWorkerLifecycle(browser, assert);
   await checkOfflineRepair(browser, base, assert);
+  await checkStaticRecall(browser, base, assert);
 }

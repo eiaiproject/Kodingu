@@ -1,3 +1,5 @@
+import lessonReviews from './lesson-reviews.json' with { type: 'json' };
+
 const hints = {
   'html-01': ['Think about where encoding and other page settings belong.', 'Think about the difference between a browser tab label and page content.'],
   'html-02': ['Can headings for sibling sections share the same rank?', 'Trace which heading introduces a section and which introduces a subsection.'],
@@ -15,7 +17,7 @@ const hints = {
   'html-14': ['Distinguish the name of the column from the value in one row.', 'Follow the direction of the cells that the scope value names.'],
   'html-15': ['A cell’s content can be numeric and still name the whole row.', 'Which part of the table does a caption describe?'],
   'html-16': ['Can a search engine choose to show a different snippet for a particular query?', 'Distinguish a suggested summary from an instruction about indexing.'],
-  'html-17': ['Consider how many destinations a single fragment navigation chooses.', 'Consider the fragment algorithm separately from the effects of duplicate IDs on other features.'],
+  'html-17': ['Consider how many destinations a single fragment navigation chooses.', 'Does the browser rewrite invalid duplicate ID attributes, or must the author fix them?'],
   'html-18': ['Can a phrasing element sit inside a sentence?', 'Check whether the outer element permits a paragraph as a child.'],
   'html-19': ['A browser can recover from invalid markup. Inspect what the source actually contains.', 'Compare the repaired document tree with the markup around the stray closing tag.'],
   'html-20': ['Consider whether that element introduces content or holds the central content.', 'Can a page contain several independently readable pieces?'],
@@ -79,7 +81,6 @@ export function distractorHint(lessonId, selected, answer) {
 // Optional, ungraded retrieval tasks. Keep these distinct from the scored quiz
 // and fixed code exercise: the learner explains a new example before revealing
 // the reference reasoning. No attempt or answer is persisted.
-import lessonReviews from './lesson-reviews.json' with { type: 'json' };
 export { lessonReviews };
 
 // Shared pure renderer for the interactive lesson and the reading generator.
