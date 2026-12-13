@@ -13,7 +13,8 @@
   },
   "html-04": {
     "prompt": "A page at /events/today.html must link to /archive/may.html and jump to its own schedule section. Write the two href values and name the target attribute.",
-    "answer": "Use ../archive/may.html and #schedule. The destination on the current page needs id=\"schedule\". The first link moves up one directory; the second selects a fragment."
+    "answer": "Use ../archive/may.html and #schedule. The destination on the current page needs id=\"schedule\". The first link moves up one directory; the second selects a fragment.",
+    "cue": "Trace the directory containing today.html first. A fragment does not need a new document path."
   },
   "html-05": {
     "prompt": "For a camping page, choose list types for equipment to pack and instructions for pitching the tent. Explain the difference.",
@@ -29,7 +30,8 @@
   },
   "html-08": {
     "prompt": "You want a tutorial to display the source <p>Tea & toast</p> literally, preserving indentation. How would you mark it up?",
-    "answer": "Use pre with code, and write &lt;p&gt;Tea &amp; toast&lt;/p&gt; inside. Pre preserves whitespace; escaping prevents the markup from becoming an element."
+    "answer": "Use pre with code, and write &lt;p&gt;Tea &amp; toast&lt;/p&gt; inside. Pre preserves whitespace; escaping prevents the markup from becoming an element.",
+    "cue": "Which characters would the HTML parser interpret instead of display? Which element preserves whitespace?"
   },
   "html-09": {
     "prompt": "A map has alt text describing its route and a visible caption naming the hike. Which elements connect the image and caption, and why not make the alt identical?",
@@ -65,7 +67,8 @@
   },
   "html-17": {
     "prompt": "Three notes need shared styling, but a link must jump to only the final note. Which attribute should be shared and which must be unique?",
-    "answer": "Share a class such as note on all three. Give the final note a unique id and use that id in the fragment link. Duplicate IDs are invalid; fragment navigation selects the first matching ID in tree order."
+    "answer": "Share a class such as note on all three. Give the final note a unique id and use that id in the fragment link. Duplicate IDs are invalid; fragment navigation selects the first matching ID in tree order.",
+    "cue": "Separate the rule for valid markup from what the browser does with invalid markup."
   },
   "html-18": {
     "prompt": "You want to style a single word in a paragraph and group two paragraphs for layout. Which neutral elements fit?",
@@ -93,7 +96,8 @@
   },
   "html-24": {
     "prompt": "An image has candidates that are really 480px and 960px wide. It occupies the full viewport on small screens and half on wide screens. What roles do srcset and sizes play?",
-    "answer": "List the candidate URLs with 480w and 960w in srcset; use sizes to describe the expected slot (for example, (max-width: 600px) 100vw, 50vw). Width and height reserve space; the browser chooses a candidate."
+    "answer": "List the candidate URLs with 480w and 960w in srcset; use sizes to describe the expected slot (for example, (max-width: 600px) 100vw, 50vw). Width and height reserve space; the browser chooses a candidate.",
+    "cue": "Separate the actual widths of the image files from the estimated width of the displayed slot."
   },
   "html-25": {
     "prompt": "A tutorial video has dialogue and a doorbell that matters to the story. What should a captions track include, and what else helps if video playback fails?",
@@ -113,7 +117,7 @@
   },
   "html-29": {
     "prompt": "You embed a read-only example using srcdoc. What gives the frame a meaningful name, and which sandbox value grants no extra capabilities?",
-    "answer": "Give the iframe a descriptive title. An empty sandbox attribute applies the restrictions without opt-in tokens; omitting sandbox removes those restrictions."
+    "answer": "Give the iframe a descriptive title. An empty sandbox attribute applies the sandbox restrictions without opt-in tokens; omitting sandbox removes those restrictions, although other browser policies still apply."
   },
   "html-30": {
     "prompt": "A canvas has width=\"400\" height=\"200\" and is displayed at 200 by 100 CSS pixels. Which size determines its drawing coordinates, and how can a nonvisual reader understand it?",
@@ -137,7 +141,8 @@
   },
   "css-03": {
     "prompt": "Within the same author layer and importance, .tag sets color blue and p.tag sets color red earlier in the file. Which wins on <p class=\"tag\">, and why?",
-    "answer": "p.tag wins because it has greater specificity. Source order breaks a tie only after higher-priority cascade criteria and specificity are equal."
+    "answer": "p.tag wins because it has greater specificity. Source order breaks a tie only after higher-priority cascade criteria and specificity are equal.",
+    "cue": "Compare selector specificity before comparing the order of the rules."
   },
   "css-04": {
     "prompt": "An ordinary paragraph has a contrast ratio of 3.5:1. A large heading has the same ratio. Which meets the AA contrast minimum?",
@@ -149,10 +154,11 @@
   },
   "css-06": {
     "prompt": "A content-box is 180px wide with 12px padding and a 3px border on each side. What is the outside width excluding margin? What would border-box change?",
-    "answer": "180 + 24 + 6 = 210px. With border-box and width 180px, the padding and borders are included in that 180px rather than added outside it."
+    "answer": "180 + 24 + 6 = 210px. With border-box and width 180px, the padding and borders are included in that 180px rather than added outside it.",
+    "cue": "Draw the content rectangle, then add the left and right edges separately."
   },
   "css-07": {
-    "prompt": "In a row of two cards, the first should consume available free space while the second stays at its natural width. Which item property helps?",
+    "prompt": "A flex row has positive free space. The first card should grow into that space while the second does not grow. Which item property helps?",
     "answer": "Give the first flex item flex-grow: 1 and leave the second at flex-grow: 0. Set gap on the flex container to separate them; gap does not make items grow."
   },
   "css-08": {
@@ -161,7 +167,8 @@
   },
   "css-09": {
     "prompt": "Two 1fr tracks should stay equal even when one cell contains a long word. What track sizing change can help, and what else should you check?",
-    "answer": "Use repeat(2, minmax(0, 1fr)) to remove the automatic track minimum. Also handle the long content with wrapping or intentional overflow; shrinking the track does not itself wrap text."
+    "answer": "Use repeat(2, minmax(0, 1fr)) to remove the automatic track minimum. Also handle the long content with wrapping or intentional overflow; shrinking the track does not itself wrap text.",
+    "cue": "Think about the minimum track size, then about how the contents themselves fit."
   },
   "css-10": {
     "prompt": "A three-column explicit grid needs a footer spanning all columns. Which grid-column value works, and what do its numbers refer to?",
@@ -205,7 +212,8 @@
   },
   "js-01": {
     "prompt": "Start with const name = 'Garden' and let count = 2. After count = count + 3, what are the values? What happens if you reassign name?",
-    "answer": "name stays Garden and count becomes 5. Reassigning the const binding throws a TypeError; use let for a binding that must change."
+    "answer": "name stays Garden and count becomes 5. Reassigning the const binding throws a TypeError; use let for a binding that must change.",
+    "cue": "Trace the value of each binding line by line. Which binding is allowed to change?"
   },
   "js-02": {
     "prompt": "With item = 'Seeds' and total = 4, predict the text from `${item}: ${total + 2}`. Why would '4' as a string change the result?",
@@ -225,7 +233,8 @@
   },
   "js-06": {
     "prompt": "document.querySelector('#total') returns null after a markup change. What does that mean, and how would you avoid a crash before setting textContent?",
-    "answer": "There is no matching element. Check the selector and page structure, then guard the result before setting textContent. The guard prevents an error but does not repair the missing element."
+    "answer": "There is no matching element. Check the selector and page structure, then use an explicit guard such as if (element) element.textContent = 'Total';. Optional chaining cannot be used as an assignment target. The guard prevents an error but does not repair the missing element.",
+    "cue": "What value is returned before you try to assign the property?"
   },
   "js-07": {
     "prompt": "A click handler runs immediately when the page loads because addEventListener receives update(). What should it receive instead, and why?",
@@ -249,11 +258,13 @@
   },
   "js-12": {
     "prompt": "Predict Boolean('0'), '0' === 0, and Number('tea'). How would you detect the last conversion failed?",
-    "answer": "Boolean('0') is true; strict equality is false because the types differ; Number('tea') is NaN. Use Number.isNaN on the converted number."
+    "answer": "Boolean('0') is true; strict equality is false because the types differ; Number('tea') is NaN. Use Number.isNaN on the converted number.",
+    "cue": "Consider the type and the value separately, and use a specific test for a failed numeric conversion."
   },
   "js-13": {
     "prompt": "Create two counters from a factory whose local count starts at 0 and whose returned function increments and returns it. Call the first twice and the second once. What values come back?",
-    "answer": "The first returns 1 then 2 and the second returns 1. Each function retains the local count of its own factory call."
+    "answer": "The first returns 1 then 2 and the second returns 1. Each function retains the local count of its own factory call.",
+    "cue": "Draw two separate calls to the factory and label the local variable in each."
   },
   "js-14": {
     "prompt": "Two Note instances have different titles. If a label method uses this.title, why does calling it on each instance give a different result?",
@@ -273,7 +284,8 @@
   },
   "js-18": {
     "prompt": "A storage key is missing today but may contain malformed JSON tomorrow. What two cases should your read code handle before using object properties?",
-    "answer": "Check getItem for null before parsing. Catch JSON parsing errors and validate the parsed shape before accessing properties; use a safe fallback rather than discarding data silently."
+    "answer": "Check getItem for null before parsing. Catch JSON parsing errors and validate the parsed shape before accessing properties; use a safe fallback rather than discarding data silently.",
+    "cue": "Distinguish a missing key, a parse error, and a valid JSON value with the wrong shape."
   },
   "js-19": {
     "prompt": "A calculation produces '52' instead of 7 when adding 5 and 2. What would you inspect, and how would you verify the fix?",

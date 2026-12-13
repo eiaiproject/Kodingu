@@ -1164,9 +1164,9 @@ export const htmlModulesContent = [
         quiz: {
           question: 'Two elements share id="summary", and a link points to #summary. What happens?',
           options: [
-            'The document is invalid, and the jump has no reliable single target.',
+            'The document is invalid, and the fragment targets the first matching element in tree order.',
             'The link jumps to both elements in turn.',
-            'The second id is ignored by every browser, so the first always wins.'
+            'The browser makes the second id unique automatically, so both elements remain valid.'
           ],
           answer: 0,
           explanation: 'An id must be unique. With a duplicate, the document is invalid and the fragment targets the first matching ID in document order.'

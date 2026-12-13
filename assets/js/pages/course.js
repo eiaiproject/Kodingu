@@ -1,4 +1,5 @@
 import { getCourse, getAllLessons } from '../data/course-index.js';
+import { cumulativeReviews } from '../data/quiz-feedback.js';
 import {
   escapeHtml,
   getCourseStats,
@@ -163,6 +164,13 @@ function modulesMarkup(course, progress, numbering, activeModule, nextLessonId) 
                       <summary>Show answer</summary>
                       <p>${escapeHtml(module.review.answer)}</p>
                     </details>
+                    ${cumulativeReviews[module.id] ? `
+                    <p class="module-review-prompt" data-cumulative-prompt>${escapeHtml(cumulativeReviews[module.id].prompt)}</p>
+                    <details class="module-review-answer" data-cumulative-explanation>
+                      <summary>Compare cumulative reasoning</summary>
+                      <p>${escapeHtml(cumulativeReviews[module.id].answer)}</p>
+                    </details>
+                    <p class="module-review-prompt">Revisit the related lessons if your reasoning was incomplete. This review is optional.</p>` : ''}
                   </details>` : ''}
                   <ol class="lesson-rows">${rows}</ol>
                 </div>
