@@ -1396,7 +1396,7 @@ export async function checkWorkerLifecycle(browser, assert) {
   let servedVersion = version;
   let releaseLabel = 'first';
   let broken = false;
-  const types = { '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
+  const types = { '.json': 'application/json', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
   const block = /const RELEASE_HASHES = \{[\s\S]*?\n\};/;
   const paths = Object.keys(JSON.parse(source.match(block)[0].slice('const RELEASE_HASHES = '.length, -1)));
   const typeOf = (path) => types[/\.[a-z0-9]+$/.exec(path)?.[0]] || 'text/html';
@@ -1711,7 +1711,7 @@ export async function checkAccessibilityClosure(page, base, assert) {
 
 export async function checkPedagogicalReview(page, base, assert) {
   await page.setViewportSize({ width: 390, height: 650 });
-  for (const id of ['html-08', 'css-06', 'js-12']) {
+  await runSeries(['html-08', 'css-06', 'js-12'], async (id) => {
     await page.goto(base + lessonPath(id) + '#learn');
     const review = page.locator('.lesson-review');
     const prompt = review.locator('[data-recall-prompt]');
@@ -1750,7 +1750,7 @@ export async function checkPedagogicalReview(page, base, assert) {
     await review.waitFor();
     assert(!await prompt.isVisible() && !await answer.isVisible(),
       'PV: ' + id + ' a fresh document starts with the optional review closed');
-  }
+  });
 }
 
 export async function verifyRegressions(browser, base, assert) {

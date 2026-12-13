@@ -29,7 +29,7 @@ const preparation = {
 
 const nonempty = (value) => typeof value === 'string' && value.trim().length > 0;
 const normalize = (value) => value.trim().toLowerCase().replace(/\s+/g, ' ');
-const sameKeys = (left, right) => [...left].sort().join('|') === [...right].sort().join('|');
+const sameKeys = (left, right) => [...left].sort((a, b) => a.localeCompare(b)).join('|') === [...right].sort((a, b) => a.localeCompare(b)).join('|');
 
 function requirementsFor(entry, mapping) {
   const exercise = entry.challenge || entry;

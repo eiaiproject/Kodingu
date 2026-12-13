@@ -80,7 +80,7 @@ function fetchEvent(request) {
 const js = (body, headers = {}) => new Response(body, { headers: { 'content-type': 'text/javascript', ...headers } });
 const media = () => new Response('public image', { headers: { 'content-type': 'image/jpeg' } });
 const mime = (path) => ({
-  '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2'
+  '.json': 'application/json', '.js': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.woff2': 'font/woff2'
 })[/\.[a-z0-9]+$/.exec(path)?.[0]] || 'text/html';
 const shellResponse = (input) => new Response(new URL(input).pathname === '/offline' ? 'offline fallback' : 'fixture', { headers: { 'content-type': mime(new URL(input).pathname) } });
 

@@ -2,3 +2,4 @@
 *.js text eol=lf
 *.css text eol=lf
 *.svg text eol=lf
+assets/js/data/*.json text eol=lf

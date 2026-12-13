@@ -55,6 +55,7 @@ if (last) {
     requires: pageModules('lesson', [
       ...exerciseModules, ...runner, '/assets/js/core/offline.js', '/assets/js/core/diagram.js',
       '/assets/js/data/quiz-feedback.js',
+      '/assets/js/data/lesson-reviews.json',
       `/assets/js/data/lessons/${lesson}.js`
     ]),
     label: 'Last lesson'
