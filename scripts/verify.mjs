@@ -4,6 +4,7 @@ import { collectHeaders, startServer } from './dev-server.mjs';
 import { runSeries } from './series.mjs';
 import { curriculumCases, verifyCurriculum } from './verify-curriculum.mjs';
 import { verifyPedagogy } from './verify-pedagogy.mjs';
+import cumulativeReviews from '../assets/js/data/cumulative-reviews.json' with { type: 'json' };
 import { lessonReviews } from '../assets/js/data/quiz-feedback.js';
 import { verifyEngine } from './verify-engine.mjs';
 import { verifyAssessment } from './verify-assessment.mjs';
@@ -483,7 +484,7 @@ async function runLesson(page, base, course, lesson) {
   await openPage(page, base, `/lesson.html?course=${course.id}&lesson=${lesson.id}`);
   await page.locator('.lesson-review').waitFor({ state: 'attached' });
   const recall = await page.locator('.lesson-review').evaluate((node) => ({
-    closed: !node.open && !node.querySelector('.module-review-answer').open,
+    closed: !node.open && !node.querySelector('[data-recall-explanation]').open,
     prompt: node.querySelector('[data-recall-prompt]').textContent,
     answer: node.querySelector('[data-recall-answer]').textContent
   }));
@@ -1499,6 +1500,10 @@ async function checkCoursePage(page, base, course) {
   const heading = (await page.textContent('.course-title'))?.replace(/\s+/g, ' ').trim() || '';
   const rows = await page.$$eval('.lesson-row', (nodes) => nodes.length);
   const expectedRows = getAllLessons(course).length;
+  const cumulative = await page.locator('[data-cumulative-prompt]').allTextContents();
+  assert(cumulative.length === course.modules.length && cumulative.every((prompt, index) =>
+    prompt === cumulativeReviews[course.modules[index].id].prompt),
+    `PV closure: ${course.id} renders cumulative retrieval for every module`);
   const modules = await page.evaluate(() => ({
     total: document.querySelectorAll('details.module').length,
     open: document.querySelectorAll('details.module[open]').length,
@@ -1961,6 +1966,11 @@ async function checkSeo(base) {
     stalePages.slice(0, 5).join(' | ')
   );
 
+  const staticRecallMissing = [...lessonPages].filter(([name, html]) =>
+    !lessonReviews[name.replace('.html', '')] || !html.includes('data-recall-prompt') || !html.includes('data-recall-answer'));
+  assert(!staticRecallMissing.length, 'PV closure: every generated static reading contains optional recall',
+    staticRecallMissing.map(([name]) => name).join(', '));
+
   const coursePages = await buildCoursePages();
   await runSeries([...coursePages], async ([name, expected]) => {
     const file = new URL('../' + name, import.meta.url);
@@ -2164,6 +2174,13 @@ async function checkOffline(base) {
       'static reading page reloads offline from its first visit',
       `status ${status}, heading "${heading}"`
     );
+    if (status === 200 && heading === 'A page is a tree') {
+      const recall = staticPage.locator('.lesson-review');
+      await recall.locator(':scope > summary').press('Enter');
+      await recall.locator('[data-recall-explanation] > summary').press('Enter');
+      assert(await recall.locator('[data-recall-answer]').textContent() === lessonReviews['html-01'].answer,
+        'PV closure: cached static reading retains its optional recall explanation offline');
+    }
   }
 
   await staticContext.close();

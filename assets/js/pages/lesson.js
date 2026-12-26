@@ -1,4 +1,4 @@
-import { distractorHint, lessonReviews } from '../data/quiz-feedback.js';
+import { distractorHint, lessonRecallMarkup } from '../data/quiz-feedback.js';
 import { getCourse, getAllLessons } from '../data/course-index.js';
 import { renderDiagram } from '../core/diagram.js';
 import {
@@ -268,24 +268,6 @@ function quizMarkup(lesson, quizDone) {
   return { options, feedback };
 }
 
-function recallMarkup(lesson) {
-  const review = lessonReviews[lesson.id];
-  if (!review) return '';
-  return `
-    <details class="module-review lesson-review">
-      <summary>Recall and apply (optional)</summary>
-      <p class="module-review-prompt">Try to explain this without looking back at the reading. Return tomorrow or later in the week and try again.</p>
-      <p class="module-review-prompt" data-recall-prompt>${escapeHtml(review.prompt)}</p>
-      <details class="module-review-answer">
-        <summary>Compare with an explanation</summary>
-        <p data-recall-answer>${escapeHtml(review.answer)}</p>
-        <p>Compare the reasoning, not just the words. If a step was unclear, revisit the reading and try the question again later.</p>
-      </details>
-      <p class="module-review-prompt">This is private practice. It does not award XP or change your quiz, checks or completion.</p>
-    </details>
-  `;
-}
-
 function learnPanelMarkup(lesson) {
   return `
     <section class="stage-panel" id="panel-learn" role="tabpanel" aria-labelledby="tab-learn" data-stage-panel="learn">
@@ -296,7 +278,7 @@ function learnPanelMarkup(lesson) {
       <div class="theory">
         ${lesson.theory.map(renderBlock).join('')}
       </div>
-      ${recallMarkup(lesson)}
+      ${lessonRecallMarkup(lesson.id, escapeHtml)}
       <div class="stage-next">
         <button class="button button-primary" type="button" data-go-stage="code">Write the code ${icon('ArrowRight', { size: 16 })}</button>
         <button class="button button-secondary" type="button" data-go-stage="quiz">Check your reading</button>

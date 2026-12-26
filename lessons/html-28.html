@@ -94,6 +94,19 @@
           <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Client-side validation helps the person filling the form, but it is not security. A server must validate every value again, because a browser can be bypassed.</p></aside>
         </section>
 
+        
+    <details class="module-review lesson-review">
+      <summary>Recall and apply (optional)</summary>
+      <p class="module-review-prompt">Try to explain this without looking back at the reading. Return tomorrow or later in the week and try again.</p>
+      <p class="module-review-prompt" data-recall-prompt>An email and name pass all HTML constraints. Why should a server still validate them, and what did the browser actually check?</p>
+      <details class="module-review-answer" data-recall-explanation>
+        <summary>Compare with an explanation</summary>
+        <p data-recall-answer>The browser checked its configured constraints, such as required and email syntax. Requests can bypass those checks, and syntax does not prove identity or safety. Validate on the server too.</p>
+        <p>Compare the reasoning, not just the words. If a step was unclear, revisit the reading and try the question again later.</p>
+      </details>
+      <p class="module-review-prompt">This is private practice. It does not award XP or change your quiz, checks or completion.</p>
+    </details>
+  
         <section class="static-challenge" aria-labelledby="practice-heading">
           <div class="exercise-head">
             <h2 id="practice-heading">Your turn</h2>

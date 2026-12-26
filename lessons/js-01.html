@@ -89,11 +89,28 @@ total = total + 3;
 document.querySelector(&#39;#title&#39;).textContent = label;
 document.querySelector(&#39;#summary&#39;).textContent = `${total} saved`;</code></pre>
         </div>
-          <p>Use const for a binding that will not be reassigned, and let for one that will. total moves from 1 to 4; the same line would throw with const. The last two lines write into the page: document.querySelector(&#39;#title&#39;) finds the element with id title, and textContent replaces its text. Selectors get their own lesson later, so read those two lines as find the element, then set its text.</p>
+          <p>Use const for a binding that will not be reassigned, and let for one that will. total moves from 1 to 4; the same line would throw with const. The last two lines write into the page: document.querySelector(&#39;#title&#39;) finds the element with id title, and textContent replaces its text. Selectors get their own lesson later. For now, separate the two jobs: querySelector finds an existing element in the supplied HTML, and textContent replaces its displayed text. The # prefix selects an id. If that id is missing, querySelector returns null; changing the match then throws. Keep the supplied selectors unchanged while practicing variables.</p>
           <p>A template literal uses backticks and inserts a value with ${}. The value can be a variable or a larger expression. It is one string, not a piece of HTML.</p>
           <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>JavaScript is case-sensitive. label and Label are two different names. Declare a variable once, then assign to it without repeating the keyword.</p></aside>
         </section>
 
+        
+    <details class="module-review lesson-review">
+      <summary>Recall and apply (optional)</summary>
+      <p class="module-review-prompt">Try to explain this without looking back at the reading. Return tomorrow or later in the week and try again.</p>
+      <p class="module-review-prompt" data-recall-prompt>Start with const name = &#39;Garden&#39; and let count = 2. After count = count + 3, what are the values? What happens if you reassign name?</p>
+      <details class="module-review-answer">
+        <summary>Get a small hint</summary>
+        <p data-recall-cue>Trace the value of each binding line by line. Which binding is allowed to change?</p>
+      </details>
+      <details class="module-review-answer" data-recall-explanation>
+        <summary>Compare with an explanation</summary>
+        <p data-recall-answer>name stays Garden and count becomes 5. Reassigning the const binding throws a TypeError; use let for a binding that must change.</p>
+        <p>Compare the reasoning, not just the words. If a step was unclear, revisit the reading and try the question again later.</p>
+      </details>
+      <p class="module-review-prompt">This is private practice. It does not award XP or change your quiz, checks or completion.</p>
+    </details>
+  
         <section class="static-challenge" aria-labelledby="practice-heading">
           <div class="exercise-head">
             <h2 id="practice-heading">Your turn</h2>

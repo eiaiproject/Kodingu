@@ -95,6 +95,23 @@ const next = makeCounter();</code></pre>
           <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>Arrow functions do not have their own this. That is useful in callbacks, but use a regular function when you need this from the object that called it.</p></aside>
         </section>
 
+        
+    <details class="module-review lesson-review">
+      <summary>Recall and apply (optional)</summary>
+      <p class="module-review-prompt">Try to explain this without looking back at the reading. Return tomorrow or later in the week and try again.</p>
+      <p class="module-review-prompt" data-recall-prompt>Create two counters from a factory whose local count starts at 0 and whose returned function increments and returns it. Call the first twice and the second once. What values come back?</p>
+      <details class="module-review-answer">
+        <summary>Get a small hint</summary>
+        <p data-recall-cue>Draw two separate calls to the factory and label the local variable in each.</p>
+      </details>
+      <details class="module-review-answer" data-recall-explanation>
+        <summary>Compare with an explanation</summary>
+        <p data-recall-answer>The first returns 1 then 2 and the second returns 1. Each function retains the local count of its own factory call.</p>
+        <p>Compare the reasoning, not just the words. If a step was unclear, revisit the reading and try the question again later.</p>
+      </details>
+      <p class="module-review-prompt">This is private practice. It does not award XP or change your quiz, checks or completion.</p>
+    </details>
+  
         <section class="static-challenge" aria-labelledby="practice-heading">
           <div class="exercise-head">
             <h2 id="practice-heading">Your turn</h2>

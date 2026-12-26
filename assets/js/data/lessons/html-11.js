@@ -49,12 +49,12 @@ export const lesson = {
   "quiz": {
     "question": "A field has placeholder=\"Email\" and no label. What is the accessibility problem?",
     "options": [
-      "The field has no label, and the placeholder disappears once someone types.",
+      "The field has no persistent visible label, and the placeholder disappears once someone types.",
       "The placeholder is too short to be a field name.",
       "There is no problem; a placeholder is a label."
     ],
     "answer": 0,
-    "explanation": "A placeholder is a hint, not a name. A label stays available to assistive technology and to anyone who loses their place."
+    "explanation": "A placeholder is a hint, not a replacement for a persistent label. It may be used as a fallback accessible name, but it disappears visually while typing. An associated label identifies the field reliably."
   },
   "challenge": {
     "prompt": "Build a form with a label that says \"Name\" and a text input with id and name set to \"name\".",

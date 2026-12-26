@@ -1,4 +1,5 @@
 import { getCourse, getAllLessons } from '../data/course-index.js';
+import cumulativeReviews from '../data/cumulative-reviews.json' with { type: 'json' };
 import {
   escapeHtml,
   getCourseStats,
@@ -129,6 +130,22 @@ function overviewMarkup(course) {
   `;
 }
 
+function cumulativeReviewMarkup(moduleId) {
+  const review = cumulativeReviews[moduleId];
+  if (!review) return '';
+  return `
+    <p class="module-review-prompt" data-cumulative-prompt>${escapeHtml(review.prompt)}</p>
+    <details class="module-review-answer" data-cumulative-explanation>
+      <summary>Compare cumulative reasoning</summary>
+      <p>${escapeHtml(review.answer)}</p>
+    </details>
+    <p class="module-review-prompt">Revisit if needed: ${review.from.map((id) => {
+      const relatedCourse = getCourse(id.split('-')[0]);
+      const related = getAllLessons(relatedCourse).find((item) => item.id === id);
+      return related ? `<a href="lesson.html?course=${encodeURIComponent(relatedCourse.id)}&amp;lesson=${encodeURIComponent(id)}">${escapeHtml(related.title)}</a>` : '';
+    }).filter(Boolean).join(' · ')}. This review is optional.</p>`;
+}
+
 function modulesMarkup(course, progress, numbering, activeModule, nextLessonId) {
   return `
     <section class="course-modules" aria-labelledby="modules-heading">
@@ -163,6 +180,7 @@ function modulesMarkup(course, progress, numbering, activeModule, nextLessonId) 
                       <summary>Show answer</summary>
                       <p>${escapeHtml(module.review.answer)}</p>
                     </details>
+                    ${cumulativeReviewMarkup(module.id)}
                   </details>` : ''}
                   <ol class="lesson-rows">${rows}</ol>
                 </div>

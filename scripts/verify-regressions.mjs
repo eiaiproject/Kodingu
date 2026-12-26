@@ -1729,7 +1729,12 @@ export async function checkPedagogicalReview(page, base, assert) {
     assert(await prompt.isVisible() && !await answer.isVisible() &&
       await prompt.textContent() === lessonReviews[id].prompt,
       'PV: ' + id + ' native keyboard disclosure reveals a separate recall prompt');
-    const compare = review.locator('.module-review-answer > summary');
+    const cue = review.locator('[data-recall-cue]');
+    assert(await cue.count() === 1 && !await cue.isVisible(), 'PV closure: ' + id + ' cue starts hidden');
+    await review.getByText('Get a small hint', { exact: true }).press('Enter');
+    assert(await cue.isVisible() && await cue.textContent() === lessonReviews[id].cue && !await answer.isVisible(),
+      'PV closure: ' + id + ' cue supports recall without revealing the full answer');
+    const compare = review.locator('[data-recall-explanation] > summary');
     await compare.press('Enter');
     assert(await answer.isVisible() && await answer.textContent() === lessonReviews[id].answer &&
       await answer.locator('*').count() === 0,
@@ -1751,6 +1756,78 @@ export async function checkPedagogicalReview(page, base, assert) {
     assert(!await prompt.isVisible() && !await answer.isVisible(),
       'PV: ' + id + ' a fresh document starts with the optional review closed');
   });
+}
+
+export async function checkStaticRecall(browser, base, assert) {
+  const context = await browser.newContext({ javaScriptEnabled: false, serviceWorkers: 'block', viewport: { width: 390, height: 650 } });
+  try {
+    const page = await context.newPage();
+    await runSeries(['html-08', 'css-06', 'js-12'], async (id) => {
+      await page.goto(base + '/lessons/' + id + '.html');
+      const review = page.locator('.lesson-review');
+      const prompt = review.locator('[data-recall-prompt]');
+      const answer = review.locator('[data-recall-answer]');
+      const cue = review.locator('[data-recall-cue]');
+      assert(!await prompt.isVisible() && !await answer.isVisible() && !await cue.isVisible(),
+        'PV closure: ' + id + ' static reading starts with recall closed without JavaScript');
+      await review.locator(':scope > summary').press('Enter');
+      assert(await prompt.isVisible() && await prompt.textContent() === lessonReviews[id].prompt &&
+        !await answer.isVisible(), 'PV closure: ' + id + ' static prompt is keyboard accessible and matches interactive content');
+      await review.getByText('Get a small hint', { exact: true }).press('Enter');
+      assert(await cue.isVisible() && await cue.textContent() === lessonReviews[id].cue && !await answer.isVisible(),
+        'PV closure: ' + id + ' static cue is separate from the answer');
+      await review.locator('[data-recall-explanation] > summary').press('Enter');
+      assert(await answer.isVisible() && await answer.textContent() === lessonReviews[id].answer &&
+        await answer.locator('*').count() === 0, 'PV closure: ' + id + ' static explanation is escaped and available without JavaScript');
+    });
+  } finally { await context.close(); }
+}
+
+// Exercise representative authored examples in isolated about:blank documents.
+// These are trusted repository examples, not arbitrary learner source.
+export async function checkPedagogicalExamples(browser, assert) {
+  const context = await browser.newContext({ serviceWorkers: 'block' });
+  try {
+    const page = await context.newPage();
+    const example = (id) => lessonById.get(id).theory.find((block) => block.type === 'code').code;
+    await page.setContent(example('html-17'));
+    assert(await page.locator('#summary').count() === 1 &&
+      await page.locator('.note').count() === 2 &&
+      await page.locator('a').getAttribute('href') === '#summary',
+    'PV closure: authored HTML example has one fragment target and two shared-class notes');
+    // Check the invalid duplicate case separately from the valid example.
+    await page.evaluate(() => {
+      const first = document.querySelector('#summary');
+      const second = first.cloneNode(true);
+      second.textContent = 'Duplicate';
+      first.after(second);
+      location.hash = 'summary';
+    });
+    await page.waitForFunction(() => document.querySelector(':target')?.textContent === 'Summary');
+    assert(await page.locator(':target').textContent() === 'Summary',
+      'PV closure: the duplicate-ID fragment resolves to the first matching element');
+
+    await page.goto('about:blank');
+    await page.setContent(lessonById.get('css-06').preview);
+    const [contentBox, borderBox] = example('css-06').split('/* border-box:');
+    await page.addStyleTag({ content: contentBox });
+    const width = () => page.locator('.card').evaluate((node) => node.getBoundingClientRect().width);
+    assert(await width() === 244, 'PV closure: authored content-box example measures 244px');
+    await page.addStyleTag({ content: '/* border-box:' + borderBox });
+    assert(await width() === 200, 'PV closure: authored border-box override measures 200px');
+
+    await page.goto('about:blank');
+    await page.setContent(lessonById.get('js-01').preview);
+    await page.addScriptTag({ content: example('js-01') });
+    assert(await page.locator('#title').textContent() === 'Reading list' &&
+      await page.locator('#summary').textContent() === '4 saved',
+    'PV closure: authored variables example writes the expected values into its supplied HTML');
+    assert(await page.evaluate(() => {
+      const missing = document.querySelector('#missing');
+      try { missing.textContent = 'Missing'; } catch (error) { return error instanceof TypeError; }
+      return false;
+    }), 'PV closure: assigning textContent to a missing match throws a TypeError');
+  } finally { await context.close(); }
 }
 
 export async function verifyRegressions(browser, base, assert) {
@@ -1777,4 +1854,6 @@ export async function verifyRegressions(browser, base, assert) {
   await checkCurriculumUpgrade(browser, base, assert);
   await checkWorkerLifecycle(browser, assert);
   await checkOfflineRepair(browser, base, assert);
+  await checkStaticRecall(browser, base, assert);
+  await checkPedagogicalExamples(browser, assert);
 }

@@ -56,7 +56,7 @@ export const lesson = {
       "Nothing; the call is ignored."
     ],
     "answer": 1,
-    "explanation": "Reading a property of null throws. Guard the result or use optional chaining when the element may be absent."
+    "explanation": "Setting a property on null throws a TypeError. Check the match before assigning textContent; optional chaining cannot be an assignment target."
   },
   "challenge": {
     "prompt": "Change the page title to \"Field notes\". Number the two notes \"Note 1\" and \"Note 2\", and give each one the class is-set. Predict which notes would change if you used querySelector alone.",

@@ -92,6 +92,23 @@
           <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>A grid item can be smaller than its track, but the track still keeps its share of the row. Use minmax(0, 1fr) when long content needs to shrink instead of expanding the grid.</p></aside>
         </section>
 
+        
+    <details class="module-review lesson-review">
+      <summary>Recall and apply (optional)</summary>
+      <p class="module-review-prompt">Try to explain this without looking back at the reading. Return tomorrow or later in the week and try again.</p>
+      <p class="module-review-prompt" data-recall-prompt>Two 1fr tracks should stay equal even when one cell contains a long word. What track sizing change can help, and what else should you check?</p>
+      <details class="module-review-answer">
+        <summary>Get a small hint</summary>
+        <p data-recall-cue>Think about the minimum track size, then about how the contents themselves fit.</p>
+      </details>
+      <details class="module-review-answer" data-recall-explanation>
+        <summary>Compare with an explanation</summary>
+        <p data-recall-answer>Use repeat(2, minmax(0, 1fr)) to remove the automatic track minimum. Also handle the long content with wrapping or intentional overflow; shrinking the track does not itself wrap text.</p>
+        <p>Compare the reasoning, not just the words. If a step was unclear, revisit the reading and try the question again later.</p>
+      </details>
+      <p class="module-review-prompt">This is private practice. It does not award XP or change your quiz, checks or completion.</p>
+    </details>
+  
         <section class="static-challenge" aria-labelledby="practice-heading">
           <div class="exercise-head">
             <h2 id="practice-heading">Your turn</h2>

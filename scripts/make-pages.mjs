@@ -1,6 +1,7 @@
 import { mkdir, readdir, readFile, unlink, writeFile } from 'node:fs/promises';
 import { pathToFileURL } from 'node:url';
 import { courses } from '../assets/js/data/data.js';
+import { lessonRecallMarkup } from '../assets/js/data/quiz-feedback.js';
 import { ICONS } from '../assets/js/core/icons.js';
 import { renderDiagram } from '../assets/js/core/diagram.js';
 
@@ -216,6 +217,7 @@ function renderLessonPage({ course, module, lesson, index, lessons }) {
           ${lesson.theory.map(renderBlock).join('\n          ')}
         </section>
 
+        ${lessonRecallMarkup(lesson.id, escapeHtml)}
         <section class="static-challenge" aria-labelledby="practice-heading">
           <div class="exercise-head">
             <h2 id="practice-heading">Your turn</h2>

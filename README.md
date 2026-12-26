@@ -67,7 +67,7 @@ npm run verify
 
 `npm run verify` is the main gate. It drives Chromium through the catalogue, every lesson, challenge, project, static page, storage migration, and offline flow.
 
-`npm run verify:pedagogy` checks structural coverage of recall prompts, advisory module preparation, quiz hints and exercise requirement mappings. For independent content review, export the actual curriculum with `node scripts/verify-pedagogy.mjs --inventory`. See [Pedagogical Validation 2.0](docs/pedagogical-validation-2.0.md) and the [learner study toolkit](docs/pedagogy-learner-study.md). Optional recall is ungraded; neither this verification nor XP measures independent mastery.
+`npm run verify:pedagogy` checks structural coverage of recall prompts, advisory module preparation, quiz hints and exercise requirement mappings. For independent content review, export the actual curriculum with `node scripts/verify-pedagogy.mjs --inventory`. See [Pedagogical Validation 2.0](docs/pedagogical-validation-2.0.md) and the [learner study toolkit](docs/pedagogy-learner-study.md). Optional recall is ungraded; neither this verification nor XP measures independent mastery. [Pedagogical Validation 2.1](docs/pedagogical-validation-2.1.md) adds no-script reading parity, cumulative module review and progressive cues. Use [the participant task sheets](docs/pedagogy-participant-tasks.md) separately from [the evaluator calibration guide](docs/pedagogy-scoring-guide.md). After changing lesson recall, run `npm run pages` and refresh the offline release fingerprints.
 
 ## Curriculum
 

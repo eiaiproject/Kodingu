@@ -98,6 +98,19 @@ document.querySelector(&#39;#count&#39;).textContent = `${topics.length} items`;
           <aside class="note" aria-label="Note"><span class="note-label">Note</span><p>map is for transforming one array into another. forEach is for doing something with each value, like appending it. Mixing them up is a common source of a list of undefined values.</p></aside>
         </section>
 
+        
+    <details class="module-review lesson-review">
+      <summary>Recall and apply (optional)</summary>
+      <p class="module-review-prompt">Try to explain this without looking back at the reading. Return tomorrow or later in the week and try again.</p>
+      <p class="module-review-prompt" data-recall-prompt>A list is built from strings, including &#39;&lt;em&gt;Tea&lt;/em&gt;&#39;. How can you create one list item per string without interpreting the strings as markup?</p>
+      <details class="module-review-answer" data-recall-explanation>
+        <summary>Compare with an explanation</summary>
+        <p data-recall-answer>Map the array to li elements created with document.createElement, set each item&#39;s textContent to its string, and append the nodes. textContent keeps angle brackets as text.</p>
+        <p>Compare the reasoning, not just the words. If a step was unclear, revisit the reading and try the question again later.</p>
+      </details>
+      <p class="module-review-prompt">This is private practice. It does not award XP or change your quiz, checks or completion.</p>
+    </details>
+  
         <section class="static-challenge" aria-labelledby="practice-heading">
           <div class="exercise-head">
             <h2 id="practice-heading">Your turn</h2>
