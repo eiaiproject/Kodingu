@@ -3,7 +3,8 @@ import { pathToFileURL } from 'node:url';
 import { courses } from '../assets/js/data/data.js';
 import { extraChallenges } from '../assets/js/data/data-challenges.js';
 import { projects } from '../assets/js/data/data-projects.js';
-import { cumulativeReviews, distractorHint, lessonReviews } from '../assets/js/data/quiz-feedback.js';
+import cumulativeReviews from '../assets/js/data/cumulative-reviews.json' with { type: 'json' };
+import { distractorHint, lessonReviews } from '../assets/js/data/quiz-feedback.js';
 
 // Advisory preparation, never a completion gate. Each listed lesson must
 // precede the module in the published learning path.

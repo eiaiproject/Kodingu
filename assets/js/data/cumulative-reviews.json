@@ -1,0 +1,175 @@
+{
+  "html-m1": {
+    "from": [
+      "html-01",
+      "html-04",
+      "html-05"
+    ],
+    "prompt": "Plan a short event page with a tab title, a heading and an ordered agenda. Add a jump link to the agenda. Explain where each piece belongs.",
+    "answer": "Keep title in head; place the heading and ol agenda in body. Link to a unique id on the agenda heading. Order matters for an agenda."
+  },
+  "html-m2": {
+    "from": [
+      "html-02",
+      "html-04",
+      "html-06",
+      "html-10"
+    ],
+    "prompt": "A guide contains two independent stories and a trail photo. Plan its headings, article structure, image alternative and link to the second story.",
+    "answer": "Use one page h1, story h2 headings in article elements, meaningful alt for the trail photo, and a fragment pointing to the second story's unique id."
+  },
+  "html-m3": {
+    "from": [
+      "html-05",
+      "html-10",
+      "html-11",
+      "html-14"
+    ],
+    "prompt": "A workshop page offers signup and a timetable. Explain where the form belongs, how labels connect, and why the timetable is not a list of cards.",
+    "answer": "Use main for the central signup/timetable. Match label for to unique input id and give submitted fields names. A table expresses row/column relationships with caption and th; a list represents a sequence or collection."
+  },
+  "html-m4": {
+    "from": [
+      "html-01",
+      "html-09",
+      "html-16",
+      "html-17"
+    ],
+    "prompt": "Diagnose a page with the correct visible heading, a wrong tab title, duplicate jump IDs and an image caption inside a paragraph.",
+    "answer": "Correct title in head, give targets unique IDs, update href fragments and wrap the image and its figcaption in figure. Keep the heading in body."
+  },
+  "html-m5": {
+    "from": [
+      "html-16",
+      "html-17",
+      "html-21",
+      "html-23"
+    ],
+    "prompt": "An article has two public URLs, a wrong shared-link picture and a private draft. Which controls belong in head, and which problem requires server permission?",
+    "answer": "Use title/description and canonical for public metadata, Open Graph for sharing, structured data for machine-readable meaning. A private draft requires access control, not canonical or noindex."
+  },
+  "html-m6": {
+    "from": [
+      "html-06",
+      "html-09",
+      "html-24",
+      "html-26"
+    ],
+    "prompt": "Plan an accessible trail article with a responsive photo, caption, captioned video and a skip link. Explain which content is still needed when images cannot be seen.",
+    "answer": "Use meaningful alt, figure/figcaption, real srcset widths and sizes, video captions with meaningful sounds, and a skip link to main. Provide text equivalents for important visual information."
+  },
+  "html-m7": {
+    "from": [
+      "html-11",
+      "html-13",
+      "html-27",
+      "html-28"
+    ],
+    "prompt": "Design an event signup with one time choice, optional extras and a Preview button. Explain both the browser and server checks.",
+    "answer": "Group radios by name and use a legend and labels; use independent checkboxes for extras. Preview is type=button. Browser constraints guide input, but server validation is still necessary."
+  },
+  "html-m8": {
+    "from": [
+      "html-06",
+      "html-08",
+      "html-29",
+      "html-31"
+    ],
+    "prompt": "A guide displays sample markup, an embedded demo and a diagram. How do you avoid executing the displayed source and make the other content understandable?",
+    "answer": "Escape source in pre/code; give the iframe a title and least-privilege sandbox; use an accessible SVG name or equivalent text/data for a canvas drawing."
+  },
+  "css-m1": {
+    "from": [
+      "html-17",
+      "css-02",
+      "css-03",
+      "css-06"
+    ],
+    "prompt": "Two cards share class card but one is featured. Style the featured card without adding duplicate IDs, then explain specificity and its border-box width.",
+    "answer": "Use a shared class and a second class such as featured; .card.featured is more specific than .card. In border-box, declared width includes padding and border, not margin."
+  },
+  "css-m2": {
+    "from": [
+      "css-03",
+      "css-06",
+      "css-09",
+      "css-11"
+    ],
+    "prompt": "A mobile-first layout has equal columns but one long title causes overflow on wide screens. Explain how the breakpoint, track minimum and box sizing interact.",
+    "answer": "Start with one column, override at min-width, use minmax(0,1fr) for shrinkable equal tracks and handle long text. Border-box includes padding/border in width."
+  },
+  "css-m3": {
+    "from": [
+      "css-03",
+      "css-06",
+      "css-13",
+      "css-15"
+    ],
+    "prompt": "A badge uses a shared color token and appears on hover with motion. Keep it inside the card and remove motion for a reader who requests reduced motion.",
+    "answer": "Declare the token at a shared ancestor, set card position: relative and badge absolute offsets. Override transition and transform under prefers-reduced-motion with sufficient cascade precedence."
+  },
+  "css-m4": {
+    "from": [
+      "css-04",
+      "css-11",
+      "css-17",
+      "css-19"
+    ],
+    "prompt": "A responsive reading card needs visible keyboard focus, readable type and a photo that fills its box. Describe how you would test it.",
+    "answer": "Use :focus-visible and adequate contrast, clamp for bounded type, max-width in ch for reading measure, object-fit: cover with crop review. Test narrow/wide widths and keyboard focus."
+  },
+  "js-m1": {
+    "from": [
+      "html-17",
+      "js-01",
+      "js-03",
+      "js-04"
+    ],
+    "prompt": "A list holds two strings and an HTML paragraph has id total. Predict the array length, compare it to numeric 2, then describe the scaffold that updates the paragraph.",
+    "answer": "Length is 2 and length === 2 is true. document.querySelector('#total') locates the existing paragraph; setting textContent writes a value as text. It does not change the array."
+  },
+  "js-m2": {
+    "from": [
+      "js-01",
+      "js-04",
+      "js-05",
+      "js-07",
+      "js-08"
+    ],
+    "prompt": "A tracker uses an array and Add/Reset buttons. Trace Add, Add, Reset, Add and explain why the event handler is passed rather than called.",
+    "answer": "Final array contains one item and the display should show one. Register the function value, mutate the single state in the handler, then render both count and list."
+  },
+  "js-m3": {
+    "from": [
+      "js-04",
+      "js-06",
+      "js-09",
+      "js-11"
+    ],
+    "prompt": "A list of note objects contains an HTML-looking title and one missing title. Describe how to render safely and handle bad input.",
+    "answer": "Check the shape and title before use, create elements and set textContent instead of inserting markup. A try/catch handles thrown errors; it does not replace shape validation."
+  },
+  "js-m4": {
+    "from": [
+      "js-03",
+      "js-05",
+      "js-11",
+      "js-13",
+      "js-15"
+    ],
+    "prompt": "Two independent counters receive a promised JSON update. Explain separate state, what await pauses and what happens when parsing throws.",
+    "answer": "Each factory call has its own closed-over state. Await suspends the async function continuation, not all page activity. Parse inside try and handle rejection or parse errors before updating success state."
+  },
+  "js-m5": {
+    "from": [
+      "html-11",
+      "js-09",
+      "js-12",
+      "js-17",
+      "js-18",
+      "js-19"
+    ],
+    "prompt": "A form has repeated topic values and a numeric count. Save it locally, then explain how to recover from missing or malformed data without losing the distinction.",
+    "answer": "Read repeated values with getAll, convert and validate count explicitly, serialize a known shape. Check getItem for null, catch parse/storage errors and validate parsed values before use; test normal, empty and invalid inputs."
+  }
+}

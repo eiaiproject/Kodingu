@@ -61,7 +61,7 @@ if (last) {
     label: 'Last lesson'
   }, {
     paths: [`/course-${course}`, `/course-${course}.html`],
-    requires: pageModules('course', ['/assets/js/data/quiz-feedback.js', '/assets/js/data/lesson-reviews.json']),
+    requires: pageModules('course', ['/assets/js/data/cumulative-reviews.json']),
     label: `The ${course.toUpperCase()} course`
   });
   candidates.push({
